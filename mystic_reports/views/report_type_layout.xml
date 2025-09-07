@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-    <record id="view_mystic_report_type_tree" model="ir.ui.view">
-        <field name="name">mystic.report.type.tree</field>
-        <field name="model">mystic.report.type</field>
+    <record id="view_mystic_report_type_layout_tree" model="ir.ui.view">
+        <field name="name">mystic.report.type.layout.tree</field>
+        <field name="model">mystic.report.type.layout</field>
         <field name="arch" type="xml">
             <list string="Report Types">
                 <field name="name"/>
@@ -10,9 +10,9 @@
         </field>
     </record>
 
-    <record id="view_mystic_report_type_form" model="ir.ui.view">
-        <field name="name">mystic.report.type.form</field>
-        <field name="model">mystic.report.type</field>
+    <record id="view_mystic_report_type_layout_form" model="ir.ui.view">
+        <field name="name">mystic.report.type.layout.form</field>
+        <field name="model">mystic.report.type.layout</field>
         <field name="arch" type="xml">
             <form string="Report Type">
                 <sheet>
@@ -23,7 +23,7 @@
                             <field name="layout" widget="jsonb"/>
                         </group>
                         <group>
-                            <field name="layout" widget="gridstack" invisible="id==False"/>
+                            <field name="layout" widget="gridstack" class="h-auto" invisible="id==False"/>
                         </group>
                     </group>
                 </sheet>
@@ -31,9 +31,9 @@
         </field>
     </record>
 
-    <record id="view_mystic_report_type_search" model="ir.ui.view">
-        <field name="name">mystic.report.type.search</field>
-        <field name="model">mystic.report.type</field>
+    <record id="view_mystic_report_type_layout_search" model="ir.ui.view">
+        <field name="name">mystic.report.type.layout.search</field>
+        <field name="model">mystic.report.type.layout</field>
         <field name="arch" type="xml">
             <search string="Search Report Types">
                 <field name="name"/>
@@ -41,14 +41,14 @@
         </field>
     </record>
 
-    <record id="action_mystic_report_type" model="ir.actions.act_window">
+    <record id="action_mystic_report_type_layout" model="ir.actions.act_window">
         <field name="name">Report Types</field>
-        <field name="res_model">mystic.report.type</field>
+        <field name="res_model">mystic.report.type.layout</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_mystic_report_root" name="Mystic Reports" sequence="10"/>
-    <menuitem id="menu_mystic_report_type" name="Report Types"
-          parent="menu_mystic_report_root" action="action_mystic_report_type"/>
+    <menuitem id="menu_mystic_report_type" name="Report Type Layouts"
+          parent="menu_mystic_report_root" action="action_mystic_report_type_layout"/>
 
 </odoo>

@@ -3,7 +3,11 @@
 }
 
 .grid-stack-item {
-  background-color: lightblue;
+  background-color: #c1d6cc;
   border: 2px solid lightyellow;
   text-align: center;
+}
+
+.gridstack-wrapper {
+  overflow-y: auto;
 }

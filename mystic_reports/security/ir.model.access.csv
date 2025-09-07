@@ -1,3 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 
-access_mystic.report.type_user,mystic.report.type.user,model_mystic_report_type,,1,1,1,1
+access_mystic.report.type.layout_user,mystic.report.type.layout.user,model_mystic_report_type_layout,,1,1,1,1

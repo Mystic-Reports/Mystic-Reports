@@ -12,8 +12,8 @@
                 <button class="btn btn-secondary m-2" id="chart" data-type="chart" t-on-click="addNewWidget">Add Chart</button>
 
             </div>
-            <div t-attf-class="{{props.readonly ? 'col-12' : 'col-10'  }} m-auto">
-                <div class="grid-stack"></div>
+            <div t-attf-class="{{props.readonly ? 'col-12' : 'col-10'  }}">
+                <div t-attf-class="grid-stack {{props.readonly ? '' : 'h-auto'  }}"></div>
             </div>
         </div>
 

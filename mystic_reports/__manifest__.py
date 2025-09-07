@@ -8,7 +8,7 @@
     'depends': ['web', 'base'],
     'data': [
         'security/ir.model.access.csv',
-        'views/report_type.xml',
+        'views/report_type_layout.xml',
         'views/report_action.xml',
 
     ],
