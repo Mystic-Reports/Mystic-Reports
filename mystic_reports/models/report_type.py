@@ -1,8 +1,8 @@
-from odoo import models, fields, _
+from odoo import fields, models
 
 
 class ReportType(models.Model):
-    _name = 'mystic.report.type.layout'
+    _name = "mystic.report.type.layout"
 
     name = fields.Char()
     description = fields.Text()

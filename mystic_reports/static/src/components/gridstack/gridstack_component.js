@@ -1,13 +1,9 @@
 /** @odoo-module **/
 
-import { registry } from "@web/core/registry"
 import {loadCSS, loadJS} from "@web/core/assets"
-import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { session } from "@web/session";
-import { makeContext } from "@web/core/context";
 
-const { Component, onWillStart, useState, onMounted, useEffect } = owl
+const { Component, onWillStart, useState, onMounted } = owl
 
 const TypeMapping = {
     header: {
@@ -147,17 +143,16 @@ export class GridstackComponent extends Component {
     addNewWidget(ev) {
         if (this.state.grid) {
             var type = document.getElementById(ev.target.id).dataset.type
-            const el = document.createElement('div');
             var res = this.state.grid.addWidget({
                 x: 0, y: 0,
-                w: TypeMapping[type]['width'],
-                h: TypeMapping[type]['height'],
+                w: TypeMapping[type].width,
+                h: TypeMapping[type].height,
                 type: type,
                 id: window.crypto.randomUUID(),
             });
 
             console.log(res)
-            var item_content = this.getItemContentDiv(TypeMapping[type]['inner'])
+            var item_content = this.getItemContentDiv(TypeMapping[type].inner)
             var newDiv = this.getItemRemoveButton(res, this)
             res.appendChild(newDiv)
             res.appendChild(item_content)
@@ -177,18 +172,18 @@ export class GridstackComponent extends Component {
 
     loadLayout() {
         if (this.state.grid && this.serializedData) {
-            var res = this.state.grid.load(this.serializedData);
+            this.state.grid.load(this.serializedData);
             var self = this
-            var newDiv, item_content, content
+            var newDiv=null, item_content=null, content = null;
             this.state.grid.el.childNodes.forEach((item) => {
                 item_content = self.getItemContentDiv()
-                if (!this.props.readonly) {
-                    content = TypeMapping[item.gridstackNode.type]['inner']
-                    newDiv = self.getItemRemoveButton(item, self)
-                    item.appendChild(newDiv)
+                if (this.props.readonly) {
+                    content = '<h3 class="">' + item.gridstackNode.type + '</h3>'
                 }
                 else {
-                    content = '<h3 class="">' + item.gridstackNode.type + '</h3>'
+                    content = TypeMapping[item.gridstackNode.type].inner
+                    newDiv = self.getItemRemoveButton(item, self)
+                    item.appendChild(newDiv)
                 }
                 item_content = self.getItemContentDiv(content)
                 item.appendChild(item_content)
@@ -197,7 +192,7 @@ export class GridstackComponent extends Component {
     }
 
     async saveData() {
-        var res = await this.orm.call(this.resModel, 'write', [[this.resId],{[this.field_name]: this.serializedData}], )
+        await this.orm.call(this.resModel, 'write', [[this.resId],{[this.field_name]: this.serializedData}], )
     }
 
     saveLayout() {

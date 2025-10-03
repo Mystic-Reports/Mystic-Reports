@@ -1,14 +1,10 @@
 /** @odoo-module **/
 
-import { registry } from "@web/core/registry"
-import {loadCSS, loadJS} from "@web/core/assets"
-import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
-import { session } from "@web/session";
-import { makeContext } from "@web/core/context";
 import { GridstackComponent } from "../gridstack/gridstack_component"
+import { registry } from "@web/core/registry"
+import { useService } from "@web/core/utils/hooks";
 
-const { Component, onWillStart, useSubEnv, useState, onMounted } = owl
+const { Component, useSubEnv, useState, onMounted } = owl
 
 
 export class ReportLayout extends Component {

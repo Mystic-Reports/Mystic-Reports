@@ -1,16 +1,10 @@
 /** @odoo-module **/
 
-import { registry } from "@web/core/registry"
-import {loadCSS, loadJS} from "@web/core/assets"
-import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
-import { session } from "@web/session";
-import { makeContext } from "@web/core/context";
 import { GridstackComponent } from "../gridstack/gridstack_component"
+import { registry } from "@web/core/registry"
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import {debounce} from "@web/core/utils/timing";
-import { useRecordObserver } from "@web/model/relational_model/utils";
-const { Component, onWillStart, useSubEnv, useState, onMounted, onWillUpdateProps, useEffect, useEnv } = owl
+import { useService } from "@web/core/utils/hooks";
+const { Component, useSubEnv, useState, onMounted, useEffect } = owl
 
 
 export class GridstackWidget extends Component {
