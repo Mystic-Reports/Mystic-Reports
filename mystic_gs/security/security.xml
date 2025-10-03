@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="group_mystic_gs_viewer" model="res.groups">
+        <field name="name">Mystic GS Viewer</field>
+    </record>
+    <record id="group_mystic_gs_admin" model="res.groups">
+        <field name="name">Mystic GS Admin</field>
+    </record>
+</odoo>

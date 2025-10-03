@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_mystic_gs_document_form" model="ir.ui.view">
+        <field name="model">mystic.gs.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fetch_pages"
+                            type="object"
+                            string="Fetch GS Info"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                    </div>
+                    <group name="group_root">
+                        <group name="group_root_left">
+                            <field name="spreadsheet_id"/>
+                        </group>
+                        <group name="group_root_right">
+                            <field name="spreadsheet_name"/>
+                            <field name="spreadsheet_url"/>
+                        </group>
+                        <field name="page_ids" mode="list" nolabel="1" colspan="2">
+                            <list>
+                                <field name="page_id"/>
+                                <field name="page_name"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mystic_gs_document_tree" model="ir.ui.view">
+        <field name="model">mystic.gs.document</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="spreadsheet_name"/>
+                <field name="spreadsheet_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_mystic_gs_document_tree" model="ir.actions.act_window">
+        <field name="name">GS Document</field>
+        <field name="res_model">mystic.gs.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_mystic_gs_document"
+              sequence="50"
+              parent="base.menu_custom"
+              action="action_mystic_gs_document_tree"/>
+</odoo>
