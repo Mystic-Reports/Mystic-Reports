@@ -1,6 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_mystic_gs_document_viewer,mystic_gs_document_viewer,model_mystic_gs_document,group_mystic_gs_viewer,1,0,0,0
-access_mystic_gs_document_admin,mystic_gs_document_admin,model_mystic_gs_document,group_mystic_gs_admin,1,1,1,1
-
-access_mystic_gs_document_page_viewer,mystic_gs_document_page_viewer,model_mystic_gs_document_page,group_mystic_gs_viewer,1,0,0,0
-access_mystic_gs_document_page_admin,mystic_gs_document_page_admin,model_mystic_gs_document_page,group_mystic_gs_admin,1,1,1,1
