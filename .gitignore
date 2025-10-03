@@ -1,4 +1,9 @@
-*.pyc
-__pycache__
-*.mo
-venv
+*.py[cow]
+*.sw[pno]
+*.idea/
+*~
+*.~*#
+.ropeproject/
+.coverage
+htmlcov
+nohup.out
