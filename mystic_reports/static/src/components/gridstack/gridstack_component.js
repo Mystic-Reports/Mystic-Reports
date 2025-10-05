@@ -140,8 +140,50 @@ export class GridstackComponent extends Component {
     getItemContentDiv(content) {
         var item_content = document.createElement('div')
         item_content.setAttribute('class', 'h-100 d-flex justify-content-center align-items-center')
-        item_content.innerHTML = content
+
+        item_content.innerHTML += content
+
         return item_content
+    }
+
+    actionEditItem(item) {
+        this.action.doAction({
+                type: "ir.actions.act_window",
+                name: _t("Configure item"),
+                res_model: "gridstack.item.wizard",
+                views: [[false, "form"]],
+                view_mode: "form",
+                target: "new",
+                context: {
+                    default_res_id: this.resId,
+                    default_res_model: this.resModel,
+                    default_gridstack_item_id: item.gridstackNode.id,
+                    default_gridstack_type: item.gridstackNode.type,
+                    default_width: item.gridstackNode.w,
+                    default_height: item.gridstackNode.h,
+                    default_x_position: item.gridstackNode.x,
+                    default_y_position: item.gridstackNode.y
+                },
+            },
+            // {
+            //     onClose: async () => {
+            //         await component.model.load();
+            //     },
+            // }
+        )
+    }
+
+    getEditDiv(item) {
+        var self = this
+        var edit_div = document.createElement('div')
+        edit_div.setAttribute('class', 'float-end fa fa-edit cursor-pointer m-1')
+        edit_div.setAttribute('title', 'Configure item')
+        edit_div.onclick = function(ev) {
+            ev.stopPropagation()
+            self.actionEditItem(item)
+            console.log(item.gridstackNode)
+        }
+        return edit_div
     }
 
     addNewWidget(ev) {
@@ -179,8 +221,12 @@ export class GridstackComponent extends Component {
         if (this.state.grid && this.serializedData) {
             var res = this.state.grid.load(this.serializedData);
             var self = this
-            var newDiv, item_content, content
+            var newDiv, item_content, content, edit_div
             this.state.grid.el.childNodes.forEach((item) => {
+                if (this.props.options && this.props.options.config) {
+                    edit_div = self.getEditDiv(item)
+                    item.appendChild(edit_div)
+                }
                 item_content = self.getItemContentDiv()
                 if (!this.props.readonly) {
                     content = TypeMapping[item.gridstackNode.type]['inner']
@@ -211,7 +257,9 @@ export class GridstackComponent extends Component {
 GridstackComponent.template = "mystic_reports.gridstack";
 GridstackComponent.props = {
     readonly: Boolean,
+    options: {type: Object, optional: false}
 };
 GridstackComponent.extractProps = ({ attrs }) => ({
     readonly: attrs.readonly,
+    options: attrs.options
 });

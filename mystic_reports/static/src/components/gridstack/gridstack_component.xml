@@ -10,7 +10,6 @@
                 <button class="btn btn-secondary m-2" id="text" data-type="text" t-on-click="addNewWidget">Add Text</button>
                 <button class="btn btn-secondary m-2" id="table" data-type="table" t-on-click="addNewWidget">Add Table</button>
                 <button class="btn btn-secondary m-2" id="chart" data-type="chart" t-on-click="addNewWidget">Add Chart</button>
-
             </div>
             <div t-attf-class="{{props.readonly ? 'col-12' : 'col-10'  }}">
                 <div t-attf-class="grid-stack {{props.readonly ? '' : 'h-auto'  }}"></div>

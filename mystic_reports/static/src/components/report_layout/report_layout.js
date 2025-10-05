@@ -29,7 +29,12 @@ export class ReportLayout extends Component {
     }
 
     exit() {
-        this.params.controller.config.historyBack()
+        if (this.params.controller) {
+            this.params.controller.config.historyBack()
+        }
+        else {
+            window.history.back()
+        }
     }
 
 

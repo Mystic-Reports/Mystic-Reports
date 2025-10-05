@@ -66,11 +66,15 @@ GridstackWidget.components = { GridstackComponent }
 GridstackWidget.template = 'mystic_reports.gridstack_widget'
 GridstackWidget.props = {
     ...standardFieldProps,
+    options: {type: Object, optional: true}
 };
 
 export const gridstackWidget = {
     component: GridstackWidget,
     supportedTypes: ['jsonb'],
+    extractProps: ({ attrs, options }) => ({
+        options: options
+    })
 };
 
 registry.category("fields").add("gridstack", gridstackWidget)
