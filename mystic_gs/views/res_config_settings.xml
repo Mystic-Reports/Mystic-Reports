@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="25"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='settings']" position="inside">
+                <app string="Mystic GS" name="mystic_gs">
+                    <block title="Google Sheets API Configuration" name="mystic_gs_settings">
+                        <setting class="col-lg-12">
+                            <label class="col-lg-3" for="mystic_gs_service_account_json"/>
+                            <field name="mystic_gs_service_account_json"
+                                   placeholder='{"type": "service_account", "project_id": "...", ...}'
+                                   widget="text"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

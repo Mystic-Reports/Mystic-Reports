@@ -21,11 +21,17 @@ def build_http_with_timout(timeout=None):
 class GoogleAPI:
     SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
-    def __init__(self, spreadsheet_id, timeout=60):
-        if not (service_account := config.get("google_account_json_file")):
+    # TODO: add support for service account passed as an argument
+    # get as self.env["ir.config_parameter"].get_param("mystic_gs.service_account_json")
+    def __init__(self, spreadsheet_id, service_account=None, timeout=60):
+        if service_account is None:
+            service_account = config.get("google_account_json_file")
+
+        if not service_account:
             raise exceptions.UserError(
                 _(
-                    "`google_account_json_file` setting is not specified in the configuration."
+                    "`google_account_json_file` config or `mystic_gs.service_account_json` "
+                    "parameter is not specified."
                 )
             )
         creds = Credentials.from_service_account_file(

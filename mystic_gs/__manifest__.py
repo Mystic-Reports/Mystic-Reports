@@ -13,6 +13,7 @@
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
+        "views/res_config_settings.xml",
         "views/gs_document.xml",
         "views/gs_document_page.xml",
     ],
