@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_mystic_report_field_export_gs_tree" model="ir.ui.view">
+        <field name="model">mystic.report.field.export.gs</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="period_type"/>
+                <field name="field_count"/>
+                <field name="cron_enabled" widget="boolean_toggle"/>
+                <field name="last_export_date" optional="show"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_report_field_export_gs_form" model="ir.ui.view">
+        <field name="model">mystic.report.field.export.gs</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!--                    hack to properly disable export now button on an incomplete form-->
+                    <button name="action_export_to_gs"
+                            type="object"
+                            string="Export Now"
+                            class="oe_highlight"
+                            data-hotkey="e"
+                            invisible="not is_export_ready"/>
+                    <button name="action_export_to_gs"
+                            type="object"
+                            string="Export Now"
+                            class="oe_highlight disabled"
+                            invisible="is_export_ready"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="is_export_ready" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group string="Configuration">
+                            <field name="name" placeholder="Export Configuration Name..."/>
+                            <field name="model_id" placeholder="Select Model..."/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="page_config" string="Export Configuration">
+                            <group>
+                                <group string="Period Configuration">
+                                    <field name="period_type"/>
+                                    <field name="period_start" readonly="1"/>
+                                    <field name="period_end" readonly="1"/>
+                                </group>
+                                <group string="Google Sheets">
+                                    <field name="document_id"
+                                           placeholder="Select Google Spreadsheet..."
+                                           options="{'no_create': True}"/>
+                                    <field name="page_id"
+                                           placeholder="Select Sheet/Page..."
+                                           options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <separator string="Fields to Export"/>
+                            <field name="field_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                        </page>
+                        <page name="page_schedule" string="Scheduled Export">
+                            <group>
+                                <group string="Schedule Configuration">
+                                    <field name="cron_enabled"/>
+                                    <field name="cron_interval"
+                                           invisible="not cron_enabled"
+                                           decoration-bg-warning="cron_interval &lt;= 0"/>
+                                    <field name="cron_id" readonly="1" invisible="not cron_id"/>
+                                </group>
+                                <group string="Export Status">
+                                    <field name="last_export_date"/>
+                                </group>
+                            </group>
+                            <group>
+                                <div class="alert alert-info" role="alert">
+                                    <p>When scheduled export is enabled, the system will automatically export data to
+                                        the configured Google Sheet every
+                                        <strong>
+                                            <field name="cron_interval" readonly="1"/>
+                                        </strong>
+                                        minutes.
+                                    </p>
+                                    <p>The export will include all records within the configured period using the
+                                        selected fields.
+                                    </p>
+                                </div>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mystic_report_field_export_gs_search" model="ir.ui.view">
+        <field name="model">mystic.report.field.export.gs</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="period_type"/>
+                <filter name="filter_day" string="Day" domain="[('period_type', '=', 'day')]"/>
+                <filter name="filter_week" string="Week" domain="[('period_type', '=', 'week')]"/>
+                <filter name="filter_month" string="Month" domain="[('period_type', '=', 'month')]"/>
+                <separator/>
+                <filter name="filter_cron_enabled" string="Scheduled" domain="[('cron_enabled', '=', True)]"/>
+                <filter name="filter_cron_disabled" string="Manual Only" domain="[('cron_enabled', '=', False)]"/>
+                <separator/>
+                <filter name="filter_active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_model" string="Model" context="{'group_by': 'model_id'}"/>
+                    <filter name="group_by_period" string="Period Type" context="{'group_by': 'period_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>
