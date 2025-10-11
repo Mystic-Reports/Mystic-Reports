@@ -3,6 +3,28 @@ from datetime import date, datetime, time, timedelta
 from odoo import _, api, exceptions, fields, models
 
 
+class ReportFieldExportGSField(models.Model):
+    _name = "mystic.report.field.export.gs.field"
+    _description = "Field Export Line"
+    _order = "sequence,id"
+
+    mystic_export_id = fields.Many2one(
+        comodel_name="mystic.report.field.export.gs",
+        string="Export Configuration",
+        required=True,
+        ondelete="cascade",
+        index=True,
+    )
+    field_id = fields.Many2one(
+        comodel_name="ir.model.fields",
+        string="Field",
+        required=True,
+        ondelete="cascade",
+        delegate=True,
+    )
+    sequence = fields.Integer(string="Sequence", default=10, index=True)
+
+
 class ReportFieldExportGS(models.Model):
     _name = "mystic.report.field.export.gs"
     _description = "Field Export to Google Sheets Configuration"
@@ -43,13 +65,11 @@ class ReportFieldExportGS(models.Model):
         string="Period End", compute="_compute_period_dates", readonly=True, store=False
     )
 
-    field_ids = fields.Many2many(
-        comodel_name="ir.model.fields",
-        relation="mystic_field_export_gs_fields_rel",
-        column1="export_id",
-        column2="field_id",
+    field_line_ids = fields.One2many(
+        comodel_name="mystic.report.field.export.gs.field",
+        inverse_name="mystic_export_id",
         string="Fields to Export",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        copy=True,
     )
     field_count = fields.Integer(compute="_compute_field_count", readonly=True)
 
@@ -93,16 +113,16 @@ class ReportFieldExportGS(models.Model):
                 record.period_start = now
                 record.period_end = now
 
-    @api.depends("field_ids")
+    @api.depends("field_line_ids")
     def _compute_field_count(self):
         for record in self:
-            record.field_count = len(record.field_ids)
+            record.field_count = len(record.field_line_ids)
 
-    @api.depends("document_id", "page_id", "field_ids")
+    @api.depends("document_id", "page_id", "field_line_ids")
     def _compute_is_export_ready(self):
         for record in self:
             record.is_export_ready = bool(
-                record.document_id and record.page_id and record.field_ids
+                record.document_id and record.page_id and record.field_line_ids
             )
 
     def _get_default_field_ids(self):
@@ -127,14 +147,6 @@ class ReportFieldExportGS(models.Model):
             ]
         )
         return fields_to_select.ids
-
-    @api.constrains("field_ids")
-    def _check_field_ids(self):
-        for record in self:
-            if not record.field_ids:
-                raise exceptions.ValidationError(
-                    _("At least one field must be selected for export.")
-                )
 
     @api.constrains("cron_interval")
     def _check_cron_interval(self):
@@ -176,7 +188,8 @@ class ReportFieldExportGS(models.Model):
         domain = self._get_period_domain()
         records = self.env[self.model_name].sudo().search(domain)
 
-        field_names = [f.name for f in self.field_ids]
+        ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
+        field_names = [f.name for f in ordered_fields]
         if not field_names:
             return {}
         records_list = records.read(field_names)
@@ -189,13 +202,17 @@ class ReportFieldExportGS(models.Model):
         if not record_data:
             return {}, {}
 
+        ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
+        name_to_desc = {f.name: f.field_description for f in ordered_fields}
+
         serialized_data = {}
         for record_id, record in record_data.items():
             serialized_data[record_id] = {
-                key: self._serialize_value(val) for key, val in record.items()
+                name_to_desc.get(key, key): self._serialize_value(val)
+                for key, val in record.items()
             }
 
-        headers = [f.name for f in self.field_ids]
+        headers = [f.field_description for f in ordered_fields]
         headers_dict = {h: i for i, h in enumerate(headers)}
         return serialized_data, headers_dict
 
@@ -216,6 +233,11 @@ class ReportFieldExportGS(models.Model):
     def action_export_to_gs(self):
         """Export report to Google Sheets."""
         self.ensure_one()
+        if not self.field_line_ids:
+            raise exceptions.UserError(
+                _("At least one field must be selected for export.")
+            )
+
         from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
 
         from ..generators.field_export_gs import ReportFieldExportGS
@@ -291,12 +313,6 @@ class ReportFieldExportGS(models.Model):
                 )
         elif self.cron_id:
             self.cron_id.sudo().write({"active": False})
-
-    @api.onchange("model_id")
-    def _onchange_model_id(self):
-        """Clear field selection when model changes."""
-        if self.model_id:
-            self.field_ids = [(5, 0, 0)]
 
     def write(self, vals):
         result = super().write(vals)

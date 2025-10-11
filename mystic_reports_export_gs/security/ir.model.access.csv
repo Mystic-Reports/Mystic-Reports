@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_mystic_report_field_export_gs_user,mystic.report.field.export.gs user,model_mystic_report_field_export_gs,base.group_user,1,1,1,1
+access_mystic_report_field_export_gs_system,mystic.report.field.export.gs system,model_mystic_report_field_export_gs,base.group_system,1,1,1,1
+access_mystic_report_field_export_gs_field_system,mystic.report.field.export.gs.field system,model_mystic_report_field_export_gs_field,base.group_system,1,1,1,1
