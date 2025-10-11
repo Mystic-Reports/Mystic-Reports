@@ -1,4 +1,4 @@
-from odoo.addons.mystic_reports_utils import AbstractReportGenerator, TableView
+from odoo.addons.mystic_reports_utils import AbstractReportGenerator
 
 
 class ReportFieldExportGS(AbstractReportGenerator):
@@ -29,5 +29,9 @@ class ReportFieldExportGS(AbstractReportGenerator):
     def generate_data(self):
         """Generate export data with selected fields."""
         rows, headers = self.data._prepare_export_data()
-        with self.renderer.allocate_rows(len(rows)):
-            self._render_single_table("Export", TableView(rows, headers))
+        self.renderer.write_row(headers, cell_format="bold-center")
+        self.renderer.ln()
+        for row in rows.values():
+            row_without_id = list(row.values())[1:]
+            self.renderer.write_row(row_without_id)
+            self.renderer.ln()
