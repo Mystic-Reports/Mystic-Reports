@@ -149,6 +149,18 @@ class GoogleSheetRenderer(AbstractReportRenderer):
     def send_data(self):
         # TODO: separate this from rendering phase.
 
+        has_data = False
+        for row in self._table:
+            for cell in row:
+                if cell:
+                    has_data = True
+                    break
+            if has_data:
+                break
+
+        if not has_data:
+            return None
+
         self.google_api.reset_page(self._page_id)
 
         result = self.google_api.values_batch_update(

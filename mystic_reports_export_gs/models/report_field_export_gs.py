@@ -245,8 +245,20 @@ class ReportFieldExportGS(models.Model):
         renderer = GoogleSheetRenderer(*self.get_spreadsheet_settings())
         generator = ReportFieldExportGS(renderer, self)
         generator.generate_data()
-        renderer.send_data()
-
+        result = renderer.send_data()
+        if not result:
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "title": _("Export to Google Sheets failed"),
+                    "message": _(
+                        "Failed to export report: no data for given parameters"
+                    ),
+                    "type": "warning",
+                    "sticky": False,
+                },
+            }
         self.write({"last_export_date": fields.Datetime.now()})
 
         return {
