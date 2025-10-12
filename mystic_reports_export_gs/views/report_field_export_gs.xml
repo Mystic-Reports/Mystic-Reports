@@ -51,7 +51,7 @@
                             <group>
                                 <group string="Period Configuration">
                                     <field name="period_type"/>
-                                    <field name="period_start" readonly="1"/>
+                                    <field name="period_start"/>
                                     <field name="period_end" readonly="1"/>
                                 </group>
                                 <group string="Google Sheets">
