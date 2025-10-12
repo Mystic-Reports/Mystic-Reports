@@ -1,6 +1,7 @@
 from datetime import date, datetime, time, timedelta
 
 from odoo import _, api, exceptions, fields, models
+from odoo.fields import Command
 
 from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
 from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
@@ -55,20 +56,35 @@ class ReportFieldExportGS(models.Model):
     )
 
     period_type = fields.Selection(
-        [("day", "Day"), ("week", "Week"), ("month", "Month")],
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("year", "Year"),
+            ("fixed_start", "Fixed Start Date"),
+        ],
         string="Period Type",
-        required=True,
         default="week",
         index=True,
     )
-    period_start = fields.Datetime(
-        string="Period Start",
-        default=lambda self: self._default_period_start(),
-        required=True,
-        index=True,
+    fixed_start_date = fields.Date(
+        string="Start Date",
+        help="Fixed start date for the period (used when period type is 'Fixed Start Date')",
     )
-    period_end = fields.Datetime(
-        string="Period End", compute="_compute_period_dates", readonly=True, store=False
+
+    date_field_id = fields.Many2one(
+        comodel_name="ir.model.fields",
+        string="Date Field",
+        domain="["
+        "('model_id', '=', model_id), ('ttype', '=', 'datetime'),"
+        " ('store', '=', True)]",
+        help="Datetime field to use for filtering and ordering records",
+    )
+    date_field_name = fields.Char(
+        related="date_field_id.name",
+        string="Date Field Name",
+        readonly=True,
+        store=True,
     )
 
     field_line_ids = fields.One2many(
@@ -89,7 +105,12 @@ class ReportFieldExportGS(models.Model):
         domain="[('document_id', '=', document_id)]",
     )
 
-    cron_enabled = fields.Boolean(string="Enable Scheduled Export", default=False)
+    cron_enabled = fields.Boolean(
+        string="Enable Scheduled Export",
+        default=False,
+        index=True,
+        help="Enable automatic scheduled exports",
+    )
     cron_interval = fields.Integer(
         string="Export Interval (Minutes)", default=60, help="Minutes between exports"
     )
@@ -99,28 +120,39 @@ class ReportFieldExportGS(models.Model):
 
     last_export_date = fields.Datetime(string="Last Export", readonly=True)
     active = fields.Boolean(default=True, index=True)
+    show_oldest_first = fields.Boolean(
+        string="Show Oldest First",
+        default=False,
+        help="Reverse order to show oldest records first",
+    )
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
+    report_period = fields.Char(
+        compute="_compute_report_period", string="Report Period", store=False
+    )
 
-    def _default_period_start(self):
+    def _get_period_start(self):
+        """Calculate period start based on period_type and fixed_start_date."""
+        self.ensure_one()
         now = datetime.now()
+
+        if self.period_type == "fixed_start":
+            if self.fixed_start_date:
+                return datetime.combine(self.fixed_start_date, time.min)
+            return now - timedelta(weeks=1)
+        elif self.period_type == "day":
+            return now - timedelta(days=1)
+        elif self.period_type == "week":
+            return now - timedelta(weeks=1)
+        elif self.period_type == "month":
+            return now - timedelta(days=30)
+        elif self.period_type == "year":
+            return now - timedelta(days=365)
         return now - timedelta(weeks=1)
 
-    @api.depends("period_type", "period_start")
-    def _compute_period_dates(self):
-        for record in self:
-            if not record.period_start:
-                record.period_end = datetime.now()
-                continue
-
-            if record.period_type == "day":
-                record.period_end = record.period_start + timedelta(days=1)
-            elif record.period_type == "week":
-                record.period_end = record.period_start + timedelta(weeks=1)
-            elif record.period_type == "month":
-                record.period_end = record.period_start + timedelta(days=30)
-            else:
-                record.period_end = record.period_start
+    def _get_period_end(self):
+        """Period end is always now."""
+        return datetime.now()
 
     @api.depends("field_line_ids")
     def _compute_field_count(self):
@@ -133,6 +165,24 @@ class ReportFieldExportGS(models.Model):
             record.is_export_ready = bool(
                 record.document_id and record.page_id and record.field_line_ids
             )
+
+    @api.depends("period_type", "fixed_start_date")
+    def _compute_report_period(self):
+        for record in self:
+            if record.period_type == "fixed_start" and record.fixed_start_date:
+                record.report_period = (
+                    f"from {record.fixed_start_date.strftime('%d.%m.%y')}"
+                )
+            else:
+                period_type_label = dict(self._fields["period_type"].selection).get(
+                    record.period_type, "Week"
+                )
+                record.report_period = period_type_label
+
+    @api.onchange("model_id")
+    def _onchange_model_id(self):
+        self.date_field_id = False
+        self.field_line_ids = [Command.clear()]
 
     def _get_default_field_ids(self):
         """Get all stored fields from selected model, excluding technical fields."""
@@ -165,24 +215,24 @@ class ReportFieldExportGS(models.Model):
                     _("Export interval must be > 0 when scheduled export is enabled.")
                 )
 
-    @api.constrains("period_start")
-    def _check_period_start(self):
+    @api.constrains("date_field_id", "model_id")
+    def _check_date_field(self):
         for record in self:
-            if record.period_start and record.period_start > datetime.now():
+            if record.model_id and not record.date_field_id:
                 raise exceptions.ValidationError(
-                    _("Period start cannot be in the future.")
+                    _("Please select a Date Field for filtering and ordering records.")
                 )
 
     def _get_period_domain(self):
         """Get domain for records within report period.
 
-        Override this method in inherited modules to customize date field.
-        Default uses 'date' field.
+        Uses the configured date_field_id, falls back to 'date' field.
         """
         self.ensure_one()
+        date_field = self.date_field_name or "date"
         return [
-            ("date", ">=", self.period_start),
-            ("date", "<=", self.period_end),
+            (date_field, ">=", self._get_period_start()),
+            (date_field, "<=", self._get_period_end()),
         ]
 
     def _serialize_value(self, value):
@@ -203,13 +253,19 @@ class ReportFieldExportGS(models.Model):
         """Fetch record data with selected fields."""
         self.ensure_one()
         domain = self._get_period_domain()
-        records = self.env[self.model_name].sudo().search(domain)
 
         ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
         field_names = [f.name for f in ordered_fields]
         if not field_names:
             return {}
-        records_list = records.read(field_names)
+
+        date_field = self.date_field_name or "create_date"
+        order = f"{date_field} ASC" if self.show_oldest_first else f"{date_field} DESC"
+        records_list = (
+            self.env[self.model_name]
+            .sudo()
+            .search_read(domain, field_names, order=order)
+        )
         return {r["id"]: r for r in records_list}
 
     def _prepare_export_data(self):
