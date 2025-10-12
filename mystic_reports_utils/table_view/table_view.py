@@ -148,7 +148,7 @@ class TableView:
             # for case when the whole line is an empty dictionary
             new_data[line_title] = defaultdict(int)
             for column_name, value in line.items():
-                new_data[line_title][column_name] += value
+                new_data[line_title][column_name] += value or 0
         for line_title, line in other._data.items():
             if line_title not in new_data:
                 new_data[line_title] = defaultdict(int)
