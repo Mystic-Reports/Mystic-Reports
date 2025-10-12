@@ -7,8 +7,43 @@ to Google Sheets.
 
 from datetime import date, datetime
 
+from odoo.tools.translate import _
+
 from odoo.addons.mystic_gs.tools import GoogleAPI
 from odoo.addons.mystic_reports_utils.renderer import AbstractReportRenderer
+
+GS_NOTIFICATION_NO_DATA = {
+    "type": "ir.actions.client",
+    "tag": "display_notification",
+    "params": {
+        "title": _("Export to Google Sheets failed"),
+        "message": _("Failed to export report: no data for given parameters"),
+        "type": "warning",
+        "sticky": False,
+    },
+}
+
+GS_NOTIFICATION_API_ERROR = {
+    "type": "ir.actions.client",
+    "tag": "display_notification",
+    "params": {
+        "title": _("Export to Google Sheets failed"),
+        "message": _("API request failed: unable to connect to Google Sheets"),
+        "type": "danger",
+        "sticky": False,
+    },
+}
+
+GS_NOTIFICATION_SUCCESS = {
+    "type": "ir.actions.client",
+    "tag": "display_notification",
+    "params": {
+        "title": _("Export to Google Sheets"),
+        "message": _("Successfully exported to Google Sheets"),
+        "type": "success",
+        "sticky": False,
+    },
+}
 
 
 class GoogleSheetRendererException(Exception):
@@ -148,6 +183,18 @@ class GoogleSheetRenderer(AbstractReportRenderer):
 
     def send_data(self):
         # TODO: separate this from rendering phase.
+
+        has_data = False
+        for row in self._table:
+            for cell in row:
+                if cell:
+                    has_data = True
+                    break
+            if has_data:
+                break
+
+        if not has_data:
+            return None
 
         self.google_api.reset_page(self._page_id)
 

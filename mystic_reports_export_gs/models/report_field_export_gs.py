@@ -2,6 +2,12 @@ from datetime import date, datetime, time, timedelta
 
 from odoo import _, api, exceptions, fields, models
 
+from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
+from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
+    GS_NOTIFICATION_NO_DATA,
+    GS_NOTIFICATION_SUCCESS,
+)
+
 
 class ReportFieldExportGSField(models.Model):
     _name = "mystic.report.field.export.gs.field"
@@ -249,27 +255,17 @@ class ReportFieldExportGS(models.Model):
                 _("At least one field must be selected for export.")
             )
 
-        from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
-
         from ..generators.field_export_gs import ReportFieldExportGS
 
         renderer = GoogleSheetRenderer(*self.get_spreadsheet_settings())
         generator = ReportFieldExportGS(renderer, self)
         generator.generate_data()
-        renderer.send_data()
-
+        result = renderer.send_data()
+        if not result:
+            return GS_NOTIFICATION_NO_DATA
         self.write({"last_export_date": fields.Datetime.now()})
 
-        return {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "title": _("Export to Google Sheets"),
-                "message": _("Successfully exported to Google Sheets"),
-                "type": "success",
-                "sticky": False,
-            },
-        }
+        return GS_NOTIFICATION_SUCCESS
 
     def cron_export_to_gs(self):
         """Called by cron to export data."""
