@@ -57,9 +57,9 @@ class ReportFieldExportGS(models.Model):
     )
     period_start = fields.Datetime(
         string="Period Start",
-        compute="_compute_period_dates",
-        readonly=True,
-        store=False,
+        default=lambda self: self._default_period_start(),
+        required=True,
+        index=True,
     )
     period_end = fields.Datetime(
         string="Period End", compute="_compute_period_dates", readonly=True, store=False
@@ -96,22 +96,25 @@ class ReportFieldExportGS(models.Model):
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
 
-    @api.depends("period_type")
+    def _default_period_start(self):
+        now = datetime.now()
+        return now - timedelta(weeks=1)
+
+    @api.depends("period_type", "period_start")
     def _compute_period_dates(self):
         for record in self:
-            now = datetime.now()
+            if not record.period_start:
+                record.period_end = datetime.now()
+                continue
+
             if record.period_type == "day":
-                record.period_start = now - timedelta(days=1)
-                record.period_end = now
+                record.period_end = record.period_start + timedelta(days=1)
             elif record.period_type == "week":
-                record.period_start = now - timedelta(weeks=1)
-                record.period_end = now
+                record.period_end = record.period_start + timedelta(weeks=1)
             elif record.period_type == "month":
-                record.period_start = now - timedelta(days=30)
-                record.period_end = now
+                record.period_end = record.period_start + timedelta(days=30)
             else:
-                record.period_start = now
-                record.period_end = now
+                record.period_end = record.period_start
 
     @api.depends("field_line_ids")
     def _compute_field_count(self):
@@ -154,6 +157,14 @@ class ReportFieldExportGS(models.Model):
             if record.cron_enabled and record.cron_interval <= 0:
                 raise exceptions.ValidationError(
                     _("Export interval must be > 0 when scheduled export is enabled.")
+                )
+
+    @api.constrains("period_start")
+    def _check_period_start(self):
+        for record in self:
+            if record.period_start and record.period_start > datetime.now():
+                raise exceptions.ValidationError(
+                    _("Period start cannot be in the future.")
                 )
 
     def _get_period_domain(self):
