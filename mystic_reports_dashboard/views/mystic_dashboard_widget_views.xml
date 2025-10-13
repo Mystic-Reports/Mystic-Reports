@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_mystic_dashboard_widget_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.tree</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="widget_type"/>
+                <field name="chart_type" optional="show"/>
+                <field name="model_id" optional="show"/>
+                <field name="groupby_field_id" optional="show"/>
+                <field name="size"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_dashboard_widget_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.form</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="model_name" invisible="1" force_save="True"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name" placeholder="Widget Name..."/>
+                            <field name="dashboard_id" invisible="1"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Visualization">
+                            <field name="widget_type" widget="radio"/>
+                            <field name="chart_type" invisible="widget_type != 'chart'"
+                                   required="widget_type == 'chart'"/>
+                            <field name="size"/>
+                        </group>
+                    </group>
+
+                    <field name="chart_mode" invisible="1"/>
+
+                    <group string="Data Configuration">
+                        <group>
+                            <field name="model_id" required="True"/>
+                            <field name="groupby_field_id"
+                                   string="Group By Field"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="chart_mode != 'categorical'"
+                                   required="chart_mode == 'categorical'"
+                                   help="Field to group records by (each unique value becomes a category)"/>
+                            <field name="groupby_field_id"
+                                   string="Series Field (Optional)"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="chart_mode != 'timeseries'"
+                                   help="Optional: Creates multiple lines, one per unique value of this field"/>
+                            <field name="date_groupby_interval"
+                                   invisible="chart_mode != 'timeseries'"
+                                   required="chart_mode == 'timeseries'"
+                                   help="Time interval for X-axis grouping"/>
+                        </group>
+                        <group>
+                            <field name="aggregation_function"/>
+                            <field name="measure_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="aggregation_function == 'count'"
+                                   required="aggregation_function != 'count'"/>
+                        </group>
+                    </group>
+
+                    <group string="Period Filtering">
+                        <group>
+                            <field name="period_type"/>
+                            <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
+                        </group>
+                        <group>
+                            <field name="date_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   required="chart_mode == 'timeseries'"/>
+                            <field name="show_oldest_first" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <group string="Custom Domain Filter">
+                        <field name="domain" widget="domain"
+                               options="{'model': 'model_name'}"
+                               nolabel="1"
+                               placeholder="Optional custom domain filter...
+e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
+                    </group>
+
+                    <notebook invisible="widget_type != 'chart'">
+                        <page string="Display Options" name="display_options">
+                            <group>
+                                <group>
+                                    <field name="show_legend" widget="boolean_toggle"/>
+                                    <field name="legend_position" invisible="show_legend == False"/>
+                                    <field name="show_grid" widget="boolean_toggle"
+                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea']"/>
+                                </group>
+                                <group>
+                                    <field name="x_axis_label"
+                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea', 'radar']"/>
+                                    <field name="y_axis_label"
+                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea', 'radar']"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_widget" model="ir.actions.act_window">
+        <field name="name">Dashboard Widgets</field>
+        <field name="res_model">mystic.dashboard.widget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
