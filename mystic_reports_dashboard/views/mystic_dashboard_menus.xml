@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+            id="mystic_dashboard_menu_root"
+            name="Mystic Dashboards"
+            sequence="30"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_dashboards"
+            name="Dashboards"
+            parent="mystic_dashboard_menu_root"
+            action="mystic_dashboard_action"
+            sequence="10"/>
+</odoo>
