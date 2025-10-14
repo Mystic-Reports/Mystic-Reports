@@ -2,7 +2,7 @@
 
 import {registry} from "@web/core/registry";
 import {Layout} from "@web/search/layout";
-import {Component, onWillStart, useState} from "@odoo/owl";
+import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {DashboardWidget} from "./dashboard_widget";
@@ -13,6 +13,7 @@ export class MysticDashboardAction extends Component {
 
     setup() {
         this.actionService = useService("action");
+        this.contentRef = useRef("content");
 
         this.state = useState({
             dashboard: null,
@@ -24,6 +25,15 @@ export class MysticDashboardAction extends Component {
         onWillStart(async () => {
             await this.loadDashboard();
         });
+
+        useEffect(
+            () => {
+                if (!this.state.loading && this.contentRef.el) {
+                    this.contentRef.el.scrollTop = 0;
+                }
+            },
+            () => [this.state.loading]
+        );
     }
 
     get display() {

@@ -2,8 +2,12 @@
   background-color: #f8f9fa;
 
   .o_mystic_dashboard_content {
+    position: relative;
     height: 100%;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: auto;
+    padding-bottom: 20vh;
   }
 
   .o_mystic_dashboard_loading,
