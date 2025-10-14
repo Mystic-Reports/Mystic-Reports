@@ -1,90 +1,143 @@
 .o_mystic_dashboard {
-    background-color: #f8f9fa;
+  background-color: #f8f9fa;
 
-    .o_mystic_dashboard_content {
-        height: 100%;
-        overflow: auto;
+  .o_mystic_dashboard_content {
+    height: 100%;
+    overflow: auto;
+  }
+
+  .o_mystic_dashboard_loading,
+  .o_mystic_dashboard_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: #6c757d;
+  }
+
+  .o_mystic_dashboard_header {
+    background: white;
+    border-bottom: 1px solid #dee2e6;
+
+    h2 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 500;
+    }
+  }
+
+  .o_mystic_dashboard_widgets {
+    .row {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+
+  .o_dashboard_widget {
+    border: 1px solid #dee2e6;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: box-shadow 0.2s;
+
+    &:hover {
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
     }
 
-    .o_mystic_dashboard_loading,
-    .o_mystic_dashboard_empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        text-align: center;
-        color: #6c757d;
+    .card-header {
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .card-body {
+      padding: 1rem;
+    }
+
+    .o_dashboard_widget_chart {
+      position: relative;
+      height: 300px;
+
+      canvas {
+        max-height: 100%;
+      }
+    }
+
+    .o_dashboard_widget_stat {
+      padding: 2rem 1rem;
+
+      .display-3 {
+        font-size: 3.5rem;
+      }
+    }
+
+    .o_dashboard_widget_table {
+      max-height: 400px;
+      overflow-y: auto;
+
+      .table {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 1;
+        border-bottom: 2px solid #dee2e6;
+      }
+    }
+  }
+}
+
+@media print {
+  .o_mystic_dashboard {
+    background-color: white;
+
+    .o_mystic_dashboard_content {
+      overflow: visible;
     }
 
     .o_mystic_dashboard_header {
-        background: white;
-        border-bottom: 1px solid #dee2e6;
+      background: white;
+      page-break-after: avoid;
+    }
+  }
 
-        h2 {
-            margin: 0;
-            font-size: 1.75rem;
-            font-weight: 500;
-        }
+  .o_dashboard_widget {
+    box-shadow: none;
+    transition: none;
+    page-break-inside: avoid;
+    margin-bottom: 1rem;
+
+    &:hover {
+      box-shadow: none;
     }
 
-    .o_mystic_dashboard_widgets {
-        .row {
-            margin-left: 0;
-            margin-right: 0;
-        }
+    .o_dashboard_widget_chart {
+      height: auto;
+      min-height: 300px;
+      page-break-inside: avoid;
+      overflow: hidden;
+
+      canvas {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+      }
     }
 
-    .o_dashboard_widget {
-        border: 1px solid #dee2e6;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-        transition: box-shadow 0.2s;
+    .o_dashboard_widget_table {
+      max-height: none;
+      overflow: visible;
 
-        &:hover {
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-        }
+      thead th {
+        position: static;
+        page-break-after: auto;
+      }
 
-        .card-header {
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        .card-body {
-            padding: 1rem;
-        }
-
-        .o_dashboard_widget_chart {
-            position: relative;
-            height: 300px;
-
-            canvas {
-                max-height: 100%;
-            }
-        }
-
-        .o_dashboard_widget_stat {
-            padding: 2rem 1rem;
-
-            .display-3 {
-                font-size: 3.5rem;
-            }
-        }
-
-        .o_dashboard_widget_table {
-            max-height: 400px;
-            overflow-y: auto;
-
-            .table {
-                margin-bottom: 0;
-                font-size: 0.875rem;
-            }
-
-            thead th {
-                position: sticky;
-                top: 0;
-                background-color: #f8f9fa;
-                z-index: 1;
-                border-bottom: 2px solid #dee2e6;
-            }
-        }
+      tbody tr {
+        page-break-inside: avoid;
+      }
     }
+  }
 }

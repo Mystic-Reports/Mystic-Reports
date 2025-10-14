@@ -159,6 +159,11 @@ class MysticDashboardWidget(models.Model):
         default="top",
     )
     show_grid = fields.Boolean(string="Show Grid", default=True)
+    show_stacked = fields.Boolean(
+        string="Stacked Bars",
+        default=False,
+        help="Stack bars on top of each other (only for bar charts with series)",
+    )
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
@@ -187,7 +192,7 @@ class MysticDashboardWidget(models.Model):
     def _compute_chart_mode(self):
         """Auto-determine chart mode based on chart type"""
         for record in self:
-            if record.chart_type in ["line", "area"]:
+            if record.chart_type in ["line", "area", "bar"]:
                 record.chart_mode = "timeseries"
             else:
                 record.chart_mode = "categorical"

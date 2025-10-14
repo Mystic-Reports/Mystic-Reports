@@ -74,52 +74,103 @@ export class DashboardWidget extends Component {
         this.chart = new Chart(this.canvasRef.el, config);
     }
 
+    applyDatasetColors(data, chartType) {
+        const colorScheme = cookie.get("color_scheme");
+        const widget = this.props.widget;
+        const isPieChart = ['pie', 'doughnut', 'polarArea'].includes(chartType);
+        const isCategorical = widget.chart_mode === 'categorical';
+
+        if (!data.datasets) return;
+
+        if (isPieChart && isCategorical) {
+            // Pie charts in categorical mode: one color per slice
+            const colors = [];
+            for (let i = 0; i < data.labels.length; i++) {
+                colors.push(getColor(i, colorScheme, data.labels.length));
+            }
+            data.datasets[0].backgroundColor = colors;
+            data.datasets[0].borderColor = colors;
+            data.datasets[0].borderWidth = 2;
+        } else {
+            // Time-series or other charts: one color per dataset
+            data.datasets.forEach((dataset, index) => {
+                const color = getColor(index, colorScheme, data.datasets.length);
+                dataset.backgroundColor = color;
+                dataset.borderColor = color;
+                dataset.borderWidth = 2;
+
+                if (dataset.tension !== undefined) {
+                    dataset.tension = dataset.tension;
+                }
+                if (dataset.fill !== undefined) {
+                    dataset.fill = dataset.fill;
+                }
+            });
+        }
+    }
+
+    getScaleConfig(chartType, data) {
+        const widget = this.props.widget;
+        const chartsWithScales = ['bar', 'line', 'area', 'scatter', 'radar'];
+
+        if (!chartsWithScales.includes(chartType)) {
+            return {};
+        }
+
+        const scales = {};
+
+        if (chartType === 'radar') {
+            scales.r = {
+                beginAtZero: true,
+                grid: {
+                    display: widget.show_grid !== false,
+                },
+            };
+            return scales;
+        }
+
+        // X-axis configuration
+        const xAxisKey = data.horizontal ? 'y' : 'x';
+        scales[xAxisKey] = {
+            display: true,
+            stacked: data.stacked || false,
+            grid: {
+                display: widget.show_grid !== false,
+            },
+            title: {
+                display: Boolean(widget.x_axis_label),
+                text: widget.x_axis_label || '',
+            },
+        };
+
+        // Y-axis configuration
+        const yAxisKey = data.horizontal ? 'x' : 'y';
+        scales[yAxisKey] = {
+            beginAtZero: true,
+            stacked: data.stacked || false,
+            grid: {
+                display: widget.show_grid !== false,
+            },
+            title: {
+                display: Boolean(widget.y_axis_label),
+                text: widget.y_axis_label || '',
+            },
+        };
+
+        return scales;
+    }
+
     getChartConfig() {
         let chartType = this.props.widget.chart_type || 'bar';
         const data = this.state.data;
-        const colorScheme = cookie.get("color_scheme");
         const widget = this.props.widget;
 
-        // Handle horizontal bar charts
         if (chartType === 'bar' && data.horizontal) {
             chartType = 'bar';
         }
 
-        // Apply colors based on chart mode
-        const isPieChart = ['pie', 'doughnut', 'polarArea'].includes(chartType);
-        const isCategorical = widget.chart_mode === 'categorical';
+        this.applyDatasetColors(data, chartType);
 
-        if (data.datasets) {
-            if (isPieChart && isCategorical) {
-                // Pie charts in categorical mode: one color per slice
-                const colors = [];
-                for (let i = 0; i < data.labels.length; i++) {
-                    colors.push(getColor(i, colorScheme, data.labels.length));
-                }
-                data.datasets[0].backgroundColor = colors;
-                data.datasets[0].borderColor = colors;
-                data.datasets[0].borderWidth = 2;
-            } else {
-                // Time-series or other charts: one color per dataset
-                data.datasets.forEach((dataset, index) => {
-                    const color = getColor(index, colorScheme, data.datasets.length);
-                    dataset.backgroundColor = color;
-                    dataset.borderColor = color;
-                    dataset.borderWidth = 2;
-
-                    // Apply tension from backend if present
-                    if (dataset.tension !== undefined) {
-                        dataset.tension = dataset.tension;
-                    }
-                    // Apply fill from backend if present
-                    if (dataset.fill !== undefined) {
-                        dataset.fill = dataset.fill;
-                    }
-                });
-            }
-        }
-
-        // Build base config
         const config = {
             type: chartType,
             data: data,
@@ -135,69 +186,16 @@ export class DashboardWidget extends Component {
                         enabled: true,
                     }
                 },
+                scales: this.getScaleConfig(chartType, data),
             }
         };
 
-        // Add doughnut cutout option
         if (chartType === 'doughnut' && data.cutout) {
             config.options.cutout = data.cutout;
         }
 
-        // Configure scales for charts that use them
-        const chartsWithScales = ['bar', 'line', 'area', 'scatter', 'radar'];
-        if (chartsWithScales.includes(chartType)) {
-            config.options.scales = {};
-
-            // X-axis configuration
-            if (chartType !== 'radar') {
-                const xAxisKey = data.horizontal ? 'y' : 'x';
-                config.options.scales[xAxisKey] = {
-                    display: true,
-                    grid: {
-                        display: widget.show_grid !== false,
-                    },
-                    title: {
-                        display: Boolean(widget.x_axis_label),
-                        text: widget.x_axis_label || '',
-                    },
-                };
-
-                if (chartType === 'bar' && data.horizontal) {
-                    config.options.indexAxis = 'y';
-                }
-            }
-
-            // Y-axis configuration
-            if (chartType !== 'radar') {
-                const yAxisKey = data.horizontal ? 'x' : 'y';
-                config.options.scales[yAxisKey] = {
-                    beginAtZero: true,
-                    stacked: data.stacked || false,
-                    grid: {
-                        display: widget.show_grid !== false,
-                    },
-                    title: {
-                        display: Boolean(widget.y_axis_label),
-                        text: widget.y_axis_label || '',
-                    },
-                };
-            }
-
-            // Stack x-axis if needed
-            if (data.stacked && chartType === 'bar') {
-                const xAxisKey = data.horizontal ? 'y' : 'x';
-                config.options.scales[xAxisKey].stacked = true;
-            }
-
-            // Radar-specific scale configuration
-            if (chartType === 'radar') {
-                config.options.scales.r = {
-                    beginAtZero: true,
-                    grid: {
-                        display: widget.show_grid !== false,
-                    },
-                };
-            }
+        if (chartType === 'bar' && data.horizontal) {
+            config.options.indexAxis = 'y';
         }
 
         return config;

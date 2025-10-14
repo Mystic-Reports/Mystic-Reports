@@ -24,6 +24,7 @@ class MysticDashboardController(http.Controller):
                     "show_legend",
                     "legend_position",
                     "show_grid",
+                    "show_stacked",
                     "x_axis_label",
                     "y_axis_label",
                 ]

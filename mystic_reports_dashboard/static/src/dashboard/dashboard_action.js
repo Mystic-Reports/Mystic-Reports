@@ -1,15 +1,15 @@
 /** @odoo-module **/
 
-import { registry } from "@web/core/registry";
-import { Layout } from "@web/search/layout";
-import { Component, onWillStart, useState } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
-import { rpc } from "@web/core/network/rpc";
-import { DashboardWidget } from "./dashboard_widget";
+import {registry} from "@web/core/registry";
+import {Layout} from "@web/search/layout";
+import {Component, onWillStart, useState} from "@odoo/owl";
+import {useService} from "@web/core/utils/hooks";
+import {rpc} from "@web/core/network/rpc";
+import {DashboardWidget} from "./dashboard_widget";
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
-    static components = { Layout, DashboardWidget };
+    static components = {Layout, DashboardWidget};
 
     setup() {
         this.actionService = useService("action");
@@ -61,11 +61,11 @@ export class MysticDashboardAction extends Component {
 
     getWidgetSizeClass(size) {
         const sizeMap = {
-            '1': 'col-md-4',
-            '2': 'col-md-6',
-            '3': 'col-md-12',
+            '1': 'col-4',
+            '2': 'col-8',
+            '3': 'col-12',
         };
-        return sizeMap[size] || 'col-md-6';
+        return sizeMap[size] || 'col-6';
     }
 }
 

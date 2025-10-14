@@ -139,6 +139,7 @@ class DashboardDataFormatterMixin(models.AbstractModel):
             return {
                 "labels": labels,
                 "datasets": datasets,
+                "stacked": self.show_stacked,
                 "record_count": len(groups),
             }
 

@@ -55,10 +55,15 @@
                                    required="chart_mode == 'categorical'"
                                    help="Field to group records by (each unique value becomes a category)"/>
                             <field name="groupby_field_id"
+                                   string="Stack By Field (Optional)"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="chart_mode != 'timeseries' or chart_type != 'bar'"
+                                   help="Optional: Each unique value becomes a colored segment in the bar"/>
+                            <field name="groupby_field_id"
                                    string="Series Field (Optional)"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="chart_mode != 'timeseries'"
-                                   help="Optional: Creates multiple lines, one per unique value of this field"/>
+                                   invisible="chart_mode != 'timeseries' or chart_type == 'bar'"
+                                   help="Optional: Creates multiple lines, one per unique value"/>
                             <field name="date_groupby_interval"
                                    invisible="chart_mode != 'timeseries'"
                                    required="chart_mode == 'timeseries'"
@@ -102,6 +107,8 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                     <field name="legend_position" invisible="show_legend == False"/>
                                     <field name="show_grid" widget="boolean_toggle"
                                            invisible="chart_type in ['pie', 'doughnut', 'polarArea']"/>
+                                    <field name="show_stacked" widget="boolean_toggle"
+                                           invisible="chart_type != 'bar' or not groupby_field_id"/>
                                 </group>
                                 <group>
                                     <field name="x_axis_label"
