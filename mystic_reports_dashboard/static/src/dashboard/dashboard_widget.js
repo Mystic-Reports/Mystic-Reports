@@ -5,9 +5,11 @@ import {loadBundle} from "@web/core/assets";
 import {rpc} from "@web/core/network/rpc";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
+import {View} from "@web/views/view";
 
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";
+    static components = {View};
     static props = {
         widget: Object,
     };
@@ -203,5 +205,29 @@ export class DashboardWidget extends Component {
 
     get widgetTitle() {
         return this.props.widget.name || 'Untitled Widget';
+    }
+
+    get tableViewProps() {
+        if (this.props.widget.widget_type !== 'table' || !this.state.data) {
+            return null;
+        }
+
+        const config = this.state.data;
+        const baseProps = {
+            resModel: config.resModel,
+            type: 'list',
+            domain: config.domain || [],
+            context: config.context || {},
+            loadIrFilters: false,
+            loadActionMenus: false,
+            display: {searchPanel: false},
+        };
+
+        if (config.arch) {
+            baseProps.arch = config.arch;
+            baseProps.fields = config.fields || {};
+        }
+
+        return baseProps;
     }
 }

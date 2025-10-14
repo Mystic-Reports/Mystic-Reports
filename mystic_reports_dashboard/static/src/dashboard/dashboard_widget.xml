@@ -39,19 +39,8 @@
                 </t>
 
                 <t t-elif="props.widget.widget_type === 'table'">
-                    <div class="o_dashboard_widget_table table-responsive">
-                        <table class="table table-sm table-hover">
-                            <thead>
-                                <tr>
-                                    <th t-foreach="state.data.headers" t-as="header" t-key="header" t-esc="header"/>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr t-foreach="state.data.rows" t-as="row" t-key="row_index">
-                                    <td t-foreach="row" t-as="cell" t-key="cell_index" t-esc="cell"/>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="o_dashboard_widget_table">
+                        <View t-if="tableViewProps" t-props="tableViewProps"/>
                     </div>
                 </t>
             </div>

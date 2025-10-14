@@ -167,6 +167,15 @@ class MysticDashboardWidget(models.Model):
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
+    # Table widget configuration
+    table_field_ids = fields.Many2many(
+        "ir.model.fields",
+        relation="dashboard_widget_table_fields",
+        string="Table Columns",
+        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        help="Fields to display as columns (optional, leave empty for default view)",
+    )
+
     # Domain filtering
     domain = fields.Text(
         string="Custom Domain",
@@ -202,6 +211,7 @@ class MysticDashboardWidget(models.Model):
         self.date_field_id = False
         self.groupby_field_id = False
         self.measure_field_id = False
+        self.table_field_ids = False
 
     @api.onchange("aggregation_function")
     def _onchange_aggregation_function(self):
@@ -276,4 +286,29 @@ class MysticDashboardWidget(models.Model):
         if self.widget_type == "chart":
             return self._format_read_group_data()
 
+        elif self.widget_type == "table":
+            return self._get_table_config()
+
         return {"error": "Unsupported widget type"}
+
+    def _get_table_config(self):
+        """Return minimal config for vanilla Odoo list view"""
+        self.ensure_one()
+
+        domain = self._get_widget_domain()
+
+        config = {
+            "resModel": self.model_name,
+            "domain": domain,
+            "context": {},
+        }
+
+        if self.table_field_ids:
+            fields_xml = "".join(
+                f'<field name="{field.name}"/>' for field in self.table_field_ids
+            )
+            config["arch"] = f"<tree>{fields_xml}</tree>"
+            target_model = self.env[self.model_name]
+            config["fields"] = target_model.fields_get()
+
+        return config

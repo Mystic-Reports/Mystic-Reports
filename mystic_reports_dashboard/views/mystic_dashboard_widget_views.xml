@@ -51,31 +51,39 @@
                             <field name="groupby_field_id"
                                    string="Group By Field"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="chart_mode != 'categorical'"
-                                   required="chart_mode == 'categorical'"
+                                   invisible="widget_type == 'table' or chart_mode != 'categorical'"
+                                   required="widget_type == 'chart' and chart_mode == 'categorical'"
                                    help="Field to group records by (each unique value becomes a category)"/>
                             <field name="groupby_field_id"
                                    string="Stack By Field (Optional)"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="chart_mode != 'timeseries' or chart_type != 'bar'"
+                                   invisible="widget_type == 'table' or chart_mode != 'timeseries' or chart_type != 'bar'"
                                    help="Optional: Each unique value becomes a colored segment in the bar"/>
                             <field name="groupby_field_id"
                                    string="Series Field (Optional)"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="chart_mode != 'timeseries' or chart_type == 'bar'"
+                                   invisible="widget_type == 'table' or chart_mode != 'timeseries' or chart_type == 'bar'"
                                    help="Optional: Creates multiple lines, one per unique value"/>
                             <field name="date_groupby_interval"
-                                   invisible="chart_mode != 'timeseries'"
-                                   required="chart_mode == 'timeseries'"
+                                   invisible="widget_type == 'table' or chart_mode != 'timeseries'"
+                                   required="widget_type == 'chart' and chart_mode == 'timeseries'"
                                    help="Time interval for X-axis grouping"/>
                         </group>
                         <group>
-                            <field name="aggregation_function"/>
+                            <field name="aggregation_function"
+                                   invisible="widget_type == 'table'"/>
                             <field name="measure_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="aggregation_function == 'count'"
-                                   required="aggregation_function != 'count'"/>
+                                   invisible="widget_type == 'table' or aggregation_function == 'count'"
+                                   required="widget_type == 'chart' and aggregation_function != 'count'"/>
                         </group>
+                    </group>
+
+                    <group string="Table Configuration" invisible="widget_type != 'table'">
+                        <field name="table_field_ids" widget="many2many_tags"
+                               domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                               placeholder="Select columns (leave empty for default view)"
+                               nolabel="1"/>
                     </group>
 
                     <group string="Period Filtering">
@@ -86,7 +94,7 @@
                         <group>
                             <field name="date_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   required="chart_mode == 'timeseries'"/>
+                                   required="widget_type == 'chart' and chart_mode == 'timeseries'"/>
                             <field name="show_oldest_first" widget="boolean_toggle"/>
                         </group>
                     </group>
