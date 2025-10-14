@@ -85,6 +85,45 @@
         z-index: 1;
         border-bottom: 2px solid #dee2e6;
       }
+
+      // ============================================================================
+      // PIVOT TABLE: DISABLE INTERACTIVE GROUPING
+      // ============================================================================
+      //
+      // Odoo's pivot view by default allows users to dynamically add/remove groupings
+      // by clicking on header cells, which opens a dropdown menu. In dashboard context,
+      // groupings are pre-configured and this interactivity is confusing.
+      //
+      // Technical details:
+      // - Each pivot header is wrapped in a Dropdown component (web.PivotHeader template)
+      // - Clicking headers triggers dropdown.open() before expand/collapse logic
+      // - hideCustomGroupBy prop only hides "Add Custom Group" option, not the dropdown
+      // - To truly disable: prevent dropdown trigger and hide UI elements
+      //
+      // TO RE-ENABLE INTERACTIVE GROUPING:
+      // Comment out or remove the rules below. Users will then be able to click
+      // header cells to add/remove groupings dynamically.
+      // ============================================================================
+      .o_pivot {
+        // Disable dropdown trigger on header cells
+        th.o_pivot_header_cell_closed,
+        th.o_pivot_header_cell_opened {
+          // Remove the Dropdown component's interactive behavior
+          pointer-events: none;
+          // But keep the header itself clickable for expand/collapse
+          cursor: pointer;
+
+          // Hide the plus/minus icons that suggest dropdown interaction
+          i.fa {
+            display: none;
+          }
+        }
+
+        // Hide any dropdown menus that manage to open
+        .dropdown-menu {
+          display: none !important;
+        }
+      }
     }
   }
 }

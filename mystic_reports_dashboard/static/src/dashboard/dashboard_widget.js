@@ -79,7 +79,7 @@ export class DashboardWidget extends Component {
     applyDatasetColors(data, chartType) {
         const colorScheme = cookie.get("color_scheme");
         const widget = this.props.widget;
-        const isPieChart = ['pie', 'doughnut', 'polarArea'].includes(chartType);
+        const isPieChart = chartType === 'pie';
         const isCategorical = widget.chart_mode === 'categorical';
 
         if (!data.datasets) return;
@@ -100,20 +100,13 @@ export class DashboardWidget extends Component {
                 dataset.backgroundColor = color;
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;
-
-                if (dataset.tension !== undefined) {
-                    dataset.tension = dataset.tension;
-                }
-                if (dataset.fill !== undefined) {
-                    dataset.fill = dataset.fill;
-                }
             });
         }
     }
 
     getScaleConfig(chartType, data) {
         const widget = this.props.widget;
-        const chartsWithScales = ['bar', 'line', 'area', 'scatter', 'radar'];
+        const chartsWithScales = ['bar', 'line'];
 
         if (!chartsWithScales.includes(chartType)) {
             return {};
@@ -121,19 +114,8 @@ export class DashboardWidget extends Component {
 
         const scales = {};
 
-        if (chartType === 'radar') {
-            scales.r = {
-                beginAtZero: true,
-                grid: {
-                    display: widget.show_grid !== false,
-                },
-            };
-            return scales;
-        }
-
         // X-axis configuration
-        const xAxisKey = data.horizontal ? 'y' : 'x';
-        scales[xAxisKey] = {
+        scales.x = {
             display: true,
             stacked: data.stacked || false,
             grid: {
@@ -146,8 +128,7 @@ export class DashboardWidget extends Component {
         };
 
         // Y-axis configuration
-        const yAxisKey = data.horizontal ? 'x' : 'y';
-        scales[yAxisKey] = {
+        scales.y = {
             beginAtZero: true,
             stacked: data.stacked || false,
             grid: {
@@ -163,13 +144,9 @@ export class DashboardWidget extends Component {
     }
 
     getChartConfig() {
-        let chartType = this.props.widget.chart_type || 'bar';
+        const chartType = this.props.widget.chart_type || 'bar';
         const data = this.state.data;
         const widget = this.props.widget;
-
-        if (chartType === 'bar' && data.horizontal) {
-            chartType = 'bar';
-        }
 
         this.applyDatasetColors(data, chartType);
 
@@ -192,14 +169,6 @@ export class DashboardWidget extends Component {
             }
         };
 
-        if (chartType === 'doughnut' && data.cutout) {
-            config.options.cutout = data.cutout;
-        }
-
-        if (chartType === 'bar' && data.horizontal) {
-            config.options.indexAxis = 'y';
-        }
-
         return config;
     }
 
@@ -213,9 +182,11 @@ export class DashboardWidget extends Component {
         }
 
         const config = this.state.data;
+        const viewType = config.table_mode === 'pivot' ? 'pivot' : 'list';
+
         const baseProps = {
             resModel: config.resModel,
-            type: 'list',
+            type: viewType,
             domain: config.domain || [],
             context: config.context || {},
             loadIrFilters: false,
@@ -223,10 +194,18 @@ export class DashboardWidget extends Component {
             display: {searchPanel: false},
         };
 
-        if (config.arch) {
+        // Only provide arch if we have valid fields (Odoo View component contract)
+        // Both arch and fields must be provided together, or neither
+        if (config.arch && config.fields && Object.keys(config.fields).length > 0) {
             baseProps.arch = config.arch;
-            baseProps.fields = config.fields || {};
+            baseProps.fields = config.fields;
+        } else if (config.arch && !config.fields) {
+            console.warn(
+                `Widget ${this.props.widget.id}: arch provided without fields, ` +
+                `falling back to server-loaded view`
+            );
         }
+        // If neither arch nor fields, View component will load from server
 
         return baseProps;
     }

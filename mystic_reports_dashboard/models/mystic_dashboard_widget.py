@@ -1,4 +1,8 @@
+import logging
+
 from odoo import _, api, exceptions, fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class MysticDashboardWidget(models.Model):
@@ -25,7 +29,7 @@ class MysticDashboardWidget(models.Model):
     widget_type = fields.Selection(
         [
             ("chart", "Chart"),
-            ("stat_card", "Stat Card"),
+            # ("stat_card", "Stat Card"),  # TODO: Not yet implemented
             ("table", "Data Table"),
         ],
         string="Widget Type",
@@ -38,12 +42,13 @@ class MysticDashboardWidget(models.Model):
         [
             ("bar", "Bar Chart"),
             ("line", "Line Chart"),
-            ("area", "Area Chart"),
             ("pie", "Pie Chart"),
-            ("doughnut", "Doughnut Chart"),
-            ("radar", "Radar Chart"),
-            ("polarArea", "Polar Area Chart"),
-            ("scatter", "Scatter Plot"),
+            # Commented out chart types - can be enabled when needed:
+            # ("area", "Area Chart"),
+            # ("doughnut", "Doughnut Chart"),
+            # ("radar", "Radar Chart"),
+            # ("polarArea", "Polar Area Chart"),
+            # ("scatter", "Scatter Plot"),
         ],
         string="Chart Type",
         default="bar",
@@ -99,7 +104,7 @@ class MysticDashboardWidget(models.Model):
         compute="_compute_chart_mode",
         store=True,
         help="Automatically determined by chart type. "
-        "Line/Area = time-series, others = categorical.",
+        "Line/Bar = time-series, Pie = categorical.",
     )
 
     # Grouping and Aggregation Configuration
@@ -168,12 +173,47 @@ class MysticDashboardWidget(models.Model):
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
     # Table widget configuration
+    table_mode = fields.Selection(
+        [
+            ("simple", "Simple List"),
+            ("pivot", "Pivot Table"),
+        ],
+        string="Table Mode",
+        default="simple",
+        help="Type of table view: simple list or pivot aggregation",
+    )
+
     table_field_ids = fields.Many2many(
         "ir.model.fields",
         relation="dashboard_widget_table_fields",
         string="Table Columns",
         domain="[('model_id', '=', model_id), ('store', '=', True)]",
         help="Fields to display as columns (optional, leave empty for default view)",
+    )
+
+    pivot_row_field_ids = fields.Many2many(
+        "ir.model.fields",
+        relation="dashboard_widget_pivot_row_fields",
+        string="Row Fields",
+        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        help="Fields to group by as rows in pivot table",
+    )
+
+    pivot_col_field_ids = fields.Many2many(
+        "ir.model.fields",
+        relation="dashboard_widget_pivot_col_fields",
+        string="Column Fields",
+        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        help="Fields to group by as columns in pivot table",
+    )
+
+    pivot_measure_field_ids = fields.Many2many(
+        "ir.model.fields",
+        relation="dashboard_widget_pivot_measure_fields",
+        string="Measure Fields",
+        domain="[('model_id', '=', model_id), ('store', '=', True), "
+        "('ttype', 'in', ['integer', 'float', 'monetary'])]",
+        help="Numeric fields to aggregate (leave empty for record count)",
     )
 
     # Domain filtering
@@ -197,11 +237,66 @@ class MysticDashboardWidget(models.Model):
         required=True,
     )
 
+    # Progressive disclosure helpers
+    show_data_config = fields.Boolean(
+        compute="_compute_progressive_steps", help="Show data configuration section"
+    )
+    show_period_config = fields.Boolean(
+        compute="_compute_progressive_steps", help="Show period filtering section"
+    )
+    show_advanced_config = fields.Boolean(
+        compute="_compute_progressive_steps", help="Show advanced configuration options"
+    )
+
+    @api.depends(
+        "model_id",
+        "widget_type",
+        "chart_type",
+        "groupby_field_id",
+        "date_field_id",
+        "date_groupby_interval",
+        "table_mode",
+        "table_field_ids",
+        "pivot_row_field_ids",
+    )
+    def _compute_progressive_steps(self):
+        """Compute which configuration steps should be visible"""
+        for record in self:
+            # Step 1: Show data config after model selected
+            record.show_data_config = bool(record.model_id)
+
+            # Step 2: Show period config after basic data config complete
+            if record.widget_type == "chart":
+                # Charts: need chart type and appropriate grouping
+                if record.chart_mode == "categorical":
+                    record.show_period_config = bool(
+                        record.model_id and record.groupby_field_id
+                    )
+                else:  # timeseries
+                    record.show_period_config = bool(
+                        record.model_id and record.date_groupby_interval
+                    )
+            elif record.widget_type == "table":
+                # Tables: need mode selected and basic config
+                if record.table_mode == "simple":
+                    record.show_period_config = bool(record.model_id)
+                else:  # pivot
+                    record.show_period_config = bool(
+                        record.model_id and record.pivot_row_field_ids
+                    )
+            else:
+                record.show_period_config = bool(record.model_id)
+
+            # Step 3: Show advanced config after period configured
+            record.show_advanced_config = bool(
+                record.show_period_config and record.date_field_id
+            )
+
     @api.depends("chart_type")
     def _compute_chart_mode(self):
         """Auto-determine chart mode based on chart type"""
         for record in self:
-            if record.chart_type in ["line", "area", "bar"]:
+            if record.chart_type in ["line", "bar"]:
                 record.chart_mode = "timeseries"
             else:
                 record.chart_mode = "categorical"
@@ -212,6 +307,9 @@ class MysticDashboardWidget(models.Model):
         self.groupby_field_id = False
         self.measure_field_id = False
         self.table_field_ids = False
+        self.pivot_row_field_ids = False
+        self.pivot_col_field_ids = False
+        self.pivot_measure_field_ids = False
 
     @api.onchange("aggregation_function")
     def _onchange_aggregation_function(self):
@@ -222,7 +320,7 @@ class MysticDashboardWidget(models.Model):
     @api.onchange("chart_type")
     def _onchange_chart_type(self):
         """Clear timeseries-specific fields when switching to non-timeseries charts"""
-        if self.chart_type not in ["line", "area"]:
+        if self.chart_type not in ["line", "bar"]:
             self.date_groupby_interval = False
 
     @api.constrains(
@@ -292,7 +390,7 @@ class MysticDashboardWidget(models.Model):
         return {"error": "Unsupported widget type"}
 
     def _get_table_config(self):
-        """Return minimal config for vanilla Odoo list view"""
+        """Return config for list or pivot view based on table_mode"""
         self.ensure_one()
 
         domain = self._get_widget_domain()
@@ -301,14 +399,49 @@ class MysticDashboardWidget(models.Model):
             "resModel": self.model_name,
             "domain": domain,
             "context": {},
+            "table_mode": self.table_mode,
         }
 
-        if self.table_field_ids:
-            fields_xml = "".join(
-                f'<field name="{field.name}"/>' for field in self.table_field_ids
-            )
-            config["arch"] = f"<tree>{fields_xml}</tree>"
+        # Only provide arch+fields together (Odoo View component requirement)
+        # If fields_get() fails or arch generation fails, fallback to server-loaded view
+        try:
             target_model = self.env[self.model_name]
-            config["fields"] = target_model.fields_get()
+            fields = target_model.fields_get()
+
+            if not fields:
+                _logger.warning(
+                    f"fields_get() returned empty for model {self.model_name}, "
+                    "falling back to server-loaded view"
+                )
+                return config
+
+            if self.table_mode == "pivot":
+                rows_xml = "".join(
+                    f'<field name="{field.name}" type="row"/>'
+                    for field in self.pivot_row_field_ids
+                )
+                cols_xml = "".join(
+                    f'<field name="{field.name}" type="col"/>'
+                    for field in self.pivot_col_field_ids
+                )
+                measures_xml = "".join(
+                    f'<field name="{field.name}" type="measure"/>'
+                    for field in self.pivot_measure_field_ids
+                )
+                config["arch"] = f"<pivot>{rows_xml}{cols_xml}{measures_xml}</pivot>"
+                config["fields"] = fields
+
+            elif self.table_mode == "simple" and self.table_field_ids:
+                fields_xml = "".join(
+                    f'<field name="{field.name}"/>' for field in self.table_field_ids
+                )
+                config["arch"] = f"<tree>{fields_xml}</tree>"
+                config["fields"] = fields
+
+        except Exception as e:
+            _logger.error(
+                f"Failed to generate view arch for widget {self.id} "
+                f"(model: {self.model_name}): {e}. Falling back to server-loaded view."
+            )
 
         return config

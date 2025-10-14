@@ -26,28 +26,34 @@
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="model_name" invisible="1" force_save="True"/>
+                    <field name="show_data_config" invisible="1"/>
+                    <field name="show_period_config" invisible="1"/>
+                    <field name="show_advanced_config" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
 
                     <group>
-                        <group string="Basic Information">
+                        <group string="Step 1: Basic Information">
                             <field name="name" placeholder="Widget Name..."/>
                             <field name="dashboard_id" invisible="1"/>
                             <field name="sequence"/>
-                        </group>
-                        <group string="Visualization">
                             <field name="widget_type" widget="radio"/>
                             <field name="chart_type" invisible="widget_type != 'chart'"
                                    required="widget_type == 'chart'"/>
-                            <field name="size"/>
+                        </group>
+                        <group string="Model Selection">
+                            <field name="model_id" required="True"
+                                   placeholder="Select a model to configure data sources"/>
                         </group>
                     </group>
 
                     <field name="chart_mode" invisible="1"/>
 
-                    <group string="Data Configuration">
+                    <group string="Step 2: Data Configuration" invisible="not show_data_config">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Configure how data should be grouped and aggregated
+                        </div>
                         <group>
-                            <field name="model_id" required="True"/>
                             <field name="groupby_field_id"
                                    string="Group By Field"
                                    options="{'no_create': True, 'no_quick_create': True}"
@@ -79,14 +85,40 @@
                         </group>
                     </group>
 
-                    <group string="Table Configuration" invisible="widget_type != 'table'">
-                        <field name="table_field_ids" widget="many2many_tags"
-                               domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                               placeholder="Select columns (leave empty for default view)"
-                               nolabel="1"/>
+                    <group string="Table Configuration" invisible="widget_type != 'table' or not show_data_config">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Choose table type and configure columns or pivot groupings
+                        </div>
+                        <field name="table_mode" widget="radio"/>
+
+                        <group colspan="2" invisible="table_mode != 'simple'">
+                            <field name="table_field_ids" widget="many2many_tags"
+                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                   placeholder="Select columns (leave empty for default view)"
+                                   nolabel="1"/>
+                        </group>
+
+                        <group colspan="2" invisible="table_mode != 'pivot'">
+                            <group>
+                                <field name="pivot_row_field_ids" widget="many2many_tags"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="e.g., state, partner_id"/>
+                                <field name="pivot_col_field_ids" widget="many2many_tags"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="e.g., date:month, user_id"/>
+                            </group>
+                            <group>
+                                <field name="pivot_measure_field_ids" widget="many2many_tags"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                       placeholder="Leave empty for record count"/>
+                            </group>
+                        </group>
                     </group>
 
-                    <group string="Period Filtering">
+                    <group string="Step 3: Period Filtering" invisible="not show_period_config">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Define time period for data filtering
+                        </div>
                         <group>
                             <field name="period_type"/>
                             <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
@@ -99,7 +131,16 @@
                         </group>
                     </group>
 
-                    <group string="Custom Domain Filter">
+                    <group string="Step 4: Layout" invisible="not show_period_config">
+                        <group>
+                            <field name="size"/>
+                        </group>
+                    </group>
+
+                    <group string="Advanced: Custom Domain Filter" invisible="not show_advanced_config">
+                        <div class="alert alert-warning" role="alert" colspan="2">
+                            Optional: Add custom domain expressions for advanced filtering
+                        </div>
                         <field name="domain" widget="domain"
                                options="{'model': 'model_name'}"
                                nolabel="1"
@@ -107,22 +148,22 @@
 e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                     </group>
 
-                    <notebook invisible="widget_type != 'chart'">
-                        <page string="Display Options" name="display_options">
+                    <notebook invisible="widget_type != 'chart' or not show_advanced_config">
+                        <page string="Advanced: Display Options" name="display_options">
                             <group>
                                 <group>
                                     <field name="show_legend" widget="boolean_toggle"/>
                                     <field name="legend_position" invisible="show_legend == False"/>
                                     <field name="show_grid" widget="boolean_toggle"
-                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea']"/>
+                                           invisible="chart_type == 'pie'"/>
                                     <field name="show_stacked" widget="boolean_toggle"
                                            invisible="chart_type != 'bar' or not groupby_field_id"/>
                                 </group>
                                 <group>
                                     <field name="x_axis_label"
-                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea', 'radar']"/>
+                                           invisible="chart_type == 'pie'"/>
                                     <field name="y_axis_label"
-                                           invisible="chart_type in ['pie', 'doughnut', 'polarArea', 'radar']"/>
+                                           invisible="chart_type == 'pie'"/>
                                 </group>
                             </group>
                         </page>
