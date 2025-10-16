@@ -11,6 +11,7 @@ class MysticDashboardWidget(models.Model):
         "dashboard.field.helper.mixin",
         "dashboard.domain.filter.mixin",
         "dashboard.data.formatter.mixin",
+        "pivot.to.list.adapter",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "dashboard_id,sequence,id"
@@ -176,11 +177,11 @@ class MysticDashboardWidget(models.Model):
     table_mode = fields.Selection(
         [
             ("simple", "Simple List"),
-            ("pivot", "Pivot Table"),
+            ("pivot", "Pivot"),
         ],
         string="Table Mode",
         default="simple",
-        help="Type of table view: simple list or pivot aggregation",
+        help="Simple list shows raw records, pivot shows aggregated cross-tabulation",
     )
 
     table_field_ids = fields.Many2many(
@@ -214,6 +215,12 @@ class MysticDashboardWidget(models.Model):
         domain="[('model_id', '=', model_id), ('store', '=', True), "
         "('ttype', 'in', ['integer', 'float', 'monetary'])]",
         help="Numeric fields to aggregate (leave empty for record count)",
+    )
+
+    max_records = fields.Integer(
+        string="Max Records",
+        default=10,
+        help="Maximum number of records to display in simple list view (0 = no limit)",
     )
 
     # Domain filtering
@@ -393,6 +400,9 @@ class MysticDashboardWidget(models.Model):
         """Return config for list or pivot view based on table_mode"""
         self.ensure_one()
 
+        if self.table_mode == "pivot":
+            return self._pivot_to_list_data()
+
         domain = self._get_widget_domain()
 
         config = {
@@ -402,8 +412,6 @@ class MysticDashboardWidget(models.Model):
             "table_mode": self.table_mode,
         }
 
-        # Only provide arch+fields together (Odoo View component requirement)
-        # If fields_get() fails or arch generation fails, fallback to server-loaded view
         try:
             target_model = self.env[self.model_name]
             fields = target_model.fields_get()
@@ -415,27 +423,17 @@ class MysticDashboardWidget(models.Model):
                 )
                 return config
 
-            if self.table_mode == "pivot":
-                rows_xml = "".join(
-                    f'<field name="{field.name}" type="row"/>'
-                    for field in self.pivot_row_field_ids
-                )
-                cols_xml = "".join(
-                    f'<field name="{field.name}" type="col"/>'
-                    for field in self.pivot_col_field_ids
-                )
-                measures_xml = "".join(
-                    f'<field name="{field.name}" type="measure"/>'
-                    for field in self.pivot_measure_field_ids
-                )
-                config["arch"] = f"<pivot>{rows_xml}{cols_xml}{measures_xml}</pivot>"
-                config["fields"] = fields
-
-            elif self.table_mode == "simple" and self.table_field_ids:
+            if self.table_mode == "simple" and self.table_field_ids:
                 fields_xml = "".join(
-                    f'<field name="{field.name}"/>' for field in self.table_field_ids
+                    f'<field name="{field.name}" nolabel="1"/>'
+                    for field in self.table_field_ids
                 )
-                config["arch"] = f"<tree>{fields_xml}</tree>"
+                limit = self.max_records if self.max_records > 0 else 10
+                config["arch"] = (
+                    f'<tree limit="{limit}" create="0" edit="0" delete="0" '
+                    f'import="0" export_xlsx="0" default_order="id desc">'
+                    f"{fields_xml}</tree>"
+                )
                 config["fields"] = fields
 
         except Exception as e:

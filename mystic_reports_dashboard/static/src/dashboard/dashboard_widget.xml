@@ -41,6 +41,22 @@
                 <t t-elif="props.widget.widget_type === 'table'">
                     <div class="o_dashboard_widget_table">
                         <View t-if="tableViewProps" t-props="tableViewProps"/>
+                        <table t-elif="pivotTableData" class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="pivotTableData.row_headers" t-as="rh" t-key="rh_index" t-esc="rh"/>
+                                    <th t-foreach="pivotTableData.col_headers" t-as="ch" t-key="ch_index">
+                                        <t t-esc="ch.join(' / ')"/>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="pivotTableData.rows" t-as="row" t-key="row.id">
+                                    <td t-foreach="row.row_labels" t-as="label" t-key="label_index" t-esc="label"/>
+                                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell" class="text-end"/>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </t>
             </div>

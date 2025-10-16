@@ -87,7 +87,7 @@
 
                     <group string="Table Configuration" invisible="widget_type != 'table' or not show_data_config">
                         <div class="alert alert-info" role="alert" colspan="2">
-                            Choose table type and configure columns or pivot groupings
+                            Simple list shows raw records. Pivot shows aggregated cross-tabulation.
                         </div>
                         <field name="table_mode" widget="radio"/>
 
@@ -96,21 +96,26 @@
                                    domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                    placeholder="Select columns (leave empty for default view)"
                                    nolabel="1"/>
+                            <field name="max_records"
+                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
                         </group>
 
                         <group colspan="2" invisible="table_mode != 'pivot'">
                             <group>
                                 <field name="pivot_row_field_ids" widget="many2many_tags"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                       placeholder="e.g., state, partner_id"/>
+                                       placeholder="e.g., state, partner_id"
+                                       help="Fields to group by as rows"/>
                                 <field name="pivot_col_field_ids" widget="many2many_tags"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                       placeholder="e.g., date:month, user_id"/>
+                                       placeholder="e.g., user_id, category_id"
+                                       help="Additional grouping fields as columns"/>
                             </group>
                             <group>
                                 <field name="pivot_measure_field_ids" widget="many2many_tags"
                                        domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
-                                       placeholder="Leave empty for record count"/>
+                                       placeholder="Leave empty for record count"
+                                       help="Numeric fields to sum (leave empty to count records)"/>
                             </group>
                         </group>
                     </group>

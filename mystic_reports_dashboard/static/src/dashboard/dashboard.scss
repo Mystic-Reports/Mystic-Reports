@@ -5,7 +5,6 @@
     position: relative;
     height: 100%;
     overflow-y: auto;
-    overflow-x: hidden;
     scroll-behavior: auto;
     padding-bottom: 20vh;
   }
@@ -74,59 +73,65 @@
     }
 
     .o_dashboard_widget_table {
-      max-height: 400px;
+      position: relative;
+      max-width: 100%;
+      overflow-x: auto;
       overflow-y: auto;
+      max-height: 500px;
 
-      .table {
+      table {
+        width: 100%;
         margin-bottom: 0;
         font-size: 0.875rem;
-      }
 
-      thead th {
-        position: sticky;
-        top: 0;
-        background-color: #f8f9fa;
-        z-index: 1;
-        border-bottom: 2px solid #dee2e6;
-      }
+        thead th {
+          position: sticky;
+          top: 0;
+          background-color: #f8f9fa;
+          z-index: 10;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100px;
+          padding: 0.5rem;
+          font-weight: 600;
+          border: 1px solid #dee2e6;
+        }
 
-      // ============================================================================
-      // PIVOT TABLE: DISABLE INTERACTIVE GROUPING
-      // ============================================================================
-      //
-      // Odoo's pivot view by default allows users to dynamically add/remove groupings
-      // by clicking on header cells, which opens a dropdown menu. In dashboard context,
-      // groupings are pre-configured and this interactivity is confusing.
-      //
-      // Technical details:
-      // - Each pivot header is wrapped in a Dropdown component (web.PivotHeader template)
-      // - Clicking headers triggers dropdown.open() before expand/collapse logic
-      // - hideCustomGroupBy prop only hides "Add Custom Group" option, not the dropdown
-      // - To truly disable: prevent dropdown trigger and hide UI elements
-      //
-      // TO RE-ENABLE INTERACTIVE GROUPING:
-      // Comment out or remove the rules below. Users will then be able to click
-      // header cells to add/remove groupings dynamically.
-      // ============================================================================
-      .o_pivot {
-        // Disable dropdown trigger on header cells
-        th.o_pivot_header_cell_closed,
-        th.o_pivot_header_cell_opened {
-          // Remove the Dropdown component's interactive behavior
-          pointer-events: none;
-          // But keep the header itself clickable for expand/collapse
-          cursor: pointer;
+        tbody {
+          td {
+            padding: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+            border: 1px solid #dee2e6;
 
-          // Hide the plus/minus icons that suggest dropdown interaction
-          i.fa {
-            display: none;
+            &:first-child {
+              position: sticky;
+              left: 0;
+              background-color: #f8f9fa;
+              font-weight: 500;
+              z-index: 5;
+            }
           }
         }
+      }
+    }
 
-        // Hide any dropdown menus that manage to open
-        .dropdown-menu {
-          display: none !important;
+    .o_pivot {
+      th.o_pivot_header_cell_closed,
+      th.o_pivot_header_cell_opened {
+        pointer-events: none;
+        cursor: pointer;
+
+        i.fa {
+          display: none;
         }
+      }
+
+      .dropdown-menu {
+        display: none !important;
       }
     }
   }
@@ -148,38 +153,18 @@
 
   .o_dashboard_widget {
     box-shadow: none;
-    transition: none;
     page-break-inside: avoid;
     margin-bottom: 1rem;
-
-    &:hover {
-      box-shadow: none;
-    }
 
     .o_dashboard_widget_chart {
       height: auto;
       min-height: 300px;
       page-break-inside: avoid;
-      overflow: hidden;
 
       canvas {
         max-width: 100% !important;
         width: 100% !important;
         height: auto !important;
-      }
-    }
-
-    .o_dashboard_widget_table {
-      max-height: none;
-      overflow: visible;
-
-      thead th {
-        position: static;
-        page-break-after: auto;
-      }
-
-      tbody tr {
-        page-break-inside: avoid;
       }
     }
   }

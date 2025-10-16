@@ -114,7 +114,6 @@ export class DashboardWidget extends Component {
 
         const scales = {};
 
-        // X-axis configuration
         scales.x = {
             display: true,
             stacked: data.stacked || false,
@@ -182,31 +181,32 @@ export class DashboardWidget extends Component {
         }
 
         const config = this.state.data;
-        const viewType = config.table_mode === 'pivot' ? 'pivot' : 'list';
 
-        const baseProps = {
+        if (config.error || config.type === 'pivot_table') {
+            return null;
+        }
+
+        return {
             resModel: config.resModel,
-            type: viewType,
+            type: 'list',
             domain: config.domain || [],
             context: config.context || {},
             loadIrFilters: false,
             loadActionMenus: false,
-            display: {searchPanel: false},
+            searchMenuTypes: [],
+            display: {controlPanel: false},
         };
+    }
 
-        // Only provide arch if we have valid fields (Odoo View component contract)
-        // Both arch and fields must be provided together, or neither
-        if (config.arch && config.fields && Object.keys(config.fields).length > 0) {
-            baseProps.arch = config.arch;
-            baseProps.fields = config.fields;
-        } else if (config.arch && !config.fields) {
-            console.warn(
-                `Widget ${this.props.widget.id}: arch provided without fields, ` +
-                `falling back to server-loaded view`
-            );
+    get pivotTableData() {
+        if (this.props.widget.widget_type !== 'table' || !this.state.data) {
+            return null;
         }
-        // If neither arch nor fields, View component will load from server
 
-        return baseProps;
+        const config = this.state.data;
+        if (config.type === 'pivot_table') {
+            return config;
+        }
+        return null;
     }
 }
