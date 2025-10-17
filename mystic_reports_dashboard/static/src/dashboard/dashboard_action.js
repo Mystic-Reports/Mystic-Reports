@@ -71,9 +71,10 @@ export class MysticDashboardAction extends Component {
 
     getWidgetSizeClass(size) {
         const sizeMap = {
-            '1': 'col-4',
-            '2': 'col-8',
-            '3': 'col-12',
+            '1': 'col-3',
+            '2': 'col-6',
+            '3': 'col-9',
+            '4': 'col-12',
         };
         return sizeMap[size] || 'col-6';
     }

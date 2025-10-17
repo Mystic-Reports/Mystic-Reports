@@ -83,7 +83,7 @@ class MysticDashboardWidget(models.Model):
         "ir.model.fields",
         string="Date Field",
         domain="[('model_id', '=', model_id),"
-        " ('ttype', '=', 'datetime'), ('store', '=', True)]",
+        " ('ttype', 'in', ['date', 'datetime']), ('store', '=', True)]",
         ondelete="cascade",
     )
     date_field_name = fields.Char(
@@ -235,69 +235,15 @@ class MysticDashboardWidget(models.Model):
     # Layout
     size = fields.Selection(
         [
-            ("1", "Small (1 column)"),
-            ("2", "Medium (2 columns)"),
-            ("3", "Large (3 columns)"),
+            ("1", "Quarter Width"),
+            ("2", "Half Width"),
+            ("3", "Three Quarters Width"),
+            ("4", "Full Width"),
         ],
         string="Size",
         default="2",
         required=True,
     )
-
-    # Progressive disclosure helpers
-    show_data_config = fields.Boolean(
-        compute="_compute_progressive_steps", help="Show data configuration section"
-    )
-    show_period_config = fields.Boolean(
-        compute="_compute_progressive_steps", help="Show period filtering section"
-    )
-    show_advanced_config = fields.Boolean(
-        compute="_compute_progressive_steps", help="Show advanced configuration options"
-    )
-
-    @api.depends(
-        "model_id",
-        "widget_type",
-        "chart_type",
-        "groupby_field_id",
-        "date_field_id",
-        "date_groupby_interval",
-        "table_mode",
-        "table_field_ids",
-        "pivot_row_field_ids",
-    )
-    def _compute_progressive_steps(self):
-        """Compute which configuration steps should be visible"""
-        for record in self:
-            # Step 1: Show data config after model selected
-            record.show_data_config = bool(record.model_id)
-
-            # Step 2: Show period config after basic data config complete
-            if record.widget_type == "chart":
-                # Charts: need chart type and appropriate grouping
-                if record.chart_mode == "categorical":
-                    record.show_period_config = bool(
-                        record.model_id and record.groupby_field_id
-                    )
-                else:  # timeseries
-                    record.show_period_config = bool(
-                        record.model_id and record.date_groupby_interval
-                    )
-            elif record.widget_type == "table":
-                # Tables: need mode selected and basic config
-                if record.table_mode == "simple":
-                    record.show_period_config = bool(record.model_id)
-                else:  # pivot
-                    record.show_period_config = bool(
-                        record.model_id and record.pivot_row_field_ids
-                    )
-            else:
-                record.show_period_config = bool(record.model_id)
-
-            # Step 3: Show advanced config after period configured
-            record.show_advanced_config = bool(
-                record.show_period_config and record.date_field_id
-            )
 
     @api.depends("chart_type")
     def _compute_chart_mode(self):
