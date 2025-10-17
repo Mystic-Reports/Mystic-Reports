@@ -98,21 +98,38 @@
                         </group>
 
                         <group colspan="2" invisible="table_mode != 'pivot'">
-                            <group>
-                                <field name="pivot_row_field_ids" widget="many2many_tags"
+                            <group string="Row Configuration">
+                                <field name="pivot_row_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                        placeholder="e.g., state, partner_id"
-                                       help="Fields to group by as rows"/>
-                                <field name="pivot_col_field_ids" widget="many2many_tags"
+                                       help="Field to group by as rows"/>
+                                <field name="pivot_row_relation_model_id" invisible="1"/>
+                                <field name="pivot_row_display_field_id"
+                                       invisible="not pivot_row_relation_model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       placeholder="Optional: select field for display name"
+                                       help="Field from related model to use as display name (leave empty for default)"/>
+                            </group>
+                            <group string="Column Configuration">
+                                <field name="pivot_col_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                        placeholder="e.g., user_id, category_id"
-                                       help="Additional grouping fields as columns"/>
+                                       help="Field to group by as columns"/>
+                                <field name="pivot_col_relation_model_id" invisible="1"/>
+                                <field name="pivot_col_display_field_id"
+                                       invisible="not pivot_col_relation_model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       placeholder="Optional: select field for display name"
+                                       help="Field from related model to use as display name (leave empty for default)"/>
                             </group>
-                            <group>
+                            <group string="Measure Configuration" colspan="2">
                                 <field name="pivot_measure_field_ids" widget="many2many_tags"
                                        domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
                                        placeholder="Leave empty for record count"
-                                       help="Numeric fields to sum (leave empty to count records)"/>
+                                       help="Numeric fields to sum (leave empty to count records)"
+                                       nolabel="1"/>
                             </group>
                         </group>
                     </group>

@@ -192,20 +192,54 @@ class MysticDashboardWidget(models.Model):
         help="Fields to display as columns (optional, leave empty for default view)",
     )
 
-    pivot_row_field_ids = fields.Many2many(
+    pivot_row_field_id = fields.Many2one(
         "ir.model.fields",
-        relation="dashboard_widget_pivot_row_fields",
-        string="Row Fields",
+        string="Row Field",
         domain="[('model_id', '=', model_id), ('store', '=', True)]",
-        help="Fields to group by as rows in pivot table",
+        help="Field to group by as rows in pivot table",
+        ondelete="cascade",
     )
 
-    pivot_col_field_ids = fields.Many2many(
+    pivot_row_relation_model_id = fields.Many2one(
+        "ir.model",
+        string="Row Field Related Model",
+        compute="_compute_pivot_row_relation_model",
+        store=True,
+        help="The model referenced by the row field (for relational fields)",
+    )
+
+    pivot_row_display_field_id = fields.Many2one(
         "ir.model.fields",
-        relation="dashboard_widget_pivot_col_fields",
-        string="Column Fields",
+        string="Row Display Field",
+        domain="[('model_id', '=', pivot_row_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field from the related model to use as display name",
+        ondelete="cascade",
+    )
+
+    pivot_col_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Column Field",
         domain="[('model_id', '=', model_id), ('store', '=', True)]",
-        help="Fields to group by as columns in pivot table",
+        help="Field to group by as columns in pivot table",
+        ondelete="cascade",
+    )
+
+    pivot_col_relation_model_id = fields.Many2one(
+        "ir.model",
+        string="Column Field Related Model",
+        compute="_compute_pivot_col_relation_model",
+        store=True,
+        help="The model referenced by the column field (for relational fields)",
+    )
+
+    pivot_col_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Column Display Field",
+        domain="[('model_id', '=', pivot_col_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field from the related model to use as display name",
+        ondelete="cascade",
     )
 
     pivot_measure_field_ids = fields.Many2many(
@@ -254,15 +288,65 @@ class MysticDashboardWidget(models.Model):
             else:
                 record.chart_mode = "categorical"
 
+    @api.depends("pivot_row_field_id", "pivot_row_field_id.relation")
+    def _compute_pivot_row_relation_model(self):
+        """Compute the related model for the row field"""
+        for record in self:
+            relation = (
+                record.pivot_row_field_id.relation
+                if record.pivot_row_field_id
+                else None
+            )
+            if relation and relation.strip():
+                relation_model = self.env["ir.model"].search(
+                    [("model", "=", relation.strip())], limit=1
+                )
+                record.pivot_row_relation_model_id = (
+                    relation_model if relation_model else False
+                )
+            else:
+                record.pivot_row_relation_model_id = False
+
+    @api.depends("pivot_col_field_id", "pivot_col_field_id.relation")
+    def _compute_pivot_col_relation_model(self):
+        """Compute the related model for the column field"""
+        for record in self:
+            relation = (
+                record.pivot_col_field_id.relation
+                if record.pivot_col_field_id
+                else None
+            )
+            if relation and relation.strip():
+                relation_model = self.env["ir.model"].search(
+                    [("model", "=", relation.strip())], limit=1
+                )
+                record.pivot_col_relation_model_id = (
+                    relation_model if relation_model else False
+                )
+            else:
+                record.pivot_col_relation_model_id = False
+
     @api.onchange("model_id")
     def _onchange_model_id(self):
         self.date_field_id = False
         self.groupby_field_id = False
         self.measure_field_id = False
         self.table_field_ids = False
-        self.pivot_row_field_ids = False
-        self.pivot_col_field_ids = False
+        self.pivot_row_field_id = False
+        self.pivot_row_display_field_id = False
+        self.pivot_col_field_id = False
+        self.pivot_col_display_field_id = False
         self.pivot_measure_field_ids = False
+
+    @api.onchange("pivot_row_field_id")
+    def _onchange_pivot_row_field_id(self):
+        """Clear display field when row field changes"""
+        self.pivot_row_display_field_id = False
+
+    @api.onchange("pivot_col_field_id")
+    def _onchange_pivot_col_field_id(self):
+        """Clear display field when column field changes"""
+        self.pivot_col_display_field_id = False
 
     @api.onchange("aggregation_function")
     def _onchange_aggregation_function(self):

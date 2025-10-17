@@ -1,6 +1,3 @@
-from collections import defaultdict
-from itertools import product
-
 from odoo import models
 
 
@@ -9,22 +6,73 @@ class PivotToListAdapter(models.AbstractModel):
     _description = "Pivot Table Data Adapter"
     _auto = False
 
+    def _get_pivot_field_config(self, field_obj, display_field_obj):
+        """Extract all config for a pivot dimension (row or col)"""
+        if not field_obj:
+            return None
+
+        return {
+            "name": field_obj.name,
+            "label": field_obj.field_description,
+            "relation": field_obj.relation,
+            "display_field": display_field_obj.name if display_field_obj else None,
+        }
+
+    def _try_custom_display(self, raw_value, display_field, relation):
+        """Try to fetch custom display value from related record"""
+        if not display_field or not relation:
+            return None
+
+        if not isinstance(raw_value, (list, tuple)) or len(raw_value) != 2:
+            return None
+
+        record_id = raw_value[0]
+        if not isinstance(record_id, int) or record_id <= 0:
+            return None
+
+        try:
+            record = self.env[relation].sudo().browse(record_id).exists()
+            if record:
+                value = record[display_field]
+                if value:
+                    return str(value).strip()
+        except Exception:
+            pass
+
+        return None
+
+    def _get_display_value(self, raw_value, config):
+        """Get display value: try custom field, fallback to default"""
+        if not config:
+            return self._serialize_value(raw_value)
+
+        custom = self._try_custom_display(
+            raw_value, config.get("display_field"), config.get("relation")
+        )
+        return custom or self._serialize_value(raw_value)
+
     def _pivot_to_list_data(self):
         self.ensure_one()
 
-        if not (self.pivot_row_field_ids or self.pivot_col_field_ids):
+        if not (self.pivot_row_field_id or self.pivot_col_field_id):
             return {"error": "At least one row or column field required"}
 
         domain = self._get_widget_domain()
         target_model = self.env[self.model_name].sudo()
 
-        row_fields = [(f.name, f.field_description) for f in self.pivot_row_field_ids]
-        col_fields = [(f.name, f.field_description) for f in self.pivot_col_field_ids]
+        # Extract pivot field configs
+        row_config = self._get_pivot_field_config(
+            self.pivot_row_field_id, self.pivot_row_display_field_id
+        )
+        col_config = self._get_pivot_field_config(
+            self.pivot_col_field_id, self.pivot_col_display_field_id
+        )
+
         measure_fields = [
             (f.name, f.field_description) for f in self.pivot_measure_field_ids
         ]
 
-        groupby = [f[0] for f in row_fields] + [f[0] for f in col_fields]
+        groupby = [c["name"] for c in [row_config, col_config] if c]
 
         if measure_fields:
             fields = [f"{f[0]}:sum" for f in measure_fields]
@@ -38,56 +86,52 @@ class PivotToListAdapter(models.AbstractModel):
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
-        # Extract unique values per row/column field
-        row_values = defaultdict(set)
-        col_values = defaultdict(set)
-        for group in groups:
-            for fname, _ in row_fields:
-                row_values[fname].add(self._serialize_value(group.get(fname, False)))
-            for fname, _ in col_fields:
-                col_values[fname].add(self._serialize_value(group.get(fname, False)))
-
-        row_values = {k: sorted(v) for k, v in row_values.items()}
-        col_values = {k: sorted(v) for k, v in col_values.items()}
-
-        # Build lookup map: (row_tuple, col_tuple) -> measure_value
+        # Extract unique serialized values and build data map
+        row_keys = set()
+        col_keys = set()
         measure_field = measure_fields[0][0] if measure_fields else "__count"
         data_map = {}
+        row_data = {}
+        col_data = {}
+
         for group in groups:
-            row_key = tuple(
-                self._serialize_value(group.get(f, False)) for f, _ in row_fields
-            )
-            col_key = tuple(
-                self._serialize_value(group.get(f, False)) for f, _ in col_fields
-            )
+            row_raw = group.get(row_config["name"], False) if row_config else None
+            col_raw = group.get(col_config["name"], False) if col_config else None
+
+            row_key = self._serialize_value(row_raw) if row_config else None
+            col_key = self._serialize_value(col_raw) if col_config else None
+
+            if row_config:
+                row_keys.add(row_key)
+                row_data[row_key] = row_raw
+
+            if col_config:
+                col_keys.add(col_key)
+                col_data[col_key] = col_raw
+
             data_map[(row_key, col_key)] = group.get(measure_field, 0)
 
-        # Generate all row × column combinations
-        col_combinations = (
-            list(product(*[col_values[f] for f, _ in col_fields]))
-            if col_fields
-            else [()]
-        )
-        row_combinations = (
-            list(product(*[row_values[f] for f, _ in row_fields]))
-            if row_fields
-            else [()]
-        )
+        row_keys = sorted(row_keys)
+        col_keys = sorted(col_keys)
 
-        # Build matrix structure
+        # Build matrix
         matrix_rows = []
-        for row_combo in row_combinations:
-            cells = [
-                data_map.get((row_combo, col_combo), 0)
-                for col_combo in col_combinations
-            ]
+        for row_key in row_keys:
+            display_val = self._get_display_value(row_data[row_key], row_config)
+            cells = [data_map.get((row_key, col_key), 0) for col_key in col_keys]
             matrix_rows.append(
-                {"id": len(matrix_rows), "row_labels": list(row_combo), "cells": cells}
+                {"id": len(matrix_rows), "row_labels": [display_val], "cells": cells}
             )
+
+        # Build column headers
+        col_headers = []
+        for col_key in col_keys:
+            display_val = self._get_display_value(col_data[col_key], col_config)
+            col_headers.append([display_val])
 
         return {
             "type": "pivot_table",
-            "row_headers": [f[1] for f in row_fields],
-            "col_headers": [list(ch) for ch in col_combinations],
+            "row_headers": [row_config["label"]] if row_config else [],
+            "col_headers": col_headers,
             "rows": matrix_rows,
         }
