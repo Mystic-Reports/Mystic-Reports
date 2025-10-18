@@ -2,6 +2,8 @@ from datetime import date, datetime, time, timedelta
 
 from odoo import _, api, exceptions, fields, models
 from odoo.fields import Command
+from odoo.osv import expression
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
 from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
@@ -54,6 +56,11 @@ class ReportFieldExportGS(models.Model):
         readonly=True,
         store=True,
     )
+    domain = fields.Char(
+        string="Filter Domain",
+        default="[]",
+        help="Additional domain filter to restrict which records are exported",
+    )
 
     period_type = fields.Selection(
         [
@@ -76,7 +83,7 @@ class ReportFieldExportGS(models.Model):
         comodel_name="ir.model.fields",
         string="Date Field",
         domain="["
-        "('model_id', '=', model_id), ('ttype', '=', 'datetime'),"
+        "('model_id', '=', model_id), ('ttype', 'in', ['date', 'datetime']),"
         " ('store', '=', True)]",
         help="Datetime field to use for filtering and ordering records",
     )
@@ -182,6 +189,7 @@ class ReportFieldExportGS(models.Model):
     @api.onchange("model_id")
     def _onchange_model_id(self):
         self.date_field_id = False
+        self.domain = "[]"
         self.field_line_ids = [Command.clear()]
 
     def _get_default_field_ids(self):
@@ -223,20 +231,25 @@ class ReportFieldExportGS(models.Model):
                     _("Please select a Date Field for filtering and ordering records.")
                 )
 
-    def _get_period_domain(self):
-        """Get domain for records within report period.
+    def _get_full_domain(self):
+        """Get combined domain for filtering records.
 
-        Uses the configured date_field_id, falls back to 'date' field.
+        Combines period-based filtering with custom domain filter.
         """
         self.ensure_one()
         date_field = self.date_field_name or "date"
-        return [
+        period_domain = [
             (date_field, ">=", self._get_period_start()),
             (date_field, "<=", self._get_period_end()),
         ]
 
+        custom_domain = safe_eval(self.domain or "[]")
+        return expression.AND([period_domain, custom_domain])
+
     def _serialize_value(self, value):
         """Convert Odoo field values to Google Sheets-compatible scalars."""
+        if value is False or value is None:
+            return ""
         if isinstance(value, tuple):
             return value[1] if len(value) > 1 else str(value[0])
         elif isinstance(value, list):
@@ -252,7 +265,7 @@ class ReportFieldExportGS(models.Model):
     def _get_record_data(self):
         """Fetch record data with selected fields."""
         self.ensure_one()
-        domain = self._get_period_domain()
+        domain = self._get_full_domain()
 
         ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
         field_names = [f.name for f in ordered_fields]

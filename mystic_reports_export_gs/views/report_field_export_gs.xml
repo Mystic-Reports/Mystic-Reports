@@ -36,6 +36,7 @@
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="is_export_ready" invisible="1"/>
+                    <field name="model_name" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
 
@@ -63,6 +64,11 @@
                                    required="period_type == 'fixed_start' and cron_enabled"/>
                             <field name="date_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"/>
+                            <field name="domain"
+                                   widget="domain"
+                                   options="{'model': 'model_name'}"
+                                   placeholder="Additional filter domain..."
+                                   invisible="not model_id"/>
                         </group>
                         <group string="Export Options">
                             <field name="show_oldest_first" widget="boolean_toggle"/>
