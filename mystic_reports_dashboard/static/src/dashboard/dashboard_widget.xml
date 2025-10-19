@@ -48,14 +48,23 @@
                                     <th t-foreach="pivotTableData.col_headers" t-as="ch" t-key="ch_index">
                                         <t t-esc="ch.join(' / ')"/>
                                     </th>
+                                    <th t-if="pivotTableData.show_row_totals" class="fw-bold">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr t-foreach="pivotTableData.rows" t-as="row" t-key="row.id">
                                     <td t-foreach="row.row_labels" t-as="label" t-key="label_index" t-esc="label"/>
                                     <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell" class="text-end"/>
+                                    <td t-if="pivotTableData.show_row_totals" class="text-end fw-bold" t-esc="pivotTableData.row_totals[row_index]"/>
                                 </tr>
                             </tbody>
+                            <tfoot t-if="pivotTableData.show_col_totals">
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td t-foreach="pivotTableData.col_totals" t-as="total" t-key="total_index" class="text-end" t-esc="total"/>
+                                    <td t-if="pivotTableData.show_row_totals" class="text-end" t-esc="pivotTableData.grand_total"/>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </t>

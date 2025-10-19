@@ -116,12 +116,15 @@ class PivotToListAdapter(models.AbstractModel):
 
         # Build matrix
         matrix_rows = []
+        row_totals = []
         for row_key in row_keys:
             display_val = self._get_display_value(row_data[row_key], row_config)
             cells = [data_map.get((row_key, col_key), 0) for col_key in col_keys]
             matrix_rows.append(
                 {"id": len(matrix_rows), "row_labels": [display_val], "cells": cells}
             )
+            if self.pivot_show_row_totals:
+                row_totals.append(sum(cells))
 
         # Build column headers
         col_headers = []
@@ -129,9 +132,27 @@ class PivotToListAdapter(models.AbstractModel):
             display_val = self._get_display_value(col_data[col_key], col_config)
             col_headers.append([display_val])
 
+        # Calculate column totals only if needed
+        col_totals = []
+        grand_total = 0
+        if self.pivot_show_col_totals:
+            for col_key in col_keys:
+                col_total = sum(
+                    data_map.get((row_key, col_key), 0) for row_key in row_keys
+                )
+                col_totals.append(col_total)
+            grand_total = sum(col_totals)
+        elif self.pivot_show_row_totals:
+            grand_total = sum(row_totals)
+
         return {
             "type": "pivot_table",
             "row_headers": [row_config["label"]] if row_config else [],
             "col_headers": col_headers,
             "rows": matrix_rows,
+            "row_totals": row_totals,
+            "col_totals": col_totals,
+            "grand_total": grand_total,
+            "show_row_totals": self.pivot_show_row_totals,
+            "show_col_totals": self.pivot_show_col_totals,
         }

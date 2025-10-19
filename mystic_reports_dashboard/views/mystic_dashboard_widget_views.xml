@@ -131,6 +131,10 @@
                                        help="Numeric fields to sum (leave empty to count records)"
                                        nolabel="1"/>
                             </group>
+                            <group string="Display Options" colspan="2">
+                                <field name="pivot_show_row_totals" widget="boolean_toggle"/>
+                                <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                            </group>
                         </group>
                     </group>
 

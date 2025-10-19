@@ -215,6 +215,18 @@ class MysticDashboardWidget(models.Model):
         help="Numeric fields to aggregate (leave empty for record count)",
     )
 
+    pivot_show_row_totals = fields.Boolean(
+        string="Show Row Totals",
+        default=True,
+        help="Display total column summing values across each row",
+    )
+
+    pivot_show_col_totals = fields.Boolean(
+        string="Show Column Totals",
+        default=True,
+        help="Display total row summing values down each column",
+    )
+
     max_records = fields.Integer(
         string="Max Records",
         default=10,
