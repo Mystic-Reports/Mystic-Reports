@@ -226,12 +226,12 @@ class MysticDashboardWidget(models.Model):
     # Layout
     size = fields.Selection(
         [
-            ("1", "Quarter Width"),
-            ("2", "Half Width"),
-            ("3", "Three Quarters Width"),
-            ("4", "Full Width"),
+            ("1", "25%"),
+            ("2", "50%"),
+            ("3", "75%"),
+            ("4", "100%"),
         ],
-        string="Size",
+        string="Width",
         default="2",
         required=True,
     )
