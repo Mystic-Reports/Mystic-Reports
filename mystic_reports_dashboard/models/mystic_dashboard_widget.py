@@ -55,44 +55,8 @@ class MysticDashboardWidget(models.Model):
         default="bar",
     )
 
-    # Configuration
-    model_id = fields.Many2one(
-        "ir.model", string="Model", domain="[('transient', '=', False)]"
-    )
-    model_name = fields.Char(
-        related="model_id.model",
-        string="Model Technical Name",
-        readonly=True,
-        store=True,
-    )
-
-    period_type = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("year", "Year"),
-            ("fixed_start", "Fixed Start Date"),
-        ],
-        string="Period Type",
-        default="week",
-    )
-    fixed_start_date = fields.Date(string="Start Date")
-
-    date_field_id = fields.Many2one(
-        "ir.model.fields",
-        string="Date Field",
-        domain="[('model_id', '=', model_id),"
-        " ('ttype', 'in', ['date', 'datetime']), ('store', '=', True)]",
-        ondelete="cascade",
-    )
-    date_field_name = fields.Char(
-        related="date_field_id.name",
-        string="Date Field Name",
-        readonly=True,
-        store=True,
-    )
-
+    # Configuration (model_id, model_name, period fields, date
+    # fields inherited from domain.builder.mixin)
     show_oldest_first = fields.Boolean(string="Show Oldest First", default=False)
 
     # Chart Mode Configuration (auto-computed from chart_type)
@@ -257,14 +221,7 @@ class MysticDashboardWidget(models.Model):
         help="Maximum number of records to display in simple list view (0 = no limit)",
     )
 
-    # Domain filtering
-    domain = fields.Text(
-        string="Custom Domain",
-        default="[]",
-        help="Optional domain filter as Python expression. "
-        "Available variables: time, datetime, user, env. "
-        "Example: [('state', '=', 'done'), ('user_id', '=', user.id)]",
-    )
+    # Domain filtering (domain field inherited from domain.builder.mixin)
 
     # Layout
     size = fields.Selection(
@@ -328,6 +285,7 @@ class MysticDashboardWidget(models.Model):
 
     @api.onchange("model_id")
     def _onchange_model_id(self):
+        self._clear_domain_filter()
         self.date_field_id = False
         self.groupby_field_id = False
         self.measure_field_id = False
