@@ -11,6 +11,7 @@ Concrete renderer implementations in sibling modules:
 - mystic_reports_utils_gs: Google Sheets output
 """
 
+from . import models
 from .generators import AbstractReportGenerator, FormatNonDefinedException
 from .renderer import AbstractReportRenderer
 from .table_view import (
