@@ -52,15 +52,20 @@
 
                         <group string="Categories (Slices)">
                             <field name="x_axis_field_id"
+                                   string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Field to group by (e.g., state, category)..."
                                    help="Field that defines pie chart slices"/>
-                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_type"
+                                   string="Dimension Type"
+                                   readonly="1"/>
                         </group>
 
                         <group string="Value Calculation">
-                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"/>
                             <field name="y_axis_measure_id"
+                                   string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
                                    required="y_axis_aggregation != 'count'"
@@ -75,18 +80,24 @@
 
                         <group string="X-Axis (Categories/Time)">
                             <field name="x_axis_field_id"
+                                   string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Field for X-axis (e.g., date, category)..."/>
-                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_type"
+                                   string="Type"
+                                   readonly="1"/>
                             <field name="x_axis_interval"
+                                   string="Time Granularity"
                                    invisible="x_axis_type != 'date'"
                                    required="x_axis_type == 'date'"
                                    help="Group dates by day, week, month, etc."/>
                         </group>
 
                         <group string="Y-Axis (Values)">
-                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"/>
                             <field name="y_axis_measure_id"
+                                   string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
                                    required="y_axis_aggregation != 'count'"
@@ -95,10 +106,13 @@
 
                         <group string="Series/Grouping (Optional)" colspan="2">
                             <field name="series_field_id"
+                                   string="Group By"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Optional: create grouped or stacked bars"
                                    help="Creates multiple bar series per X-axis value"/>
-                            <field name="show_stacked" widget="boolean_toggle"
+                            <field name="show_stacked"
+                                   string="Stacked"
+                                   widget="boolean_toggle"
                                    invisible="not series_field_id"
                                    help="Stack bars on top of each other"/>
                         </group>
@@ -111,18 +125,24 @@
 
                         <group string="X-Axis (Time/Sequence)">
                             <field name="x_axis_field_id"
+                                   string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Field for X-axis (typically date/time)..."/>
-                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_type"
+                                   string="Type"
+                                   readonly="1"/>
                             <field name="x_axis_interval"
+                                   string="Time Granularity"
                                    invisible="x_axis_type != 'date'"
                                    required="x_axis_type == 'date'"
                                    help="Group dates by day, week, month, etc."/>
                         </group>
 
                         <group string="Y-Axis (Values)">
-                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"/>
                             <field name="y_axis_measure_id"
+                                   string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
                                    required="y_axis_aggregation != 'count'"
@@ -131,6 +151,7 @@
 
                         <group string="Multiple Lines (Optional)" colspan="2">
                             <field name="series_field_id"
+                                   string="Series"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Optional: create multiple trend lines"
                                    help="Creates separate line per series value"/>
