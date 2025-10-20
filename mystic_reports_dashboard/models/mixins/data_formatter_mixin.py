@@ -42,11 +42,15 @@ class DashboardDataFormatterMixin(models.AbstractModel):
         else:
             fields.append("__count")
 
+        orderby = (
+            x_key if self.series_field_id and self.x_axis_type == "date" else False
+        )
+
         try:
             groups = (
                 self.env[self.model_name]
                 .sudo()
-                .read_group(domain, fields, groupby, lazy=False)
+                .read_group(domain, fields, groupby, orderby=orderby, lazy=False)
             )
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
@@ -85,24 +89,27 @@ class DashboardDataFormatterMixin(models.AbstractModel):
     def _format_series_data(self, groups, x_key, agg_field):
         """Format data for charts with series grouping (multiple lines/stacked bars)"""
         series_data = defaultdict(dict)
-        all_x_values = set()
+        x_values_ordered = []
+        seen_x_values = set()
 
         for group in groups:
             series_value = self._serialize_value(
                 group.get(self.series_field_id.name, "Unknown")
             )
             x_value = self._serialize_value(group.get(x_key, "Unknown"))
+
+            if x_value not in seen_x_values:
+                x_values_ordered.append(x_value)
+                seen_x_values.add(x_value)
+
             agg_value = group.get(agg_field, 0)
-
             series_data[series_value][x_value] = agg_value
-            all_x_values.add(x_value)
 
-        sorted_x_values = sorted(all_x_values)
-        labels = [str(v) for v in sorted_x_values]
+        labels = x_values_ordered
 
         datasets = []
         for series_value, x_dict in series_data.items():
-            data = [x_dict.get(x_val, 0) for x_val in sorted_x_values]
+            data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]
             datasets.append({"label": series_value, "data": data})
 
         return {
