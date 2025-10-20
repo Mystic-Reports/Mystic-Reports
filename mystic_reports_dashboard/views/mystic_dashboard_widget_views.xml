@@ -45,36 +45,95 @@
                         </group>
                     </group>
 
-                    <group string="Chart Configuration" invisible="widget_type != 'chart'">
+                    <group string="Pie Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'pie'">
                         <div class="alert alert-info" role="alert" colspan="2">
-                            Configure chart axes: what to show on X-axis, what to measure on Y-axis
+                            Pie charts show distribution across categories
                         </div>
 
-                        <group string="X-Axis (Dimension)">
+                        <group string="Categories (Slices)">
                             <field name="x_axis_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   placeholder="Select field for X-axis..."/>
+                                   placeholder="Field to group by (e.g., state, category)..."
+                                   help="Field that defines pie chart slices"/>
                             <field name="x_axis_type" readonly="1"/>
-                            <field name="x_axis_interval"
-                                   invisible="x_axis_type != 'date'"
-                                   required="x_axis_type == 'date'"/>
                         </group>
 
-                        <group string="Y-Axis Value Calculation">
+                        <group string="Value Calculation">
                             <field name="y_axis_aggregation"/>
                             <field name="y_axis_measure_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
-                                   required="y_axis_aggregation != 'count'"/>
+                                   required="y_axis_aggregation != 'count'"
+                                   help="Numeric field to aggregate per slice"/>
+                        </group>
+                    </group>
+
+                    <group string="Bar Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'bar'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Bar charts compare values across categories or time periods
+                        </div>
+
+                        <group string="X-Axis (Categories/Time)">
+                            <field name="x_axis_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Field for X-axis (e.g., date, category)..."/>
+                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_interval"
+                                   invisible="x_axis_type != 'date'"
+                                   required="x_axis_type == 'date'"
+                                   help="Group dates by day, week, month, etc."/>
+                        </group>
+
+                        <group string="Y-Axis (Values)">
+                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_measure_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="y_axis_aggregation != 'count'"
+                                   help="Numeric field to measure on Y-axis"/>
                         </group>
 
                         <group string="Series/Grouping (Optional)" colspan="2">
                             <field name="series_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="chart_type == 'pie'"
-                                   placeholder="Optional: group data by this field (for multiple lines/stacked bars)"/>
+                                   placeholder="Optional: create grouped or stacked bars"
+                                   help="Creates multiple bar series per X-axis value"/>
                             <field name="show_stacked" widget="boolean_toggle"
-                                   invisible="chart_type != 'bar' or not series_field_id"/>
+                                   invisible="not series_field_id"
+                                   help="Stack bars on top of each other"/>
+                        </group>
+                    </group>
+
+                    <group string="Line Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'line'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Line charts show trends over time or progression across ordered values
+                        </div>
+
+                        <group string="X-Axis (Time/Sequence)">
+                            <field name="x_axis_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Field for X-axis (typically date/time)..."/>
+                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_interval"
+                                   invisible="x_axis_type != 'date'"
+                                   required="x_axis_type == 'date'"
+                                   help="Group dates by day, week, month, etc."/>
+                        </group>
+
+                        <group string="Y-Axis (Values)">
+                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_measure_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="y_axis_aggregation != 'count'"
+                                   help="Numeric field to measure on Y-axis"/>
+                        </group>
+
+                        <group string="Multiple Lines (Optional)" colspan="2">
+                            <field name="series_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Optional: create multiple trend lines"
+                                   help="Creates separate line per series value"/>
                         </group>
                     </group>
 
