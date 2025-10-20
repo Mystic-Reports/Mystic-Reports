@@ -214,21 +214,6 @@
                         </group>
                     </group>
 
-                    <group string="Period Filtering">
-                        <div class="alert alert-info" role="alert" colspan="2">
-                            Define time period for data filtering
-                        </div>
-                        <group>
-                            <field name="period_type"/>
-                            <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
-                        </group>
-                        <group>
-                            <field name="date_field_id"
-                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                            <field name="show_oldest_first" widget="boolean_toggle"/>
-                        </group>
-                    </group>
-
                     <group string="Layout">
                         <group>
                             <field name="size"/>
@@ -237,8 +222,17 @@
 
                     <group string="Advanced: Custom Domain Filter">
                         <div class="alert alert-warning" role="alert" colspan="2">
-                            Optional: Add custom domain expressions for advanced filtering
+                            Optional: Add advanced filtering (period or custom domain)
                         </div>
+                        <group>
+                            <field name="period_type"/>
+                            <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
+                            <field name="date_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="show_oldest_first" widget="boolean_toggle"/>
+                        </group>
                         <field name="domain" widget="domain"
                                options="{'model': 'model_name'}"
                                nolabel="1"
