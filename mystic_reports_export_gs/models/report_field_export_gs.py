@@ -1,4 +1,5 @@
 from datetime import date, datetime, time
+import logging
 
 from odoo import _, api, exceptions, fields, models
 from odoo.fields import Command
@@ -8,6 +9,8 @@ from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
     GS_NOTIFICATION_NO_DATA,
     GS_NOTIFICATION_SUCCESS,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 class ReportFieldExportGSField(models.Model):
@@ -157,6 +160,8 @@ class ReportFieldExportGS(models.Model):
 
     def _serialize_value(self, value):
         """Convert Odoo field values to Google Sheets-compatible scalars."""
+        if value is False or value is None:
+            return ""
         if isinstance(value, tuple):
             return value[1] if len(value) > 1 else str(value[0])
         elif isinstance(value, list):

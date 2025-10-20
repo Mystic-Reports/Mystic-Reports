@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta
+import logging
 
 from odoo import api, fields, models
 from odoo.osv import expression
-from odoo.tools.safe_eval import safe_eval
+
+_logger = logging.getLogger(__name__)
 
 
 class DomainBuilderMixin(models.AbstractModel):
@@ -94,19 +96,22 @@ class DomainBuilderMixin(models.AbstractModel):
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
+        from odoo.tools.safe_eval import safe_eval, time, datetime
+
         self.ensure_one()
         if not self.domain or self.domain.strip() == "[]":
             return []
 
         eval_context = {
             "datetime": datetime,
-            "time": __import__("time"),
+            "time": time,
             "user": self.env.user,
             "env": self.env,
         }
         try:
             return safe_eval(self.domain, eval_context)
         except Exception:
+            _logger.error("Cannot eval domain: %s", self.domain, exc_info=True)
             return []
 
     def _build_domain(self):
