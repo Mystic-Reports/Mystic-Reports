@@ -34,7 +34,7 @@ class ReportFieldExportGSField(models.Model):
 
 class ReportFieldExportGS(models.Model):
     _name = "mystic.report.field.export.gs"
-    _inherit = ["domain.builder.mixin"]
+    _inherit = ["mystic.domain.builder.mixin"]
     _description = "Field Export to Google Sheets Configuration"
     _order = "name"
 
@@ -112,8 +112,9 @@ class ReportFieldExportGS(models.Model):
     @api.onchange("model_id")
     def _onchange_model_id(self):
         self._clear_domain_filter()
-        self.date_field_id = False
-        self.field_line_ids = [Command.clear()]
+        for record in self:
+            record.date_field_id = False
+            record.field_line_ids = [Command.clear()]
 
     def _get_default_field_ids(self):
         """Get all stored fields from selected model, excluding technical fields."""

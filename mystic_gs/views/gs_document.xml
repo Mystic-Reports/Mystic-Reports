@@ -19,7 +19,7 @@
                         </group>
                         <group name="group_root_right">
                             <field name="spreadsheet_name"/>
-                            <field name="spreadsheet_url"/>
+                            <field name="spreadsheet_url" widget="url"/>
                         </group>
                         <field name="page_ids" mode="list" nolabel="1" colspan="2">
                             <list>
