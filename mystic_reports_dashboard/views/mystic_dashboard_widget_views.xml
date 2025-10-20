@@ -60,7 +60,7 @@
                                    required="x_axis_type == 'date'"/>
                         </group>
 
-                        <group string="Y-Axis (Measure)">
+                        <group string="Y-Axis Value Calculation">
                             <field name="y_axis_aggregation"/>
                             <field name="y_axis_measure_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
@@ -73,6 +73,8 @@
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="chart_type == 'pie'"
                                    placeholder="Optional: group data by this field (for multiple lines/stacked bars)"/>
+                            <field name="show_stacked" widget="boolean_toggle"
+                                   invisible="chart_type != 'bar' or not series_field_id"/>
                         </group>
                     </group>
 
@@ -172,8 +174,6 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                     <field name="legend_position" invisible="not show_legend"/>
                                     <field name="show_grid" widget="boolean_toggle"
                                            invisible="chart_type == 'pie'"/>
-                                    <field name="show_stacked" widget="boolean_toggle"
-                                           invisible="chart_type != 'bar' or not series_field_id"/>
                                 </group>
                                 <group>
                                     <field name="x_axis_label" invisible="chart_type == 'pie'"/>

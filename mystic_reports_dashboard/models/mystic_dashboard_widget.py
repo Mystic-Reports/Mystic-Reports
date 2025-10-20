@@ -12,7 +12,7 @@ class MysticDashboardWidget(models.Model):
         "dashboard.domain.filter.mixin",
         "dashboard.data.formatter.mixin",
         "pivot.to.list.adapter",
-        "chart.data.adapter.mixin",
+        "dashboard.chart.data.adapter.mixin",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "dashboard_id,sequence,id"
@@ -96,10 +96,10 @@ class MysticDashboardWidget(models.Model):
     # Chart Y-Axis Configuration
     y_axis_measure_id = fields.Many2one(
         "ir.model.fields",
-        string="Y-Axis Measure",
+        string="Measure Field",
         domain="[('model_id', '=', model_id), ('store', '=', True), "
         "('ttype', 'in', ['integer', 'float', 'monetary'])]",
-        help="Numeric field to aggregate (leave empty to count records)",
+        help="Field to aggregate for Y-axis values (leave empty to count records)",
         ondelete="cascade",
     )
 
@@ -111,10 +111,10 @@ class MysticDashboardWidget(models.Model):
             ("max", "Maximum"),
             ("min", "Minimum"),
         ],
-        string="Y-Axis Aggregation",
+        string="Aggregation Function",
         default="count",
         required=True,
-        help="How to aggregate the measure field",
+        help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
     )
 
     # Series/Grouping Configuration
@@ -140,9 +140,9 @@ class MysticDashboardWidget(models.Model):
     )
     show_grid = fields.Boolean(string="Show Grid", default=True)
     show_stacked = fields.Boolean(
-        string="Stacked Bars",
+        string="Stack Series",
         default=False,
-        help="Stack bars on top of each other (only for bar charts with series)",
+        help="Stack series values on top of each other (requires Series field)",
     )
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
