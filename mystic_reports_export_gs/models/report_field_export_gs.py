@@ -1,4 +1,5 @@
-from datetime import date, datetime, time, timedelta
+import logging
+from datetime import date, datetime, time
 
 from odoo import _, api, exceptions, fields, models
 from odoo.fields import Command
@@ -8,6 +9,8 @@ from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
     GS_NOTIFICATION_NO_DATA,
     GS_NOTIFICATION_SUCCESS,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 class ReportFieldExportGSField(models.Model):
@@ -34,58 +37,11 @@ class ReportFieldExportGSField(models.Model):
 
 class ReportFieldExportGS(models.Model):
     _name = "mystic.report.field.export.gs"
+    _inherit = ["mystic.domain.builder.mixin"]
     _description = "Field Export to Google Sheets Configuration"
     _order = "name"
 
     name = fields.Char(required=True, index=True)
-
-    model_id = fields.Many2one(
-        comodel_name="ir.model",
-        string="Model",
-        required=True,
-        index=True,
-        ondelete="cascade",
-        domain="[('transient', '=', False)]",
-        help="The model to export data from",
-    )
-    model_name = fields.Char(
-        related="model_id.model",
-        string="Model Technical Name",
-        readonly=True,
-        store=True,
-    )
-
-    period_type = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("year", "Year"),
-            ("fixed_start", "Fixed Start Date"),
-        ],
-        string="Period Type",
-        default="week",
-        index=True,
-    )
-    fixed_start_date = fields.Date(
-        string="Start Date",
-        help="Fixed start date for the period (used when period type is 'Fixed Start Date')",
-    )
-
-    date_field_id = fields.Many2one(
-        comodel_name="ir.model.fields",
-        string="Date Field",
-        domain="["
-        "('model_id', '=', model_id), ('ttype', '=', 'datetime'),"
-        " ('store', '=', True)]",
-        help="Datetime field to use for filtering and ordering records",
-    )
-    date_field_name = fields.Char(
-        related="date_field_id.name",
-        string="Date Field Name",
-        readonly=True,
-        store=True,
-    )
 
     field_line_ids = fields.One2many(
         comodel_name="mystic.report.field.export.gs.field",
@@ -131,29 +87,6 @@ class ReportFieldExportGS(models.Model):
         compute="_compute_report_period", string="Report Period", store=False
     )
 
-    def _get_period_start(self):
-        """Calculate period start based on period_type and fixed_start_date."""
-        self.ensure_one()
-        now = datetime.now()
-
-        if self.period_type == "fixed_start":
-            if self.fixed_start_date:
-                return datetime.combine(self.fixed_start_date, time.min)
-            return now - timedelta(weeks=1)
-        elif self.period_type == "day":
-            return now - timedelta(days=1)
-        elif self.period_type == "week":
-            return now - timedelta(weeks=1)
-        elif self.period_type == "month":
-            return now - timedelta(days=30)
-        elif self.period_type == "year":
-            return now - timedelta(days=365)
-        return now - timedelta(weeks=1)
-
-    def _get_period_end(self):
-        """Period end is always now."""
-        return datetime.now()
-
     @api.depends("field_line_ids")
     def _compute_field_count(self):
         for record in self:
@@ -181,8 +114,10 @@ class ReportFieldExportGS(models.Model):
 
     @api.onchange("model_id")
     def _onchange_model_id(self):
-        self.date_field_id = False
-        self.field_line_ids = [Command.clear()]
+        self._clear_domain_filter()
+        for record in self:
+            record.date_field_id = False
+            record.field_line_ids = [Command.clear()]
 
     def _get_default_field_ids(self):
         """Get all stored fields from selected model, excluding technical fields."""
@@ -223,20 +158,10 @@ class ReportFieldExportGS(models.Model):
                     _("Please select a Date Field for filtering and ordering records.")
                 )
 
-    def _get_period_domain(self):
-        """Get domain for records within report period.
-
-        Uses the configured date_field_id, falls back to 'date' field.
-        """
-        self.ensure_one()
-        date_field = self.date_field_name or "date"
-        return [
-            (date_field, ">=", self._get_period_start()),
-            (date_field, "<=", self._get_period_end()),
-        ]
-
     def _serialize_value(self, value):
         """Convert Odoo field values to Google Sheets-compatible scalars."""
+        if value is False or value is None:
+            return ""
         if isinstance(value, tuple):
             return value[1] if len(value) > 1 else str(value[0])
         elif isinstance(value, list):
@@ -252,7 +177,7 @@ class ReportFieldExportGS(models.Model):
     def _get_record_data(self):
         """Fetch record data with selected fields."""
         self.ensure_one()
-        domain = self._get_period_domain()
+        domain = self._build_domain()
 
         ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
         field_names = [f.name for f in ordered_fields]
