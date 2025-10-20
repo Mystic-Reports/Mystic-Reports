@@ -1,5 +1,5 @@
-from datetime import date, datetime, time
 import logging
+from datetime import date, datetime, time
 
 from odoo import _, api, exceptions, fields, models
 from odoo.fields import Command

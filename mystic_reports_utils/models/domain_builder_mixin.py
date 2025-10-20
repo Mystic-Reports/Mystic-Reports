@@ -1,5 +1,5 @@
-from datetime import datetime, timedelta
 import logging
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.osv import expression
@@ -73,7 +73,7 @@ class DomainBuilderMixin(models.AbstractModel):
         if not self.date_field_id:
             return []
 
-        now = datetime.now()
+        now = fields.Datetime.now()
         period_map = {
             "day": timedelta(days=1),
             "week": timedelta(weeks=1),
@@ -96,7 +96,7 @@ class DomainBuilderMixin(models.AbstractModel):
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
-        from odoo.tools.safe_eval import safe_eval, time, datetime
+        from odoo.tools.safe_eval import datetime, safe_eval, time
 
         self.ensure_one()
         if not self.domain or self.domain.strip() == "[]":
