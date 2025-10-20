@@ -18,7 +18,6 @@ class MysticDashboardController(http.Controller):
                     "name",
                     "widget_type",
                     "chart_type",
-                    "chart_mode",
                     "size",
                     "sequence",
                     "show_legend",

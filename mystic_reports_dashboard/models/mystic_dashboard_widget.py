@@ -12,6 +12,7 @@ class MysticDashboardWidget(models.Model):
         "dashboard.domain.filter.mixin",
         "dashboard.data.formatter.mixin",
         "pivot.to.list.adapter",
+        "chart.data.adapter.mixin",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "dashboard_id,sequence,id"
@@ -59,50 +60,50 @@ class MysticDashboardWidget(models.Model):
     # fields inherited from domain.builder.mixin)
     show_oldest_first = fields.Boolean(string="Show Oldest First", default=False)
 
-    # Chart Mode Configuration (auto-computed from chart_type)
-    chart_mode = fields.Selection(
-        [
-            ("categorical", "Categorical (Pie/Bar by category)"),
-            ("timeseries", "Time Series (Line/Bar by date)"),
-        ],
-        string="Chart Mode",
-        compute="_compute_chart_mode",
-        store=True,
-        help="Automatically determined by chart type. "
-        "Line/Bar = time-series, Pie = categorical.",
-    )
-
-    # Grouping and Aggregation Configuration
-    groupby_field_id = fields.Many2one(
+    # Chart X-Axis Configuration
+    x_axis_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Group By / Series Field",
+        string="X-Axis Field",
         domain="[('model_id', '=', model_id), ('store', '=', True)]",
-        help="Categorical: group by this field. "
-        "Time-series: optional field for multiple lines (one per value).",
+        help="Primary grouping dimension (categories, dates, or numeric values)",
         ondelete="cascade",
     )
 
-    date_groupby_interval = fields.Selection(
+    x_axis_type = fields.Selection(
+        [
+            ("category", "Category"),
+            ("date", "Date/Time"),
+            ("numeric", "Numeric"),
+        ],
+        string="X-Axis Type",
+        compute="_compute_x_axis_type",
+        store=True,
+        help="Automatically determined from field type",
+    )
+
+    x_axis_interval = fields.Selection(
         [
             ("day", "Day"),
             ("week", "Week"),
             ("month", "Month"),
+            ("quarter", "Quarter"),
             ("year", "Year"),
         ],
         string="Date Interval",
-        help="Time interval for grouping date field (X-axis for time-series charts)",
+        help="Grouping interval for date fields (X-axis)",
     )
 
-    measure_field_id = fields.Many2one(
+    # Chart Y-Axis Configuration
+    y_axis_measure_id = fields.Many2one(
         "ir.model.fields",
-        string="Measure Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True),"
-        " ('ttype', 'in', ['integer', 'float', 'monetary'])]",
+        string="Y-Axis Measure",
+        domain="[('model_id', '=', model_id), ('store', '=', True), "
+        "('ttype', 'in', ['integer', 'float', 'monetary'])]",
         help="Numeric field to aggregate (leave empty to count records)",
         ondelete="cascade",
     )
 
-    aggregation_function = fields.Selection(
+    y_axis_aggregation = fields.Selection(
         [
             ("count", "Count"),
             ("sum", "Sum"),
@@ -110,10 +111,19 @@ class MysticDashboardWidget(models.Model):
             ("max", "Maximum"),
             ("min", "Minimum"),
         ],
-        string="Aggregation",
+        string="Y-Axis Aggregation",
         default="count",
         required=True,
         help="How to aggregate the measure field",
+    )
+
+    # Series/Grouping Configuration
+    series_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Series/Group Field",
+        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        help="Optional: Creates multiple series (lines) or stacks (bars)",
+        ondelete="cascade",
     )
 
     # Display options
@@ -248,14 +258,22 @@ class MysticDashboardWidget(models.Model):
         required=True,
     )
 
-    @api.depends("chart_type")
-    def _compute_chart_mode(self):
-        """Auto-determine chart mode based on chart type"""
+    @api.depends("x_axis_field_id", "x_axis_field_id.ttype")
+    def _compute_x_axis_type(self):
+        """Auto-detect axis type from field type"""
         for record in self:
-            if record.chart_type in ["line", "bar"]:
-                record.chart_mode = "timeseries"
+            if not record.x_axis_field_id:
+                record.x_axis_type = False
+                continue
+
+            field_type = record.x_axis_field_id.ttype
+
+            if field_type in ("date", "datetime"):
+                record.x_axis_type = "date"
+            elif field_type in ("integer", "float", "monetary"):
+                record.x_axis_type = "numeric"
             else:
-                record.chart_mode = "categorical"
+                record.x_axis_type = "category"
 
     @api.depends("pivot_row_field_id", "pivot_row_field_id.relation")
     def _compute_pivot_row_relation_model(self):
@@ -299,8 +317,9 @@ class MysticDashboardWidget(models.Model):
     def _onchange_model_id(self):
         self._clear_domain_filter()
         self.date_field_id = False
-        self.groupby_field_id = False
-        self.measure_field_id = False
+        self.x_axis_field_id = False
+        self.y_axis_measure_id = False
+        self.series_field_id = False
         self.table_field_ids = False
         self.pivot_row_field_id = False
         self.pivot_row_display_field_id = False
@@ -318,57 +337,67 @@ class MysticDashboardWidget(models.Model):
         """Clear display field when column field changes"""
         self.pivot_col_display_field_id = False
 
-    @api.onchange("aggregation_function")
-    def _onchange_aggregation_function(self):
+    @api.onchange("x_axis_type")
+    def _onchange_x_axis_type(self):
+        """Clear interval when not a date field"""
+        if self.x_axis_type != "date":
+            self.x_axis_interval = False
+
+    @api.onchange("y_axis_aggregation")
+    def _onchange_y_axis_aggregation(self):
         """Clear measure field when switching to count"""
-        if self.aggregation_function == "count":
-            self.measure_field_id = False
+        if self.y_axis_aggregation == "count":
+            self.y_axis_measure_id = False
 
-    @api.onchange("chart_type")
-    def _onchange_chart_type(self):
-        """Clear timeseries-specific fields when switching to non-timeseries charts"""
-        if self.chart_type not in ["line", "bar"]:
-            self.date_groupby_interval = False
+    def _validate_chart_config(self):
+        """Validate chart configuration - called explicitly on write/create"""
+        self.ensure_one()
 
-    @api.constrains(
-        "widget_type",
-        "chart_type",
-        "chart_mode",
-        "groupby_field_id",
-        "date_field_id",
-        "date_groupby_interval",
-        "measure_field_id",
-        "aggregation_function",
-    )
-    def _check_chart_configuration(self):
-        """Validate chart configuration"""
-        for record in self:
-            if record.widget_type != "chart":
-                continue
+        if self.widget_type != "chart":
+            return
 
-            # Categorical mode: require groupby field
-            if record.chart_mode == "categorical" and not record.groupby_field_id:
-                raise exceptions.ValidationError(
-                    _("Group By Field is required for categorical charts.")
-                )
+        if not self.x_axis_field_id:
+            raise exceptions.ValidationError(_("X-Axis Field is required for charts."))
 
-            # Time-series mode: require date field and interval
-            if record.chart_mode == "timeseries":
-                if not record.date_field_id:
-                    raise exceptions.ValidationError(
-                        _("Date Field is required for time-series charts.")
-                    )
-                if not record.date_groupby_interval:
-                    raise exceptions.ValidationError(
-                        _("Date Interval is required for time-series charts.")
-                    )
+        if self.x_axis_type == "date" and not self.x_axis_interval:
+            raise exceptions.ValidationError(
+                _("Date Interval is required when using date fields on X-axis.")
+            )
 
-            # For non-count aggregations, need a measure field
-            if record.aggregation_function != "count" and not record.measure_field_id:
-                raise exceptions.ValidationError(
-                    _("Measure Field is required for %s aggregation.")
-                    % record.aggregation_function
-                )
+        if self.y_axis_aggregation != "count" and not self.y_axis_measure_id:
+            raise exceptions.ValidationError(
+                _("Y-Axis Measure is required for %s aggregation.")
+                % self.y_axis_aggregation
+            )
+
+        if self.chart_type == "pie" and self.series_field_id:
+            raise exceptions.ValidationError(
+                _("Pie charts do not support Series/Group fields.")
+            )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records:
+            record._validate_chart_config()
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        # Only validate if chart-related fields changed
+        chart_fields = {
+            "widget_type",
+            "chart_type",
+            "x_axis_field_id",
+            "x_axis_interval",
+            "y_axis_measure_id",
+            "y_axis_aggregation",
+            "series_field_id",
+        }
+        if chart_fields & set(vals.keys()):
+            for record in self:
+                record._validate_chart_config()
+        return result
 
     def _get_inline_data_records(self):
         """Fetch records for inline configuration"""

@@ -11,7 +11,8 @@
                 <field name="widget_type"/>
                 <field name="chart_type" optional="show"/>
                 <field name="model_id" optional="show"/>
-                <field name="groupby_field_id" optional="show"/>
+                <field name="x_axis_field_id" optional="hide"/>
+                <field name="y_axis_aggregation" optional="hide"/>
                 <field name="size"/>
                 <field name="active" column_invisible="1"/>
             </list>
@@ -44,41 +45,34 @@
                         </group>
                     </group>
 
-                    <field name="chart_mode" invisible="1"/>
-
-                    <group string="Data Configuration">
+                    <group string="Chart Configuration" invisible="widget_type != 'chart'">
                         <div class="alert alert-info" role="alert" colspan="2">
-                            Configure how data should be grouped and aggregated
+                            Configure chart axes: what to show on X-axis, what to measure on Y-axis
                         </div>
-                        <group>
-                            <field name="groupby_field_id"
-                                   string="Group By Field"
+
+                        <group string="X-Axis (Dimension)">
+                            <field name="x_axis_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="widget_type == 'table' or chart_mode != 'categorical'"
-                                   required="widget_type == 'chart' and chart_mode == 'categorical'"
-                                   help="Field to group records by (each unique value becomes a category)"/>
-                            <field name="groupby_field_id"
-                                   string="Stack By Field (Optional)"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="widget_type == 'table' or chart_mode != 'timeseries' or chart_type != 'bar'"
-                                   help="Optional: Each unique value becomes a colored segment in the bar"/>
-                            <field name="groupby_field_id"
-                                   string="Series Field (Optional)"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="widget_type == 'table' or chart_mode != 'timeseries' or chart_type == 'bar'"
-                                   help="Optional: Creates multiple lines, one per unique value"/>
-                            <field name="date_groupby_interval"
-                                   invisible="widget_type == 'table' or chart_mode != 'timeseries'"
-                                   required="widget_type == 'chart' and chart_mode == 'timeseries'"
-                                   help="Time interval for X-axis grouping"/>
+                                   placeholder="Select field for X-axis..."/>
+                            <field name="x_axis_type" readonly="1"/>
+                            <field name="x_axis_interval"
+                                   invisible="x_axis_type != 'date'"
+                                   required="x_axis_type == 'date'"/>
                         </group>
-                        <group>
-                            <field name="aggregation_function"
-                                   invisible="widget_type == 'table'"/>
-                            <field name="measure_field_id"
+
+                        <group string="Y-Axis (Measure)">
+                            <field name="y_axis_aggregation"/>
+                            <field name="y_axis_measure_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   invisible="widget_type == 'table' or aggregation_function == 'count'"
-                                   required="widget_type == 'chart' and aggregation_function != 'count'"/>
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="y_axis_aggregation != 'count'"/>
+                        </group>
+
+                        <group string="Series/Grouping (Optional)" colspan="2">
+                            <field name="series_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="chart_type == 'pie'"
+                                   placeholder="Optional: group data by this field (for multiple lines/stacked bars)"/>
                         </group>
                     </group>
 
@@ -148,8 +142,7 @@
                         </group>
                         <group>
                             <field name="date_field_id"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   required="widget_type == 'chart' and chart_mode == 'timeseries'"/>
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
                             <field name="show_oldest_first" widget="boolean_toggle"/>
                         </group>
                     </group>
@@ -172,21 +165,19 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                     </group>
 
                     <notebook invisible="widget_type != 'chart'">
-                        <page string="Advanced: Display Options" name="display_options">
+                        <page string="Display Options" name="display_options">
                             <group>
                                 <group>
                                     <field name="show_legend" widget="boolean_toggle"/>
-                                    <field name="legend_position" invisible="show_legend == False"/>
+                                    <field name="legend_position" invisible="not show_legend"/>
                                     <field name="show_grid" widget="boolean_toggle"
                                            invisible="chart_type == 'pie'"/>
                                     <field name="show_stacked" widget="boolean_toggle"
-                                           invisible="chart_type != 'bar' or not groupby_field_id"/>
+                                           invisible="chart_type != 'bar' or not series_field_id"/>
                                 </group>
                                 <group>
-                                    <field name="x_axis_label"
-                                           invisible="chart_type == 'pie'"/>
-                                    <field name="y_axis_label"
-                                           invisible="chart_type == 'pie'"/>
+                                    <field name="x_axis_label" invisible="chart_type == 'pie'"/>
+                                    <field name="y_axis_label" invisible="chart_type == 'pie'"/>
                                 </group>
                             </group>
                         </page>

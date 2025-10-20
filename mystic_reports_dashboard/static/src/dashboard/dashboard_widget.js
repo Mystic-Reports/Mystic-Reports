@@ -78,14 +78,12 @@ export class DashboardWidget extends Component {
 
     applyDatasetColors(data, chartType) {
         const colorScheme = cookie.get("color_scheme");
-        const widget = this.props.widget;
         const isPieChart = chartType === 'pie';
-        const isCategorical = widget.chart_mode === 'categorical';
 
         if (!data.datasets) return;
 
-        if (isPieChart && isCategorical) {
-            // Pie charts in categorical mode: one color per slice
+        if (isPieChart) {
+            // Pie charts: one color per slice
             const colors = [];
             for (let i = 0; i < data.labels.length; i++) {
                 colors.push(getColor(i, colorScheme, data.labels.length));
@@ -94,7 +92,7 @@ export class DashboardWidget extends Component {
             data.datasets[0].borderColor = colors;
             data.datasets[0].borderWidth = 2;
         } else {
-            // Time-series or other charts: one color per dataset
+            // Bar/line charts: one color per dataset (series)
             data.datasets.forEach((dataset, index) => {
                 const color = getColor(index, colorScheme, data.datasets.length);
                 dataset.backgroundColor = color;
