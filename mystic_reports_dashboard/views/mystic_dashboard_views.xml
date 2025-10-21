@@ -66,8 +66,7 @@
                                 <list>
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
-                                    <field name="widget_type"/>
-                                    <field name="chart_type"/>
+                                    <field name="widget_display_name"/>
                                     <field name="size"/>
                                 </list>
                             </field>

@@ -162,7 +162,7 @@
 
                     <group string="Table Configuration" invisible="widget_type != 'table'">
                         <div class="alert alert-info" role="alert" colspan="2">
-                            Simple list shows raw records. Pivot shows aggregated cross-tabulation.
+                            Table shows raw records. Pivot table shows aggregated cross-tabulation.
                         </div>
 
                         <group colspan="4" string="Columns">
@@ -234,21 +234,21 @@
                                    options="{'no_create': True, 'no_quick_create': True}"/>
                         </group>
                         <group>
-                            <field name="show_oldest_first" widget="boolean_toggle"/>
+                            <field name="simple_sort_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                   placeholder="e.g., sale_amount, create_date"
+                                   help="Sort records by this field"/>
+                            <field name="simple_sort_order"
+                                   invisible="not simple_sort_field_id"/>
                         </group>
                         <field name="domain" widget="domain"
                                options="{'model': 'model_name'}"
                                nolabel="1"
                                placeholder="Optional custom domain filter...
 e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
-                        <group invisible="widget_type != 'table'">
-                            <field name="simple_sort_field_id"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                   placeholder="e.g., sale_amount, create_date"
-                                   help="Sort records by this field (e.g., top 10 by sales)"/>
-                            <field name="simple_sort_order"
-                                   invisible="not simple_sort_field_id"/>
+                        <group>
+
                             <field name="max_records"
                                    help="Maximum records to display (0 = unlimited, default: 10)"/>
                         </group>

@@ -151,12 +151,12 @@ class MysticDashboardWidget(models.Model):
     # Table widget configuration
     table_mode = fields.Selection(
         [
-            ("simple", "Simple List"),
-            ("pivot", "Pivot"),
+            ("simple", "Table"),
+            ("pivot", "Pivot Table"),
         ],
         string="Table Mode",
         default="simple",
-        help="Simple list shows raw records, pivot shows aggregated cross-tabulation",
+        help="Table shows raw records, pivot table shows aggregated cross-tabulation",
     )
 
     table_field_ids = fields.One2many(
@@ -171,7 +171,7 @@ class MysticDashboardWidget(models.Model):
         "ir.model.fields",
         string="Sort By",
         domain="[('model_id', '=', model_id), ('store', '=', True)]",
-        help="Field to sort records by (e.g., sales amount, date)",
+        help="Field to sort records by",
         ondelete="cascade",
     )
 
@@ -259,7 +259,7 @@ class MysticDashboardWidget(models.Model):
     max_records = fields.Integer(
         string="Max Records",
         default=10,
-        help="Maximum number of records to display in simple list view (0 = no limit)",
+        help="Maximum number of records to display in the table view (0 = no limit)",
     )
 
     # Domain filtering (domain field inherited from domain.builder.mixin)
@@ -276,6 +276,28 @@ class MysticDashboardWidget(models.Model):
         default="2",
         required=True,
     )
+
+    widget_display_name = fields.Char(
+        string="Type",
+        compute="_compute_widget_display_name",
+        store=False,
+    )
+
+    @api.depends("widget_type", "chart_type", "table_mode")
+    def _compute_widget_display_name(self):
+        for record in self:
+            if record.widget_type == "chart" and record.chart_type:
+                record.widget_display_name = dict(
+                    record._fields["chart_type"].selection
+                ).get(record.chart_type, "")
+            elif record.widget_type == "table" and record.table_mode:
+                record.widget_display_name = dict(
+                    record._fields["table_mode"].selection
+                ).get(record.table_mode, "")
+            else:
+                record.widget_display_name = dict(
+                    record._fields["widget_type"].selection
+                ).get(record.widget_type, "")
 
     @api.depends("x_axis_field_id", "x_axis_field_id.ttype")
     def _compute_x_axis_type(self):
