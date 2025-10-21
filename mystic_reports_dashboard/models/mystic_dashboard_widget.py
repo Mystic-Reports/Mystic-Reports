@@ -163,7 +163,8 @@ class MysticDashboardWidget(models.Model):
         "mystic.dashboard.widget.table.field",
         "widget_id",
         string="Table Columns",
-        help="Fields to display as columns (optional, leave empty for default view)",
+        required="widget_type = 'table' and table_mode = 'simple'",
+        help="Fields to display as columns",
     )
 
     simple_sort_field_id = fields.Many2one(
@@ -345,6 +346,29 @@ class MysticDashboardWidget(models.Model):
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_measure_field_ids = False
+
+    @api.onchange("widget_type")
+    def _onchange_widget_type(self):
+        """Clear chart configuration when switching to table"""
+        if self.widget_type == "table":
+            self.chart_type = False
+            self.x_axis_field_id = False
+            self.x_axis_type = False
+            self.x_axis_interval = False
+            self.y_axis_measure_id = False
+            self.y_axis_aggregation = False
+        if self.widget_type == "chart":
+            self.table_mode = False
+            self.chart_type = "bar"
+            self.x_axis_type = "category"
+            self.x_axis_interval = "month"
+            self.y_axis_aggregation = "count"
+
+    @api.onchange("chart_type")
+    def _onchange_chart_type(self):
+        if self.chart_type == "pie":
+            self.show_stacked = False
+            self.series_field_id = False
 
     @api.onchange("pivot_row_field_id")
     def _onchange_pivot_row_field_id(self):

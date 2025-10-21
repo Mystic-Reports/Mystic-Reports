@@ -38,6 +38,8 @@
                             <field name="widget_type" widget="radio"/>
                             <field name="chart_type" invisible="widget_type != 'chart'"
                                    required="widget_type == 'chart'"/>
+                            <field name="table_mode" invisible="widget_type != 'table'"
+                                   required="widget_type == 'table'"/>
                         </group>
                         <group string="Model Selection">
                             <field name="model_id" required="True"
@@ -162,32 +164,16 @@
                         <div class="alert alert-info" role="alert" colspan="2">
                             Simple list shows raw records. Pivot shows aggregated cross-tabulation.
                         </div>
-                        <field name="table_mode" widget="radio"/>
 
-                        <group colspan="2" invisible="table_mode != 'simple'">
-                            <group string="Columns">
-                                    <field name="table_field_ids">
+                        <group colspan="4" string="Columns">
+                            <field name="table_field_ids">
                                 <list editable="bottom">
-                                    <field name="sequence" widget="handle" class="px-1"/>
+                                    <field name="sequence" widget="handle"/>
                                     <field name="field_id"
                                            domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
                                            options="{'no_create': True, 'no_quick_create': True}"/>
                                 </list>
                             </field>
-                            <field name="max_records"
-                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
-                        </group>
-                            <group string="Sorting &amp; Limits">
-                                <field name="simple_sort_field_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                       placeholder="e.g., sale_amount, create_date"
-                                       help="Sort records by this field (e.g., top 10 by sales)"/>
-                                <field name="simple_sort_order"
-                                       invisible="not simple_sort_field_id"/>
-                                <field name="max_records"
-                                       help="Maximum records to display (0 = unlimited, default: 10)"/>
-                            </group>
                         </group>
 
                         <group colspan="2" invisible="table_mode != 'pivot'">
@@ -255,6 +241,17 @@
                                nolabel="1"
                                placeholder="Optional custom domain filter...
 e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
+                        <group invisible="widget_type != 'table'">
+                            <field name="simple_sort_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                   placeholder="e.g., sale_amount, create_date"
+                                   help="Sort records by this field (e.g., top 10 by sales)"/>
+                            <field name="simple_sort_order"
+                                   invisible="not simple_sort_field_id"/>
+                            <field name="max_records"
+                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
+                        </group>
                     </group>
 
                     <notebook invisible="widget_type != 'chart'">
