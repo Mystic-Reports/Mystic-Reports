@@ -9,11 +9,11 @@ _logger = logging.getLogger(__name__)
 class MysticDashboardWidget(models.Model):
     _name = "mystic.dashboard.widget"
     _inherit = [
-        "dashboard.field.helper.mixin",
         "dashboard.domain.filter.mixin",
         "dashboard.data.formatter.mixin",
-        "pivot.to.list.adapter",
+        "dashboard.table.data.adapter.mixin",
         "dashboard.chart.data.adapter.mixin",
+        "dashboard.field.helper.mixin",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "dashboard_id,sequence,id"

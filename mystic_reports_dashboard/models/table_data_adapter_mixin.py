@@ -2,7 +2,7 @@ from odoo import models
 
 
 class PivotToListAdapter(models.AbstractModel):
-    _name = "pivot.to.list.adapter"
+    _name = "dashboard.table.data.adapter.mixin"
     _description = "Pivot Table Data Adapter"
     _auto = False
 
