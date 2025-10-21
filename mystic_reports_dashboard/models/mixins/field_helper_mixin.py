@@ -8,23 +8,39 @@ class DashboardFieldHelperMixin(models.AbstractModel):
     _description = "Dashboard Field Helper Mixin"
     _auto = False
 
-    def _serialize_value(self, value):
-        """Convert Odoo field values to chart-compatible scalars"""
-        if isinstance(value, tuple):
-            return value[1] if len(value) > 1 else str(value[0])
-        if isinstance(value, list):
-            return ", ".join(
-                str(item[1] if isinstance(item, tuple) else item) for item in value
-            )
+    def _serialize_value(self, value, _depth=0):
+        """Convert Odoo field values to chart-compatible scalars (recursive)"""
+        if _depth > 10:
+            return ""
+
+        if value is False or value is None:
+            return ""
+
+        if isinstance(value, bool):
+            return str(value)
+
+        if isinstance(value, (int, float)):
+            return str(value)
+
+        if isinstance(value, str):
+            return value
+
         if isinstance(value, (fields.Datetime, fields.Date)):
             return value.isoformat() if value else ""
+
+        if isinstance(value, tuple):
+            inner = value[1] if len(value) > 1 else value[0]
+            return self._serialize_value(inner, _depth + 1)
+
+        if isinstance(value, list):
+            return ", ".join(self._serialize_value(item, _depth + 1) for item in value)
+
         if hasattr(value, "_name"):
-            return (
-                str(value.display_name)
-                if hasattr(value, "display_name")
-                else str(value)
-            )
-        return str(value) if value is not None else ""
+            if not value:
+                return ""
+            return self._serialize_value(value.display_name, _depth + 1)
+
+        return ""
 
     def _get_numeric_value(self, value):
         """Extract numeric value from field value, safely handling invalid types"""
