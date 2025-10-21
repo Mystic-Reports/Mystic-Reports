@@ -165,12 +165,23 @@
                         <field name="table_mode" widget="radio"/>
 
                         <group colspan="2" invisible="table_mode != 'simple'">
-                            <field name="table_field_ids" widget="many2many_tags"
-                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                   placeholder="Select columns (leave empty for default view)"
-                                   nolabel="1"/>
-                            <field name="max_records"
-                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
+                            <group string="Columns">
+                                <field name="table_field_ids" widget="many2many_tags"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="Select columns (leave empty for default view)"
+                                       nolabel="1"/>
+                            </group>
+                            <group string="Sorting &amp; Limits">
+                                <field name="simple_sort_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="e.g., sale_amount, create_date"
+                                       help="Sort records by this field (e.g., top 10 by sales)"/>
+                                <field name="simple_sort_order"
+                                       invisible="not simple_sort_field_id"/>
+                                <field name="max_records"
+                                       help="Maximum records to display (0 = unlimited, default: 10)"/>
+                            </group>
                         </group>
 
                         <group colspan="2" invisible="table_mode != 'pivot'">

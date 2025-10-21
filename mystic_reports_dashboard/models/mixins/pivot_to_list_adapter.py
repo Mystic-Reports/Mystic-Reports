@@ -51,6 +51,75 @@ class PivotToListAdapter(models.AbstractModel):
         )
         return custom or self._serialize_value(raw_value)
 
+    def _simple_to_table_data(self):
+        self.ensure_one()
+
+        domain = self._get_widget_domain()
+        target_model = self.env[self.model_name].sudo()
+
+        limit = self.max_records if self.max_records > 0 else 10
+
+        if self.simple_sort_field_id:
+            sort_order = (
+                self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
+            )
+            order = f"{self.simple_sort_field_id.name} {sort_order}"
+        elif self.date_field_id:
+            order = (
+                f"{self.date_field_name} {'ASC' if self.show_oldest_first else 'DESC'}"
+            )
+        else:
+            order = "id DESC"
+
+        try:
+            records = target_model.search(domain, limit=limit, order=order)
+        except Exception as e:
+            return {"error": f"search failed: {str(e)}"}
+
+        if not records:
+            return {
+                "type": "simple_table",
+                "col_headers": [],
+                "rows": [],
+            }
+
+        if self.table_field_ids:
+            field_configs = [
+                {"name": f.name, "label": f.field_description}
+                for f in self.table_field_ids
+            ]
+        else:
+            fields_get = target_model.fields_get()
+            default_fields = ["name", "display_name", "create_date"]
+            field_configs = [
+                {"name": fname, "label": fdata.get("string", fname)}
+                for fname, fdata in fields_get.items()
+                if fname in default_fields and fdata.get("store", True)
+            ]
+
+        if not field_configs:
+            return {"error": "No fields available for table display"}
+
+        field_names = [fc["name"] for fc in field_configs]
+        col_headers = [fc["label"] for fc in field_configs]
+
+        rows = []
+        for record in records:
+            cells = []
+            for fname in field_names:
+                try:
+                    value = record[fname]
+                    cells.append(self._serialize_value(value))
+                except Exception:
+                    cells.append("")
+            rows.append({"id": record.id, "cells": cells})
+
+        return {
+            "type": "simple_table",
+            "col_headers": col_headers,
+            "rows": rows,
+        }
+
     def _pivot_to_list_data(self):
         self.ensure_one()
 

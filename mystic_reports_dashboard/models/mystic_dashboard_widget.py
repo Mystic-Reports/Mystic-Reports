@@ -166,6 +166,24 @@ class MysticDashboardWidget(models.Model):
         help="Fields to display as columns (optional, leave empty for default view)",
     )
 
+    simple_sort_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Sort By",
+        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        help="Field to sort records by (e.g., sales amount, date)",
+        ondelete="cascade",
+    )
+
+    simple_sort_order = fields.Selection(
+        [
+            ("asc", "Ascending (smallest/oldest first)"),
+            ("desc", "Descending (largest/newest first)"),
+        ],
+        string="Sort Order",
+        default="desc",
+        help="Sort direction for the selected field",
+    )
+
     pivot_row_field_id = fields.Many2one(
         "ir.model.fields",
         string="Row Field",
@@ -321,6 +339,7 @@ class MysticDashboardWidget(models.Model):
         self.y_axis_measure_id = False
         self.series_field_id = False
         self.table_field_ids = False
+        self.simple_sort_field_id = False
         self.pivot_row_field_id = False
         self.pivot_row_display_field_id = False
         self.pivot_col_field_id = False
@@ -426,49 +445,10 @@ class MysticDashboardWidget(models.Model):
         return {"error": "Unsupported widget type"}
 
     def _get_table_config(self):
-        """Return config for list or pivot view based on table_mode"""
+        """Return table data based on table_mode"""
         self.ensure_one()
 
         if self.table_mode == "pivot":
             return self._pivot_to_list_data()
 
-        domain = self._get_widget_domain()
-
-        config = {
-            "resModel": self.model_name,
-            "domain": domain,
-            "context": {},
-            "table_mode": self.table_mode,
-        }
-
-        try:
-            target_model = self.env[self.model_name]
-            fields = target_model.fields_get()
-
-            if not fields:
-                _logger.warning(
-                    f"fields_get() returned empty for model {self.model_name}, "
-                    "falling back to server-loaded view"
-                )
-                return config
-
-            if self.table_mode == "simple" and self.table_field_ids:
-                fields_xml = "".join(
-                    f'<field name="{field.name}" nolabel="1"/>'
-                    for field in self.table_field_ids
-                )
-                limit = self.max_records if self.max_records > 0 else 10
-                config["arch"] = (
-                    f'<tree limit="{limit}" create="0" edit="0" delete="0" '
-                    f'import="0" export_xlsx="0" default_order="id desc">'
-                    f"{fields_xml}</tree>"
-                )
-                config["fields"] = fields
-
-        except Exception as e:
-            _logger.error(
-                f"Failed to generate view arch for widget {self.id} "
-                f"(model: {self.model_name}): {e}. Falling back to server-loaded view."
-            )
-
-        return config
+        return self._simple_to_table_data()

@@ -33,36 +33,58 @@
                         <div class="display-3 fw-bold text-primary" t-esc="state.data.value"/>
                         <p class="text-muted mt-2" t-esc="state.data.label"/>
                         <small class="text-muted">
-                            <t t-esc="state.data.record_count"/> records
+                            <t t-esc="state.data.record_count"/>
+                            records
                         </small>
                     </div>
                 </t>
 
                 <t t-elif="props.widget.widget_type === 'table'">
                     <div class="o_dashboard_widget_table">
-                        <View t-if="tableViewProps" t-props="tableViewProps"/>
-                        <table t-elif="pivotTableData" class="table table-sm table-bordered">
+                        <!-- Simple Table -->
+                        <table t-if="tableData and tableData.type === 'simple_table'"
+                               class="table table-sm table-bordered table-hover">
                             <thead>
                                 <tr>
-                                    <th t-foreach="pivotTableData.row_headers" t-as="rh" t-key="rh_index" t-esc="rh"/>
-                                    <th t-foreach="pivotTableData.col_headers" t-as="ch" t-key="ch_index">
-                                        <t t-esc="ch.join(' / ')"/>
-                                    </th>
-                                    <th t-if="pivotTableData.show_row_totals" class="fw-bold">Total</th>
+                                    <th t-foreach="tableData.col_headers" t-as="header" t-key="header_index"
+                                        t-esc="header"/>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr t-foreach="pivotTableData.rows" t-as="row" t-key="row.id">
-                                    <td t-foreach="row.row_labels" t-as="label" t-key="label_index" t-esc="label"/>
-                                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell" class="text-end"/>
-                                    <td t-if="pivotTableData.show_row_totals" class="text-end fw-bold" t-esc="pivotTableData.row_totals[row_index]"/>
+                                <tr t-foreach="tableData.rows" t-as="row" t-key="row.id">
+                                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell"/>
                                 </tr>
                             </tbody>
-                            <tfoot t-if="pivotTableData.show_col_totals">
+                        </table>
+
+                        <!-- Pivot Table -->
+                        <table t-elif="tableData and tableData.type === 'pivot_table'"
+                               class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="tableData.row_headers" t-as="rh" t-key="rh_index" t-esc="rh"/>
+                                    <th t-foreach="tableData.col_headers" t-as="ch" t-key="ch_index">
+                                        <t t-esc="ch.join(' / ')"/>
+                                    </th>
+                                    <th t-if="tableData.show_row_totals" class="fw-bold">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="tableData.rows" t-as="row" t-key="row.id">
+                                    <td t-foreach="row.row_labels" t-as="label" t-key="label_index" t-esc="label"/>
+                                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell"
+                                        class="text-end"/>
+                                    <td t-if="tableData.show_row_totals" class="text-end fw-bold"
+                                        t-esc="tableData.row_totals[row_index]"/>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="tableData.show_col_totals">
                                 <tr class="fw-bold">
                                     <td>Total</td>
-                                    <td t-foreach="pivotTableData.col_totals" t-as="total" t-key="total_index" class="text-end" t-esc="total"/>
-                                    <td t-if="pivotTableData.show_row_totals" class="text-end" t-esc="pivotTableData.grand_total"/>
+                                    <td t-foreach="tableData.col_totals" t-as="total" t-key="total_index"
+                                        class="text-end" t-esc="total"/>
+                                    <td t-if="tableData.show_row_totals" class="text-end"
+                                        t-esc="tableData.grand_total"/>
                                 </tr>
                             </tfoot>
                         </table>
