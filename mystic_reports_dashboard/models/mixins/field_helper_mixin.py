@@ -35,7 +35,7 @@ class DashboardFieldHelperMixin(models.AbstractModel):
         if isinstance(value, list):
             return ", ".join(self._serialize_value(item, _depth + 1) for item in value)
 
-        if hasattr(value, "_name"):
+        if isinstance(value, models.BaseModel):
             if not value:
                 return ""
             return self._serialize_value(value.display_name, _depth + 1)
