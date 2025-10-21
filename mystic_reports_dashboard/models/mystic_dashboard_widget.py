@@ -59,7 +59,6 @@ class MysticDashboardWidget(models.Model):
 
     # Configuration (model_id, model_name, period fields, date
     # fields inherited from domain.builder.mixin)
-    show_oldest_first = fields.Boolean(string="Show Oldest First", default=False)
 
     # Chart X-Axis Configuration
     x_axis_field_id = fields.Many2one(
@@ -471,11 +470,7 @@ class MysticDashboardWidget(models.Model):
             return []
 
         domain = self._get_widget_domain()
-        order = (
-            f"{self.date_field_name} {'ASC' if self.show_oldest_first else 'DESC'}"
-            if self.date_field_id
-            else "id DESC"
-        )
+        order = f"{self.date_field_name} 'DESC'" if self.date_field_id else "id DESC"
         return self.env[self.model_name].sudo().search(domain, order=order)
 
     def get_widget_data(self):

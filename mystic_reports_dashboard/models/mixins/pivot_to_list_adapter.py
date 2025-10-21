@@ -77,10 +77,6 @@ class PivotToListAdapter(models.AbstractModel):
                 self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
             )
             order = f"{self.simple_sort_field_id.name} {sort_order}"
-        elif self.date_field_id:
-            order = (
-                f"{self.date_field_name} {'ASC' if self.show_oldest_first else 'DESC'}"
-            )
         else:
             order = "id DESC"
 
