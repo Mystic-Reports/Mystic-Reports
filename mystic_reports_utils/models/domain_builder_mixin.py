@@ -49,6 +49,7 @@ class DomainBuilderMixin(models.AbstractModel):
             ("fixed_start", "Fixed Start Date"),
         ],
         string="Period Type",
+        default="week",
         index=True,
     )
     fixed_start_date = fields.Date(string="Start Date")
