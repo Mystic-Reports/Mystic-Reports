@@ -59,6 +59,19 @@ class PivotToListAdapter(models.AbstractModel):
 
         limit = self.max_records if self.max_records > 0 else 10
 
+        # if self.table_mode == "simple" and self.table_field_ids:
+        #     ordered_fields = self.table_field_ids.sorted("sequence")
+        #     fields_xml = "".join(
+        #         f'<field name="{field.field_id.name}" nolabel="1"/>'
+        #         for field in ordered_fields
+        #     )
+        #     limit = self.max_records if self.max_records > 0 else 10
+        #     config["arch"] = (
+        #         f'<tree limit="{limit}" create="0" edit="0" delete="0" '
+        #         f'import="0" export_xlsx="0" default_order="id desc">'
+        #         f"{fields_xml}</tree>"
+        #     )
+        #     config["fields"] = fields
         if self.simple_sort_field_id:
             sort_order = (
                 self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
@@ -85,8 +98,8 @@ class PivotToListAdapter(models.AbstractModel):
 
         if self.table_field_ids:
             field_configs = [
-                {"name": f.name, "label": f.field_description}
-                for f in self.table_field_ids
+                {"name": f.field_id.name, "label": f.field_id.field_description}
+                for f in self.table_field_ids.sorted("sequence")
             ]
         else:
             fields_get = target_model.fields_get()

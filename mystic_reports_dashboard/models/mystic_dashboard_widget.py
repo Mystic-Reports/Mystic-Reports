@@ -1,6 +1,7 @@
 import logging
 
 from odoo import _, api, exceptions, fields, models
+from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
 
@@ -158,11 +159,10 @@ class MysticDashboardWidget(models.Model):
         help="Simple list shows raw records, pivot shows aggregated cross-tabulation",
     )
 
-    table_field_ids = fields.Many2many(
-        "ir.model.fields",
-        relation="dashboard_widget_table_fields",
+    table_field_ids = fields.One2many(
+        "mystic.dashboard.widget.table.field",
+        "widget_id",
         string="Table Columns",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
         help="Fields to display as columns (optional, leave empty for default view)",
     )
 
@@ -338,7 +338,7 @@ class MysticDashboardWidget(models.Model):
         self.x_axis_field_id = False
         self.y_axis_measure_id = False
         self.series_field_id = False
-        self.table_field_ids = False
+        self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
         self.pivot_row_field_id = False
         self.pivot_row_display_field_id = False

@@ -166,11 +166,17 @@
 
                         <group colspan="2" invisible="table_mode != 'simple'">
                             <group string="Columns">
-                                <field name="table_field_ids" widget="many2many_tags"
-                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                       placeholder="Select columns (leave empty for default view)"
-                                       nolabel="1"/>
-                            </group>
+                                    <field name="table_field_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" class="px-1"/>
+                                    <field name="field_id"
+                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                           options="{'no_create': True, 'no_quick_create': True}"/>
+                                </list>
+                            </field>
+                            <field name="max_records"
+                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
+                        </group>
                             <group string="Sorting &amp; Limits">
                                 <field name="simple_sort_field_id"
                                        options="{'no_create': True, 'no_quick_create': True}"
