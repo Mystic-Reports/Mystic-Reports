@@ -1,4 +1,8 @@
 .o_mystic_dashboard {
+  --dashboard-widget-padding: 1rem;
+  --dashboard-widget-gap: 1rem;
+  --dashboard-header-spacing: 0.75rem;
+
   background-color: $gray-100;
 
   .o_mystic_dashboard_content {
@@ -26,8 +30,11 @@
 
     h2 {
       margin: 0;
-      font-size: 1.75rem;
-      font-weight: 500;
+      font-family: $headings-font-family;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: $headings-color;
+      letter-spacing: -0.01em;
     }
   }
 
@@ -39,21 +46,39 @@
   }
 
   .o_dashboard_widget {
-    border: 1px solid $border-color;
-    box-shadow: 0 0.125rem 0.25rem rgba($black, 0.075);
-    transition: box-shadow 0.2s;
+    background-color: $white;
+    border: none;
+    border-radius: $border-radius;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 2px 0 rgba($black, 0.05);
 
     &:hover {
-      box-shadow: 0 0.5rem 1rem rgba($black, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px 0 rgba($black, 0.08);
     }
 
-    .card-header {
-      padding: $table-cell-padding-y-sm $table-cell-padding-x-sm;
-      border-bottom: 1px solid $border-color;
+    .o_dashboard_widget_content {
+      padding: var(--dashboard-widget-padding);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
 
-    .card-body {
-      padding: $table-cell-padding-y-sm;
+    .o_dashboard_widget_header {
+      padding-bottom: var(--dashboard-header-spacing);
+      border-bottom: 1px solid $gray-200;
+      margin-bottom: var(--dashboard-header-spacing);
+
+      h6 {
+        font-family: $font-family-sans-serif;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: $gray-800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
     }
 
     .o_dashboard_widget_chart {
@@ -67,10 +92,26 @@
     }
 
     .o_dashboard_widget_stat {
-      padding: 2rem 1rem;
+      padding: calc(var(--dashboard-widget-padding) * 1.5) var(--dashboard-widget-padding);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
 
       .display-3 {
-        font-size: 3.5rem;
+        font-family: $headings-font-family;
+        font-size: 3rem;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .text-muted {
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      small {
+        font-size: 0.75rem;
       }
     }
 
@@ -79,10 +120,16 @@
       overflow-x: auto;
       overflow-y: auto;
       max-height: 500px;
+      flex: 1;
 
       table {
         width: 100%;
         margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid $gray-200;
+        border-radius: $border-radius;
+        overflow: hidden;
 
         thead th {
           position: sticky;
@@ -92,30 +139,69 @@
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          padding: $table-cell-padding-y-sm $table-cell-padding-x-sm;
-          font-weight: $table-th-font-weight;
+          padding: 0.5rem 0.75rem;
+          font-weight: 600;
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: $gray-700;
+          border-bottom: 2px solid $gray-200;
+          border-right: 1px solid $gray-200;
+
+          &:last-child {
+            border-right: none;
+          }
         }
 
         tbody {
+          tr {
+            border-bottom: 1px solid $gray-200;
+
+            &:nth-child(even) {
+              background-color: $gray-100;
+            }
+
+            &:hover {
+              background-color: rgba($primary, 0.04);
+            }
+
+            &:last-child {
+              border-bottom: none;
+            }
+          }
+
           td {
-            padding: $table-cell-padding-y-sm $table-cell-padding-x-sm;
+            padding: 0.5rem 0.75rem;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            border-right: 1px solid $gray-200;
 
             &:first-child {
               position: sticky;
               left: 0;
-              background-color: $gray-100;
+              background-color: inherit;
               font-weight: 500;
               z-index: 5;
+            }
+
+            &:last-child {
+              border-right: none;
             }
           }
         }
 
         tfoot {
           td {
-            font-weight: $table-th-font-weight;
+            font-weight: 600;
+            padding: 0.75rem;
+            border-top: 2px solid $gray-300;
+            background-color: $gray-100;
+            border-right: 1px solid $gray-200;
+
+            &:last-child {
+              border-right: none;
+            }
           }
         }
       }

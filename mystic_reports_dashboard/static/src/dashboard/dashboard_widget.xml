@@ -2,12 +2,12 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.DashboardWidget">
-        <div class="o_dashboard_widget card h-100">
-            <div class="card-header">
-                <h5 class="card-title mb-0" t-esc="widgetTitle"/>
-            </div>
+        <div class="o_dashboard_widget h-100">
+            <div class="o_dashboard_widget_content">
+                <div class="o_dashboard_widget_header">
+                    <h6 class="mb-0" t-esc="widgetTitle"/>
+                </div>
 
-            <div class="card-body p-2">
                 <t t-if="state.loading">
                     <div class="text-center p-3">
                         <i class="fa fa-spinner fa-spin fa-2x"/>
