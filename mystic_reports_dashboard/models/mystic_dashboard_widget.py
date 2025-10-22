@@ -323,8 +323,10 @@ class MysticDashboardWidget(models.Model):
                 else None
             )
             if relation and relation.strip():
-                relation_model = self.env["ir.model"].search(
-                    [("model", "=", relation.strip())], limit=1
+                relation_model = (
+                    self.env["ir.model"]
+                    .sudo()
+                    .search([("model", "=", relation.strip())], limit=1)
                 )
                 record.pivot_row_relation_model_id = (
                     relation_model if relation_model else False
@@ -342,8 +344,10 @@ class MysticDashboardWidget(models.Model):
                 else None
             )
             if relation and relation.strip():
-                relation_model = self.env["ir.model"].search(
-                    [("model", "=", relation.strip())], limit=1
+                relation_model = (
+                    self.env["ir.model"]
+                    .sudo()
+                    .search([("model", "=", relation.strip())], limit=1)
                 )
                 record.pivot_col_relation_model_id = (
                     relation_model if relation_model else False
@@ -538,12 +542,13 @@ class MysticDashboardWidget(models.Model):
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()
+        widget = self.sudo()
 
-        if self.widget_type == "chart":
-            return self._format_read_group_data()
+        if widget.widget_type == "chart":
+            return widget._format_read_group_data()
 
-        elif self.widget_type == "table":
-            return self._get_table_config()
+        elif widget.widget_type == "table":
+            return widget._get_table_config()
 
         return {"error": "Unsupported widget type"}
 
