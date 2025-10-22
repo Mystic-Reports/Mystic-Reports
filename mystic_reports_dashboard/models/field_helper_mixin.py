@@ -52,3 +52,14 @@ class DashboardFieldHelperMixin(models.AbstractModel):
             except ValueError:
                 return 0.0
         return 0.0
+
+    def _get_field_label(self, model_name, field_name, serialized_value):
+        try:
+            field_obj = self.env[model_name]._fields.get(field_name)
+            if not field_obj or field_obj.type != "selection":
+                return serialized_value
+
+            selection_dict = dict(field_obj._description_selection(self.env))
+            return selection_dict.get(serialized_value, serialized_value)
+        except Exception:
+            return serialized_value

@@ -75,9 +75,14 @@ class DashboardDataFormatterMixin(models.AbstractModel):
         data = []
 
         for group in groups:
-            x_value = self._serialize_value(group.get(x_key, "Unknown"))
+            raw_value = group.get(x_key, "Unknown")
+            x_value = self._serialize_value(raw_value)
+            x_label = self._get_field_label(
+                self.model_id.model, self.x_axis_field_id.name, x_value
+            )
+
             agg_value = group.get(agg_field, 0)
-            labels.append(x_value)
+            labels.append(x_label)
             data.append(agg_value)
 
         return {
@@ -109,8 +114,12 @@ class DashboardDataFormatterMixin(models.AbstractModel):
 
         datasets = []
         for series_value, x_dict in series_data.items():
+            series_label = self._get_field_label(
+                self.model_id.model, self.series_field_id.name, series_value
+            )
+
             data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]
-            datasets.append({"label": series_value, "data": data})
+            datasets.append({"label": series_label, "data": data})
 
         return {
             "labels": labels,

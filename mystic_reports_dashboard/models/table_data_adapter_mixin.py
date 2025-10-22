@@ -49,7 +49,11 @@ class PivotToListAdapter(models.AbstractModel):
         custom = self._try_custom_display(
             raw_value, config.get("display_field"), config.get("relation")
         )
-        return custom or self._serialize_value(raw_value)
+        if custom:
+            return custom
+
+        serialized = self._serialize_value(raw_value)
+        return self._get_field_label(self.model_id.model, config["name"], serialized)
 
     def _simple_to_table_data(self):
         self.ensure_one()
@@ -59,19 +63,6 @@ class PivotToListAdapter(models.AbstractModel):
 
         limit = self.max_records if self.max_records > 0 else 10
 
-        # if self.table_mode == "simple" and self.table_field_ids:
-        #     ordered_fields = self.table_field_ids.sorted("sequence")
-        #     fields_xml = "".join(
-        #         f'<field name="{field.field_id.name}" nolabel="1"/>'
-        #         for field in ordered_fields
-        #     )
-        #     limit = self.max_records if self.max_records > 0 else 10
-        #     config["arch"] = (
-        #         f'<tree limit="{limit}" create="0" edit="0" delete="0" '
-        #         f'import="0" export_xlsx="0" default_order="id desc">'
-        #         f"{fields_xml}</tree>"
-        #     )
-        #     config["fields"] = fields
         if self.simple_sort_field_id:
             sort_order = (
                 self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
@@ -109,16 +100,20 @@ class PivotToListAdapter(models.AbstractModel):
         if not field_configs:
             return {"error": "No fields available for table display"}
 
-        field_names = [fc["name"] for fc in field_configs]
         col_headers = [fc["label"] for fc in field_configs]
 
         rows = []
         for record in records:
             cells = []
-            for fname in field_names:
+            for field_config in field_configs:
+                fname = field_config["name"]
                 try:
                     value = record[fname]
-                    cells.append(self._serialize_value(value))
+                    serialized = self._serialize_value(value)
+                    cell_value = self._get_field_label(
+                        self.model_name, fname, serialized
+                    )
+                    cells.append(cell_value)
                 except Exception:
                     cells.append("")
             rows.append({"id": record.id, "cells": cells})
