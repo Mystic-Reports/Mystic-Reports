@@ -57,6 +57,7 @@
                                    string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Field to group by (e.g., state, category)..."
+                                   required="widget_type == 'chart' and chart_type == 'pie'"
                                    help="Field that defines pie chart slices"/>
                             <field name="x_axis_type"
                                    string="Dimension Type"
@@ -65,12 +66,13 @@
 
                         <group string="Value Calculation">
                             <field name="y_axis_aggregation"
-                                   string="Aggregation"/>
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'pie'"/>
                             <field name="y_axis_measure_id"
                                    string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
-                                   required="y_axis_aggregation != 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
                                    help="Numeric field to aggregate per slice"/>
                         </group>
                     </group>
@@ -84,25 +86,27 @@
                             <field name="x_axis_field_id"
                                    string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   placeholder="Field for X-axis (e.g., date, category)..."/>
+                                   placeholder="Field for X-axis (e.g., date, category)..."
+                                   required="widget_type == 'chart' and chart_type == 'bar'"/>
                             <field name="x_axis_type"
                                    string="Type"
                                    readonly="1"/>
                             <field name="x_axis_interval"
                                    string="Time Granularity"
                                    invisible="x_axis_type != 'date'"
-                                   required="x_axis_type == 'date'"
+                                   required="widget_type == 'chart' and chart_type == 'bar' and x_axis_type == 'date'"
                                    help="Group dates by day, week, month, etc."/>
                         </group>
 
                         <group string="Y-Axis (Values)">
                             <field name="y_axis_aggregation"
-                                   string="Aggregation"/>
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'bar'"/>
                             <field name="y_axis_measure_id"
                                    string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
-                                   required="y_axis_aggregation != 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
                                    help="Numeric field to measure on Y-axis"/>
                         </group>
 
@@ -129,25 +133,27 @@
                             <field name="x_axis_field_id"
                                    string="Dimension"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   placeholder="Field for X-axis (typically date/time)..."/>
+                                   placeholder="Field for X-axis (typically date/time)..."
+                                   required="widget_type == 'chart' and chart_type == 'line'"/>
                             <field name="x_axis_type"
                                    string="Type"
                                    readonly="1"/>
                             <field name="x_axis_interval"
                                    string="Time Granularity"
                                    invisible="x_axis_type != 'date'"
-                                   required="x_axis_type == 'date'"
+                                   required="widget_type == 'chart' and chart_type == 'line' and x_axis_type == 'date'"
                                    help="Group dates by day, week, month, etc."/>
                         </group>
 
                         <group string="Y-Axis (Values)">
                             <field name="y_axis_aggregation"
-                                   string="Aggregation"/>
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'line'"/>
                             <field name="y_axis_measure_id"
                                    string="Measure"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    invisible="y_axis_aggregation == 'count'"
-                                   required="y_axis_aggregation != 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
                                    help="Numeric field to measure on Y-axis"/>
                         </group>
 
@@ -165,7 +171,7 @@
                             Table shows raw records. Pivot table shows aggregated cross-tabulation.
                         </div>
 
-                        <group colspan="4" string="Columns">
+                        <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
                             <field name="table_field_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
@@ -176,12 +182,23 @@
                             </field>
                         </group>
 
+                        <group colspan="2" string="Sorting" invisible="table_mode != 'simple'">
+                            <field name="simple_sort_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                   placeholder="e.g., sale_amount, create_date"
+                                   help="Sort records by this field"/>
+                            <field name="simple_sort_order"
+                                   invisible="not simple_sort_field_id"/>
+                        </group>
+
                         <group colspan="2" invisible="table_mode != 'pivot'">
                             <group string="Row Configuration">
                                 <field name="pivot_row_field_id"
                                        options="{'no_create': True, 'no_quick_create': True}"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                        placeholder="e.g., state, partner_id"
+                                       required="widget_type == 'table' and table_mode == 'pivot'"
                                        help="Field to group by as rows"/>
                                 <field name="pivot_row_relation_model_id" invisible="1"/>
                                 <field name="pivot_row_display_field_id"
@@ -195,6 +212,7 @@
                                        options="{'no_create': True, 'no_quick_create': True}"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                        placeholder="e.g., user_id, category_id"
+                                       required="widget_type == 'table' and table_mode == 'pivot'"
                                        help="Field to group by as columns"/>
                                 <field name="pivot_col_relation_model_id" invisible="1"/>
                                 <field name="pivot_col_display_field_id"
@@ -234,13 +252,6 @@
                                    options="{'no_create': True, 'no_quick_create': True}"/>
                         </group>
                         <group>
-                            <field name="simple_sort_field_id"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                   placeholder="e.g., sale_amount, create_date"
-                                   help="Sort records by this field"/>
-                            <field name="simple_sort_order"
-                                   invisible="not simple_sort_field_id"/>
                         </group>
                         <field name="domain" widget="domain"
                                options="{'model': 'model_name'}"

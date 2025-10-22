@@ -113,7 +113,6 @@ class MysticDashboardWidget(models.Model):
         ],
         string="Aggregation Function",
         default="count",
-        required=True,
         help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
     )
 
@@ -162,7 +161,6 @@ class MysticDashboardWidget(models.Model):
         "mystic.dashboard.widget.table.field",
         "widget_id",
         string="Table Columns",
-        required="widget_type = 'table' and table_mode = 'simple'",
         help="Fields to display as columns",
     )
 
@@ -370,7 +368,7 @@ class MysticDashboardWidget(models.Model):
 
     @api.onchange("widget_type")
     def _onchange_widget_type(self):
-        """Clear chart configuration when switching to table"""
+        """Clear type-specific configuration when switching widget types"""
         if self.widget_type == "table":
             self.chart_type = False
             self.x_axis_field_id = False
@@ -378,18 +376,47 @@ class MysticDashboardWidget(models.Model):
             self.x_axis_interval = False
             self.y_axis_measure_id = False
             self.y_axis_aggregation = False
-        if self.widget_type == "chart":
+            self.series_field_id = False
+            self.show_legend = False
+            self.legend_position = False
+            self.show_grid = False
+            self.show_stacked = False
+            self.x_axis_label = False
+            self.y_axis_label = False
+        elif self.widget_type == "chart":
             self.table_mode = False
-            self.chart_type = "bar"
-            self.x_axis_type = "category"
-            self.x_axis_interval = "month"
-            self.y_axis_aggregation = "count"
+            self.table_field_ids = [Command.clear()]
+            self.simple_sort_field_id = False
+            self.simple_sort_order = False
+            self.pivot_row_field_id = False
+            self.pivot_row_display_field_id = False
+            self.pivot_col_field_id = False
+            self.pivot_col_display_field_id = False
+            self.pivot_measure_field_ids = False
+            self.pivot_show_row_totals = False
+            self.pivot_show_col_totals = False
 
     @api.onchange("chart_type")
     def _onchange_chart_type(self):
         if self.chart_type == "pie":
             self.show_stacked = False
             self.series_field_id = False
+
+    @api.onchange("table_mode")
+    def _onchange_table_mode(self):
+        """Clear mode-specific fields when switching table modes"""
+        if self.table_mode == "simple":
+            self.pivot_row_field_id = False
+            self.pivot_row_display_field_id = False
+            self.pivot_col_field_id = False
+            self.pivot_col_display_field_id = False
+            self.pivot_measure_field_ids = False
+            self.pivot_show_row_totals = False
+            self.pivot_show_col_totals = False
+        elif self.table_mode == "pivot":
+            self.table_field_ids = [Command.clear()]
+            self.simple_sort_field_id = False
+            self.simple_sort_order = False
 
     @api.onchange("pivot_row_field_id")
     def _onchange_pivot_row_field_id(self):
@@ -439,16 +466,41 @@ class MysticDashboardWidget(models.Model):
                 _("Pie charts do not support Series/Group fields.")
             )
 
+    def _validate_table_config(self):
+        """Validate table configuration - called explicitly on write/create"""
+        self.ensure_one()
+
+        if self.widget_type != "table":
+            return
+
+        if not self.table_mode:
+            raise exceptions.ValidationError(_("Table Mode is required for tables."))
+
+        if self.table_mode == "simple" and not self.table_field_ids:
+            raise exceptions.ValidationError(
+                _("At least one column is required for simple tables.")
+            )
+
+        if self.table_mode == "pivot":
+            if not self.pivot_row_field_id:
+                raise exceptions.ValidationError(
+                    _("Row Field is required for pivot tables.")
+                )
+            if not self.pivot_col_field_id:
+                raise exceptions.ValidationError(
+                    _("Column Field is required for pivot tables.")
+                )
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
         for record in records:
             record._validate_chart_config()
+            record._validate_table_config()
         return records
 
     def write(self, vals):
         result = super().write(vals)
-        # Only validate if chart-related fields changed
         chart_fields = {
             "widget_type",
             "chart_type",
@@ -458,9 +510,19 @@ class MysticDashboardWidget(models.Model):
             "y_axis_aggregation",
             "series_field_id",
         }
+        table_fields = {
+            "widget_type",
+            "table_mode",
+            "table_field_ids",
+            "pivot_row_field_id",
+            "pivot_col_field_id",
+        }
         if chart_fields & set(vals.keys()):
             for record in self:
                 record._validate_chart_config()
+        if table_fields & set(vals.keys()):
+            for record in self:
+                record._validate_table_config()
         return result
 
     def _get_inline_data_records(self):
