@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_mystic_dashboard_widget_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.tree</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="widget_type"/>
+                <field name="chart_type" optional="show"/>
+                <field name="model_id" optional="show"/>
+                <field name="x_axis_field_id" optional="hide"/>
+                <field name="y_axis_aggregation" optional="hide"/>
+                <field name="size"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_dashboard_widget_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.form</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="model_name" invisible="1" force_save="True"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name" placeholder="Widget Name..."/>
+                            <field name="dashboard_id" invisible="1"/>
+                            <field name="sequence"/>
+                            <field name="widget_type" widget="radio"/>
+                            <field name="chart_type" invisible="widget_type != 'chart'"
+                                   required="widget_type == 'chart'"/>
+                            <field name="table_mode" invisible="widget_type != 'table'"
+                                   required="widget_type == 'table'"/>
+                        </group>
+                        <group string="Model Selection">
+                            <field name="model_id" required="True"
+                                   placeholder="Select a model to configure data sources"/>
+                        </group>
+                    </group>
+
+                    <group string="Pie Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'pie'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Pie charts show distribution across categories
+                        </div>
+
+                        <group string="Categories (Slices)">
+                            <field name="x_axis_field_id"
+                                   string="Dimension"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Field to group by (e.g., state, category)..."
+                                   required="widget_type == 'chart' and chart_type == 'pie'"
+                                   help="Field that defines pie chart slices"/>
+                            <field name="x_axis_type"
+                                   string="Dimension Type"
+                                   readonly="1"/>
+                        </group>
+
+                        <group string="Value Calculation">
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'pie'"/>
+                            <field name="y_axis_measure_id"
+                                   string="Measure"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
+                                   help="Numeric field to aggregate per slice"/>
+                        </group>
+                    </group>
+
+                    <group string="Bar Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'bar'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Bar charts compare values across categories or time periods
+                        </div>
+
+                        <group string="X-Axis (Categories/Time)">
+                            <field name="x_axis_field_id"
+                                   string="Dimension"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Field for X-axis (e.g., date, category)..."
+                                   required="widget_type == 'chart' and chart_type == 'bar'"/>
+                            <field name="x_axis_type"
+                                   string="Type"
+                                   readonly="1"/>
+                            <field name="x_axis_interval"
+                                   string="Time Granularity"
+                                   invisible="x_axis_type != 'date'"
+                                   required="widget_type == 'chart' and chart_type == 'bar' and x_axis_type == 'date'"
+                                   help="Group dates by day, week, month, etc."/>
+                        </group>
+
+                        <group string="Y-Axis (Values)">
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'bar'"/>
+                            <field name="y_axis_measure_id"
+                                   string="Measure"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
+                                   help="Numeric field to measure on Y-axis"/>
+                        </group>
+
+                        <group string="Series/Grouping (Optional)" colspan="2">
+                            <field name="series_field_id"
+                                   string="Group By"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Optional: create grouped or stacked bars"
+                                   help="Creates multiple bar series per X-axis value"/>
+                            <field name="show_stacked"
+                                   string="Stacked"
+                                   widget="boolean_toggle"
+                                   invisible="not series_field_id"
+                                   help="Stack bars on top of each other"/>
+                        </group>
+                    </group>
+
+                    <group string="Line Chart Configuration" invisible="widget_type != 'chart' or chart_type != 'line'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Line charts show trends over time or progression across ordered values
+                        </div>
+
+                        <group string="X-Axis (Time/Sequence)">
+                            <field name="x_axis_field_id"
+                                   string="Dimension"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Field for X-axis (typically date/time)..."
+                                   required="widget_type == 'chart' and chart_type == 'line'"/>
+                            <field name="x_axis_type"
+                                   string="Type"
+                                   readonly="1"/>
+                            <field name="x_axis_interval"
+                                   string="Time Granularity"
+                                   invisible="x_axis_type != 'date'"
+                                   required="widget_type == 'chart' and chart_type == 'line' and x_axis_type == 'date'"
+                                   help="Group dates by day, week, month, etc."/>
+                        </group>
+
+                        <group string="Y-Axis (Values)">
+                            <field name="y_axis_aggregation"
+                                   string="Aggregation"
+                                   required="widget_type == 'chart' and chart_type == 'line'"/>
+                            <field name="y_axis_measure_id"
+                                   string="Measure"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="y_axis_aggregation == 'count'"
+                                   required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
+                                   help="Numeric field to measure on Y-axis"/>
+                        </group>
+
+                        <group string="Multiple Lines (Optional)" colspan="2">
+                            <field name="series_field_id"
+                                   string="Series"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Optional: create multiple trend lines"
+                                   help="Creates separate line per series value"/>
+                        </group>
+                    </group>
+
+                    <group string="Table Configuration" invisible="widget_type != 'table'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Table shows raw records. Pivot table shows aggregated cross-tabulation.
+                        </div>
+
+                        <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
+                            <field name="table_field_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="field_id"
+                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                           options="{'no_create': True, 'no_quick_create': True}"/>
+                                </list>
+                            </field>
+                        </group>
+
+                        <group colspan="2" string="Sorting" invisible="table_mode != 'simple'">
+                            <field name="simple_sort_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                   placeholder="e.g., sale_amount, create_date"
+                                   help="Sort records by this field"/>
+                            <field name="simple_sort_order"
+                                   invisible="not simple_sort_field_id"/>
+                        </group>
+
+                        <group colspan="2" invisible="table_mode != 'pivot'">
+                            <group string="Row Configuration">
+                                <field name="pivot_row_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="e.g., state, partner_id"
+                                       required="widget_type == 'table' and table_mode == 'pivot'"
+                                       help="Field to group by as rows"/>
+                                <field name="pivot_row_relation_model_id" invisible="1"/>
+                                <field name="pivot_row_display_field_id"
+                                       invisible="not pivot_row_relation_model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       placeholder="Optional: select field for display name"
+                                       help="Field from related model to use as display name (leave empty for default)"/>
+                            </group>
+                            <group string="Column Configuration">
+                                <field name="pivot_col_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="e.g., user_id, category_id"
+                                       required="widget_type == 'table' and table_mode == 'pivot'"
+                                       help="Field to group by as columns"/>
+                                <field name="pivot_col_relation_model_id" invisible="1"/>
+                                <field name="pivot_col_display_field_id"
+                                       invisible="not pivot_col_relation_model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       placeholder="Optional: select field for display name"
+                                       help="Field from related model to use as display name (leave empty for default)"/>
+                            </group>
+                            <group string="Measure Configuration" colspan="2">
+                                <field name="pivot_measure_field_ids" widget="many2many_tags"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                       placeholder="Leave empty for record count"
+                                       help="Numeric fields to sum (leave empty to count records)"
+                                       nolabel="1"/>
+                            </group>
+                            <group string="Display Options" colspan="2">
+                                <field name="pivot_show_row_totals" widget="boolean_toggle"/>
+                                <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                            </group>
+                        </group>
+                    </group>
+
+                    <group string="Layout">
+                        <group>
+                            <field name="size"/>
+                        </group>
+                    </group>
+
+                    <group string="Advanced: Custom Domain Filter">
+                        <div class="alert alert-warning" role="alert" colspan="2">
+                            Optional: Add advanced filtering (period or custom domain)
+                        </div>
+                        <group>
+                            <field name="period_type"/>
+                            <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
+                            <field name="date_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                        </group>
+                        <group>
+                        </group>
+                        <field name="domain" widget="domain"
+                               options="{'model': 'model_name'}"
+                               nolabel="1"
+                               placeholder="Optional custom domain filter...
+e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
+                        <group>
+
+                            <field name="max_records"
+                                   help="Maximum records to display (0 = unlimited, default: 10)"/>
+                        </group>
+                    </group>
+
+                    <notebook invisible="widget_type != 'chart'">
+                        <page string="Display Options" name="display_options">
+                            <group>
+                                <group>
+                                    <field name="show_legend" widget="boolean_toggle"/>
+                                    <field name="legend_position" invisible="not show_legend"/>
+                                    <field name="show_grid" widget="boolean_toggle"
+                                           invisible="chart_type == 'pie'"/>
+                                </group>
+                                <group>
+                                    <field name="x_axis_label" invisible="chart_type == 'pie'"/>
+                                    <field name="y_axis_label" invisible="chart_type == 'pie'"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_widget" model="ir.actions.act_window">
+        <field name="name">Dashboard Widgets</field>
+        <field name="res_model">mystic.dashboard.widget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
