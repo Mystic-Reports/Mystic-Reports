@@ -31,7 +31,7 @@ class PivotToListAdapter(models.AbstractModel):
             return None
 
         try:
-            record = self.env[relation].sudo().browse(record_id).exists()
+            record = self.env[relation].browse(record_id).exists()
             if record:
                 value = record[display_field]
                 if value:
@@ -53,7 +53,9 @@ class PivotToListAdapter(models.AbstractModel):
             return custom
 
         serialized = self._serialize_value(raw_value)
-        return self._get_field_label(self.model_id.model, config["name"], serialized)
+        return self._get_field_label(
+            self.sudo().model_id.model, config["name"], serialized
+        )
 
     def _simple_to_table_data(self):
         self.ensure_one()
@@ -63,11 +65,11 @@ class PivotToListAdapter(models.AbstractModel):
 
         limit = self.max_records if self.max_records > 0 else 10
 
-        if self.simple_sort_field_id:
+        if self.sudo().simple_sort_field_id:
             sort_order = (
                 self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
             )
-            order = f"{self.simple_sort_field_id.name} {sort_order}"
+            order = f"{self.sudo().simple_sort_field_id.name} {sort_order}"
         else:
             order = "id DESC"
 
@@ -83,10 +85,10 @@ class PivotToListAdapter(models.AbstractModel):
                 "rows": [],
             }
 
-        if self.table_field_ids:
+        if self.sudo().table_field_ids:
             field_configs = [
                 {"name": f.field_id.name, "label": f.field_id.field_description}
-                for f in self.table_field_ids.sorted("sequence")
+                for f in self.sudo().table_field_ids.sorted("sequence")
             ]
         else:
             fields_get = target_model.fields_get()
@@ -135,14 +137,14 @@ class PivotToListAdapter(models.AbstractModel):
 
         # Extract pivot field configs
         row_config = self._get_pivot_field_config(
-            self.pivot_row_field_id, self.pivot_row_display_field_id
+            self.sudo().pivot_row_field_id, self.sudo().pivot_row_display_field_id
         )
         col_config = self._get_pivot_field_config(
-            self.pivot_col_field_id, self.pivot_col_display_field_id
+            self.sudo().pivot_col_field_id, self.sudo().pivot_col_display_field_id
         )
 
         measure_fields = [
-            (f.name, f.field_description) for f in self.pivot_measure_field_ids
+            (f.name, f.field_description) for f in self.sudo().pivot_measure_field_ids
         ]
 
         groupby = [c["name"] for c in [row_config, col_config] if c]

@@ -300,11 +300,11 @@ class MysticDashboardWidget(models.Model):
     def _compute_x_axis_type(self):
         """Auto-detect axis type from field type"""
         for record in self:
-            if not record.x_axis_field_id:
+            if not record.sudo().x_axis_field_id:
                 record.x_axis_type = False
                 continue
 
-            field_type = record.x_axis_field_id.ttype
+            field_type = record.sudo().x_axis_field_id.ttype
 
             if field_type in ("date", "datetime"):
                 record.x_axis_type = "date"
@@ -318,14 +318,14 @@ class MysticDashboardWidget(models.Model):
         """Compute the related model for the row field"""
         for record in self:
             relation = (
-                record.pivot_row_field_id.relation
-                if record.pivot_row_field_id
+                record.sudo().pivot_row_field_id.relation
+                if record.sudo().pivot_row_field_id
                 else None
             )
             if relation and relation.strip():
                 relation_model = (
-                    self.env["ir.model"]
-                    .sudo()
+                    self.sudo()
+                    .env["ir.model"]
                     .search([("model", "=", relation.strip())], limit=1)
                 )
                 record.pivot_row_relation_model_id = (
@@ -339,14 +339,14 @@ class MysticDashboardWidget(models.Model):
         """Compute the related model for the column field"""
         for record in self:
             relation = (
-                record.pivot_col_field_id.relation
-                if record.pivot_col_field_id
+                record.sudo().pivot_col_field_id.relation
+                if record.sudo().pivot_col_field_id
                 else None
             )
             if relation and relation.strip():
                 relation_model = (
-                    self.env["ir.model"]
-                    .sudo()
+                    self.sudo()
+                    .env["ir.model"]
                     .search([("model", "=", relation.strip())], limit=1)
                 )
                 record.pivot_col_relation_model_id = (
@@ -451,7 +451,7 @@ class MysticDashboardWidget(models.Model):
         if self.widget_type != "chart":
             return
 
-        if not self.x_axis_field_id:
+        if not self.sudo().x_axis_field_id:
             raise exceptions.ValidationError(_("X-Axis Field is required for charts."))
 
         if self.x_axis_type == "date" and not self.x_axis_interval:
@@ -459,13 +459,13 @@ class MysticDashboardWidget(models.Model):
                 _("Date Interval is required when using date fields on X-axis.")
             )
 
-        if self.y_axis_aggregation != "count" and not self.y_axis_measure_id:
+        if self.y_axis_aggregation != "count" and not self.sudo().y_axis_measure_id:
             raise exceptions.ValidationError(
                 _("Y-Axis Measure is required for %s aggregation.")
                 % self.y_axis_aggregation
             )
 
-        if self.chart_type == "pie" and self.series_field_id:
+        if self.chart_type == "pie" and self.sudo().series_field_id:
             raise exceptions.ValidationError(
                 _("Pie charts do not support Series/Group fields.")
             )
@@ -480,17 +480,17 @@ class MysticDashboardWidget(models.Model):
         if not self.table_mode:
             raise exceptions.ValidationError(_("Table Mode is required for tables."))
 
-        if self.table_mode == "simple" and not self.table_field_ids:
+        if self.table_mode == "simple" and not self.sudo().table_field_ids:
             raise exceptions.ValidationError(
                 _("At least one column is required for simple tables.")
             )
 
         if self.table_mode == "pivot":
-            if not self.pivot_row_field_id:
+            if not self.sudo().pivot_row_field_id:
                 raise exceptions.ValidationError(
                     _("Row Field is required for pivot tables.")
                 )
-            if not self.pivot_col_field_id:
+            if not self.sudo().pivot_col_field_id:
                 raise exceptions.ValidationError(
                     _("Column Field is required for pivot tables.")
                 )
@@ -532,23 +532,26 @@ class MysticDashboardWidget(models.Model):
     def _get_inline_data_records(self):
         """Fetch records for inline configuration"""
         self.ensure_one()
-        if not self.model_id:
+        if not self.sudo().model_id:
             return []
 
         domain = self._get_widget_domain()
-        order = f"{self.date_field_name} 'DESC'" if self.date_field_id else "id DESC"
-        return self.env[self.model_name].sudo().search(domain, order=order)
+        order = (
+            f"{self.date_field_name} 'DESC'" if self.sudo().date_field_id else "id DESC"
+        )
+        # TODO: Use sudo optionally here. Make it configurable on widget level.
+        return self.env[self.model_name].search(domain, order=order)
 
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()
-        widget = self.sudo()
+        self.sudo()
 
-        if widget.widget_type == "chart":
-            return widget._format_read_group_data()
+        if self.widget_type == "chart":
+            return self._format_read_group_data()
 
-        elif widget.widget_type == "table":
-            return widget._get_table_config()
+        elif self.widget_type == "table":
+            return self._get_table_config()
 
         return {"error": "Unsupported widget type"}
 

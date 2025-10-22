@@ -55,7 +55,7 @@ class DashboardFieldHelperMixin(models.AbstractModel):
 
     def _get_field_label(self, model_name, field_name, serialized_value):
         try:
-            field_obj = self.env[model_name]._fields.get(field_name)
+            field_obj = self.sudo().env[model_name]._fields.get(field_name)
             if not field_obj or field_obj.type != "selection":
                 return serialized_value
 

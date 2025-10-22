@@ -30,15 +30,15 @@ class ChartDataAdapterMixin(models.AbstractModel):
         groupby = []
         fields = []
 
-        if self.x_axis_field_id:
-            x_field = self.x_axis_field_id.name
+        if self.sudo().x_axis_field_id:
+            x_field = self.sudo().x_axis_field_id.name
             if self.x_axis_type == "date" and self.x_axis_interval:
                 groupby.append(f"{x_field}:{self.x_axis_interval}")
             else:
                 groupby.append(x_field)
 
-        if self.series_field_id:
-            groupby.append(self.series_field_id.name)
+        if self.sudo().series_field_id:
+            groupby.append(self.sudo().series_field_id.name)
 
         if self.y_axis_aggregation != "count" and self.y_axis_measure_id:
             measure = self.y_axis_measure_id.name
