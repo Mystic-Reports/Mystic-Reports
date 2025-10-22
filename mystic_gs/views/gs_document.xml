@@ -50,6 +50,6 @@
     </record>
     <menuitem id="menu_mystic_gs_document"
               sequence="50"
-              parent="base.menu_custom"
+              parent="mystic_reports.menu_mystic_report_root"
               action="action_mystic_gs_document_tree"/>
 </odoo>
