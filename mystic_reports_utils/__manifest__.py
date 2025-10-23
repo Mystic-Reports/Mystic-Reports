@@ -3,7 +3,7 @@
     "name": "Mystic Reports Utils",
     "summary": "Core report rendering infrastructure for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.0.1.2",
+    "version": "18.0.0.1.3",
     # any module necessary for this one to work correctly
     "depends": [],
     # always loaded

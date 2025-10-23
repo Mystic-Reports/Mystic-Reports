@@ -23,7 +23,7 @@ class DomainBuilderMixin(models.AbstractModel):
     model_id = fields.Many2one(
         "ir.model",
         string="Model",
-        domain="[('transient', '=', False)]",
+        domain=lambda self: self._get_accessible_models_domain(),
         ondelete="cascade",
     )
     model_name = fields.Char(
@@ -66,6 +66,12 @@ class DomainBuilderMixin(models.AbstractModel):
         readonly=True,
         store=True,
     )
+
+    @api.model
+    def _get_accessible_models_domain(self):
+        """Return domain for models accessible by current user (excludes transient)"""
+        allowed_model_names = self.env["ir.model.access"]._get_allowed_models("read")
+        return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
 
     def _build_period_domain(self):
         """Build domain for period filtering"""
