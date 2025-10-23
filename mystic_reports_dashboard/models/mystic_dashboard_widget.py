@@ -10,10 +10,10 @@ class MysticDashboardWidget(models.Model):
     _name = "mystic.dashboard.widget"
     _inherit = [
         "mystic.domain.builder.mixin",
+        "mystic.field.helper.mixin",
         "dashboard.data.formatter.mixin",
         "dashboard.table.data.adapter.mixin",
         "dashboard.chart.data.adapter.mixin",
-        "dashboard.field.helper.mixin",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "dashboard_id,sequence,id"

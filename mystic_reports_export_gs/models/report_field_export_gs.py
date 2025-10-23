@@ -1,5 +1,4 @@
 import logging
-from datetime import date, datetime, time
 
 from odoo import _, api, exceptions, fields, models
 from odoo.fields import Command
@@ -37,7 +36,7 @@ class ReportFieldExportGSField(models.Model):
 
 class ReportFieldExportGS(models.Model):
     _name = "mystic.report.field.export.gs"
-    _inherit = ["mystic.domain.builder.mixin"]
+    _inherit = ["mystic.domain.builder.mixin", "mystic.field.helper.mixin"]
     _description = "Field Export to Google Sheets Configuration"
     _order = "name"
 
@@ -157,22 +156,6 @@ class ReportFieldExportGS(models.Model):
                 raise exceptions.ValidationError(
                     _("Please select a Date Field for filtering and ordering records.")
                 )
-
-    def _serialize_value(self, value):
-        """Convert Odoo field values to Google Sheets-compatible scalars."""
-        if value is False or value is None:
-            return ""
-        if isinstance(value, tuple):
-            return value[1] if len(value) > 1 else str(value[0])
-        elif isinstance(value, list):
-            return ", ".join(
-                str(item[1] if isinstance(item, tuple) else item) for item in value
-            )
-        elif isinstance(value, (datetime, date, time)):
-            return value.isoformat()
-        elif hasattr(value, "_name"):
-            return self._serialize_value(value.read())
-        return str(value)
 
     def _get_record_data(self):
         """Fetch record data with selected fields."""
