@@ -21,7 +21,7 @@ class DashboardDataFormatterMixin(models.AbstractModel):
         if not self.sudo().model_id or not self.sudo().x_axis_field_id:
             return {"labels": [], "datasets": [], "record_count": 0}
 
-        domain = self._get_widget_domain()
+        domain = self._build_domain()
 
         groupby = []
         x_field = self.sudo().x_axis_field_id.name

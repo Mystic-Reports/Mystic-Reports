@@ -9,7 +9,7 @@ _logger = logging.getLogger(__name__)
 class MysticDashboardWidget(models.Model):
     _name = "mystic.dashboard.widget"
     _inherit = [
-        "dashboard.domain.filter.mixin",
+        "mystic.domain.builder.mixin",
         "dashboard.data.formatter.mixin",
         "dashboard.table.data.adapter.mixin",
         "dashboard.chart.data.adapter.mixin",
@@ -535,7 +535,7 @@ class MysticDashboardWidget(models.Model):
         if not self.sudo().model_id:
             return []
 
-        domain = self._get_widget_domain()
+        domain = self._build_domain()
         order = (
             f"{self.date_field_name} 'DESC'" if self.sudo().date_field_id else "id DESC"
         )
