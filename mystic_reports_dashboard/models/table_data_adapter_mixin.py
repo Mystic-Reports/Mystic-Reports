@@ -60,7 +60,7 @@ class PivotToListAdapter(models.AbstractModel):
     def _simple_to_table_data(self):
         self.ensure_one()
 
-        domain = self._get_widget_domain()
+        domain = self._build_domain()
         target_model = self.env[self.model_name].sudo()
 
         limit = self.max_records if self.max_records > 0 else 10
@@ -132,7 +132,7 @@ class PivotToListAdapter(models.AbstractModel):
         if not (self.pivot_row_field_id or self.pivot_col_field_id):
             return {"error": "At least one row or column field required"}
 
-        domain = self._get_widget_domain()
+        domain = self._build_domain()
         target_model = self.env[self.model_name].sudo()
 
         # Extract pivot field configs

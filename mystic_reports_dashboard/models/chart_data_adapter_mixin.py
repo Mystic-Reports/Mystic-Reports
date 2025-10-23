@@ -47,5 +47,5 @@ class ChartDataAdapterMixin(models.AbstractModel):
         return {
             "groupby": groupby,
             "fields": fields,
-            "domain": self._get_widget_domain(),
+            "domain": self._build_domain(),
         }
