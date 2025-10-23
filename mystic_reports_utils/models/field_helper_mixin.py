@@ -1,12 +1,11 @@
 from odoo import fields, models
 
 
-class DashboardFieldHelperMixin(models.AbstractModel):
+class FieldHelperMixin(models.AbstractModel):
     """Mixin providing field value serialization and conversion utilities"""
 
-    _name = "dashboard.field.helper.mixin"
-    _description = "Dashboard Field Helper Mixin"
-    _auto = False
+    _name = "mystic.field.helper.mixin"
+    _description = "Mystic Field Helper Mixin"
 
     def _serialize_value(self, value, _depth=0):
         """Convert Odoo field values to chart-compatible scalars (recursive)"""
@@ -41,17 +40,6 @@ class DashboardFieldHelperMixin(models.AbstractModel):
             return self._serialize_value(value.display_name, _depth + 1)
 
         return ""
-
-    def _get_numeric_value(self, value):
-        """Extract numeric value from field value, safely handling invalid types"""
-        if isinstance(value, (int, float)):
-            return float(value)
-        if isinstance(value, str) and value:
-            try:
-                return float(value)
-            except ValueError:
-                return 0.0
-        return 0.0
 
     def _get_field_label(self, model_name, field_name, serialized_value):
         try:
