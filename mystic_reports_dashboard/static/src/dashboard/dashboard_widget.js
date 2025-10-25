@@ -74,7 +74,7 @@ export class DashboardWidget extends Component {
         this.chart = new Chart(this.canvasRef.el, config);
     }
 
-    applyDatasetColors(data, chartType) {
+    applyDatasetColorsAndLabel(data, chartType) {
         const colorScheme = cookie.get("color_scheme");
         const isPieChart = chartType === 'pie';
 
@@ -96,6 +96,9 @@ export class DashboardWidget extends Component {
                 dataset.backgroundColor = color;
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;
+                if (!dataset.label) {
+                    dataset.label = 'Data';
+                }
             });
         }
     }
@@ -143,7 +146,7 @@ export class DashboardWidget extends Component {
         const data = this.state.data;
         const widget = this.props.widget;
 
-        this.applyDatasetColors(data, chartType);
+        this.applyDatasetColorsAndLabel(data, chartType);
 
         const config = {
             type: chartType,
