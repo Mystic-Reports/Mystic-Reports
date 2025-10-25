@@ -62,10 +62,14 @@ class GoogleAPI:
                 ) from None
             raise error
 
-    def get_sheet_data(self, data_range=None):
+    def get_sheet_data(self, data_range=None, sheet_name=None):
+        if sheet_name:
+            range_param = f"{sheet_name}!{data_range}" if data_range else sheet_name
+        else:
+            range_param = data_range
         return self._execute_get(
             self.sheet.values()
-            .get(spreadsheetId=self.spreadsheet_id, range=data_range)
+            .get(spreadsheetId=self.spreadsheet_id, range=range_param)
             .execute
         )
 
