@@ -7,7 +7,14 @@
         <form string="Gridstack Item Wizard" version="7.0">
             <notebook>
                 <page string="Item settings">
+                    <group>
+                        <group>
+                            <field name="gridstack_type" readonly="1"/>
+                        </group>
+                        <group>
 
+                        </group>
+                    </group>
                 </page>
                 <page string="Technical info">
                     <group>
@@ -15,13 +22,10 @@
                             <field name="res_id" readonly="1"/>
                             <field name="res_model" readonly="1"/>
                             <field name="gridstack_item_id" readonly="1"/>
-                            <field name="gridstack_type" readonly="1"/>
                         </group>
                         <group>
                             <field name="width" readonly="1"/>
                             <field name="height" readonly="1"/>
-                        </group>
-                        <group>
                             <field name="x_position" readonly="1"/>
                             <field name="y_position" readonly="1"/>
                         </group>

@@ -18,6 +18,20 @@ class GridstackItemWizard(models.TransientModel):
     x_position = fields.Integer()
     y_position = fields.Integer()
 
+    header_text = fields.Char()
+    header_size = fields.Selection([
+        ('h1', 'H1'),
+        ('h2', 'H2'),
+        ('h3', 'H3'),
+        ('h4', 'H4'),
+        ('h5', 'H5'),
+        ('h6', 'H6'),
+    ])
+
+    text_text = fields.Text()
+
+    table_columns_count = fields.Integer()
+
     def action_confirm(self):
         pass
 
