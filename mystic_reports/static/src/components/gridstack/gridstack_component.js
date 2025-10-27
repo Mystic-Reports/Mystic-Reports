@@ -2,6 +2,7 @@
 
 import {loadCSS, loadJS} from "@web/core/assets"
 import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
 
 const { Component, onWillStart, useState, onMounted } = owl
 
