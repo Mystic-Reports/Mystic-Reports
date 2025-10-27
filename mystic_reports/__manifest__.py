@@ -1,15 +1,19 @@
 {
-    "name": "Mystic Reports",
-    "version": "18.0.0.1",
-    "category": "Hidden",
-    "summary": "Mystic Reports",
-    "description": "Mystic Reports",
-    "author": "Mystic Reports",
-    "depends": ["web", "base"],
-    "data": [
-        "security/ir.model.access.csv",
-        "views/report_type_layout.xml",
-        "views/report_action.xml",
+    'name': "Mystic Reports",
+    'version': '18.0.0.1',
+    'category': 'Hidden',
+    'summary': 'Mystic Reports',
+    'description': 'Mystic Reports',
+    'author': 'Mystic Reports',
+    'depends': ['web', 'base'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/report_type_layout.xml',
+        'views/report_type.xml',
+        'views/report_menu.xml',
+        'views/report_action.xml',
+        'wizard/gridstack_item_wizard.xml',
+
     ],
     "assets": {
         "web.assets_backend": [

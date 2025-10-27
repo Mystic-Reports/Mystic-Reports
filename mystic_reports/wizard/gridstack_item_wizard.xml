@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_gridstack_item_wizard_form" model="ir.ui.view">
+    <field name="name">gridstack.item.wizard.form</field>
+    <field name="model">gridstack.item.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Gridstack Item Wizard" version="7.0">
+            <notebook>
+                <page string="Item settings">
+                    <group>
+                        <group>
+                            <field name="gridstack_type" readonly="1"/>
+                        </group>
+                        <group>
+
+                        </group>
+                    </group>
+                </page>
+                <page string="Technical info">
+                    <group>
+                        <group>
+                            <field name="res_id" readonly="1"/>
+                            <field name="res_model" readonly="1"/>
+                            <field name="gridstack_item_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="width" readonly="1"/>
+                            <field name="height" readonly="1"/>
+                            <field name="x_position" readonly="1"/>
+                            <field name="y_position" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+
+            <footer>
+                <button string="Confirm"
+                        type="object"
+                        name="action_confirm"
+                        class="btn-primary"/>
+                <button string="Cancel"
+                        special="cancel"
+                        class="btn-secondary"/>
+            </footer>
+        </form>
+    </field>
+</record>
+
+<record id="action_gridstack_item_wizard" model="ir.actions.act_window">
+    <field name="name">Gridstack Item Wizard</field>
+    <field name="res_model">gridstack.item.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="view_id" ref="view_gridstack_item_wizard_form"/>
+</record>
+
+</odoo>

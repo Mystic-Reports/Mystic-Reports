@@ -4,11 +4,11 @@
 
         <div class="row">
             <div class="col-10 mx-auto">
-                <div class="d-flex justify-content-between m-2">
+                <div t-if="!props.readonly" class="d-flex justify-content-between m-2">
                     <strong>Preview</strong>
                     <button class="btn btn-secondary" t-on-click="edit">Edit layout</button>
                 </div>
-                <GridstackComponent readonly="true"/>
+                <GridstackComponent readonly="true" options="props.options"/>
             </div>
         </div>
 

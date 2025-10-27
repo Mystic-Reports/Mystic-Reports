@@ -5,16 +5,4 @@
         <field name="tag">owl.report_layout_action</field>
     </record>
 
-<!--    <menuitem-->
-<!--        id="menu_action_mvp_report_main"-->
-<!--        name="Report"-->
-<!--        sequence="10"/>-->
-
-<!--    <menuitem-->
-<!--        id="menu_action_mvp_report"-->
-<!--        action="action_mvp_report"-->
-<!--        parent="menu_action_mvp_report_main"-->
-<!--        sequence="1"/>-->
-
-
 </odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_mystic_report_type_tree" model="ir.ui.view">
+        <field name="name">mystic.report.type.tree</field>
+        <field name="model">mystic.report.type</field>
+        <field name="arch" type="xml">
+            <list string="Report Types">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_report_type_form" model="ir.ui.view">
+        <field name="name">mystic.report.type.form</field>
+        <field name="model">mystic.report.type</field>
+        <field name="arch" type="xml">
+            <form string="Report Type">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="description"/>
+                            <field name="layout_id"/>
+                        </group>
+                        <group>
+                            <field name="layout" widget="gridstack" options="{'config': True}" readonly="1" class="h-auto" invisible="id==False"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mystic_report_type_search" model="ir.ui.view">
+        <field name="name">mystic.report.type.search</field>
+        <field name="model">mystic.report.type</field>
+        <field name="arch" type="xml">
+            <search string="Search Report Types">
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mystic_report_type" model="ir.actions.act_window">
+        <field name="name">Report Types</field>
+        <field name="res_model">mystic.report.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+
+</odoo>

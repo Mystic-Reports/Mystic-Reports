@@ -23,7 +23,7 @@
                             <field name="layout" widget="jsonb"/>
                         </group>
                         <group>
-                            <field name="layout" widget="gridstack" class="h-auto" invisible="id==False"/>
+                            <field name="layout" widget="gridstack" options="{'config': False}" class="h-auto" invisible="id==False"/>
                         </group>
                     </group>
                 </sheet>
@@ -42,7 +42,7 @@
     </record>
 
     <record id="action_mystic_report_type_layout" model="ir.actions.act_window">
-        <field name="name">Report Types</field>
+        <field name="name">Report Types Layouts</field>
         <field name="res_model">mystic.report.type.layout</field>
         <field name="view_mode">list,form</field>
     </record>
