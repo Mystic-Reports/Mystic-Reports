@@ -4,10 +4,10 @@ from odoo import models, fields, _
 class GridstackItemWizard(models.TransientModel):
     _name = 'gridstack.item.wizard'
 
-    res_id = fields.Many2oneReference()
+    res_id = fields.Many2oneReference(model_field='res_model')
     res_model = fields.Char()
-    gridstack_item_id = fields.Char(),
-    gridstack_type = fields.fields.Selection([
+    gridstack_item_id = fields.Char()
+    gridstack_type = fields.Selection([
         ('header', _('Header')),
         ('text', _('Text')),
         ('table', _('Table')),
