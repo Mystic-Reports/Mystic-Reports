@@ -1,4 +1,9 @@
-from odoo import fields, models
+import datetime
+import logging
+
+from odoo import models
+
+_logger = logging.getLogger(__name__)
 
 
 class FieldHelperMixin(models.AbstractModel):
@@ -24,7 +29,7 @@ class FieldHelperMixin(models.AbstractModel):
         if isinstance(value, str):
             return value
 
-        if isinstance(value, (fields.Datetime, fields.Date)):
+        if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
             return value.isoformat() if value else ""
 
         if isinstance(value, tuple):
