@@ -184,8 +184,10 @@ class PivotToListAdapter(models.AbstractModel):
                 col_keys.add(col_key)
                 col_data[col_key] = col_raw
 
-            data_map[(row_key, col_key)] = group.get(measure_field, 0)
-
+            measure_val = group.get(measure_field, 0)
+            data_map[(row_key, col_key)] = (
+                str(measure_val) if measure_val not in (False, None) else "0"
+            )
         row_keys = sorted(row_keys)
         col_keys = sorted(col_keys)
 
