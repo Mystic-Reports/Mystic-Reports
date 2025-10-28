@@ -221,7 +221,7 @@
                                        placeholder="Optional: select field for display name"
                                        help="Field from related model to use as display name (leave empty for default)"/>
                             </group>
-                            <group string="Measure Configuration" colspan="2">
+                            <group string="Measure Configuration" colspan="2" invisible="table_mode == 'pivot'">
                                 <field name="pivot_measure_field_ids" widget="many2many_tags"
                                        domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
                                        placeholder="Leave empty for record count"
