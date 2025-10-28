@@ -1,5 +1,9 @@
+import logging
+
 from odoo import http
 from odoo.http import request
+
+_logger = logging.getLogger(__name__)
 
 
 class MysticDashboardController(http.Controller):
@@ -41,4 +45,5 @@ class MysticDashboardController(http.Controller):
         try:
             return widget.get_widget_data()
         except Exception as e:
+            _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
