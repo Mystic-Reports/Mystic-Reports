@@ -66,7 +66,7 @@ GridstackWidget.props = {
 export const gridstackWidget = {
     component: GridstackWidget,
     supportedTypes: ['jsonb'],
-    extractProps: ({ attrs, options }) => ({
+    extractProps: ({ options }) => ({
         options: options
     })
 };
