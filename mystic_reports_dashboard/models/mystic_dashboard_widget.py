@@ -563,3 +563,9 @@ class MysticDashboardWidget(models.Model):
             return self._pivot_to_list_data()
 
         return self._simple_to_table_data()
+
+    def action_duplicate_widget(self):
+        """Duplicate the widget with all its configuration"""
+        self.ensure_one()
+        copy_name = _("%s (Copy)") % self.name
+        return self.copy({"name": copy_name})

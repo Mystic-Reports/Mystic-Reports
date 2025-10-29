@@ -68,6 +68,11 @@
                                     <field name="name"/>
                                     <field name="widget_display_name"/>
                                     <field name="size"/>
+                                    <button name="action_duplicate_widget"
+                                            string="Duplicate"
+                                            title="Duplicate"
+                                            type="object"
+                                            icon="fa-clone"/>
                                 </list>
                             </field>
                         </page>
