@@ -215,6 +215,189 @@
   }
 }
 
+// PDF Preview Page Styles - simulates A4 page in viewport
+.o_dashboard_preview {
+  .o_dashboard_preview_viewport {
+    background-color: $gray-300;
+    padding: 0;
+    overflow-y: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .o_pdf_preview_toolbar {
+    background: white;
+    border-bottom: 1px solid $border-color;
+    padding: 1rem 2rem;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba($black, 0.08);
+
+    h5 {
+      color: $headings-color;
+      font-weight: 600;
+    }
+  }
+
+  .o_pdf_preview_page {
+    margin: 2rem auto;
+    // A4 aspect ratio: 210mm x 297mm = 1:1.414
+    width: 100%;
+    max-width: 210mm; // A4 width
+    background: white;
+    box-shadow: 0 0 20px rgba($black, 0.15);
+    border-radius: $border-radius;
+    margin: 0 auto;
+    overflow: visible;
+
+    // Scale to fit viewport on smaller screens while maintaining aspect ratio
+    @media (max-width: 992px) {
+      max-width: 95%;
+      margin: 0 auto;
+    }
+
+    // Ensure minimum readable size
+    min-width: 600px;
+
+    @media (max-width: 768px) {
+      min-width: 100%;
+      max-width: 100%;
+    }
+  }
+}
+
+// PDF Export specific styles
+.pdf-export {
+  background-color: white !important;
+
+  // Smart width utility classes for PDF layout optimization
+  .pdf-width-100 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .pdf-width-50 {
+    width: 50% !important;
+    max-width: 50% !important;
+    flex: 0 0 50% !important;
+  }
+
+  .pdf-width-25 {
+    width: 25% !important;
+    max-width: 25% !important;
+    flex: 0 0 25% !important;
+  }
+
+  .o_mystic_dashboard_content {
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+    height: auto !important;
+  }
+
+  .o_mystic_dashboard_header {
+    background: white !important;
+    border-bottom: 1px solid $gray-300 !important;
+    // Keep header with first widget - don't break after title
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+
+    button {
+      display: none !important; // Hide export button in PDF
+    }
+  }
+
+  .o_mystic_dashboard_widgets {
+    background: white !important;
+  }
+
+  .o_dashboard_widget {
+    box-shadow: none !important;
+    // Prevent page breaks inside widgets - use both old and new properties for compatibility
+    page-break-inside: avoid !important;
+    break-inside: avoid !important; // Modern CSS3 property
+    // Allow page breaks after widgets
+    page-break-after: auto !important;
+    break-after: auto !important;
+    margin-bottom: 1rem !important;
+    border: 1px solid $gray-200 !important;
+    transform: none !important; // Remove hover effects
+
+    .o_dashboard_widget_chart {
+      height: auto !important;
+      min-height: 350px !important;
+      max-height: none !important;
+      // Ensure charts never break across pages
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      page-break-before: auto !important;
+      page-break-after: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+
+      canvas, img {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+        margin: 0 auto !important;
+      }
+
+      // Ensure images maintain aspect ratio and don't get distorted
+      img {
+        object-fit: contain !important;
+      }
+    }
+
+    .o_dashboard_widget_table {
+      max-height: none !important; // Expand tables to full height
+      overflow: visible !important;
+      page-break-inside: auto !important;
+
+      table {
+        page-break-inside: auto !important;
+
+        thead th {
+          position: relative !important; // Remove sticky positioning for PDF
+          background-color: $gray-100 !important;
+        }
+
+        tbody td {
+          &:first-child {
+            position: relative !important; // Remove sticky positioning for PDF
+          }
+        }
+
+        tr {
+          page-break-inside: avoid !important;
+          page-break-after: auto !important;
+        }
+      }
+    }
+
+    .o_dashboard_widget_stat {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    // Keep widget header with widget content
+    .o_dashboard_widget_header {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+
+    .o_dashboard_widget_content {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+  }
+}
+
 @media print {
   .o_mystic_dashboard {
     background-color: white;
@@ -226,6 +409,10 @@
     .o_mystic_dashboard_header {
       background: white;
       page-break-after: avoid;
+
+      button {
+        display: none; // Hide export button when printing
+      }
     }
   }
 
@@ -243,6 +430,19 @@
         max-width: 100% !important;
         width: 100% !important;
         height: auto !important;
+      }
+    }
+
+    .o_dashboard_widget_table {
+      max-height: none;
+      overflow: visible;
+
+      table thead th {
+        position: relative;
+      }
+
+      table tbody td:first-child {
+        position: relative;
       }
     }
   }

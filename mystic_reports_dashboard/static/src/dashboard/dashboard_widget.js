@@ -71,6 +71,11 @@ export class DashboardWidget extends Component {
             return;
         }
 
+        // Add attributes to canvas for PDF export identification and debugging
+        this.canvasRef.el.setAttribute('data-chart-instance', 'true');
+        this.canvasRef.el.setAttribute('data-chart-type', this.props.widget.chart_type || 'bar');
+        this.canvasRef.el.setAttribute('data-widget-id', this.props.widget.id);
+
         const config = this.getChartConfig();
         // eslint-disable-next-line no-undef
         this.chart = new Chart(this.canvasRef.el, config);

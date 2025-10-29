@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardPreviewAction">
+        <Layout display="display" className="'o_mystic_dashboard o_dashboard_preview h-100'">
+            <div class="o_content o_dashboard_preview_viewport" t-ref="content">
+                <t t-if="state.loading">
+                    <div class="o_mystic_dashboard_loading">
+                        <i class="fa fa-spinner fa-spin fa-3x"/>
+                        <p>Loading dashboard preview...</p>
+                    </div>
+                </t>
+
+                <t t-elif="state.error">
+                    <div class="alert alert-danger m-3">
+                        <h4>Error Loading Dashboard Preview</h4>
+                        <p t-esc="state.error"/>
+                    </div>
+                </t>
+
+                <t t-elif="state.widgets.length === 0">
+                    <div class="o_mystic_dashboard_empty">
+                        <i class="fa fa-tachometer fa-4x text-muted"/>
+                        <h3 class="mt-3">No Widgets</h3>
+                        <p class="text-muted">This dashboard has no widgets to preview</p>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <!-- Floating Toolbar -->
+                    <div class="o_pdf_preview_toolbar">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0">
+                                    <i class="fa fa-eye me-2"/>
+                                    PDF Preview: <span t-esc="state.dashboard.name"/>
+                                </h5>
+                            </div>
+                            <button t-on-click="onPrintPDF"
+                                    class="btn btn-primary"
+                                    t-att-disabled="state.exporting"
+                                    title="Generate and download PDF">
+                                <i class="fa fa-file-pdf-o me-1"/>
+                                <t t-if="state.exporting">Generating PDF...</t>
+                                <t t-else="">Print PDF</t>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- A4 Page Container -->
+                    <div class="o_pdf_preview_page pdf-export">
+                        <div class="o_mystic_dashboard_header p-3">
+                            <h2 t-esc="state.dashboard.name"/>
+                        </div>
+
+                        <div class="o_mystic_dashboard_widgets container-fluid p-3">
+                            <div class="row g-3">
+                                <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
+                                    <div class="col-12">
+                                        <DashboardWidget widget="widget"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </Layout>
+    </t>
+
+</templates>

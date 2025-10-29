@@ -79,6 +79,19 @@ export class MysticDashboardAction extends Component {
         };
         return sizeMap[size] || 'col-6';
     }
+
+    onPreviewPDF() {
+        // Navigate to preview action instead of direct export
+        this.actionService.doAction({
+            type: "ir.actions.client",
+            tag: "mystic_dashboard.preview_action",
+            name: `Preview: ${this.state.dashboard.name}`,
+            context: {
+                dashboard_id: this.state.dashboard.id,
+            },
+            target: "current",
+        });
+    }
 }
 
 registry.category("actions").add("mystic_dashboard.dashboard_action", MysticDashboardAction);
