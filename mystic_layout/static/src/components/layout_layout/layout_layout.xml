@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="mystic_layout.report_layout">
+        <div class="min-vh-100 gridstack-wrapper">
+            <div class="d-flex justify-content-between m-2">
+                <strong>Configure report layout</strong>
+                <span class="fa fa-close" t-on-click="exit"/>
+            </div>
+            <GridstackComponent readonly="false"/>
+        </div>
+    </t>
+</templates>

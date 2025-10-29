@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_mystic.report.layout_user,mystic.report.layout.user,model_mystic_layout,,1,1,1,1
+access_mystic.report.type_user,mystic.report.type.user,model_mystic_report_type,,1,1,1,1
+
+access_mystic_layout_widget_manager,access_mystic_layout_widget_manager,model_mystic_layout_widget,,1,1,1,1
+access_mystic_layout_widget_table_field_manager,access_mystic_layout_widget_table_field_manager,model_mystic_layout_widget_table_field,,1,1,1,1
+
+access_ir_model_manager,access_ir_model_manager,base.model_ir_model,,1,0,0,0
+access_ir_model_fields_manager,access_ir_model_fields_manager,base.model_ir_model_fields,,1,0,0,0
