@@ -3,11 +3,11 @@ from collections import defaultdict
 from odoo import models
 
 
-class DashboardDataFormatterMixin(models.AbstractModel):
+class DatavizDataFormatterMixin(models.AbstractModel):
     """Mixin providing data formatting for axis-based charts"""
 
-    _name = "dashboard.data.formatter.mixin"
-    _description = "Dashboard Data Formatter Mixin"
+    _name = "dataviz.widget.data.formatter.mixin"
+    _description = "Data Visualization Data Formatter Mixin"
     _auto = False
 
     def _format_read_group_data(self):

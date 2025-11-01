@@ -2,8 +2,8 @@ from odoo import models
 
 
 class PivotToListAdapter(models.AbstractModel):
-    _name = "dashboard.table.data.adapter.mixin"
-    _description = "Pivot Table Data Adapter"
+    _name = "dataviz.widget.table.adapter.mixin"
+    _description = "Data Visualization Table Data Adapter"
     _auto = False
 
     def _get_pivot_field_config(self, field_obj, display_field_obj):
