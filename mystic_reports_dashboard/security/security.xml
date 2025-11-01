@@ -19,10 +19,62 @@
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
-    <record id="ir_rule_mystic_dashboard_viewer" model="ir.rule">
-        <field name="name">Mystic Dashboard: Viewer Access</field>
+    <!-- Record Rules for Dashboard Access Control -->
+
+    <!-- Rule 1: Viewer Read Access - Can view based on visibility settings -->
+    <record id="ir_rule_mystic_dashboard_viewer_read" model="ir.rule">
+        <field name="name">Mystic Dashboard: Viewer Read Access</field>
         <field name="model_id" ref="model_mystic_dashboard"/>
         <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
-        <field name="domain_force">['|', ('group_ids', '=', False), ('group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[
+            '|', '|',
+            ('visibility', '=', 'public'),
+            '&amp;', ('visibility', '=', 'shared'),
+            '|', '|', '|',
+            ('viewer_user_ids', 'in', [user.id]),
+            ('editor_user_ids', 'in', [user.id]),
+            ('viewer_group_ids', 'in', user.groups_id.ids),
+            ('editor_group_ids', 'in', user.groups_id.ids),
+            '&amp;', ('visibility', '=', 'private'),
+            '|', '|',
+            ('create_uid', '=', user.id),
+            ('viewer_user_ids', 'in', [user.id]),
+            ('editor_user_ids', 'in', [user.id])
+            ]
+        </field>
+    </record>
+
+    <!-- Rule 2: Viewer Write Access - Can edit if owner or in editor lists -->
+    <record id="ir_rule_mystic_dashboard_viewer_write" model="ir.rule">
+        <field name="name">Mystic Dashboard: Viewer Write Access</field>
+        <field name="model_id" ref="model_mystic_dashboard"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[
+            '|', '|',
+            ('create_uid', '=', user.id),
+            ('editor_user_ids', 'in', [user.id]),
+            ('editor_group_ids', 'in', user.groups_id.ids)
+            ]
+        </field>
+    </record>
+
+    <!-- Rule 3: Manager Bypass - Managers can see and edit everything -->
+    <record id="ir_rule_mystic_dashboard_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard: Manager Full Access</field>
+        <field name="model_id" ref="model_mystic_dashboard"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 </odoo>

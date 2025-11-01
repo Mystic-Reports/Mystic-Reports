@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class MysticDashboard(models.Model):
@@ -10,10 +11,68 @@ class MysticDashboard(models.Model):
     sequence = fields.Integer(default=10, index=True)
     active = fields.Boolean(default=True, index=True)
 
-    group_ids = fields.Many2many(
+    # Visibility and Access Control
+    visibility = fields.Selection(
+        [
+            ("private", "Private"),
+            ("shared", "Shared"),
+            ("public", "Public"),
+        ],
+        string="Visibility",
+        required=True,
+        default="private",
+        index=True,
+        help="Private: Only you and users you share with can access\n"
+        "Shared: Specific users and groups can access\n"
+        "Public: All dashboard viewers can access",
+    )
+
+    # User-level access control
+    viewer_user_ids = fields.Many2many(
+        "res.users",
+        "mystic_dashboard_viewer_user_rel",
+        "dashboard_id",
+        "user_id",
+        string="Viewer Users",
+        help="Users who can view this dashboard (read-only access)",
+    )
+    editor_user_ids = fields.Many2many(
+        "res.users",
+        "mystic_dashboard_editor_user_rel",
+        "dashboard_id",
+        "user_id",
+        string="Editor Users",
+        help="Users who can edit this dashboard (write access)",
+    )
+
+    # Group-level access control
+    viewer_group_ids = fields.Many2many(
         "res.groups",
-        string="Allowed Groups",
-        help="User groups allowed to access this dashboard",
+        "mystic_dashboard_viewer_group_rel",
+        "dashboard_id",
+        "group_id",
+        string="Viewer Groups",
+        help="Groups whose members can view this dashboard (read-only access)",
+    )
+    editor_group_ids = fields.Many2many(
+        "res.groups",
+        "mystic_dashboard_editor_group_rel",
+        "dashboard_id",
+        "group_id",
+        string="Editor Groups",
+        help="Groups whose members can edit this dashboard (write access)",
+    )
+
+    # Computed access helpers
+    can_edit = fields.Boolean(
+        compute="_compute_can_edit",
+        string="Can Edit",
+        help="Whether the current user can edit this dashboard",
+    )
+    is_owner = fields.Boolean(
+        compute="_compute_is_owner",
+        string="Is Owner",
+        help="Whether the current user is the owner of this dashboard",
     )
 
     widget_ids = fields.One2many(
@@ -27,6 +86,88 @@ class MysticDashboard(models.Model):
     def _compute_widget_count(self):
         for dashboard in self:
             dashboard.widget_count = len(dashboard.widget_ids)
+
+    def _compute_can_edit(self):
+        """Determine if current user can edit this dashboard"""
+        for dashboard in self:
+            user = self.env.user
+            # Managers can edit everything (handled by record rules)
+            # Owner can always edit
+            if dashboard.create_uid == user:
+                dashboard.can_edit = True
+            # Users in editor_user_ids can edit
+            elif user in dashboard.editor_user_ids:
+                dashboard.can_edit = True
+            # Users in groups from editor_group_ids can edit
+            elif dashboard.editor_group_ids & user.groups_id:
+                dashboard.can_edit = True
+            else:
+                dashboard.can_edit = False
+
+    @api.depends("create_uid")
+    def _compute_is_owner(self):
+        """Check if current user is the owner of this dashboard"""
+        for dashboard in self:
+            dashboard.is_owner = dashboard.create_uid == self.env.user
+
+    @api.onchange("visibility")
+    def _onchange_visibility(self):
+        """Clear sharing fields when visibility changes"""
+        if self.visibility == "public":
+            # Public dashboards don't need specific viewers/editors
+            self.viewer_user_ids = [(5, 0, 0)]
+            self.editor_user_ids = [(5, 0, 0)]
+            self.viewer_group_ids = [(5, 0, 0)]
+            self.editor_group_ids = [(5, 0, 0)]
+
+    @api.constrains("visibility", "viewer_user_ids", "viewer_group_ids")
+    def _check_shared_has_viewers(self):
+        """Shared dashboards should have at least one viewer or editor"""
+        for dashboard in self:
+            if dashboard.visibility == "shared":
+                has_viewers = (
+                    dashboard.viewer_user_ids
+                    or dashboard.editor_user_ids
+                    or dashboard.viewer_group_ids
+                    or dashboard.editor_group_ids
+                )
+                if not has_viewers:
+                    raise ValidationError(
+                        _(
+                            "Shared dashboards must have at least one viewer "
+                            "or editor user/group specified."
+                        )
+                    )
+
+    @api.constrains("editor_user_ids", "viewer_user_ids")
+    def _check_user_overlap(self):
+        """Editor users should not be in viewer users (redundant)"""
+        for dashboard in self:
+            overlapping_users = dashboard.editor_user_ids & dashboard.viewer_user_ids
+            if overlapping_users:
+                raise ValidationError(
+                    _(
+                        "The following users are in both viewers and editors: %s. "
+                        "Please remove them from viewers as editors already have "
+                        "write access."
+                    )
+                    % ", ".join(overlapping_users.mapped("name"))
+                )
+
+    @api.constrains("editor_group_ids", "viewer_group_ids")
+    def _check_group_overlap(self):
+        """Editor groups should not be in viewer groups (redundant)"""
+        for dashboard in self:
+            overlapping_groups = dashboard.editor_group_ids & dashboard.viewer_group_ids
+            if overlapping_groups:
+                raise ValidationError(
+                    _(
+                        "The following groups are in both viewers and editors: %s. "
+                        "Please remove them from viewers as editors already have "
+                        "write access."
+                    )
+                    % ", ".join(overlapping_groups.mapped("name"))
+                )
 
     def action_view_dashboard(self):
         """Open the dashboard visualization view"""
