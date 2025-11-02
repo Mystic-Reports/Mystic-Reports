@@ -35,6 +35,21 @@ class MysticDashboardWidget(models.Model):
         help="Fields to display as columns",
     )
 
+    # Pivot table configuration (multi-dimensional)
+    pivot_dimension_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.dimension",
+        "widget_id",
+        string="Pivot Dimensions",
+        help="Row dimensions for hierarchical grouping",
+    )
+
+    pivot_measure_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.measure",
+        "widget_id",
+        string="Pivot Measures",
+        help="Measures to calculate at row/column intersections",
+    )
+
     # Layout configuration (simple Bootstrap grid)
     size = fields.Selection(
         [
@@ -73,6 +88,8 @@ class MysticDashboardWidget(models.Model):
             "table_field_ids",
             "pivot_row_field_id",
             "pivot_col_field_id",
+            "pivot_dimension_ids",
+            "pivot_measure_ids",
         }
         if chart_fields & set(vals.keys()):
             for record in self:

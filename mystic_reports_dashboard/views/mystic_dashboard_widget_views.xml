@@ -193,27 +193,50 @@
                         </group>
 
                         <group colspan="2" invisible="table_mode != 'pivot'">
-                            <group string="Row Configuration">
-                                <field name="pivot_row_field_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
-                                       placeholder="e.g., state, partner_id"
-                                       required="widget_type == 'table' and table_mode == 'pivot'"
-                                       help="Field to group by as rows"/>
-                                <field name="pivot_row_relation_model_id" invisible="1"/>
-                                <field name="pivot_row_display_field_id"
-                                       invisible="not pivot_row_relation_model_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       placeholder="Optional: select field for display name"
-                                       help="Field from related model to use as display name (leave empty for default)"/>
+                            <div class="alert alert-info" role="alert" colspan="2">
+                                Configure row dimensions (hierarchical) and measures for your pivot table.
+                                The column field remains single for simplicity.
+                            </div>
+
+                            <group string="Row Dimensions (Hierarchical)" colspan="4">
+                                <field name="pivot_dimension_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="field_id"
+                                               domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                               options="{'no_create': True, 'no_quick_create': True}"
+                                               required="True"/>
+                                        <field name="relation_model_id" column_invisible="1"/>
+                                        <field name="display_field_id"
+                                               domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
+                                               optional="hide"
+                                               options="{'no_create': True, 'no_quick_create': True}"/>
+                                        <field name="date_interval" optional="show"/>
+                                    </list>
+                                </field>
                             </group>
+
+                            <group string="Measures" colspan="4">
+                                <field name="pivot_measure_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="aggregation" required="True"/>
+                                        <field name="field_id"
+                                               domain="[('model_id', '=', parent.model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                               options="{'no_create': True, 'no_quick_create': True}"
+                                               invisible="aggregation == 'count'"
+                                               required="aggregation != 'count'"/>
+                                        <field name="label" optional="show"/>
+                                    </list>
+                                </field>
+                            </group>
+
                             <group string="Column Configuration">
                                 <field name="pivot_col_field_id"
                                        options="{'no_create': True, 'no_quick_create': True}"
                                        domain="[('model_id', '=', model_id), ('store', '=', True)]"
                                        placeholder="e.g., user_id, category_id"
-                                       required="widget_type == 'table' and table_mode == 'pivot'"
-                                       help="Field to group by as columns"/>
+                                       help="Single field to group by as columns"/>
                                 <field name="pivot_col_relation_model_id" invisible="1"/>
                                 <field name="pivot_col_display_field_id"
                                        invisible="not pivot_col_relation_model_id"
@@ -221,16 +244,26 @@
                                        placeholder="Optional: select field for display name"
                                        help="Field from related model to use as display name (leave empty for default)"/>
                             </group>
-                            <group string="Measure Configuration" colspan="2" invisible="table_mode == 'pivot'">
-                                <field name="pivot_measure_field_ids" widget="many2many_tags"
-                                       domain="[('model_id', '=', model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
-                                       placeholder="Leave empty for record count"
-                                       help="Numeric fields to sum (leave empty to count records)"
-                                       nolabel="1"/>
-                            </group>
-                            <group string="Display Options" colspan="2">
+
+                            <group string="Display Options">
+                                <field name="pivot_display_mode" widget="radio"/>
+                                <field name="pivot_hierarchy_style" widget="radio"
+                                       invisible="pivot_display_mode != 'hierarchical'"/>
                                 <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                 <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                            </group>
+
+                            <group string="Legacy Single-Row Configuration (Deprecated)" colspan="2"
+                                   groups="base.group_no_one">
+                                <field name="pivot_row_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                       placeholder="Legacy: use dimensions above instead"
+                                       help="DEPRECATED: Use Row Dimensions instead"/>
+                                <field name="pivot_row_relation_model_id" invisible="1"/>
+                                <field name="pivot_row_display_field_id"
+                                       invisible="not pivot_row_relation_model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"/>
                             </group>
                         </group>
                     </group>
