@@ -232,6 +232,10 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Numeric fields to aggregate (leave empty for record count)",
     )
 
+    # NEW: Multi-dimensional pivot configuration
+    # Note: pivot_dimension_ids and pivot_measure_ids must be defined in concrete model
+    # with correct comodel_name (e.g., mystic.dashboard.widget.pivot.dimension)
+
     pivot_show_row_totals = fields.Boolean(
         string="Show Row Totals",
         default=True,
@@ -242,6 +246,26 @@ class DatavizWidgetMixin(models.AbstractModel):
         string="Show Column Totals",
         default=True,
         help="Display total row summing values down each column",
+    )
+
+    pivot_display_mode = fields.Selection(
+        [
+            ("flat", "Flat (All Levels Visible)"),
+            ("hierarchical", "Hierarchical (Grouped with Subtotals)"),
+        ],
+        string="Display Mode",
+        default="flat",
+        help="How to display multi-dimensional row hierarchies",
+    )
+
+    pivot_hierarchy_style = fields.Selection(
+        [
+            ("compact", "Compact (Indent child values)"),
+            ("outline", "Outline (Separate columns)"),
+        ],
+        string="Hierarchy Style",
+        default="compact",
+        help="Compact: indent child values. Outline: show each level in its own column",
     )
 
     max_records = fields.Integer(
@@ -386,6 +410,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     def _onchange_table_mode(self):
         """Clear mode-specific fields when switching table modes"""
         if self.table_mode == "simple":
+            # Clear legacy pivot fields
             self.pivot_row_field_id = False
             self.pivot_row_display_field_id = False
             self.pivot_col_field_id = False
@@ -393,6 +418,13 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.pivot_measure_field_ids = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
+
+            # Clear new multi-dimensional pivot fields
+            if hasattr(self, "pivot_dimension_ids"):
+                self.pivot_dimension_ids = [Command.clear()]
+            if hasattr(self, "pivot_measure_ids"):
+                self.pivot_measure_ids = [Command.clear()]
+
         elif self.table_mode == "pivot":
             self.table_field_ids = [Command.clear()]
             self.simple_sort_field_id = False
@@ -462,13 +494,84 @@ class DatavizWidgetMixin(models.AbstractModel):
             )
 
         if self.table_mode == "pivot":
-            if not self.sudo().pivot_row_field_id:
+            # Check for new multi-dimensional configuration
+            has_dimensions = (
+                hasattr(self, "pivot_dimension_ids") and self.sudo().pivot_dimension_ids
+            )
+            has_legacy_row = self.sudo().pivot_row_field_id
+
+            # Require at least one row dimension (new OR legacy)
+            if not has_dimensions and not has_legacy_row:
                 raise exceptions.ValidationError(
-                    _("Row Field is required for pivot tables.")
+                    _(
+                        "At least one row dimension is required for pivot tables. "
+                        "Add dimensions in 'Row Dimensions' or use legacy 'Row Field'."
+                    )
                 )
-            if not self.sudo().pivot_col_field_id:
+
+            # Validate dimension configurations
+            if has_dimensions:
+                self._validate_pivot_dimensions()
+
+            # Validate measure configurations
+            if hasattr(self, "pivot_measure_ids") and self.sudo().pivot_measure_ids:
+                self._validate_pivot_measures()
+
+    def _validate_pivot_dimensions(self):
+        """Validate pivot dimension configurations"""
+        self.ensure_one()
+
+        if not hasattr(self, "pivot_dimension_ids"):
+            return
+
+        dimensions = self.sudo().pivot_dimension_ids
+
+        for dim in dimensions:
+            # Validate date interval for date fields
+            if dim.field_id.ttype in ("date", "datetime"):
+                if not dim.date_interval:
+                    raise exceptions.ValidationError(
+                        _("Date interval is required for date/datetime dimension: %s")
+                        % dim.field_id.field_description
+                    )
+            else:
+                # Clear date_interval for non-date fields
+                if dim.date_interval:
+                    raise exceptions.ValidationError(
+                        _(
+                            "Date interval can only be set for date/datetime fields, "
+                            "not for: %s"
+                        )
+                        % dim.field_id.field_description
+                    )
+
+    def _validate_pivot_measures(self):
+        """Validate pivot measure configurations"""
+        self.ensure_one()
+
+        if not hasattr(self, "pivot_measure_ids"):
+            return
+
+        measures = self.sudo().pivot_measure_ids
+
+        for measure in measures:
+            # Validate aggregation requires field (except count)
+            if measure.aggregation != "count" and not measure.field_id:
+                agg_label = dict(measure._fields["aggregation"].selection).get(
+                    measure.aggregation, measure.aggregation
+                )
                 raise exceptions.ValidationError(
-                    _("Column Field is required for pivot tables.")
+                    _("Measure with aggregation '%s' requires a field to be selected.")
+                    % agg_label
+                )
+
+            # Validate count should not have field
+            if measure.aggregation == "count" and measure.field_id:
+                raise exceptions.ValidationError(
+                    _(
+                        "Count aggregation should not have a field selected. "
+                        "Use the field's aggregation (sum, avg, etc.) instead."
+                    )
                 )
 
     def _get_inline_data_records(self):

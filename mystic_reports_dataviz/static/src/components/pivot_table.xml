@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dataviz.PivotTable">
+        <table class="table table-sm table-bordered mb-0">
+            <thead class="bg-100">
+                <tr>
+                    <th t-foreach="tableData.row_headers" t-as="rh" t-key="rh_index" t-esc="rh"/>
+                    <th t-foreach="tableData.col_headers" t-as="ch" t-key="ch_index" class="text-end">
+                        <t t-esc="ch.join(' / ')"/>
+                    </th>
+                    <th t-if="tableData.show_row_totals" class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="tableData.rows" t-as="row" t-key="row.id"
+                    t-att-class="row.hierarchy_meta?.is_subtotal ? 'fw-bold table-active' : ''">
+                    <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
+                        t-esc="label"
+                        t-att-style="(row.hierarchy_meta?.style === 'compact' and label_index === row.hierarchy_meta?.indent_column) ? 'padding-left: ' + ((row.hierarchy_meta.indent || 0) * 20 + 8) + 'px' : ''"/>
+                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-esc="cell"
+                        class="text-end"/>
+                    <td t-if="tableData.show_row_totals" class="text-end"
+                        t-esc="tableData.row_totals[row_index]"/>
+                </tr>
+            </tbody>
+            <tfoot t-if="tableData.show_col_totals" class="table-group-separator">
+                <tr>
+                    <td>Total</td>
+                    <td t-foreach="tableData.col_totals" t-as="total" t-key="total_index"
+                        class="text-end" t-esc="total"/>
+                    <td t-if="tableData.show_row_totals" class="text-end"
+                        t-esc="tableData.grand_total"/>
+                </tr>
+            </tfoot>
+        </table>
+    </t>
+
+</templates>
