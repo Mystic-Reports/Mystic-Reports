@@ -9,8 +9,8 @@ class ChartDataAdapterMixin(models.AbstractModel):
     between configuration and data fetching logic.
     """
 
-    _name = "dashboard.chart.data.adapter.mixin"
-    _description = "Dashboard Chart Data Adapter Mixin"
+    _name = "dataviz.widget.chart.adapter.mixin"
+    _description = "Data Visualization Chart Data Adapter Mixin"
     _auto = False
 
     def _axis_config_to_read_group_params(self):

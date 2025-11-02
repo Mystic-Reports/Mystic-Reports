@@ -169,29 +169,25 @@ class ReportFieldExportGS(models.Model):
 
         date_field = self.date_field_name or "create_date"
         order = f"{date_field} ASC" if self.show_oldest_first else f"{date_field} DESC"
-        records_list = (
-            self.env[self.model_name]
-            .sudo()
-            .search_read(domain, field_names, order=order)
-        )
-        return {r["id"]: r for r in records_list}
+        records = self.env[self.model_name].sudo().search(domain, order=order)
+        return {r["id"]: r for r in records}
 
     def _prepare_export_data(self):
         """Prepare data for export to Google Sheets."""
         self.ensure_one()
-        record_data = self._get_record_data()
-        if not record_data:
+        records = self._get_record_data()
+        if not records:
             return {}, {}
 
         ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
-        name_to_desc = {f.name: f.field_description for f in ordered_fields}
 
         serialized_data = {}
-        for record_id, record in record_data.items():
-            serialized_data[record_id] = {
-                name_to_desc.get(key, key): self._serialize_value(val)
-                for key, val in record.items()
-            }
+        for record_id, record in records.items():
+            serialized_data[record_id] = []
+            for field in ordered_fields:
+                serialized_data[record.id].append(
+                    self._serialize_value(record[field.name])
+                )
 
         headers = [f.field_description for f in ordered_fields]
         headers_dict = {h: i for i, h in enumerate(headers)}

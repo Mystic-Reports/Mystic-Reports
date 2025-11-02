@@ -2,8 +2,8 @@ from odoo import models
 
 
 class PivotToListAdapter(models.AbstractModel):
-    _name = "dashboard.table.data.adapter.mixin"
-    _description = "Pivot Table Data Adapter"
+    _name = "dataviz.widget.table.adapter.mixin"
+    _description = "Data Visualization Table Data Adapter"
     _auto = False
 
     def _get_pivot_field_config(self, field_obj, display_field_obj):
@@ -186,7 +186,7 @@ class PivotToListAdapter(models.AbstractModel):
 
             measure_val = group.get(measure_field, 0)
             data_map[(row_key, col_key)] = (
-                str(measure_val) if measure_val not in (False, None) else "0"
+                measure_val if measure_val not in (False, None) else 0
             )
         row_keys = sorted(row_keys)
         col_keys = sorted(col_keys)

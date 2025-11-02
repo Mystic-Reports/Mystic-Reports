@@ -32,6 +32,5 @@ class ReportFieldExportGS(AbstractReportGenerator):
         self.renderer.write_row(headers, cell_format="bold-center")
         self.renderer.ln()
         for row in rows.values():
-            row_without_id = list(row.values())[1:]
-            self.renderer.write_row(row_without_id)
+            self.renderer.write_row(row)
             self.renderer.ln()

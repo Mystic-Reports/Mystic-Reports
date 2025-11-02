@@ -1,4 +1,9 @@
+import datetime
+import logging
+
 from odoo import fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class FieldHelperMixin(models.AbstractModel):
@@ -24,7 +29,16 @@ class FieldHelperMixin(models.AbstractModel):
         if isinstance(value, str):
             return value
 
-        if isinstance(value, (fields.Datetime, fields.Date)):
+        if isinstance(
+            value,
+            (
+                datetime.datetime,
+                datetime.date,
+                datetime.time,
+                fields.Datetime,
+                fields.Date,
+            ),
+        ):
             return value.isoformat() if value else ""
 
         if isinstance(value, tuple):
@@ -37,7 +51,9 @@ class FieldHelperMixin(models.AbstractModel):
         if isinstance(value, models.BaseModel):
             if not value:
                 return ""
-            return self._serialize_value(value.display_name, _depth + 1)
+            if len(value) == 1:
+                return self._serialize_value(value.display_name, _depth + 1)
+            return ", ".join(self._serialize_value(v, _depth + 1) for v in value)
 
         return ""
 
