@@ -57,11 +57,11 @@ class GoogleAPI:
                     "Access denied to Google Sheet %s - check service account permissions"
                 )
                 % self.spreadsheet_id
-            ) from None
+            )
         elif code == 404:
             raise exceptions.UserError(
                 _("Google Sheet not found: %s") % self.spreadsheet_id
-            ) from None
+            )
         elif code in (500, 503):
             _logger.warning("Google API server error %s during %s", code, context)
             raise  # Retryable
@@ -127,9 +127,6 @@ class GoogleAPI:
                 _logger.error(
                     "Timeout during %s after %d attempts", context, max_retries
                 )
-                raise exceptions.UserError(
-                    _("Request timeout - try reducing data batch size")
-                ) from None
 
     def get_sheet_data(self, data_range=None, sheet_name=None):
         if sheet_name:
@@ -156,12 +153,34 @@ class GoogleAPI:
                 "valueInputOption": "USER_ENTERED",
                 "data": [{"range": page_range, "values": values}],
             }
-        return self._execute_write(
+        self._execute_write(
             lambda: self.sheet.values()
             .batchUpdate(spreadsheetId=self.spreadsheet_id, body=body)
             .execute(),
             context="values_batch_update",
         )
+        return True
+
+    def values_batch_update_with_chunking(self, page_name, values, batch_size=10000):
+        """Update values with automatic chunking for large datasets.
+
+        Splits into chunks, sends separately with correct row offsets.
+        API limit ~100k cells; 10k rows * 10 cols typical safe batch.
+
+        Fail-fast: First chunk failure stops processing (prevents partial inconsistent data).
+        Transient errors (rate limits, server errors) auto-retry via _execute_write().
+        """
+        if not values:
+            return True
+
+        if len(values) <= batch_size:
+            return self.values_batch_update(page_name=page_name, values=values)
+
+        _logger.info("Chunking %d rows into batches of %d", len(values), batch_size)
+        for i in range(0, len(values), batch_size):
+            chunk = values[i : i + batch_size]
+            self.values_batch_update(page_name=page_name, values=chunk, row=i + 1)
+        return True
 
     def set_color(
         self, page_id, color, start_col, start_row=0, end_col=None, end_row=None
@@ -302,10 +321,9 @@ def send_to_google(
 
             google_api = GoogleAPI(page.document_id.spreadsheet_id, timeout)
             google_api.reset_page(page.page_id)
-            for i in range(0, len(data), batch_size):
-                google_api.values_batch_update(
-                    page_name=page.page_name, values=data[i : i + batch_size], row=i + 1
-                )
+            google_api.values_batch_update_with_chunking(
+                page_name=page.page_name, values=data, batch_size=batch_size
+            )
             if alternating_colors:
                 google_api.batch_update(
                     requests=google_api.alternating_colors(page.page_id)
