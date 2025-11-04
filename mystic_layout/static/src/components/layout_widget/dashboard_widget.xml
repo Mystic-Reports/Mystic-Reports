@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <t t-name="mystic_reports_dashboard.DashboardWidget">
+    <t t-name="mystic_layout.LayoutDashboardWidget">
         <div class="o_dashboard_widget h-100">
             <div class="o_dashboard_widget_content">
                 <div class="o_dashboard_widget_header">

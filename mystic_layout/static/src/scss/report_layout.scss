@@ -1,0 +1,19 @@
+.grid-stack {
+  background-color: lightyellow;
+}
+
+.grid-stack-item {
+  background-color: #c1d6cc;
+  border: 2px solid lightyellow;
+  text-align: center;
+}
+
+.gridstack-wrapper {
+  overflow-y: auto;
+}
+
+.gridstack-config-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

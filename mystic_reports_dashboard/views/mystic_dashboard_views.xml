@@ -53,31 +53,55 @@
                     <group>
                         <group>
                             <field name="sequence"/>
-                        </group>
-                        <group>
                             <field name="widget_count"/>
                             <field name="group_ids" widget="many2many_tags"/>
+                            <field name="layout_id"/>
+                        </group>
+                        <group>
+                            <field name="layout" force_save="1" widget="gridstack" options="{'config': True}" readonly="1" class="h-auto" invisible="id==False"/>
                         </group>
                     </group>
 
-                    <notebook>
-                        <page string="Widgets" name="widgets">
-                            <field name="widget_ids">
-                                <list>
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="widget_display_name"/>
-                                    <field name="size"/>
-                                    <button name="action_duplicate_widget"
-                                            string="Duplicate"
-                                            title="Duplicate"
-                                            type="object"
-                                            icon="fa-clone"/>
-                                </list>
-                            </field>
-                        </page>
-                    </notebook>
                 </sheet>
+<!--                <sheet>-->
+<!--                    <field name="active" invisible="1"/>-->
+<!--                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"-->
+<!--                            invisible="active == True"/>-->
+
+<!--                    <div class="oe_title">-->
+<!--                        <h1>-->
+<!--                            <field name="name" placeholder="Dashboard Name..."/>-->
+<!--                        </h1>-->
+<!--                    </div>-->
+
+<!--                    <group>-->
+<!--                        <group>-->
+<!--                            <field name="sequence"/>-->
+<!--                        </group>-->
+<!--                        <group>-->
+<!--                            <field name="widget_count"/>-->
+<!--                            <field name="group_ids" widget="many2many_tags"/>-->
+<!--                        </group>-->
+<!--                    </group>-->
+
+<!--                    <notebook>-->
+<!--                        <page string="Widgets" name="widgets">-->
+<!--                            <field name="widget_ids">-->
+<!--                                <list>-->
+<!--                                    <field name="sequence" widget="handle"/>-->
+<!--                                    <field name="name"/>-->
+<!--                                    <field name="widget_display_name"/>-->
+<!--                                    <field name="size"/>-->
+<!--                                    <button name="action_duplicate_widget"-->
+<!--                                            string="Duplicate"-->
+<!--                                            title="Duplicate"-->
+<!--                                            type="object"-->
+<!--                                            icon="fa-clone"/>-->
+<!--                                </list>-->
+<!--                            </field>-->
+<!--                        </page>-->
+<!--                    </notebook>-->
+<!--                </sheet>-->
             </form>
         </field>
     </record>

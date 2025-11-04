@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_mystic_dashboard_widget_tree" model="ir.ui.view">
-        <field name="name">mystic.dashboard.widget.tree</field>
-        <field name="model">mystic.dashboard.widget</field>
+    <record id="view_mystic_layout_widget_tree" model="ir.ui.view">
+        <field name="name">mystic.layout.widget.tree</field>
+        <field name="model">mystic.layout.widget</field>
         <field name="arch" type="xml">
             <list>
                 <field name="sequence" widget="handle"/>
@@ -13,15 +13,14 @@
                 <field name="model_id" optional="show"/>
                 <field name="x_axis_field_id" optional="hide"/>
                 <field name="y_axis_aggregation" optional="hide"/>
-                <field name="size"/>
                 <field name="active" column_invisible="1"/>
             </list>
         </field>
     </record>
 
-    <record id="view_mystic_dashboard_widget_form" model="ir.ui.view">
-        <field name="name">mystic.dashboard.widget.form</field>
-        <field name="model">mystic.dashboard.widget</field>
+    <record id="view_mystic_layout_widget_form" model="ir.ui.view">
+        <field name="name">mystic.layout.widget.form</field>
+        <field name="model">mystic.layout.widget</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>
@@ -33,7 +32,7 @@
                     <group>
                         <group string="Basic Information">
                             <field name="name" placeholder="Widget Name..."/>
-                            <field name="dashboard_id" invisible="1"/>
+                            <field name="layout_id" invisible="1"/>
                             <field name="sequence"/>
                             <field name="widget_type" widget="radio"/>
                             <field name="chart_type" invisible="widget_type != 'chart'"
@@ -237,7 +236,15 @@
 
                     <group string="Layout">
                         <group>
-                            <field name="size"/>
+                            <field name="res_id" readonly="1"/>
+                            <field name="res_model" readonly="1"/>
+                            <field name="gridstack_item_id" readonly="1"/>
+                        </group>
+                        <group>
+<!--                            <field name="width" readonly="1"/>-->
+<!--                            <field name="height" readonly="1"/>-->
+<!--                            <field name="x_position" readonly="1"/>-->
+<!--                            <field name="y_position" readonly="1"/>-->
                         </group>
                     </group>
 
@@ -286,9 +293,9 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
         </field>
     </record>
 
-    <record id="action_mystic_dashboard_widget" model="ir.actions.act_window">
-        <field name="name">Dashboard Widgets</field>
-        <field name="res_model">mystic.dashboard.widget</field>
+    <record id="action_mystic_layout_widget" model="ir.actions.act_window">
+        <field name="name">Layout Widgets</field>
+        <field name="res_model">mystic.layout.widget</field>
         <field name="view_mode">list,form</field>
     </record>
 

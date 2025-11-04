@@ -38,8 +38,10 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     widget_type = fields.Selection(
         [
-            ("chart", "Chart"),
-            ("table", "Data Table"),
+            # ('header', _('Header')), todo create header and text components
+            # ('text', _('Text')),
+            ('table', _('Table')),
+            ('chart', _('Chart'))
         ],
         string="Widget Type",
         default="chart",

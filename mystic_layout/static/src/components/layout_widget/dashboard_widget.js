@@ -6,10 +6,11 @@ import {rpc} from "@web/core/network/rpc";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
 
-export class DashboardWidget extends Component {
-    static template = "mystic_reports_dashboard.DashboardWidget";
+export class LayoutDashboardWidget extends Component {
+    static template = "mystic_layout.LayoutDashboardWidget";
     static props = {
         widget: Object,
+        widget_model: String,
     };
 
     setup() {
@@ -44,8 +45,10 @@ export class DashboardWidget extends Component {
 
     async loadData() {
         try {
-            const data = await rpc('/mystic_dashboard/widget_data', {
-                widget_id: this.props.widget.id
+            console.log(this)
+            const data = await rpc('/dataviz/widget_data', {
+                widget_id: this.props.widget.id,
+                widget_model: this.props.widget_model
             });
 
             if (data.error) {

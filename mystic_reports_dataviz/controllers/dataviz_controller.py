@@ -9,6 +9,39 @@ class DatavizWidgetController(http.Controller):
     Supports any model that inherits from dataviz.widget.mixin
     """
 
+    @http.route("/dataviz/load", type="json", auth="user")
+    def load_layout_dashboard(self, dashboard_id, res_model):
+        """Load dashboard with widgets"""
+        dashboard = request.env[res_model].browse(dashboard_id)
+
+        if not dashboard.exists():
+            return {"error": "Dashboard not found"}
+
+        return {
+            "dashboard": dashboard.read(["name", "sequence"])[0],
+            "widget_model": dashboard.widget_ids._name,
+            "widgets": dashboard.widget_ids.filtered(
+                lambda x: x.layout_id == dashboard.layout_id and x.res_id == dashboard_id and res_model == res_model
+            ).sorted("sequence").read(
+                [
+                    "name",
+                    "layout_id",
+                    "res_id",
+                    "res_model",
+                    "widget_type",
+                    "chart_type",
+                    "size",
+                    "sequence",
+                    "show_legend",
+                    "legend_position",
+                    "show_grid",
+                    "show_stacked",
+                    "x_axis_label",
+                    "y_axis_label",
+                ]
+            ),
+        }
+
     @http.route("/dataviz/widget_data", type="json", auth="user")
     def widget_data(self, widget_model, widget_id):
         """
