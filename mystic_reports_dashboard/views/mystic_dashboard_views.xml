@@ -15,7 +15,13 @@
             <list string="Mystic Dashboards">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="group_ids" widget="many2many_tags" optional="show"/>
+                <field name="visibility" widget="badge" decoration-success="visibility == 'public'"
+                       decoration-warning="visibility == 'shared'" decoration-info="visibility == 'private'"/>
+                <field name="is_owner" column_invisible="1"/>
+                <field name="viewer_user_ids" widget="many2many_tags" optional="hide"/>
+                <field name="editor_user_ids" widget="many2many_tags" optional="hide"/>
+                <field name="viewer_group_ids" widget="many2many_tags" optional="hide"/>
+                <field name="editor_group_ids" widget="many2many_tags" optional="hide"/>
                 <field name="widget_count"/>
                 <button name="action_view_dashboard"
                         string="View"
@@ -24,6 +30,32 @@
                         class="btn-primary"/>
                 <field name="active" column_invisible="1"/>
             </list>
+        </field>
+    </record>
+
+    <record id="mystic_dashboard_view_search" model="ir.ui.view">
+        <field name="name">mystic.dashboard.view.search</field>
+        <field name="model">mystic.dashboard</field>
+        <field name="arch" type="xml">
+            <search string="Dashboards">
+                <field name="name"/>
+                <filter string="My Dashboards" name="my_dashboards"
+                        domain="[('create_uid', '=', uid)]"/>
+                <separator/>
+                <filter string="Private" name="private"
+                        domain="[('visibility', '=', 'private')]"/>
+                <filter string="Shared" name="shared"
+                        domain="[('visibility', '=', 'shared')]"/>
+                <filter string="Public" name="public"
+                        domain="[('visibility', '=', 'public')]"/>
+                <separator/>
+                <filter string="Archived" name="archived"
+                        domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Visibility" name="group_by_visibility"
+                            context="{'group_by': 'visibility'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -41,8 +73,12 @@
                 </header>
                 <sheet>
                     <field name="active" invisible="1"/>
+                    <field name="is_owner" invisible="1"/>
+                    <field name="can_edit" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
+                    <widget name="web_ribbon" title="Owner" bg_color="bg-success"
+                            invisible="is_owner == False or active == False"/>
 
                     <div class="oe_title">
                         <h1>
@@ -53,10 +89,10 @@
                     <group>
                         <group>
                             <field name="sequence"/>
+                            <field name="visibility" widget="radio"/>
                         </group>
                         <group>
                             <field name="widget_count"/>
-                            <field name="group_ids" widget="many2many_tags"/>
                         </group>
                     </group>
 
@@ -75,6 +111,36 @@
                                             icon="fa-clone"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="View Access" name="view_access"
+                              invisible="visibility == 'public'">
+                            <group>
+                                <group string="Users with View Access">
+                                    <field name="viewer_user_ids" widget="many2many_tags"
+                                           nolabel="1"
+                                           placeholder="Add users who can view this dashboard..."/>
+                                </group>
+                                <group string="Groups with View Access" invisible="visibility != 'shared'">
+                                    <field name="viewer_group_ids" widget="many2many_tags"
+                                           nolabel="1"
+                                           placeholder="Add groups who can view this dashboard..."/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Edit Access" name="edit_access"
+                              invisible="visibility == 'public'">
+                            <group>
+                                <group string="Users with Edit Access">
+                                    <field name="editor_user_ids" widget="many2many_tags"
+                                           nolabel="1"
+                                           placeholder="Add users who can edit this dashboard..."/>
+                                </group>
+                                <group string="Groups with Edit Access" invisible="visibility != 'shared'">
+                                    <field name="editor_group_ids" widget="many2many_tags"
+                                           nolabel="1"
+                                           placeholder="Add groups who can edit this dashboard..."/>
+                                </group>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>
