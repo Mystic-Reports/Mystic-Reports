@@ -1,0 +1,77 @@
+.o_fullscreen_wrapper {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+
+  .o_fullscreen_header {
+    flex-shrink: 0;
+  }
+
+  .o_fullscreen_content {
+    overflow: auto;
+    min-height: 0;
+  }
+
+  &.o_presentation_mode {
+    padding: 0 !important;
+    grid-template-rows: 1fr;
+
+    .o_fullscreen_header {
+      display: none;
+    }
+
+    .o_fullscreen_content {
+      grid-row: 1 / -1;
+    }
+  }
+
+  &:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: white;
+
+    .o_fullscreen_content {
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .o_dashboard_widget_content {
+      height: 100%;
+      max-height: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .o_dashboard_widget_chart,
+    .o_dashboard_widget_table {
+      max-height: none !important;
+      height: 100%;
+      flex: 1;
+    }
+
+    .o_dashboard_widget_header {
+      flex-shrink: 0;
+    }
+  }
+}
+
+body:has(.o_fullscreen_wrapper:fullscreen),
+body:has(.o_fullscreen_wrapper.o_presentation_mode) {
+  .o_main_navbar {
+    display: none !important;
+  }
+
+  .o_action_manager {
+    top: 0 !important;
+  }
+}
