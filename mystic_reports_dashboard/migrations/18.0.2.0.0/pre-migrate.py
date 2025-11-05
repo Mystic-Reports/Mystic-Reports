@@ -59,28 +59,20 @@ def migrate(cr, version):
     )
 
     # Migrate data from old group_ids structure
-    old_table_exists = table_exists(cr, "mystic_dashboard_res_groups_rel")
-
-    if old_table_exists:
+    if table_exists(cr, "mystic_dashboard_res_groups_rel"):
         # Perform migration in a single optimized SQL statement using CTE
         # Set visibility to 'shared' for dashboards with groups
         # and copy groups to viewer_group_ids
         cr.execute(
             """
-            WITH old_groups AS (
-                SELECT dashboard_id, groups_id
-                FROM mystic_dashboard_res_groups_rel
-            ),
-            updated_shared AS (
-                UPDATE mystic_dashboard
-                SET visibility = 'shared'
-                WHERE id IN (SELECT DISTINCT dashboard_id FROM old_groups)
-                AND visibility IS NULL
-                RETURNING id
-            )
+            UPDATE mystic_dashboard
+            SET visibility = 'shared'
+            WHERE id IN (SELECT DISTINCT dashboard_id FROM mystic_dashboard_res_groups_rel)
+            AND visibility IS NULL;
+
             INSERT INTO mystic_dashboard_viewer_group_rel (dashboard_id, group_id)
             SELECT dashboard_id, groups_id
-            FROM old_groups
+            FROM mystic_dashboard_res_groups_rel
             ON CONFLICT (dashboard_id, group_id) DO NOTHING
             """
         )
