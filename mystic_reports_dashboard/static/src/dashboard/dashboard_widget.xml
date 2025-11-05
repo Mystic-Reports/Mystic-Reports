@@ -3,7 +3,9 @@
 
     <t t-name="mystic_reports_dashboard.DashboardWidget">
         <div class="o_dashboard_widget h-100">
-            <div class="o_dashboard_widget_content">
+            <FullscreenWrapper showPresentationMode="false">
+                <t t-slot="default">
+                    <div class="o_dashboard_widget_content">
                 <div class="o_dashboard_widget_header">
                     <h6 class="mb-0" t-esc="widgetTitle"/>
                 </div>
@@ -90,7 +92,9 @@
                         </table>
                     </div>
                 </t>
-            </div>
+                    </div>
+                </t>
+            </FullscreenWrapper>
         </div>
     </t>
 

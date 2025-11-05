@@ -5,9 +5,11 @@ import {loadBundle} from "@web/core/assets";
 import {rpc} from "@web/core/network/rpc";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
+import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";
+    static components = {FullscreenWrapper};
     static props = {
         widget: Object,
     };
