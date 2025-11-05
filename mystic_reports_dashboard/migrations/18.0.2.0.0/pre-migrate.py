@@ -67,11 +67,13 @@ def migrate(cr, version):
             """
             UPDATE mystic_dashboard
             SET visibility = 'shared'
-            WHERE id IN (SELECT DISTINCT dashboard_id FROM mystic_dashboard_res_groups_rel)
-            AND visibility IS NULL;
+            WHERE id IN (
+                  SELECT DISTINCT mystic_dashboard_id
+                  FROM mystic_dashboard_res_groups_rel)
+              AND visibility IS NULL;
 
             INSERT INTO mystic_dashboard_viewer_group_rel (dashboard_id, group_id)
-            SELECT dashboard_id, groups_id
+            SELECT mystic_dashboard_id, res_groups_id
             FROM mystic_dashboard_res_groups_rel
             ON CONFLICT (dashboard_id, group_id) DO NOTHING
             """

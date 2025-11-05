@@ -120,7 +120,7 @@
                                            nolabel="1"
                                            placeholder="Add users who can view this dashboard..."/>
                                 </group>
-                                <group string="Groups with View Access">
+                                <group string="Groups with View Access" invisible="visibility != 'shared'">
                                     <field name="viewer_group_ids" widget="many2many_tags"
                                            nolabel="1"
                                            placeholder="Add groups who can view this dashboard..."/>
@@ -135,7 +135,7 @@
                                            nolabel="1"
                                            placeholder="Add users who can edit this dashboard..."/>
                                 </group>
-                                <group string="Groups with Edit Access">
+                                <group string="Groups with Edit Access" invisible="visibility != 'shared'">
                                     <field name="editor_group_ids" widget="many2many_tags"
                                            nolabel="1"
                                            placeholder="Add groups who can edit this dashboard..."/>
