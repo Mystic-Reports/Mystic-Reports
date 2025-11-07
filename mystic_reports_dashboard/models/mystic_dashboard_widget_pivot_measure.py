@@ -59,18 +59,13 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
 
     @api.depends("field_id", "aggregation")
     def _compute_label(self):
-        """Auto-generate label from field and aggregation"""
+        """Auto-generate label from field"""
         for record in self:
             if record.label:
                 continue
 
-            if record.aggregation == "count":
-                record.label = "Count"
-            elif record.field_id:
-                agg_label = dict(record._fields["aggregation"].selection).get(
-                    record.aggregation, ""
-                )
-                record.label = f"{agg_label} {record.field_id.field_description}"
+            if record.field_id:
+                record.label = record.field_id.field_description
             else:
                 record.label = False
 

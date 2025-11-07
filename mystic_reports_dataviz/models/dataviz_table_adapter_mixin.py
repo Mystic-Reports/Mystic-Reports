@@ -442,15 +442,20 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_headers = []
         if col_config:
-            # Two-level headers when columns present: [Column Value, Measure Label]
+            # When columns present: show column value (optionally with measure if multiple)
             for col_key in col_keys:
                 display_val = self._get_display_value(
                     col_raw_data[col_key], col_config, display_cache
                 )
-                for measure_config in measure_configs:
-                    col_headers.append([display_val, measure_config["label"]])
+                if len(measure_configs) > 1:
+                    # Multiple measures: show both column value and measure label
+                    for measure_config in measure_configs:
+                        col_headers.append([display_val, measure_config["label"]])
+                else:
+                    # Single measure: just show column value
+                    col_headers.append([display_val])
         else:
-            # Single-level headers without columns: just measure labels
+            # No columns: just show measure labels
             for measure_config in measure_configs:
                 col_headers.append([measure_config["label"]])
 
