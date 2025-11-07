@@ -7,15 +7,15 @@
                 <thead>
                     <tr class="mystic-pivot-header-row">
                         <th t-foreach="tableData.row_headers" t-as="rh" t-key="rh_index"
-                            class="mystic-pivot-row-header" t-esc="rh"/>
+                            class="mystic-pivot-row-header" t-esc="rh" t-att-title="rh"/>
                         <th t-foreach="tableData.col_headers" t-as="ch" t-key="ch_index"
-                            class="mystic-pivot-col-header">
+                            class="mystic-pivot-col-header" t-att-title="ch.join(' / ')">
                             <div class="mystic-pivot-col-header-content">
                                 <div class="mystic-pivot-col-main" t-esc="ch[0]"/>
                                 <div t-if="ch.length > 1" class="mystic-pivot-col-sub" t-esc="ch[1]"/>
                             </div>
                         </th>
-                        <th t-if="tableData.show_row_totals" class="mystic-pivot-total-header">Total</th>
+                        <th t-if="tableData.show_row_totals" class="mystic-pivot-total-header" title="Total">Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -24,24 +24,28 @@
                         <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
                             t-att-class="'mystic-pivot-row-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-cell' : '')"
                             t-esc="label"
+                            t-att-title="label"
                             t-att-style="(row.hierarchy_meta?.style === 'compact' and label_index === row.hierarchy_meta?.indent_column) ? 'padding-left: ' + ((row.hierarchy_meta.indent || 0) * 24 + 12) + 'px' : ''"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
                             t-att-class="'mystic-pivot-value-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-value' : '')"
-                            t-esc="cell"/>
+                            t-esc="cell"
+                            t-att-title="cell"/>
                         <td t-if="tableData.show_row_totals"
                             t-att-class="'mystic-pivot-row-total-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-value' : '')"
-                            t-esc="tableData.row_totals[row_index]"/>
+                            t-esc="tableData.row_totals[row_index]"
+                            t-att-title="tableData.row_totals[row_index]"/>
                     </tr>
                 </tbody>
                 <tfoot t-if="tableData.show_col_totals">
                     <tr class="mystic-pivot-grand-total-row">
                         <td class="mystic-pivot-grand-total-label"
-                            t-att-colspan="tableData.row_headers.length">Total</td>
+                            t-att-colspan="tableData.row_headers.length" title="Total">Total</td>
                         <td t-foreach="tableData.col_totals" t-as="total" t-key="total_index"
-                            class="mystic-pivot-grand-total-cell" t-esc="total"/>
+                            class="mystic-pivot-grand-total-cell" t-esc="total" t-att-title="total"/>
                         <td t-if="tableData.show_row_totals"
                             class="mystic-pivot-grand-total-cell mystic-pivot-grand-total-final"
-                            t-esc="tableData.grand_total"/>
+                            t-esc="tableData.grand_total"
+                            t-att-title="tableData.grand_total"/>
                     </tr>
                 </tfoot>
             </table>
