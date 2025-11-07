@@ -14,6 +14,17 @@
     min-height: 0;
   }
 
+  &.o_fullscreen_wrapper_widget {
+    .o_fullscreen_controls_hover {
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    &:hover .o_fullscreen_controls_hover {
+      opacity: 1;
+    }
+  }
+
   &.o_presentation_mode {
     padding: 0 !important;
     grid-template-rows: 1fr;

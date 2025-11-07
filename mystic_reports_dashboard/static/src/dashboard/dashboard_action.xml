@@ -27,19 +27,22 @@
                 </t>
 
                 <t t-else="">
-                    <div class="o_mystic_dashboard_header p-3">
-                        <h2 t-esc="state.dashboard.name"/>
-                    </div>
+                    <FullscreenWrapper showPresentationMode="false" mainWrapper="true">
 
-                    <div class="o_mystic_dashboard_widgets container-fluid p-3">
-                        <div class="row g-3">
-                            <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
-                                <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
-                                    <DashboardWidget widget="widget"/>
-                                </div>
-                            </t>
+                        <div class="o_mystic_dashboard_header p-3">
+                            <h2 t-esc="state.dashboard.name"/>
                         </div>
-                    </div>
+
+                        <div class="o_mystic_dashboard_widgets container-fluid p-3">
+                            <div class="row g-3">
+                                <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
+                                    <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
+                                        <DashboardWidget widget="widget"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </FullscreenWrapper>
                 </t>
             </div>
         </Layout>

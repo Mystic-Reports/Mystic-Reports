@@ -6,10 +6,11 @@ import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {DashboardWidget} from "./dashboard_widget";
+import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
-    static components = {Layout, DashboardWidget};
+    static components = {Layout, DashboardWidget, FullscreenWrapper};
 
     setup() {
         this.actionService = useService("action");
