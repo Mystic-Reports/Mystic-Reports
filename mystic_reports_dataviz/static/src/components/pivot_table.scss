@@ -1,0 +1,196 @@
+// Modern Pivot Table Styling
+// Inspired by Tableau, Power BI, and Looker best practices
+// Design principles: less noise, more content, clear hierarchy
+
+$pivot-border-color: #e0e0e0;
+$pivot-header-bg: #f7f7f7;
+$pivot-subtotal-bg: #e3e3e3;
+$pivot-grand-total-bg: #e8e8e8;
+$pivot-hover-bg: #f8f9fa;
+$pivot-text-primary: #333333;
+$pivot-text-secondary: #666666;
+$pivot-header-border: #d0d0d0;
+
+.mystic-pivot-table-wrapper {
+  overflow: auto;
+  background: white;
+  border-radius: 0.25rem;
+}
+
+.mystic-pivot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  color: $pivot-text-primary;
+  margin: 0;
+
+  // Headers
+  thead {
+    tr.mystic-pivot-header-row {
+      th {
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03rem;
+        color: $pivot-text-secondary;
+        background: $pivot-header-bg;
+        border-bottom: 0.125rem solid $pivot-header-border;
+        white-space: nowrap;
+
+        &.mystic-pivot-row-header {
+          text-align: left;
+          border-right: 0.0625rem solid $pivot-border-color;
+        }
+
+        &.mystic-pivot-col-header {
+          text-align: right;
+          border-right: 0.0625rem solid $pivot-border-color;
+
+          .mystic-pivot-col-header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+
+            .mystic-pivot-col-main {
+              font-weight: 600;
+              color: $pivot-text-primary;
+            }
+
+            .mystic-pivot-col-sub {
+              font-size: 0.6875rem;
+              font-weight: 500;
+              color: $pivot-text-secondary;
+              text-transform: none;
+            }
+          }
+        }
+
+        &.mystic-pivot-total-header {
+          text-align: right;
+          background: darken($pivot-header-bg, 3%);
+          font-weight: 700;
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+      }
+    }
+  }
+
+  // Body rows
+  tbody {
+    tr.mystic-pivot-row {
+      background: white !important;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: $pivot-hover-bg !important;
+      }
+
+      td {
+        padding: 0.625rem 1rem;
+        border-bottom: 0.0625rem solid $pivot-border-color;
+
+        &.mystic-pivot-row-cell {
+          text-align: left;
+          border-right: 0.0625rem solid $pivot-border-color;
+          color: $pivot-text-primary;
+          font-weight: 500;
+        }
+
+        &.mystic-pivot-value-cell {
+          text-align: right;
+          border-right: 0.0625rem solid $pivot-border-color;
+          font-variant-numeric: tabular-nums;
+        }
+
+        &.mystic-pivot-row-total-cell {
+          text-align: right;
+          font-weight: 600;
+          background: lighten($pivot-subtotal-bg, 3%);
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+      }
+
+      // Subtotal rows - more prominent
+      &.mystic-pivot-subtotal-row {
+        background-color: $pivot-subtotal-bg !important;
+
+        td {
+          padding: 0.6875rem 1rem;
+          font-weight: 600;
+          border-top: 0.125rem solid darken($pivot-border-color, 5%);
+          border-bottom: 0.125rem solid darken($pivot-border-color, 10%);
+
+          &.mystic-pivot-subtotal-cell {
+            color: $pivot-text-primary;
+          }
+
+          &.mystic-pivot-subtotal-value {
+            color: $pivot-text-primary;
+          }
+
+        }
+
+        &:hover {
+          background-color: darken($pivot-subtotal-bg, 3%) !important;
+        }
+      }
+    }
+  }
+
+  // Footer (grand totals)
+  tfoot {
+    tr.mystic-pivot-grand-total-row {
+      td {
+        padding: 0.75rem 1rem;
+        font-weight: 700;
+        background: $pivot-grand-total-bg;
+        border-top: 0.1875rem solid $pivot-header-border;
+        border-bottom: 0.125rem solid $pivot-header-border;
+        color: $pivot-text-primary;
+
+        &.mystic-pivot-grand-total-label {
+          text-align: left;
+          text-transform: uppercase;
+          font-size: 0.75rem;
+          letter-spacing: 0.03rem;
+        }
+
+        &.mystic-pivot-grand-total-cell {
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+          border-right: 0.0625rem solid $pivot-border-color;
+
+          &.mystic-pivot-grand-total-final {
+            background: darken($pivot-grand-total-bg, 5%);
+            font-size: 0.875rem;
+          }
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .mystic-pivot-table {
+    font-size: 0.75rem;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: 0.5rem 0.75rem;
+    }
+  }
+}
