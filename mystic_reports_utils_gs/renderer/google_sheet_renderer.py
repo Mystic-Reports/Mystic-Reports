@@ -198,7 +198,7 @@ class GoogleSheetRenderer(AbstractReportRenderer):
 
         self.google_api.reset_page(self._page_id)
 
-        result = self.google_api.values_batch_update(
+        self.google_api.values_batch_update_with_chunking(
             page_name=self._page_name, values=self._table
         )
 
@@ -206,4 +206,4 @@ class GoogleSheetRenderer(AbstractReportRenderer):
             requests=self._cell_merges + self.gs_cell_formats()
         )
 
-        return result
+        return True

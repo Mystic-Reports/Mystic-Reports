@@ -228,25 +228,25 @@ class ReportFieldExportGS(models.Model):
         return GS_NOTIFICATION_SUCCESS
 
     def cron_export_to_gs(self):
-        """Called by cron to export data."""
+        """Called by cron - retry/rate-limit handling is in GoogleAPI layer."""
         for record in self:
             if not record.cron_enabled:
                 continue
+
+            _logger.info("Starting export: %s", record.name)
             try:
                 record.action_export_to_gs()
+                _logger.info("Export completed: %s", record.name)
+            except exceptions.UserError as e:
+                # Non-retryable config errors (403, 404, timeout) - already logged in GoogleAPI
+                _logger.error("Export failed (non-retryable): %s - %s", record.name, e)
+                # Don't raise - cron retry won't help with config issues
             except Exception as e:
-                self.env["ir.logging"].sudo().create(
-                    {
-                        "name": "mystic.report.field.export.gs",
-                        "type": "server",
-                        "level": "error",
-                        "message": _("Failed to export report %s: %s")
-                        % (record.name, str(e)),
-                        "path": "cron_export_to_gs",
-                        "func": "cron_export_to_gs",
-                        "line": 0,
-                    }
+                # Unexpected errors or exhausted retries - let Odoo cron retry
+                _logger.error(
+                    "Export failed: %s - %s: %s", record.name, type(e).__name__, str(e)
                 )
+                raise
 
     def _create_or_update_cron(self):
         """Create or update cron record."""

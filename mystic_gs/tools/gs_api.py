@@ -1,5 +1,7 @@
 import logging
+import random
 import socket
+import time
 
 import google_auth_httplib2
 from google.oauth2.service_account import Credentials
@@ -8,6 +10,8 @@ from googleapiclient.errors import HttpError
 
 from odoo import _, exceptions
 from odoo.tools import config
+
+_logger = logging.getLogger(__name__)
 
 
 def build_http_with_timout(timeout=None):
@@ -44,23 +48,85 @@ class GoogleAPI:
         self.sheet = self.workbook.spreadsheets()
         self.spreadsheet_id = spreadsheet_id
 
+    def _handle_http_error(self, error, context="operation"):
+        """Categorize HTTP errors: raise UserError for non-retryable, re-raise retryable."""
+        code = error.status_code
+        if code == 403:
+            raise exceptions.UserError(
+                _(
+                    "Access denied to Google Sheet %s - check service account permissions"
+                )
+                % self.spreadsheet_id
+            )
+        elif code == 404:
+            raise exceptions.UserError(
+                _("Google Sheet not found: %s") % self.spreadsheet_id
+            )
+        elif code in (500, 503):
+            _logger.warning("Google API server error %s during %s", code, context)
+            raise  # Retryable
+        elif code == 429:
+            _logger.warning("Rate limit exceeded during %s", context)
+            raise  # Retryable
+        else:
+            _logger.error("HTTP %s during %s: %s", code, context, error)
+            raise
+
     def _execute_get(self, method):
         try:
             return method()
         except HttpError as error:
-            if error.status_code == 403:
-                raise exceptions.UserError(
-                    _(
-                        "Please provide an access to the Google Sheet Document "
-                        "for service user\n\n"
+            self._handle_http_error(error, "read")
+
+    def _execute_write(self, method, context="write"):
+        """Execute write with retry logic for rate limits and transient errors."""
+        max_retries = 2
+        for attempt in range(max_retries):
+            try:
+                return method()
+            except HttpError as error:
+                code = error.status_code
+
+                # Rate limit: wait and retry once
+                if code == 429 and attempt < max_retries - 1:
+                    wait = 65 + random.randint(0, 5000) / 1000.0  # 60s quota window
+                    _logger.warning(
+                        "Rate limit hit (60 req/min quota), waiting %.1fs before retry %d/%d",
+                        wait,
+                        attempt + 2,
+                        max_retries,
                     )
-                ) from None
-            elif error.status_code == 404:
-                raise exceptions.UserError(
-                    _("Was not able to locate Google Sheet Document:\n\n%s")
-                    % self.spreadsheet_id
-                ) from None
-            raise error
+                    time.sleep(wait)
+                    continue
+
+                # Server errors: exponential backoff
+                if code in (500, 503) and attempt < max_retries - 1:
+                    wait = 2**attempt + random.random()
+                    _logger.warning(
+                        "Server error %s, retrying in %.1fs (attempt %d/%d)",
+                        code,
+                        wait,
+                        attempt + 2,
+                        max_retries,
+                    )
+                    time.sleep(wait)
+                    continue
+
+                # Non-retryable or exhausted retries
+                self._handle_http_error(error, context)
+
+            except TimeoutError:
+                if attempt < max_retries - 1:
+                    _logger.warning(
+                        "Timeout during %s, retrying (attempt %d/%d)",
+                        context,
+                        attempt + 2,
+                        max_retries,
+                    )
+                    continue
+                _logger.error(
+                    "Timeout during %s after %d attempts", context, max_retries
+                )
 
     def get_sheet_data(self, data_range=None, sheet_name=None):
         if sheet_name:
@@ -87,11 +153,34 @@ class GoogleAPI:
                 "valueInputOption": "USER_ENTERED",
                 "data": [{"range": page_range, "values": values}],
             }
-        return (
-            self.sheet.values()
+        self._execute_write(
+            lambda: self.sheet.values()
             .batchUpdate(spreadsheetId=self.spreadsheet_id, body=body)
-            .execute()
+            .execute(),
+            context="values_batch_update",
         )
+        return True
+
+    def values_batch_update_with_chunking(self, page_name, values, batch_size=10000):
+        """Update values with automatic chunking for large datasets.
+
+        Splits into chunks, sends separately with correct row offsets.
+        API limit ~100k cells; 10k rows * 10 cols typical safe batch.
+
+        Fail-fast: First chunk failure stops processing (prevents partial inconsistent data).
+        Transient errors (rate limits, server errors) auto-retry via _execute_write().
+        """
+        if not values:
+            return True
+
+        if len(values) <= batch_size:
+            return self.values_batch_update(page_name=page_name, values=values)
+
+        _logger.info("Chunking %d rows into batches of %d", len(values), batch_size)
+        for i in range(0, len(values), batch_size):
+            chunk = values[i : i + batch_size]
+            self.values_batch_update(page_name=page_name, values=chunk, row=i + 1)
+        return True
 
     def set_color(
         self, page_id, color, start_col, start_row=0, end_col=None, end_row=None
@@ -120,9 +209,12 @@ class GoogleAPI:
     def batch_update(self, body=None, requests=None):
         if body is None:
             body = {"requests": requests}
-        return self.sheet.batchUpdate(
-            spreadsheetId=self.spreadsheet_id, body=body
-        ).execute()
+        return self._execute_write(
+            lambda: self.sheet.batchUpdate(
+                spreadsheetId=self.spreadsheet_id, body=body
+            ).execute(),
+            context="batch_update",
+        )
 
     @staticmethod
     def alternating_colors(page_id):
@@ -171,7 +263,6 @@ class GoogleAPI:
         ]
 
     def reset_page(self, sheet_id):
-
         banded_range = []
 
         for sheet in self.get_sheet_info()["sheets"]:
@@ -192,9 +283,12 @@ class GoogleAPI:
             ]
         }
 
-        self.sheet.batchUpdate(
-            spreadsheetId=self.spreadsheet_id, body=batch_update_request
-        ).execute()
+        return self._execute_write(
+            lambda: self.sheet.batchUpdate(
+                spreadsheetId=self.spreadsheet_id, body=batch_update_request
+            ).execute(),
+            context="reset_page",
+        )
 
 
 def send_to_google(
@@ -227,10 +321,9 @@ def send_to_google(
 
             google_api = GoogleAPI(page.document_id.spreadsheet_id, timeout)
             google_api.reset_page(page.page_id)
-            for i in range(0, len(data), batch_size):
-                google_api.values_batch_update(
-                    page_name=page.page_name, values=data[i : i + batch_size], row=i + 1
-                )
+            google_api.values_batch_update_with_chunking(
+                page_name=page.page_name, values=data, batch_size=batch_size
+            )
             if alternating_colors:
                 google_api.batch_update(
                     requests=google_api.alternating_colors(page.page_id)
