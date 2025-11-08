@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component, useRef, useState} from "@odoo/owl";
+import {Component, onWillUnmount, useRef, useState} from "@odoo/owl";
 
 export class FullscreenWrapper extends Component {
     static template = "mystic_reports_dashboard.FullscreenWrapper";
@@ -9,6 +9,7 @@ export class FullscreenWrapper extends Component {
         showNavbar: {type: Boolean, optional: true},
         buttonPosition: {type: String, optional: true},
         fullscreenScope: {type: String, optional: true},
+        mainWrapper: {type: Boolean, optional: true},
         slots: {type: Object},
     };
 
@@ -20,11 +21,11 @@ export class FullscreenWrapper extends Component {
             presentationMode: false,
         });
 
-        document.addEventListener('fullscreenchange', () => {
+        this.fullscreenChangeHandler = () => {
             this.state.isFullscreen = Boolean(document.fullscreenElement);
-        });
+        };
 
-        document.addEventListener('keydown', (ev) => {
+        this.keydownHandler = (ev) => {
             if (!ev.target.matches('input, textarea, select')) {
                 if (ev.key === 'f' || ev.key === 'F') {
                     ev.preventDefault();
@@ -35,6 +36,14 @@ export class FullscreenWrapper extends Component {
                     this.togglePresentationMode();
                 }
             }
+        };
+
+        document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
+        document.addEventListener('keydown', this.keydownHandler);
+
+        onWillUnmount(() => {
+            document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
+            document.removeEventListener('keydown', this.keydownHandler);
         });
     }
 
