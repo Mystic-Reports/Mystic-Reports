@@ -416,13 +416,14 @@ class PivotToListAdapter(models.AbstractModel):
                 row_totals.append(sum(row["cells"]))
 
         if self.pivot_show_col_totals:
-            # Column totals: sum down each column
+            # Column totals: sum down each column (only data rows, not subtotals)
             num_cols = len(col_headers)
             for col_idx in range(num_cols):
                 col_total = sum(
                     row["cells"][col_idx]
                     for row in matrix_rows
                     if col_idx < len(row["cells"])
+                    and not row.get("hierarchy_meta", {}).get("is_subtotal", False)
                 )
                 col_totals.append(col_total)
             grand_total = sum(col_totals)
