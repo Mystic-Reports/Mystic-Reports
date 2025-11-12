@@ -3,14 +3,13 @@
   --dashboard-widget-gap: 1rem;
   --dashboard-header-spacing: 0.75rem;
 
-  background-color: $gray-100;
+  background-color: #f7f7f7;
 
   .o_mystic_dashboard_content {
     position: relative;
     height: 100%;
     overflow-y: auto;
     scroll-behavior: auto;
-    padding-bottom: 20vh;
   }
 
   .o_mystic_dashboard_loading,
@@ -26,7 +25,7 @@
 
   .o_mystic_dashboard_header {
     background: $white;
-    border-bottom: 1px solid $border-color;
+    border-bottom: 0.0625rem solid $border-color;
 
     h2 {
       margin: 0;
@@ -48,15 +47,12 @@
   .o_dashboard_widget {
     background-color: $white;
     border: none;
-    border-radius: $border-radius;
     transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 1px 2px 0 rgba($black, 0.05);
 
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px 0 rgba($black, 0.08);
     }
 
     .o_dashboard_widget_content {
@@ -68,11 +64,10 @@
 
     .o_dashboard_widget_header {
       padding-bottom: var(--dashboard-header-spacing);
-      border-bottom: 1px solid $gray-200;
       margin-bottom: var(--dashboard-header-spacing);
 
       h6 {
-        font-family: $font-family-sans-serif;
+        font-family: $headings-font-family;
         font-size: 0.8125rem;
         font-weight: 600;
         color: $gray-800;
@@ -127,26 +122,23 @@
         margin-bottom: 0;
         border-collapse: separate;
         border-spacing: 0;
-        border: 1px solid $gray-200;
-        border-radius: $border-radius;
+        border: 0.0625rem solid #c8c8c8;
         overflow: hidden;
 
         thead th {
           position: sticky;
           top: 0;
-          background-color: $gray-100;
+          background-color: #f7f7f7;
           z-index: 10;
-          white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
           padding: 0.5rem 0.75rem;
           font-weight: 600;
-          font-size: 0.75rem;
+          container-type: inline-size;
+          font-size: clamp(0.5rem, 2cqw, 0.7rem);
           text-transform: uppercase;
           letter-spacing: 0.05em;
           color: $gray-700;
-          border-bottom: 2px solid $gray-200;
-          border-right: 1px solid $gray-200;
 
           &:last-child {
             border-right: none;
@@ -155,7 +147,7 @@
 
         tbody {
           tr {
-            border-bottom: 1px solid $gray-200;
+            border-bottom: 0.0625rem solid #c8c8c8;
 
             &:nth-child(even) {
               background-color: $gray-100;
@@ -175,12 +167,11 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            border-right: 1px solid $gray-200;
+            border-right: 0.0625rem solid #c8c8c8;
 
             &:first-child {
               position: sticky;
               left: 0;
-              background-color: inherit;
               font-weight: 500;
               z-index: 5;
             }
@@ -195,9 +186,8 @@
           td {
             font-weight: 600;
             padding: 0.75rem;
-            border-top: 2px solid $gray-300;
-            background-color: $gray-100;
-            border-right: 1px solid $gray-200;
+            background-color: #f7f7f7;
+            border-right: 0.0625rem solid #c8c8c8;
 
             &:last-child {
               border-right: none;

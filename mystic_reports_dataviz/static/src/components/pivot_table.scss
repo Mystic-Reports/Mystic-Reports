@@ -2,20 +2,19 @@
 // Inspired by Tableau, Power BI, and Looker best practices
 // Design principles: less noise, more content, clear hierarchy
 
-$pivot-border-color: #e0e0e0;
-$pivot-border-color-dark: #c0c0c0;
-$pivot-border-color-darker: #b0b0b0;
+$pivot-border-color: #c8c8c8;
+$pivot-border-color-dark: #b0b0b0;
+$pivot-border-color-darker: #a0a0a0;
 $pivot-header-bg: #f7f7f7;
 $pivot-header-bg-dark: #f0f0f0;
 $pivot-subtotal-bg: #e3e3e3;
-$pivot-subtotal-bg-light: #e9e9e9;
 $pivot-subtotal-bg-dark: #d8d8d8;
 $pivot-grand-total-bg: #e8e8e8;
 $pivot-grand-total-bg-dark: #d8d8d8;
 $pivot-hover-bg: #f8f9fa;
 $pivot-text-primary: #333333;
 $pivot-text-secondary: #666666;
-$pivot-header-border: #d0d0d0;
+$pivot-header-border: #c0c0c0;
 
 .mystic-pivot-table-wrapper {
   display: flex;
@@ -24,7 +23,6 @@ $pivot-header-border: #d0d0d0;
   height: 100%;
   max-width: 100%;
   background: white;
-  border-radius: 0.25rem;
   overflow: auto;
   container-type: inline-size;
   container-name: pivot-wrapper;
@@ -50,7 +48,7 @@ $pivot-header-border: #d0d0d0;
         letter-spacing: 0.03rem;
         color: $pivot-text-secondary;
         background: $pivot-header-bg;
-        border-bottom: 0.125rem solid $pivot-header-border;
+        border-bottom: 0.025rem solid $pivot-header-border;
         overflow-wrap: break-word;
         word-break: break-word;
         hyphens: auto;
@@ -90,7 +88,7 @@ $pivot-header-border: #d0d0d0;
 
         &.mystic-pivot-total-header {
           text-align: right;
-          background: $pivot-header-bg-dark;
+          background: $pivot-header-bg;
           font-weight: 700;
           white-space: nowrap;
         }
@@ -117,6 +115,8 @@ $pivot-header-border: #d0d0d0;
         border-bottom: 0.0625rem solid $pivot-border-color;
         overflow: hidden;
         text-overflow: ellipsis;
+        border-right: 0.0625rem solid $pivot-border-color;
+
 
         &.mystic-pivot-row-cell {
           text-align: left;
@@ -125,11 +125,15 @@ $pivot-header-border: #d0d0d0;
           font-weight: 500;
           word-break: break-word;
           overflow-wrap: break-word;
+
+          &.mystic-pivot-hierarchy-cell {
+            background-color: $pivot-header-bg;
+            font-weight: 600;
+          }
         }
 
         &.mystic-pivot-value-cell {
           text-align: right;
-          border-right: 0.0625rem solid $pivot-border-color;
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
         }
@@ -137,7 +141,7 @@ $pivot-header-border: #d0d0d0;
         &.mystic-pivot-row-total-cell {
           text-align: right;
           font-weight: 600;
-          background: $pivot-subtotal-bg-light;
+          background: $pivot-header-bg;
           white-space: nowrap;
         }
 
@@ -148,13 +152,13 @@ $pivot-header-border: #d0d0d0;
 
       // Subtotal rows - more prominent
       &.mystic-pivot-subtotal-row {
-        background-color: $pivot-subtotal-bg !important;
+        background-color: $pivot-header-bg !important;
 
         td {
           padding: 0.6875rem 1rem;
           font-weight: 600;
-          border-top: 0.125rem solid $pivot-border-color-dark;
-          border-bottom: 0.125rem solid $pivot-border-color-darker;
+          //border-top: 0.025rem solid $pivot-border-color-darker;
+          //border-bottom: 0.025rem solid $pivot-border-color-darker;
 
           &.mystic-pivot-subtotal-cell {
             color: $pivot-text-primary;
@@ -167,7 +171,7 @@ $pivot-header-border: #d0d0d0;
         }
 
         &:hover {
-          background-color: $pivot-subtotal-bg-dark !important;
+          background-color: $pivot-grand-total-bg-dark !important;
         }
       }
     }
@@ -179,9 +183,7 @@ $pivot-header-border: #d0d0d0;
       td {
         padding: 0.75rem 1rem;
         font-weight: 700;
-        background: $pivot-grand-total-bg;
-        border-top: 0.1875rem solid $pivot-header-border;
-        border-bottom: 0.125rem solid $pivot-header-border;
+        background: $pivot-header-bg;
         color: $pivot-text-primary;
 
         &.mystic-pivot-grand-total-label {
@@ -199,7 +201,7 @@ $pivot-header-border: #d0d0d0;
           white-space: nowrap;
 
           &.mystic-pivot-grand-total-final {
-            background: $pivot-grand-total-bg-dark;
+            background: $pivot-header-bg;
             font-size: 0.875rem;
           }
         }

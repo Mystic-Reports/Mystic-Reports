@@ -153,127 +153,11 @@ class PivotToListAdapter(models.AbstractModel):
         """
         Main pivot table data fetcher.
 
-        Routes to multi-dimensional logic if pivot_dimension_ids/pivot_measure_ids are used,
-        otherwise falls back to legacy single-field pivot logic.
+        Uses multi-dimensional pivot logic. Legacy single-row configuration
+        should be migrated to pivot_dimension_ids via migration script.
         """
         self.ensure_one()
-
-        # Check if using new multi-dimensional configuration
-        has_dimensions = (
-            hasattr(self, "pivot_dimension_ids") and self.sudo().pivot_dimension_ids
-        )
-        has_measures = (
-            hasattr(self, "pivot_measure_ids") and self.sudo().pivot_measure_ids
-        )
-
-        if has_dimensions or has_measures:
-            return self._pivot_multidim_to_list_data()
-
-        # Legacy single-field pivot logic
-        if not (self.pivot_row_field_id or self.pivot_col_field_id):
-            return {"error": "At least one row or column field required"}
-
-        domain = self._build_domain()
-        target_model = self.env[self.model_name].sudo()
-
-        # Extract pivot field configs
-        row_config = self._get_pivot_field_config(
-            self.sudo().pivot_row_field_id, self.sudo().pivot_row_display_field_id
-        )
-        col_config = self._get_pivot_field_config(
-            self.sudo().pivot_col_field_id, self.sudo().pivot_col_display_field_id
-        )
-
-        measure_fields = [
-            (f.name, f.field_description) for f in self.sudo().pivot_measure_field_ids
-        ]
-
-        groupby = [c["name"] for c in [row_config, col_config] if c]
-
-        if measure_fields:
-            fields = [f"{f[0]}:sum" for f in measure_fields]
-        else:
-            fields = ["__count"]
-
-        try:
-            groups = target_model.read_group(
-                domain, fields=fields, groupby=groupby, lazy=False
-            )
-        except Exception as e:
-            return {"error": f"read_group failed: {str(e)}"}
-
-        # Extract unique serialized values and build data map
-        row_keys = set()
-        col_keys = set()
-        measure_field = measure_fields[0][0] if measure_fields else "__count"
-        data_map = {}
-        row_data = {}
-        col_data = {}
-
-        for group in groups:
-            row_raw = group.get(row_config["name"], False) if row_config else None
-            col_raw = group.get(col_config["name"], False) if col_config else None
-
-            row_key = self._serialize_value(row_raw) if row_config else None
-            col_key = self._serialize_value(col_raw) if col_config else None
-
-            if row_config:
-                row_keys.add(row_key)
-                row_data[row_key] = row_raw
-
-            if col_config:
-                col_keys.add(col_key)
-                col_data[col_key] = col_raw
-
-            measure_val = group.get(measure_field, 0)
-            data_map[(row_key, col_key)] = (
-                measure_val if measure_val not in (False, None) else 0
-            )
-        row_keys = sorted(row_keys)
-        col_keys = sorted(col_keys)
-
-        # Build matrix
-        matrix_rows = []
-        row_totals = []
-        for row_key in row_keys:
-            display_val = self._get_display_value(row_data[row_key], row_config)
-            cells = [data_map.get((row_key, col_key), 0) for col_key in col_keys]
-            matrix_rows.append(
-                {"id": len(matrix_rows), "row_labels": [display_val], "cells": cells}
-            )
-            if self.pivot_show_row_totals:
-                row_totals.append(sum(cells))
-
-        # Build column headers
-        col_headers = []
-        for col_key in col_keys:
-            display_val = self._get_display_value(col_data[col_key], col_config)
-            col_headers.append([display_val])
-
-        # Calculate column totals only if needed
-        col_totals = []
-        grand_total = 0
-        if self.pivot_show_col_totals:
-            for col_key in col_keys:
-                col_total = sum(
-                    data_map.get((row_key, col_key), 0) for row_key in row_keys
-                )
-                col_totals.append(col_total)
-            grand_total = sum(col_totals)
-        elif self.pivot_show_row_totals:
-            grand_total = sum(row_totals)
-
-        return {
-            "type": "pivot_table",
-            "row_headers": [row_config["label"]] if row_config else [],
-            "col_headers": col_headers,
-            "rows": matrix_rows,
-            "row_totals": row_totals,
-            "col_totals": col_totals,
-            "grand_total": grand_total,
-            "show_row_totals": self.pivot_show_row_totals,
-            "show_col_totals": self.pivot_show_col_totals,
-        }
+        return self._pivot_multidim_to_list_data()
 
     def _extract_multidim_config(self):
         """
@@ -301,11 +185,7 @@ class PivotToListAdapter(models.AbstractModel):
 
         for dim in row_dimensions:
             field_name = dim.field_id.name
-            # Date intervals need special read_group syntax
-            if dim.date_interval and dim.field_id.ttype in ("date", "datetime"):
-                groupby.append(f"{field_name}:{dim.date_interval}")
-            else:
-                groupby.append(field_name)
+            groupby.append(field_name)
 
             row_configs.append(
                 {
@@ -342,7 +222,6 @@ class PivotToListAdapter(models.AbstractModel):
                         {
                             "field_name": "__count",
                             "aggregation": "count",
-                            "label": measure.label or "Count",
                         }
                     )
                 else:
@@ -353,8 +232,6 @@ class PivotToListAdapter(models.AbstractModel):
                         {
                             "field_name": field_name,
                             "aggregation": agg,
-                            "label": measure.label
-                            or f"{agg.title()} {measure.field_id.field_description}",
                         }
                     )
         else:
@@ -363,7 +240,6 @@ class PivotToListAdapter(models.AbstractModel):
                 {
                     "field_name": "__count",
                     "aggregation": "count",
-                    "label": "Count",
                 }
             )
 
@@ -442,22 +318,22 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_headers = []
         if col_config:
-            # When columns present: show column value (optionally with measure if multiple)
+            # When columns present: show column value only
             for col_key in col_keys:
                 display_val = self._get_display_value(
                     col_raw_data[col_key], col_config, display_cache
                 )
                 if len(measure_configs) > 1:
-                    # Multiple measures: show both column value and measure label
-                    for measure_config in measure_configs:
-                        col_headers.append([display_val, measure_config["label"]])
+                    # Multiple measures: repeat column value for each measure
+                    for _ in measure_configs:
+                        col_headers.append([display_val])
                 else:
                     # Single measure: just show column value
                     col_headers.append([display_val])
         else:
-            # No columns: just show measure labels
-            for measure_config in measure_configs:
-                col_headers.append([measure_config["label"]])
+            # No columns: show generic "Value" header for each measure
+            for _ in measure_configs:
+                col_headers.append(["Value"])
 
         return row_headers, col_headers
 
@@ -518,52 +394,16 @@ class PivotToListAdapter(models.AbstractModel):
             display_cache,
         )
 
-        # Build matrix rows - hierarchical or flat based on display mode
-        use_hierarchical = (
-            hasattr(self, "pivot_display_mode")
-            and self.pivot_display_mode == "hierarchical"
+        # Build matrix rows - always use hierarchical mode
+        matrix_rows = self._build_hierarchical_rows(
+            row_key_tuples,
+            row_raw_data,
+            row_configs,
+            col_keys,
+            measure_configs,
+            data_map,
+            display_cache,
         )
-
-        if use_hierarchical:
-            matrix_rows = self._build_hierarchical_rows(
-                row_key_tuples,
-                row_raw_data,
-                row_configs,
-                col_keys,
-                measure_configs,
-                data_map,
-                display_cache,
-            )
-        else:
-            matrix_rows = []
-            num_measures = len(measure_configs)
-            for row_key_tuple in row_key_tuples:
-                row_labels = []
-                raw_values = row_raw_data[row_key_tuple]
-                for idx, row_config in enumerate(row_configs):
-                    display_val = self._get_display_value(
-                        raw_values[idx], row_config, display_cache
-                    )
-                    row_labels.append(display_val)
-
-                cells = []
-                if col_config:
-                    for col_key in col_keys:
-                        for measure_idx in range(num_measures):
-                            val = data_map.get((row_key_tuple, col_key, measure_idx), 0)
-                            cells.append(val)
-                else:
-                    for measure_idx in range(num_measures):
-                        val = data_map.get((row_key_tuple, None, measure_idx), 0)
-                        cells.append(val)
-
-                matrix_rows.append(
-                    {
-                        "id": len(matrix_rows),
-                        "row_labels": row_labels,
-                        "cells": cells,
-                    }
-                )
 
         # Calculate totals
         row_totals = []
@@ -599,7 +439,6 @@ class PivotToListAdapter(models.AbstractModel):
             "grand_total": grand_total,
             "show_row_totals": self.pivot_show_row_totals,
             "show_col_totals": self.pivot_show_col_totals,
-            "measures": [mc["label"] for mc in measure_configs],
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):
@@ -678,7 +517,6 @@ class PivotToListAdapter(models.AbstractModel):
         col_keys,
         measure_configs,
         data_map,
-        hierarchy_style,
         display_cache,
     ):
         """
@@ -699,8 +537,6 @@ class PivotToListAdapter(models.AbstractModel):
                 row_labels = parent_labels + [node["label"]]
                 row_labels.extend([""] * (len(row_configs) - len(row_labels)))
 
-                indent_column = indent_level if hierarchy_style == "compact" else None
-
                 hierarchical_rows.append(
                     {
                         "id": f"subtotal_{len(hierarchical_rows)}",
@@ -708,10 +544,7 @@ class PivotToListAdapter(models.AbstractModel):
                         "cells": subtotal_cells,
                         "hierarchy_meta": {
                             "level": indent_level,
-                            "indent": indent_level,
-                            "indent_column": indent_column,
                             "is_subtotal": True,
-                            "style": hierarchy_style,
                         },
                     }
                 )
@@ -726,7 +559,6 @@ class PivotToListAdapter(models.AbstractModel):
                     col_keys,
                     measure_configs,
                     data_map,
-                    hierarchy_style,
                     display_cache,
                 )
             else:
@@ -757,12 +589,8 @@ class PivotToListAdapter(models.AbstractModel):
                         val = data_map.get((row_key_tuple, None, measure_idx), 0)
                         cells.append(val)
 
-                indent_column = None
-                if hierarchy_style == "compact":
-                    for idx, label in enumerate(row_labels):
-                        if label:
-                            indent_column = idx
-                            break
+                # Find which column contains the leaf label (for highlighting)
+                highlight_column = indent_level
 
                 hierarchical_rows.append(
                     {
@@ -771,10 +599,8 @@ class PivotToListAdapter(models.AbstractModel):
                         "cells": cells,
                         "hierarchy_meta": {
                             "level": indent_level,
-                            "indent": indent_level,
-                            "indent_column": indent_column,
+                            "highlight_column": highlight_column,
                             "is_subtotal": False,
-                            "style": hierarchy_style,
                         },
                     }
                 )
@@ -793,12 +619,6 @@ class PivotToListAdapter(models.AbstractModel):
         hierarchical_rows = []
         tree = self._build_hierarchy_tree(row_key_tuples)
 
-        hierarchy_style = (
-            self.pivot_hierarchy_style
-            if hasattr(self, "pivot_hierarchy_style")
-            else "compact"
-        )
-
         self._process_hierarchy_node(
             tree,
             [],
@@ -809,7 +629,6 @@ class PivotToListAdapter(models.AbstractModel):
             col_keys,
             measure_configs,
             data_map,
-            hierarchy_style,
             display_cache,
         )
 

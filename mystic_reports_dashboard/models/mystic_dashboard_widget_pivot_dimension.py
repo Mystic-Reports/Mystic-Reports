@@ -52,19 +52,6 @@ class MysticDashboardWidgetPivotDimension(models.Model):
         ondelete="cascade",
     )
 
-    # Date-specific configuration
-    date_interval = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
-        string="Date Interval",
-        help="Grouping interval for date/datetime fields",
-    )
-
     @api.depends("field_id", "field_id.relation")
     def _compute_relation_model(self):
         """Compute the related model for relational fields"""

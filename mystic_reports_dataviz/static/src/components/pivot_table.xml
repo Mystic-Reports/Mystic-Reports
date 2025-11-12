@@ -22,14 +22,16 @@
                     <tr t-foreach="tableData.rows" t-as="row" t-key="row.id"
                         t-att-class="'mystic-pivot-row' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-row' : '')">
                         <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
-                            t-att-class="'mystic-pivot-row-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-cell' : '')"
+                            t-att-class="'mystic-pivot-row-cell' +
+                                (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-cell' : '') +
+                                (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.highlight_column and label ? ' mystic-pivot-hierarchy-cell' : '')"
                             t-esc="label"
-                            t-att-title="label"
-                            t-att-style="(row.hierarchy_meta?.style === 'compact' and label_index === row.hierarchy_meta?.indent_column) ? 'padding-left: ' + ((row.hierarchy_meta.indent || 0) * 24 + 12) + 'px' : ''"/>
+                            t-att-title="label"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
                             t-att-class="'mystic-pivot-value-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-value' : '')"
                             t-esc="cell"
-                            t-att-title="cell"/>
+                            t-att-title="cell"
+                        />
                         <td t-if="tableData.show_row_totals"
                             t-att-class="'mystic-pivot-row-total-cell' + (row.hierarchy_meta?.is_subtotal ? ' mystic-pivot-subtotal-value' : '')"
                             t-esc="tableData.row_totals[row_index]"

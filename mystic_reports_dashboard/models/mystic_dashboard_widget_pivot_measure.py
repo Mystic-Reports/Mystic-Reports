@@ -49,26 +49,6 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         help="How to aggregate values",
     )
 
-    label = fields.Char(
-        string="Label",
-        compute="_compute_label",
-        store=True,
-        readonly=False,
-        help="Display label (auto-computed from field and aggregation)",
-    )
-
-    @api.depends("field_id", "aggregation")
-    def _compute_label(self):
-        """Auto-generate label from field"""
-        for record in self:
-            if record.label:
-                continue
-
-            if record.field_id:
-                record.label = record.field_id.field_description
-            else:
-                record.label = False
-
     @api.constrains("aggregation", "field_id")
     def _check_measure_config(self):
         """Validate measure configuration"""
