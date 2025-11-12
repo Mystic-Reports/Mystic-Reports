@@ -174,31 +174,6 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Sort direction for the selected field",
     )
 
-    pivot_row_field_id = fields.Many2one(
-        "ir.model.fields",
-        string="Row Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
-        help="Field to group by as rows in pivot table",
-        ondelete="cascade",
-    )
-
-    pivot_row_relation_model_id = fields.Many2one(
-        "ir.model",
-        string="Row Field Related Model",
-        compute="_compute_pivot_row_relation_model",
-        store=True,
-        help="The model referenced by the row field (for relational fields)",
-    )
-
-    pivot_row_display_field_id = fields.Many2one(
-        "ir.model.fields",
-        string="Row Display Field",
-        domain="[('model_id', '=', pivot_row_relation_model_id), "
-        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
-        help="Field from the related model to use as display name",
-        ondelete="cascade",
-    )
-
     pivot_col_field_id = fields.Many2one(
         "ir.model.fields",
         string="Column Field",
@@ -224,13 +199,9 @@ class DatavizWidgetMixin(models.AbstractModel):
         ondelete="cascade",
     )
 
-    pivot_measure_field_ids = fields.Many2many(
-        "ir.model.fields",
-        string="Measure Fields",
-        domain="[('model_id', '=', model_id), ('store', '=', True), "
-        "('ttype', 'in', ['integer', 'float', 'monetary'])]",
-        help="Numeric fields to aggregate (leave empty for record count)",
-    )
+    # NEW: Multi-dimensional pivot configuration
+    # Note: pivot_dimension_ids and pivot_measure_ids must be defined in concrete model
+    # with correct comodel_name (e.g., mystic.dashboard.widget.pivot.dimension)
 
     pivot_show_row_totals = fields.Boolean(
         string="Show Row Totals",
@@ -289,27 +260,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             else:
                 record.x_axis_type = "category"
 
-    @api.depends("pivot_row_field_id", "pivot_row_field_id.relation")
-    def _compute_pivot_row_relation_model(self):
-        """Compute the related model for the row field"""
-        for record in self:
-            relation = (
-                record.sudo().pivot_row_field_id.relation
-                if record.sudo().pivot_row_field_id
-                else None
-            )
-            if relation and relation.strip():
-                relation_model = (
-                    self.sudo()
-                    .env["ir.model"]
-                    .search([("model", "=", relation.strip())], limit=1)
-                )
-                record.pivot_row_relation_model_id = (
-                    relation_model if relation_model else False
-                )
-            else:
-                record.pivot_row_relation_model_id = False
-
     @api.depends("pivot_col_field_id", "pivot_col_field_id.relation")
     def _compute_pivot_col_relation_model(self):
         """Compute the related model for the column field"""
@@ -340,11 +290,8 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.series_field_id = False
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
-        self.pivot_row_field_id = False
-        self.pivot_row_display_field_id = False
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
-        self.pivot_measure_field_ids = False
 
     @api.onchange("widget_type")
     def _onchange_widget_type(self):
@@ -368,11 +315,8 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.table_field_ids = [Command.clear()]
             self.simple_sort_field_id = False
             self.simple_sort_order = False
-            self.pivot_row_field_id = False
-            self.pivot_row_display_field_id = False
             self.pivot_col_field_id = False
             self.pivot_col_display_field_id = False
-            self.pivot_measure_field_ids = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
 
@@ -386,22 +330,22 @@ class DatavizWidgetMixin(models.AbstractModel):
     def _onchange_table_mode(self):
         """Clear mode-specific fields when switching table modes"""
         if self.table_mode == "simple":
-            self.pivot_row_field_id = False
-            self.pivot_row_display_field_id = False
+            # Clear pivot fields
             self.pivot_col_field_id = False
             self.pivot_col_display_field_id = False
-            self.pivot_measure_field_ids = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
+
+            # Clear multi-dimensional pivot fields
+            if hasattr(self, "pivot_dimension_ids"):
+                self.pivot_dimension_ids = [Command.clear()]
+            if hasattr(self, "pivot_measure_ids"):
+                self.pivot_measure_ids = [Command.clear()]
+
         elif self.table_mode == "pivot":
             self.table_field_ids = [Command.clear()]
             self.simple_sort_field_id = False
             self.simple_sort_order = False
-
-    @api.onchange("pivot_row_field_id")
-    def _onchange_pivot_row_field_id(self):
-        """Clear display field when row field changes"""
-        self.pivot_row_display_field_id = False
 
     @api.onchange("pivot_col_field_id")
     def _onchange_pivot_col_field_id(self):
@@ -462,13 +406,64 @@ class DatavizWidgetMixin(models.AbstractModel):
             )
 
         if self.table_mode == "pivot":
-            if not self.sudo().pivot_row_field_id:
+            # Check for multi-dimensional configuration
+            has_dimensions = (
+                hasattr(self, "pivot_dimension_ids") and self.sudo().pivot_dimension_ids
+            )
+
+            # Require at least one row dimension
+            if not has_dimensions:
                 raise exceptions.ValidationError(
-                    _("Row Field is required for pivot tables.")
+                    _(
+                        "At least one row dimension is required for pivot tables. "
+                        "Add dimensions in 'Row Dimensions'."
+                    )
                 )
-            if not self.sudo().pivot_col_field_id:
+
+            # Validate dimension configurations
+            self._validate_pivot_dimensions()
+
+            # Validate measure configurations
+            if hasattr(self, "pivot_measure_ids") and self.sudo().pivot_measure_ids:
+                self._validate_pivot_measures()
+
+    def _validate_pivot_dimensions(self):
+        """Validate pivot dimension configurations"""
+        self.ensure_one()
+
+        if not hasattr(self, "pivot_dimension_ids"):
+            return
+
+        # No additional validation needed for dimensions at this time
+        # Dimensions are valid as long as they have a field_id (enforced by required=True)
+
+    def _validate_pivot_measures(self):
+        """Validate pivot measure configurations"""
+        self.ensure_one()
+
+        if not hasattr(self, "pivot_measure_ids"):
+            return
+
+        measures = self.sudo().pivot_measure_ids
+
+        for measure in measures:
+            # Validate aggregation requires field (except count)
+            if measure.aggregation != "count" and not measure.field_id:
+                agg_label = dict(measure._fields["aggregation"].selection).get(
+                    measure.aggregation, measure.aggregation
+                )
                 raise exceptions.ValidationError(
-                    _("Column Field is required for pivot tables.")
+                    _("Measure with aggregation '%s' requires a field to be selected.")
+                    % agg_label
+                )
+
+            # Validate count should not have field
+            if measure.aggregation == "count" and measure.field_id:
+                raise exceptions.ValidationError(
+                    _(
+                        "Count aggregation should not have a field selected. "
+                        "Use the field's aggregation (sum, avg, etc.) instead."
+                    )
                 )
 
     def _get_inline_data_records(self):
