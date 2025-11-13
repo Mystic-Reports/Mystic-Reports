@@ -8,8 +8,8 @@
 
 // Neutrals - Document-like grayscale with explicit semantic naming
 // These colors create visual hierarchy while maintaining a clean, professional look
-$neutral-50: #f8f9fa; // Lightest - hover backgrounds, subtle highlights
-$neutral-100: #f7f7f7; // Very light - headers, alternating rows, subtle backgrounds
+$neutral-50: #f8f9fa; // Lightest - subtle highlights, very light backgrounds
+$neutral-100: #f7f7f7; // Very light - headers, subtle backgrounds
 $neutral-200: #f0f0f0; // Light - secondary headers, muted backgrounds
 $neutral-300: #e8e8e8; // Medium-light - totals background, dividers
 $neutral-350: #e3e3e3; // Medium - subtotals, grouped content backgrounds
@@ -88,8 +88,8 @@ $border-radius-base: 0.25rem; // 4px - standard rounding
 // TRANSITIONS
 // =============================================================================
 
-// Transition Speeds
-$transition-fast: 0.15s; // Fast interactions - hover states
+// Transition Speeds (not used for tables - pure document style)
+$transition-fast: 0.15s; // Fast interactions
 $transition-base: 0.3s; // Standard transitions
 $transition-slow: 0.5s; // Slow, deliberate transitions
 
@@ -102,10 +102,8 @@ $transition-ease-out: ease-out; // Decelerate
 // Z-INDEX SCALE
 // =============================================================================
 
-// Z-Index values for layering
+// Z-Index values for layering (not used for tables - pure document style)
 $z-index-base: 1;
-$z-index-sticky: 5; // Sticky columns
-$z-index-header: 10; // Sticky headers
 $z-index-dropdown: 100; // Dropdowns
 $z-index-modal: 1000; // Modals
 $z-index-fullscreen: 9999; // Fullscreen overlays
