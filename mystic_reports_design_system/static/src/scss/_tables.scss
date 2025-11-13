@@ -1,0 +1,370 @@
+// Mystic Reports Design System - Table Components
+// Professional, document-focused table styling
+// Inspired by Tableau, Power BI, and Looker best practices
+// Design principles: less noise, more content, clear hierarchy
+
+@use 'variables' as *;
+
+// =============================================================================
+// TABLE MIXINS
+// =============================================================================
+
+// Base table structure
+@mixin mystic-table-base {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: $font-size-base;
+  color: $text-primary;
+  margin: 0;
+}
+
+// Table wrapper for responsive behavior
+@mixin mystic-table-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  background: $bg-white;
+  overflow: auto;
+  container-type: inline-size;
+  container-name: mystic-table-wrapper;
+}
+
+// Header cell styling
+@mixin mystic-table-header-cell {
+  padding: $spacing-lg $spacing-xl;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-md;
+  text-transform: uppercase;
+  letter-spacing: $letter-spacing-wide;
+  color: $text-secondary;
+  background: $neutral-100;
+  border-bottom: $border-width-thin solid $neutral-600;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+// Row header cell (left side)
+@mixin mystic-table-row-header {
+  text-align: left;
+  border-right: $border-width-base solid $neutral-500;
+  width: auto;
+  min-width: 8rem;
+}
+
+// Column header cell (data columns)
+@mixin mystic-table-col-header {
+  text-align: right;
+  border-right: $border-width-base solid $neutral-500;
+}
+
+// Total column header
+@mixin mystic-table-total-header {
+  text-align: right;
+  background: $neutral-100;
+  font-weight: $font-weight-bold;
+  white-space: nowrap;
+}
+
+// Body cell styling
+@mixin mystic-table-body-cell {
+  padding: $spacing-base $spacing-xl;
+  border-bottom: $border-width-base solid $neutral-500;
+  border-right: $border-width-base solid $neutral-500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Row cell (left side, labels)
+@mixin mystic-table-row-cell {
+  text-align: left;
+  color: $text-primary;
+  font-weight: $font-weight-medium;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+// Value cell (numeric data)
+@mixin mystic-table-value-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Row total cell
+@mixin mystic-table-row-total-cell {
+  text-align: right;
+  font-weight: $font-weight-semibold;
+  background: $neutral-100;
+  white-space: nowrap;
+}
+
+// Subtotal row styling
+@mixin mystic-table-subtotal-row {
+  background-color: $neutral-100 !important;
+
+  td {
+    padding: calc($spacing-base + 0.0625rem) $spacing-xl;
+    font-weight: $font-weight-semibold;
+  }
+
+  &:hover {
+    background-color: $neutral-400 !important;
+  }
+}
+
+// Grand total row styling
+@mixin mystic-table-grand-total-row {
+  td {
+    padding: $spacing-lg $spacing-xl;
+    font-weight: $font-weight-bold;
+    background: $neutral-100;
+    color: $text-primary;
+  }
+}
+
+// Hover state for rows
+@mixin mystic-table-row-hover {
+  transition: background-color $transition-fast $transition-ease;
+
+  &:hover {
+    background-color: $neutral-50 !important;
+  }
+}
+
+// =============================================================================
+// TABLE COMPONENT CLASSES
+// =============================================================================
+
+// Wrapper
+.mystic-table-wrapper {
+  @include mystic-table-wrapper;
+}
+
+// Base table
+.mystic-table {
+  @include mystic-table-base;
+
+  // Headers
+  thead {
+    tr.mystic-table-header-row {
+      th {
+        @include mystic-table-header-cell;
+
+        &.mystic-table-row-header {
+          @include mystic-table-row-header;
+        }
+
+        &.mystic-table-col-header {
+          @include mystic-table-col-header;
+
+          .mystic-table-col-header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: $spacing-xs;
+
+            .mystic-table-col-main {
+              font-weight: $font-weight-semibold;
+              color: $text-primary;
+              word-break: break-word;
+            }
+
+            .mystic-table-col-sub {
+              font-size: $font-size-sm;
+              font-weight: $font-weight-medium;
+              color: $text-secondary;
+              text-transform: none;
+              word-break: break-word;
+            }
+          }
+        }
+
+        &.mystic-table-total-header {
+          @include mystic-table-total-header;
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+      }
+    }
+  }
+
+  // Body rows
+  tbody {
+    tr.mystic-table-row {
+      background: $bg-white !important;
+      @include mystic-table-row-hover;
+
+      td {
+        @include mystic-table-body-cell;
+
+        &.mystic-table-row-cell {
+          @include mystic-table-row-cell;
+
+          &.mystic-table-hierarchy-cell {
+            background-color: $neutral-100;
+            font-weight: $font-weight-semibold;
+          }
+        }
+
+        &.mystic-table-value-cell {
+          @include mystic-table-value-cell;
+        }
+
+        &.mystic-table-row-total-cell {
+          @include mystic-table-row-total-cell;
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+      }
+
+      // Subtotal rows
+      &.mystic-table-subtotal-row {
+        @include mystic-table-subtotal-row;
+
+        td.mystic-table-subtotal-cell,
+        td.mystic-table-subtotal-value {
+          color: $text-primary;
+        }
+      }
+    }
+  }
+
+  // Footer (grand totals)
+  tfoot {
+    tr.mystic-table-grand-total-row {
+      @include mystic-table-grand-total-row;
+
+      td.mystic-table-grand-total-label {
+        text-align: left;
+        text-transform: uppercase;
+        font-size: $font-size-md;
+        letter-spacing: $letter-spacing-wide;
+        white-space: nowrap;
+      }
+
+      td.mystic-table-grand-total-cell {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        border-right: $border-width-base solid $neutral-500;
+        white-space: nowrap;
+
+        &.mystic-table-grand-total-final {
+          background: $neutral-100;
+          font-size: $font-size-lg;
+        }
+      }
+
+      td:last-child {
+        border-right: none;
+      }
+    }
+  }
+}
+
+// =============================================================================
+// PIVOT TABLE SPECIFIC CLASSES
+// =============================================================================
+// These maintain backward compatibility with existing pivot_table.scss
+
+.mystic-pivot-table-wrapper {
+  @extend .mystic-table-wrapper;
+}
+
+.mystic-pivot-table {
+  @extend .mystic-table;
+
+  // Map old class names to new ones for backward compatibility
+  thead tr.mystic-pivot-header-row {
+    @extend tr.mystic-table-header-row;
+  }
+
+  tbody tr.mystic-pivot-row {
+    @extend tr.mystic-table-row;
+
+    &.mystic-pivot-subtotal-row {
+      @extend .mystic-table-subtotal-row;
+    }
+  }
+
+  tfoot tr.mystic-pivot-grand-total-row {
+    @extend tr.mystic-table-grand-total-row;
+  }
+}
+
+// =============================================================================
+// RESPONSIVE BEHAVIOR
+// =============================================================================
+
+// Container query for better responsiveness (modern)
+@container mystic-table-wrapper (max-width: #{$breakpoint-sm}) {
+  .mystic-table,
+  .mystic-pivot-table {
+    font-size: $font-size-md;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: $spacing-md $spacing-lg;
+    }
+
+    thead th.mystic-table-row-header,
+    thead th.mystic-pivot-row-header {
+      min-width: 6rem;
+    }
+
+    thead th .mystic-table-col-sub,
+    thead th .mystic-pivot-col-sub {
+      font-size: $font-size-xs;
+    }
+  }
+}
+
+// Fallback responsive adjustments (for browsers without container queries)
+@media (max-width: $breakpoint-md) {
+  .mystic-table,
+  .mystic-pivot-table {
+    font-size: $font-size-md;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: $spacing-md $spacing-lg;
+    }
+
+    thead th.mystic-table-row-header,
+    thead th.mystic-pivot-row-header {
+      min-width: 6rem;
+    }
+
+    thead th .mystic-table-col-sub,
+    thead th .mystic-pivot-col-sub {
+      font-size: $font-size-xs;
+    }
+  }
+}
+
+@media (max-width: $breakpoint-xs) {
+  .mystic-table,
+  .mystic-pivot-table {
+    font-size: $font-size-sm;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: $spacing-sm $spacing-md;
+    }
+
+    thead th.mystic-table-row-header,
+    thead th.mystic-pivot-row-header {
+      min-width: 5rem;
+    }
+  }
+}
