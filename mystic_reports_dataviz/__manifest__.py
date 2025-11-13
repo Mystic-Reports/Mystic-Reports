@@ -7,6 +7,7 @@
     "depends": [
         "web",
         "mystic_reports_utils",
+        "mystic_reports_design_system",
     ],
     "data": [
         "security/ir.model.access.csv",

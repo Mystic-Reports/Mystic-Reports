@@ -1,9 +1,14 @@
-.o_mystic_dashboard {
-  --dashboard-widget-padding: 1rem;
-  --dashboard-widget-gap: 1rem;
-  --dashboard-header-spacing: 0.75rem;
+// Dashboard Component
+// Uses Mystic Reports Design System for consistent styling
 
-  background-color: #f7f7f7;
+@use '@mystic_reports_design_system/scss/bootstrap' as *;
+
+.o_mystic_dashboard {
+  --dashboard-widget-padding: #{$spacing-xl};
+  --dashboard-widget-gap: #{$spacing-xl};
+  --dashboard-header-spacing: #{$spacing-lg};
+
+  background-color: $neutral-100;
 
   .o_mystic_dashboard_content {
     position: relative;
@@ -24,16 +29,16 @@
   }
 
   .o_mystic_dashboard_header {
-    background: $white;
-    border-bottom: 0.0625rem solid $border-color;
+    background: $bg-white;
+    border-bottom: $border-width-base solid $border-color;
 
     h2 {
       margin: 0;
       font-family: $headings-font-family;
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-semibold;
       color: $headings-color;
-      letter-spacing: -0.01em;
+      letter-spacing: $letter-spacing-tight;
     }
   }
 
@@ -45,9 +50,9 @@
   }
 
   .o_dashboard_widget {
-    background-color: $white;
+    background-color: $bg-white;
     border: none;
-    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    transition: transform $transition-fast ease-out, box-shadow $transition-fast ease-out;
     display: flex;
     flex-direction: column;
 
@@ -68,11 +73,11 @@
 
       h6 {
         font-family: $headings-font-family;
-        font-size: 0.8125rem;
-        font-weight: 600;
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
         color: $gray-800;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: $letter-spacing-wider;
       }
     }
 
@@ -95,18 +100,18 @@
 
       .display-3 {
         font-family: $headings-font-family;
-        font-size: 3rem;
-        font-weight: 700;
-        line-height: 1.1;
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        line-height: $line-height-tight;
       }
 
       .text-muted {
-        font-size: 0.875rem;
-        font-weight: 500;
+        font-size: $font-size-lg;
+        font-weight: $font-weight-medium;
       }
 
       small {
-        font-size: 0.75rem;
+        font-size: $font-size-md;
       }
     }
 
@@ -122,22 +127,22 @@
         margin-bottom: 0;
         border-collapse: separate;
         border-spacing: 0;
-        border: 0.0625rem solid #c8c8c8;
+        border: $border-width-base solid $neutral-500;
         overflow: hidden;
 
         thead th {
           position: sticky;
           top: 0;
-          background-color: #f7f7f7;
-          z-index: 10;
+          background-color: $neutral-100;
+          z-index: $z-index-header;
           overflow: hidden;
           text-overflow: ellipsis;
-          padding: 0.5rem 0.75rem;
-          font-weight: 600;
+          padding: $spacing-md $spacing-lg;
+          font-weight: $font-weight-semibold;
           container-type: inline-size;
-          font-size: clamp(0.5rem, 2cqw, 0.7rem);
+          font-size: clamp(#{$spacing-md}, 2cqw, #{$font-size-md});
           text-transform: uppercase;
-          letter-spacing: 0.05em;
+          letter-spacing: $letter-spacing-wider;
           color: $gray-700;
 
           &:last-child {
@@ -147,7 +152,7 @@
 
         tbody {
           tr {
-            border-bottom: 0.0625rem solid #c8c8c8;
+            border-bottom: $border-width-base solid $neutral-500;
 
             &:nth-child(even) {
               background-color: $gray-100;
@@ -163,17 +168,17 @@
           }
 
           td {
-            padding: 0.5rem 0.75rem;
+            padding: $spacing-md $spacing-lg;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            border-right: 0.0625rem solid #c8c8c8;
+            border-right: $border-width-base solid $neutral-500;
 
             &:first-child {
               position: sticky;
               left: 0;
-              font-weight: 500;
-              z-index: 5;
+              font-weight: $font-weight-medium;
+              z-index: $z-index-sticky;
             }
 
             &:last-child {
@@ -184,10 +189,10 @@
 
         tfoot {
           td {
-            font-weight: 600;
-            padding: 0.75rem;
-            background-color: #f7f7f7;
-            border-right: 0.0625rem solid #c8c8c8;
+            font-weight: $font-weight-semibold;
+            padding: $spacing-lg;
+            background-color: $neutral-100;
+            border-right: $border-width-base solid $neutral-500;
 
             &:last-child {
               border-right: none;
@@ -232,7 +237,7 @@
   .o_dashboard_widget {
     box-shadow: none;
     page-break-inside: avoid;
-    margin-bottom: 1rem;
+    margin-bottom: $spacing-xl;
 
     .o_dashboard_widget_chart {
       height: auto;
