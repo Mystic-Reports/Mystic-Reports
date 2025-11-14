@@ -70,6 +70,16 @@
                             type="object"
                             class="oe_highlight"
                             icon="fa-eye"/>
+                    <button name="action_add_widget"
+                            string="Add Widget"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-plus"/>
+                    <button name="action_add_heading"
+                            string="Add Static HTML"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-code"/>
                 </header>
                 <sheet>
                     <field name="active" invisible="1"/>
@@ -86,35 +96,40 @@
                         </h1>
                     </div>
 
-                    <group>
-                        <group>
-                            <field name="sequence"/>
-                            <field name="visibility" widget="radio"/>
-                        </group>
-                        <group>
-                            <field name="widget_count"/>
-                        </group>
-                    </group>
-
                     <notebook>
                         <page string="Widgets" name="widgets">
-                            <field name="widget_ids">
+                            <field name="item_ids">
                                 <list>
+                                    <control>
+                                        <create string="Add existing widget or heading..."/>
+                                    </control>
                                     <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="widget_display_name"/>
+                                    <field name="item_name"/>
+                                    <field name="item_type_display" widget="badge"
+                                           decoration-primary="item_model == 'mystic.dashboard.widget'"
+                                           decoration-info="item_model == 'mystic.dashboard.text.widget'"/>
                                     <field name="size"/>
-                                    <button name="action_duplicate_widget"
-                                            string="Duplicate"
-                                            title="Duplicate"
+                                    <button name="action_open_widget"
+                                            string="Edit Widget"
                                             type="object"
-                                            icon="fa-clone"/>
+                                            icon="fa-cog"
+                                            class="btn-link"/>
+                                    <field name="item_model" column_invisible="1"/>
+                                    <field name="item_id" column_invisible="1"/>
                                 </list>
                             </field>
+                            <div class="alert alert-info mt-2" invisible="item_ids">
+                                <i class="fa fa-info-circle"/>
+                                Use <strong>"Add Widget"</strong> or <strong>"Add Static HTML"</strong> buttons in the
+                                header to add items.
+                                Drag and drop to reorder.
+                            </div>
                         </page>
-                        <page string="View Access" name="view_access"
-                              invisible="visibility == 'public'">
+                        <page string="Access Rights" name="access_rights">
                             <group>
+                                <field name="visibility" widget="radio"/>
+                            </group>
+                            <group string="View Access" invisible="visibility == 'public'">
                                 <group string="Users with View Access">
                                     <field name="viewer_user_ids" widget="many2many_tags"
                                            nolabel="1"
@@ -126,10 +141,7 @@
                                            placeholder="Add groups who can view this dashboard..."/>
                                 </group>
                             </group>
-                        </page>
-                        <page string="Edit Access" name="edit_access"
-                              invisible="visibility == 'public'">
-                            <group>
+                            <group string="Edit Access" invisible="visibility == 'public'">
                                 <group string="Users with Edit Access">
                                     <field name="editor_user_ids" widget="many2many_tags"
                                            nolabel="1"

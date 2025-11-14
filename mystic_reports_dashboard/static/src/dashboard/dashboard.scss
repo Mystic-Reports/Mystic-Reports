@@ -45,20 +45,6 @@
     color: $text-secondary;
   }
 
-  .o_mystic_dashboard_header {
-    background: $bg-white;
-    border-bottom: $border-width-base solid $border-color;
-
-    h2 {
-      margin: 0;
-      font-family: $headings-font-family;
-      font-size: $font-size-2xl;
-      font-weight: $font-weight-semibold;
-      color: $headings-color;
-      letter-spacing: $letter-spacing-tight;
-    }
-  }
-
   .o_mystic_dashboard_widgets {
     .row {
       margin-left: 0;
@@ -164,11 +150,6 @@
 
     .o_mystic_dashboard_content {
       overflow: visible;
-    }
-
-    .o_mystic_dashboard_header {
-      background: white;
-      page-break-after: avoid;
     }
   }
 

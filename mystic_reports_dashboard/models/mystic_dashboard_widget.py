@@ -50,25 +50,24 @@ class MysticDashboardWidget(models.Model):
         help="Measures to calculate at row/column intersections",
     )
 
-    # Layout configuration (simple Bootstrap grid)
-    size = fields.Selection(
-        [
-            ("1", "25%"),
-            ("2", "50%"),
-            ("3", "75%"),
-            ("4", "100%"),
-        ],
-        string="Width",
-        default="2",
-        required=True,
-    )
-
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
         for record in records:
             record._validate_chart_config()
             record._validate_table_config()
+
+            # Auto-create dashboard.item wrapper if widget has a dashboard
+            if record.dashboard_id:
+                self.env["mystic.dashboard.item"].create(
+                    {
+                        "dashboard_id": record.dashboard_id.id,
+                        "sequence": record.sequence,
+                        "item_model": "mystic.dashboard.widget",
+                        "item_id": record.id,
+                        "size": "2",  # Default 50% width
+                    }
+                )
         return records
 
     def write(self, vals):

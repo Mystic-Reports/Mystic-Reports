@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardTextWidget">
+        <!-- Conditional wrapper for background styling -->
+        <t t-if="props.widget.show_background">
+            <div class="mystic-card">
+                <t t-if="textStyleClass === 'h1'">
+                    <h1 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+                </t>
+                <t t-elif="textStyleClass === 'h2'">
+                    <h2 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+                </t>
+                <t t-elif="textStyleClass === 'h3'">
+                    <h3 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+                </t>
+                <t t-elif="textStyleClass === 'p'">
+                    <p t-out="textContent" t-attf-class="mb-0 {{textAlignClass}}"/>
+                </t>
+                <t t-elif="textStyleClass === 'small'">
+                    <small t-out="textContent" t-attf-class="text-muted {{textAlignClass}}"/>
+                </t>
+            </div>
+        </t>
+        <!-- Plain text rendering without background -->
+        <t t-else="">
+            <t t-if="textStyleClass === 'h1'">
+                <h1 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+            </t>
+            <t t-elif="textStyleClass === 'h2'">
+                <h2 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+            </t>
+            <t t-elif="textStyleClass === 'h3'">
+                <h3 t-out="textContent" t-attf-class="{{textAlignClass}}"/>
+            </t>
+            <t t-elif="textStyleClass === 'p'">
+                <p t-out="textContent" t-attf-class="mb-0 {{textAlignClass}}"/>
+            </t>
+            <t t-elif="textStyleClass === 'small'">
+                <small t-out="textContent" t-attf-class="text-muted {{textAlignClass}}"/>
+            </t>
+        </t>
+    </t>
+
+</templates>
