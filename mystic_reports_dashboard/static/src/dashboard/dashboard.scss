@@ -1,15 +1,37 @@
-.o_mystic_dashboard {
-  --dashboard-widget-padding: 1rem;
-  --dashboard-widget-gap: 1rem;
-  --dashboard-header-spacing: 0.75rem;
+// Dashboard Component Styles
+// Uses Mystic Reports Design System for base styling
+//
+// This file contains dashboard-specific styling including:
+// - Layout and grid structure
+// - Widget containers and states
+// - Chart widget styling
+// - Stat card styling
+// - Table widget styling (with striped rows for dashboard context)
+// - Print media queries
+//
+// Design system variables are imported and used throughout for consistency.
+// Odoo theme variables ($gray-*, $primary, etc.) are preserved for theme compatibility.
 
-  background-color: #f7f7f7;
+@use '@mystic_reports_design_system/scss/bootstrap' as *;
+
+// =============================================================================
+// DASHBOARD CONTAINER
+// =============================================================================
+
+.o_mystic_dashboard {
+  // CSS custom properties for dynamic spacing
+  --dashboard-widget-padding: #{$spacing-xl};
+  --dashboard-widget-gap: #{$spacing-xl};
+  --dashboard-header-spacing: #{$spacing-lg};
+
+  background-color: $neutral-100;
 
   .o_mystic_dashboard_content {
     position: relative;
     height: 100%;
     overflow-y: auto;
     scroll-behavior: auto;
+    padding-bottom: 2rem;
   }
 
   .o_mystic_dashboard_loading,
@@ -20,20 +42,20 @@
     justify-content: center;
     height: 100%;
     text-align: center;
-    color: $text-muted;
+    color: $text-secondary;
   }
 
   .o_mystic_dashboard_header {
-    background: $white;
-    border-bottom: 0.0625rem solid $border-color;
+    background: $bg-white;
+    border-bottom: $border-width-base solid $border-color;
 
     h2 {
       margin: 0;
       font-family: $headings-font-family;
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-semibold;
       color: $headings-color;
-      letter-spacing: -0.01em;
+      letter-spacing: $letter-spacing-tight;
     }
   }
 
@@ -44,10 +66,14 @@
     }
   }
 
+  // ===========================================================================
+  // DASHBOARD WIDGETS
+  // ===========================================================================
+
   .o_dashboard_widget {
-    background-color: $white;
+    background-color: $bg-white;
     border: none;
-    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    transition: transform $transition-fast ease-out, box-shadow $transition-fast ease-out;
     display: flex;
     flex-direction: column;
 
@@ -68,18 +94,18 @@
 
       h6 {
         font-family: $headings-font-family;
-        font-size: 0.8125rem;
-        font-weight: 600;
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
         color: $gray-800;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: $letter-spacing-wider;
       }
     }
 
     .o_dashboard_widget_chart {
       position: relative;
-      min-height: 300px;
-      max-height: 500px;
+      min-height: 300px; // TODO: Extract to design system variable
+      max-height: 500px; // TODO: Extract to design system variable
 
       canvas {
         max-height: 100%;
@@ -95,105 +121,18 @@
 
       .display-3 {
         font-family: $headings-font-family;
-        font-size: 3rem;
-        font-weight: 700;
-        line-height: 1.1;
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        line-height: $line-height-tight;
       }
 
       .text-muted {
-        font-size: 0.875rem;
-        font-weight: 500;
+        font-size: $font-size-lg;
+        font-weight: $font-weight-medium;
       }
 
       small {
-        font-size: 0.75rem;
-      }
-    }
-
-    .o_dashboard_widget_table {
-      max-width: 100%;
-      overflow-x: auto;
-      overflow-y: auto;
-      max-height: 500px;
-      flex: 1;
-
-      table {
-        width: 100%;
-        margin-bottom: 0;
-        border-collapse: separate;
-        border-spacing: 0;
-        border: 0.0625rem solid #c8c8c8;
-        overflow: hidden;
-
-        thead th {
-          position: sticky;
-          top: 0;
-          background-color: #f7f7f7;
-          z-index: 10;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          padding: 0.5rem 0.75rem;
-          font-weight: 600;
-          container-type: inline-size;
-          font-size: clamp(0.5rem, 2cqw, 0.7rem);
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: $gray-700;
-
-          &:last-child {
-            border-right: none;
-          }
-        }
-
-        tbody {
-          tr {
-            border-bottom: 0.0625rem solid #c8c8c8;
-
-            &:nth-child(even) {
-              background-color: $gray-100;
-            }
-
-            &:hover {
-              background-color: rgba($primary, 0.04);
-            }
-
-            &:last-child {
-              border-bottom: none;
-            }
-          }
-
-          td {
-            padding: 0.5rem 0.75rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            border-right: 0.0625rem solid #c8c8c8;
-
-            &:first-child {
-              position: sticky;
-              left: 0;
-              font-weight: 500;
-              z-index: 5;
-            }
-
-            &:last-child {
-              border-right: none;
-            }
-          }
-        }
-
-        tfoot {
-          td {
-            font-weight: 600;
-            padding: 0.75rem;
-            background-color: #f7f7f7;
-            border-right: 0.0625rem solid #c8c8c8;
-
-            &:last-child {
-              border-right: none;
-            }
-          }
-        }
+        font-size: $font-size-md;
       }
     }
 
@@ -215,6 +154,10 @@
   }
 }
 
+// =============================================================================
+// PRINT STYLES
+// =============================================================================
+
 @media print {
   .o_mystic_dashboard {
     background-color: white;
@@ -232,7 +175,7 @@
   .o_dashboard_widget {
     box-shadow: none;
     page-break-inside: avoid;
-    margin-bottom: 1rem;
+    margin-bottom: $spacing-xl;
 
     .o_dashboard_widget_chart {
       height: auto;

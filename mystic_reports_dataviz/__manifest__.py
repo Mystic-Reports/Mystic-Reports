@@ -2,11 +2,12 @@
     "name": "Mystic Reports Data Visualization",
     "summary": "Reusable data visualization components (charts, tables, widgets)",
     "category": "Mystic Reports/Utils",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "author": "Mystic Reports",
     "depends": [
         "web",
         "mystic_reports_utils",
+        "mystic_reports_design_system",
     ],
     "data": [
         "security/ir.model.access.csv",

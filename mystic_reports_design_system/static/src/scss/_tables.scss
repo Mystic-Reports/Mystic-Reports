@@ -1,0 +1,224 @@
+// Mystic Reports Design System - Table Components
+// Pure document-focused table styling
+// Design principles: static, clean, readable - tables as printed documents
+
+@use 'variables' as *;
+
+// =============================================================================
+// BASE TABLE STRUCTURE
+// =============================================================================
+
+.mystic-table-wrapper {
+  width: 100%;
+  background: $bg-white;
+}
+
+.mystic-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: $border-width-thin solid $neutral-600;
+  font-size: $font-size-base;
+  color: $text-primary;
+  margin: 0;
+
+  // ==========================================================================
+  // TABLE HEADERS
+  // ==========================================================================
+
+  thead th {
+    padding: $spacing-lg $spacing-xl;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-md;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-wide;
+    color: $text-secondary;
+    background: $neutral-100;
+    border-bottom: $border-width-thin solid $neutral-600;
+    border-right: $border-width-base solid $neutral-500;
+    text-align: left;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    // Column header (right-aligned for data)
+    &.mystic-table-col-header {
+      text-align: right;
+      border-right: $border-width-base solid $neutral-500;
+
+      .mystic-table-col-header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: $spacing-xs;
+
+        .mystic-table-col-main {
+          font-weight: $font-weight-semibold;
+          color: $text-primary;
+          word-break: break-word;
+        }
+
+        .mystic-table-col-sub {
+          font-size: $font-size-sm;
+          font-weight: $font-weight-medium;
+          color: $text-secondary;
+          text-transform: none;
+          word-break: break-word;
+        }
+      }
+    }
+
+    // Row header (left side labels)
+    &.mystic-table-row-header {
+      border-right: $border-width-base solid $neutral-500;
+      min-width: 8rem;
+    }
+
+    // Total column header
+    &.mystic-table-total-header {
+      text-align: right;
+      font-weight: $font-weight-bold;
+      white-space: nowrap;
+    }
+  }
+
+  // ==========================================================================
+  // TABLE BODY
+  // ==========================================================================
+
+  tbody tr {
+    background: $bg-white;
+
+    td {
+      padding: $spacing-base $spacing-xl;
+      border-bottom: $border-width-base solid $neutral-500;
+      border-right: $border-width-base solid $neutral-500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      &:last-child {
+        border-right: none;
+      }
+
+      // Row cell (left side, labels)
+      &.mystic-table-row-cell {
+        text-align: left;
+        font-weight: $font-weight-medium;
+        word-break: break-word;
+        overflow-wrap: break-word;
+
+        // Hierarchy indicator cells
+        &.mystic-table-hierarchy-cell {
+          background-color: $neutral-100;
+          font-weight: $font-weight-semibold;
+        }
+      }
+
+      // Value cell (numeric data)
+      &.mystic-table-value-cell {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      // Row total cell
+      &.mystic-table-row-total-cell {
+        text-align: right;
+        font-weight: $font-weight-semibold;
+        background: $neutral-100;
+        white-space: nowrap;
+      }
+    }
+
+    // Subtotal rows
+    &.mystic-table-subtotal-row {
+      background-color: $neutral-100;
+
+      td {
+        padding: calc($spacing-base + 0.0625rem) $spacing-xl;
+        font-weight: $font-weight-semibold;
+        color: $text-primary;
+      }
+    }
+  }
+
+  // ==========================================================================
+  // TABLE FOOTER (Grand Totals)
+  // ==========================================================================
+
+  tfoot td {
+    padding: $spacing-lg $spacing-xl;
+    font-weight: $font-weight-bold;
+    background: $neutral-100;
+    color: $text-primary;
+    border-right: $border-width-base solid $neutral-500;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    &.mystic-table-grand-total-label {
+      text-align: left;
+      text-transform: uppercase;
+      font-size: $font-size-md;
+      letter-spacing: $letter-spacing-wide;
+      white-space: nowrap;
+    }
+
+    &.mystic-table-grand-total-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      &.mystic-table-grand-total-final {
+        font-size: $font-size-lg;
+      }
+    }
+  }
+}
+
+// =============================================================================
+// RESPONSIVE TYPOGRAPHY
+// =============================================================================
+// Only adjust font sizes for readability on small screens
+// No sticky positioning, overflow, or interactive features
+
+@media (max-width: $breakpoint-md) {
+  .mystic-table {
+    font-size: $font-size-md;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: $spacing-md $spacing-lg;
+    }
+
+    thead th.mystic-table-row-header {
+      min-width: 6rem;
+    }
+
+    thead th .mystic-table-col-sub {
+      font-size: $font-size-xs;
+    }
+  }
+}
+
+@media (max-width: $breakpoint-xs) {
+  .mystic-table {
+    font-size: $font-size-sm;
+
+    thead th,
+    tbody td,
+    tfoot td {
+      padding: $spacing-sm $spacing-md;
+    }
+
+    thead th.mystic-table-row-header {
+      min-width: 5rem;
+    }
+  }
+}
