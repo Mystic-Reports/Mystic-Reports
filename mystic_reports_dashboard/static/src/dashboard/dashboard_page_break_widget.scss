@@ -1,0 +1,32 @@
+// Page Break Widget Styles
+// Ultra-minimal markdown-style hairline separator for screen view
+// Invisible in print but forces page break
+
+.o_page_break_widget {
+  width: 100%;
+  margin: 1rem 0;
+
+  // Markdown-style hairline (ultra-slim horizontal rule)
+  .o_page_break_line {
+    margin: 0;
+    border: none;
+    border-top: 1px solid #e0e0e0; // Ultra-light gray hairline
+    opacity: 0.6;
+  }
+
+  // Print mode: invisible but force page break
+  @media print {
+    page-break-after: always;
+
+    // Hide visual elements in print
+    .o_page_break_line,
+    .o_page_break_label {
+      display: none;
+    }
+
+    // Remove margins to avoid blank space
+    margin: 0;
+    padding: 0;
+    height: 0;
+  }
+}

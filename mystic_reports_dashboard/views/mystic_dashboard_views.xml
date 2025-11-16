@@ -8,6 +8,14 @@
         <field name="target">current</field>
     </record>
 
+    <!-- Client Action for Dashboard PDF Preview (with pdf_mode enabled) -->
+    <record id="action_mystic_dashboard_pdf_preview" model="ir.actions.client">
+        <field name="name">Dashboard PDF Preview</field>
+        <field name="tag">mystic_dashboard.dashboard_action</field>
+        <field name="target">current</field>
+        <field name="params">{"pdf_mode": True}</field>
+    </record>
+
     <record id="mystic_dashboard_view_list" model="ir.ui.view">
         <field name="name">mystic.dashboard.view.list</field>
         <field name="model">mystic.dashboard</field>
@@ -75,8 +83,8 @@
                             type="object"
                             class="btn-primary"
                             icon="fa-plus"/>
-                    <button name="action_add_heading"
-                            string="Add Static HTML"
+                    <button name="action_add_static_widget"
+                            string="Add Static Widget"
                             type="object"
                             class="btn-primary"
                             icon="fa-code"/>
@@ -99,15 +107,12 @@
                     <notebook>
                         <page string="Widgets" name="widgets">
                             <field name="item_ids">
-                                <list>
-                                    <control>
-                                        <create string="Add existing widget or heading..."/>
-                                    </control>
+                                <list editable="bottom" create="false">
                                     <field name="sequence" widget="handle"/>
                                     <field name="item_name"/>
                                     <field name="item_type_display" widget="badge"
                                            decoration-primary="item_model == 'mystic.dashboard.widget'"
-                                           decoration-info="item_model == 'mystic.dashboard.text.widget'"/>
+                                           decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                                     <field name="size"/>
                                     <button name="action_open_widget"
                                             string="Edit Widget"
@@ -120,7 +125,7 @@
                             </field>
                             <div class="alert alert-info mt-2" invisible="item_ids">
                                 <i class="fa fa-info-circle"/>
-                                Use <strong>"Add Widget"</strong> or <strong>"Add Static HTML"</strong> buttons in the
+                                Use <strong>"Add Widget"</strong> or <strong>"Add Static Widget"</strong> buttons in the
                                 header to add items.
                                 Drag and drop to reorder.
                             </div>

@@ -91,3 +91,44 @@ body:has(.o_fullscreen_wrapper.o_presentation_mode) {
     top: 0 !important;
   }
 }
+
+// =============================================================================
+// PRINT STYLES
+// =============================================================================
+//
+// Remove viewport height constraints to allow content to flow across pages
+//
+// =============================================================================
+
+@media print {
+  .o_fullscreen_wrapper {
+    // Remove viewport height constraints
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+
+    // Allow content to flow naturally
+    overflow: visible !important;
+
+    // Reset grid to simple block flow
+    display: block !important;
+
+    .o_fullscreen_header {
+      // Hide fullscreen controls when printing
+      display: none !important;
+    }
+
+    .o_fullscreen_content {
+      // Remove all height constraints
+      height: auto !important;
+      max-height: none !important;
+      min-height: 0 !important;
+
+      // Allow content to overflow across pages
+      overflow: visible !important;
+
+      // Reset to block layout
+      display: block !important;
+    }
+  }
+}

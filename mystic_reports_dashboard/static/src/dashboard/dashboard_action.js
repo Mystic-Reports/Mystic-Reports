@@ -1,4 +1,29 @@
 /** @odoo-module **/
+//
+// =============================================================================
+// MYSTIC DASHBOARD ACTION
+// =============================================================================
+//
+// Architecture Overview:
+// ----------------------
+// This component supports three phases of dashboard printing:
+//
+// PHASE 1 (CURRENT): Quick Print
+//   - Direct browser print dialog (window.print())
+//   - Uses @print CSS for layout
+//   - No preview mode needed
+//
+// PHASE 2 (FUTURE): Report Entity
+//   - Separate action for report generation
+//   - Server-side PDF rendering
+//   - Custom report templates
+//
+// PHASE 3 (FUTURE): Canvas Builder
+//   - Drag-and-drop report designer
+//   - Layout customization
+//   - Multiple export formats
+//
+// =============================================================================
 
 import {registry} from "@web/core/registry";
 import {Layout} from "@web/search/layout";
@@ -7,14 +32,16 @@ import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {DashboardWidget} from "./dashboard_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
+import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
-    static components = {Layout, DashboardWidget, DashboardTextWidget, FullscreenWrapper};
+    static components = {Layout, DashboardWidget, DashboardTextWidget, DashboardPageBreakWidget, FullscreenWrapper};
 
     setup() {
         this.actionService = useService("action");
+        this.notification = useService("notification");
         this.contentRef = useRef("content");
 
         this.state = useState({
@@ -63,6 +90,7 @@ export class MysticDashboardAction extends Component {
             } else {
                 this.state.dashboard = data.dashboard;
                 this.state.widgets = data.widgets;
+                this.dashboardId = data.dashboard.id;
             }
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
@@ -79,6 +107,35 @@ export class MysticDashboardAction extends Component {
             '4': 'col-12',
         };
         return sizeMap[size] || 'col-6';
+    }
+
+    /**
+     * PHASE 1: Quick Print
+     * Opens browser's native print dialog.
+     * Print layout is handled by @media print CSS.
+     */
+    async printDashboard() {
+        if (!this.dashboardId) {
+            this.notification.add("No dashboard loaded", {
+                type: "danger",
+            });
+            return;
+        }
+
+        try {
+            // Give Chart.js charts time to fully render before printing
+            // This ensures Chart.js canvas elements are properly rendered
+            const CHART_RENDER_DELAY = 500; // Ms
+            await new Promise(resolve => setTimeout(resolve, CHART_RENDER_DELAY));
+
+            // Open native browser print dialog
+            // Print layout is controlled by @media print CSS
+            window.print();
+        } catch (error) {
+            this.notification.add(`Failed to open print dialog: ${error.message}`, {
+                type: "danger",
+            });
+        }
     }
 }
 

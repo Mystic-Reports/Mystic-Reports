@@ -1,0 +1,465 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_reports_dashboard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-01-19 12:00:00\n"
+"PO-Revision-Date: 2025-01-19 12:00:00\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk_UA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,static_type:mystic_reports_dashboard.static_type_text
+msgid "Text/HTML"
+msgstr "Текст/HTML"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,static_type:mystic_reports_dashboard.static_type_page_break
+msgid "Page Break"
+msgstr "Розрив сторінки"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,static_type:mystic_reports_dashboard
+msgid "Static Widget Type"
+msgstr "Тип статичного віджета"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,help:mystic_reports_dashboard.field_static_type
+msgid "Type of static widget"
+msgstr "Тип статичного віджета"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,text_content:mystic_reports_dashboard
+msgid "Text Content"
+msgstr "Текстовий вміст"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,help:mystic_reports_dashboard.field_text_content
+msgid "The text/heading to display (supports HTML formatting)"
+msgstr "Текст/заголовок для відображення (підтримує HTML-форматування)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard.text_style_heading_1
+msgid "Heading 1 (Largest)"
+msgstr "Заголовок 1 (Найбільший)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard.text_style_heading_2
+msgid "Heading 2"
+msgstr "Заголовок 2"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard.text_style_heading_3
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard.text_style_paragraph
+msgid "Paragraph"
+msgstr "Параграф"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard.text_style_small
+msgid "Small Text"
+msgstr "Малий текст"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,text_style:mystic_reports_dashboard
+msgid "Text Style"
+msgstr "Стиль тексту"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,help:mystic_reports_dashboard.field_text_style
+msgid "Visual style for the text"
+msgstr "Візуальний стиль для тексту"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_align:mystic_reports_dashboard.text_align_left
+msgid "Left"
+msgstr "Ліворуч"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_align:mystic_reports_dashboard.text_align_center
+msgid "Center"
+msgstr "По центру"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.static.widget,text_align:mystic_reports_dashboard.text_align_right
+msgid "Right"
+msgstr "Праворуч"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,text_align:mystic_reports_dashboard
+msgid "Text Alignment"
+msgstr "Вирівнювання тексту"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,help:mystic_reports_dashboard.field_text_align
+msgid "Horizontal alignment of the text"
+msgstr "Горизонтальне вирівнювання тексту"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,show_background:mystic_reports_dashboard
+msgid "Show Background"
+msgstr "Показати фон"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.static.widget,help:mystic_reports_dashboard.field_show_background
+msgid "Display text with a padded background card style"
+msgstr "Відобразити текст у стилі картки з відступами"
+
+#. module: mystic_reports_dashboard
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:107
+#, python-format
+msgid "Text content is required for text widgets"
+msgstr "Текстовий вміст обов'язковий для текстових віджетів"
+
+#. module: mystic_reports_dashboard
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:111
+#, python-format
+msgid "Text style is required for text widgets"
+msgstr "Стиль тексту обов'язковий для текстових віджетів"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard,visibility:mystic_reports_dashboard
+msgid "Private"
+msgstr "Приватний"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard,visibility:mystic_reports_dashboard
+msgid "Shared"
+msgstr "Спільний"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard,visibility:mystic_reports_dashboard
+msgid "Public"
+msgstr "Публічний"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,visibility:mystic_reports_dashboard
+msgid "Visibility"
+msgstr "Видимість"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_visibility
+msgid ""
+"Private: Only you and users you share with can access\n"
+"Shared: Specific users and groups can access\n"
+"Public: All dashboard viewers can access"
+msgstr ""
+"Приватний: Доступ мають лише ви та користувачі, з якими ви поділилися\n"
+"Спільний: Доступ мають певні користувачі та групи\n"
+"Публічний: Доступ мають усі користувачі дашбордів"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,viewer_user_ids:mystic_reports_dashboard
+msgid "Viewer Users"
+msgstr "Користувачі-глядачі"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_viewer_user_ids
+msgid "Users who can view this dashboard (read-only access)"
+msgstr "Користувачі, які можуть переглядати цей дашборд (лише для читання)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,editor_user_ids:mystic_reports_dashboard
+msgid "Editor Users"
+msgstr "Користувачі-редактори"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_editor_user_ids
+msgid "Users who can edit this dashboard (write access)"
+msgstr "Користувачі, які можуть редагувати цей дашборд (доступ на запис)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,viewer_group_ids:mystic_reports_dashboard
+msgid "Viewer Groups"
+msgstr "Групи-глядачі"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_viewer_group_ids
+msgid "Groups whose members can view this dashboard (read-only access)"
+msgstr "Групи, члени яких можуть переглядати цей дашборд (лише для читання)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,editor_group_ids:mystic_reports_dashboard
+msgid "Editor Groups"
+msgstr "Групи-редактори"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_editor_group_ids
+msgid "Groups whose members can edit this dashboard (write access)"
+msgstr "Групи, члени яких можуть редагувати цей дашборд (доступ на запис)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,can_edit:mystic_reports_dashboard
+msgid "Can Edit"
+msgstr "Може редагувати"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_can_edit
+msgid "Whether the current user can edit this dashboard"
+msgstr "Чи може поточний користувач редагувати цей дашборд"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,is_owner:mystic_reports_dashboard
+msgid "Is Owner"
+msgstr "Є власником"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_is_owner
+msgid "Whether the current user is the owner of this dashboard"
+msgstr "Чи є поточний користувач власником цього дашборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,item_ids:mystic_reports_dashboard
+msgid "Dashboard Items"
+msgstr "Елементи дашборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_item_ids
+msgid "Unified list of all widgets (charts, tables, headings)"
+msgstr "Єдиний список усіх віджетів (діаграми, таблиці, заголовки)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,widget_ids:mystic_reports_dashboard
+msgid "Widgets"
+msgstr "Віджети"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,static_widget_ids:mystic_reports_dashboard
+msgid "Static Widgets"
+msgstr "Статичні віджети"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,help:mystic_reports_dashboard.field_static_widget_ids
+msgid "Static widgets (text/headings, page breaks) for dashboard organization"
+msgstr "Статичні віджети (текст/заголовки, розриви сторінок) для організації дашборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,widget_count:mystic_reports_dashboard
+msgid "Widget Count"
+msgstr "Кількість віджетів"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,item_model:mystic_reports_dashboard
+msgid "Data Widget (Chart/Table)"
+msgstr "Віджет даних (Діаграма/Таблиця)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,item_model:mystic_reports_dashboard
+msgid "Static Widget (Text/Page Break)"
+msgstr "Статичний віджет (Текст/Розрив сторінки)"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,item_model:mystic_reports_dashboard
+msgid "Item Type"
+msgstr "Тип елемента"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,help:mystic_reports_dashboard.field_item_model
+msgid "Type of widget this item references"
+msgstr "Тип віджета, на який посилається цей елемент"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,item_id:mystic_reports_dashboard
+msgid "Widget"
+msgstr "Віджет"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,help:mystic_reports_dashboard.field_item_id
+msgid "Reference to the actual widget record"
+msgstr "Посилання на фактичний запис віджета"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,item_name:mystic_reports_dashboard
+msgid "Name"
+msgstr "Назва"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,help:mystic_reports_dashboard.field_item_name
+msgid "Name from the referenced widget"
+msgstr "Назва з віджета, на який посилається"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,item_type_display:mystic_reports_dashboard
+msgid "Type"
+msgstr "Тип"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,help:mystic_reports_dashboard.field_item_type_display
+msgid "Display type (Chart, Table, Heading, etc.)"
+msgstr "Тип відображення (Діаграма, Таблиця, Заголовок тощо)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,size:mystic_reports_dashboard
+msgid "25%"
+msgstr "25%"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,size:mystic_reports_dashboard
+msgid "50%"
+msgstr "50%"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,size:mystic_reports_dashboard
+msgid "75%"
+msgstr "75%"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.item,size:mystic_reports_dashboard
+msgid "100%"
+msgstr "100%"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,size:mystic_reports_dashboard
+msgid "Width"
+msgstr "Ширина"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard.item,help:mystic_reports_dashboard.field_size
+msgid "Width of the widget in the dashboard grid"
+msgstr "Ширина віджета в сітці дашборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:mystic.dashboard,dashboard_id:mystic_reports_dashboard
+msgid "Dashboard"
+msgstr "Дашборд"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_list
+msgid "Mystic Dashboards"
+msgstr "Дашборди Mystic"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_list
+msgid "View"
+msgstr "Переглянути"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Dashboards"
+msgstr "Дашборди"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "My Dashboards"
+msgstr "Мої дашборди"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Archived"
+msgstr "Архівовані"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Group By"
+msgstr "Групувати за"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "View Dashboard"
+msgstr "Переглянути дашборд"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Widget"
+msgstr "Додати віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Static Widget"
+msgstr "Додати статичний віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Page Break"
+msgstr "Додати розрив сторінки"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Edit Widget"
+msgstr "Редагувати віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Access Rights"
+msgstr "Права доступу"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "View Access"
+msgstr "Доступ для перегляду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Users with View Access"
+msgstr "Користувачі з доступом для перегляду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Groups with View Access"
+msgstr "Групи з доступом для перегляду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Edit Access"
+msgstr "Доступ для редагування"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Users with Edit Access"
+msgstr "Користувачі з доступом для редагування"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Groups with Edit Access"
+msgstr "Групи з доступом для редагування"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Basic Information"
+msgstr "Основна інформація"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Text Content"
+msgstr "Текстовий вміст"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Add a heading or text line to organize your dashboard"
+msgstr "Додайте заголовок або текстовий рядок для організації вашого дашборду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Page Break"
+msgstr "Розрив сторінки"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Insert a page break to control pagination when printing or exporting to PDF. Appears as a horizontal separator in the dashboard, invisible in print output."
+msgstr "Вставте розрив сторінки для керування пагінацією під час друку або експорту в PDF. Відображається як горизонтальний роздільник у дашборді, невидимий у роздрукованому варіанті."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.item:mystic_reports_dashboard.view_mystic_dashboard_item_tree
+msgid "Edit"
+msgstr "Редагувати"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.item:mystic_reports_dashboard.view_mystic_dashboard_item_form
+msgid "Widget Details"
+msgstr "Деталі віджета"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.item:mystic_reports_dashboard.view_mystic_dashboard_item_form
+msgid "Configure Widget"
+msgstr "Налаштувати віджет"
