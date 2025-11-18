@@ -13,7 +13,6 @@
                 <field name="model_id" optional="show"/>
                 <field name="x_axis_field_id" optional="hide"/>
                 <field name="y_axis_aggregation" optional="hide"/>
-                <field name="size"/>
                 <field name="active" column_invisible="1"/>
             </list>
         </field>
@@ -247,12 +246,6 @@
                                 <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                 <field name="pivot_show_col_totals" widget="boolean_toggle"/>
                             </group>
-                        </group>
-                    </group>
-
-                    <group string="Layout">
-                        <group>
-                            <field name="size"/>
                         </group>
                     </group>
 

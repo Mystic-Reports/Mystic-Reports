@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_mystic_dashboard_item_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.item.tree</field>
+        <field name="model">mystic.dashboard.item</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="item_name"/>
+                <field name="item_type_display" widget="badge"
+                       decoration-primary="item_model == 'mystic.dashboard.widget'"
+                       decoration-info="item_model == 'mystic.dashboard.text.widget'"/>
+                <field name="size"/>
+                <field name="item_model" column_invisible="1"/>
+                <field name="active" column_invisible="1"/>
+                <button name="action_open_widget"
+                        string="Edit"
+                        type="object"
+                        icon="fa-edit"
+                        class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_dashboard_item_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.item.form</field>
+        <field name="model">mystic.dashboard.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group>
+                            <field name="dashboard_id" readonly="1"/>
+                            <field name="sequence"/>
+                            <field name="size"/>
+                        </group>
+                        <group>
+                            <field name="item_model" widget="radio"/>
+                            <field name="item_id"/>
+                        </group>
+                    </group>
+
+                    <group string="Widget Details" invisible="not item_id">
+                        <field name="item_name"/>
+                        <field name="item_type_display"/>
+                        <button name="action_open_widget"
+                                string="Configure Widget"
+                                type="object"
+                                icon="fa-cog"
+                                class="btn-primary"/>
+                    </group>
+
+                    <div class="alert alert-info" invisible="item_id">
+                        <p>Select a widget type and choose an existing widget, or use the "Add Widget" or "Add Static
+                            HTML"
+                            buttons on the dashboard form to create new widgets.
+                        </p>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_item" model="ir.actions.act_window">
+        <field name="name">Dashboard Items</field>
+        <field name="res_model">mystic.dashboard.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

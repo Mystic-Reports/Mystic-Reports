@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_mystic_dashboard_text_widget_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.text.widget.tree</field>
+        <field name="model">mystic.dashboard.text.widget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="text_style"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_dashboard_text_widget_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.text.widget.form</field>
+        <field name="model">mystic.dashboard.text.widget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name" placeholder="e.g., Sales Section Heading, Dashboard Title..."/>
+                            <field name="dashboard_id" invisible="1"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+
+                    <group string="Text Content">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Add a heading or text line to organize your dashboard
+                        </div>
+                        <group>
+                            <field name="text_style"/>
+                            <field name="text_align"/>
+                            <field name="show_background"/>
+                        </group>
+                        <group colspan="2">
+                            <field name="text_content"
+                                   nolabel="1"
+                                   placeholder="Enter your heading or text content here..."
+                                   widget="html"
+                                   options="{'style-inline': true}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_text_widget" model="ir.actions.act_window">
+        <field name="name">Dashboard Text Widgets</field>
+        <field name="res_model">mystic.dashboard.text.widget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

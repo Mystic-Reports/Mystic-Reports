@@ -1,0 +1,38 @@
+// Component Utilities
+// Reusable card and panel components for consistent UI patterns
+
+@use 'variables' as *;
+
+// Standard card with white background, padding, and subtle shadow
+.mystic-card {
+  background: $bg-white;
+  padding: $spacing-xl;
+  border-radius: $border-radius-base;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: $border-width-base solid $neutral-200;
+}
+
+// Light panel with neutral background and padding
+.mystic-panel {
+  background: $neutral-50;
+  padding: $spacing-xl;
+  border-radius: $border-radius-base;
+}
+
+// Generic padded background (light neutral)
+.mystic-padded-background {
+  background: $neutral-100;
+  padding: $spacing-xl;
+  border-radius: $border-radius-base;
+}
+
+// Compact variants with less padding
+.mystic-card-compact {
+  @extend .mystic-card;
+  padding: $spacing-lg;
+}
+
+.mystic-panel-compact {
+  @extend .mystic-panel;
+  padding: $spacing-lg;
+}

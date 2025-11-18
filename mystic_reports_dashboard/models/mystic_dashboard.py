@@ -75,17 +75,74 @@ class MysticDashboard(models.Model):
         help="Whether the current user is the owner of this dashboard",
     )
 
+    # Unified polymorphic widget list
+    item_ids = fields.One2many(
+        "mystic.dashboard.item",
+        "dashboard_id",
+        string="Dashboard Items",
+        help="Unified list of all widgets (charts, tables, headings)",
+    )
+
+    # Legacy fields (kept for backward compatibility)
     widget_ids = fields.One2many(
         "mystic.dashboard.widget", "dashboard_id", string="Widgets"
+    )
+    text_widget_ids = fields.One2many(
+        "mystic.dashboard.text.widget",
+        "dashboard_id",
+        string="Text Widgets",
+        help="Text/heading widgets for dashboard organization",
     )
     widget_count = fields.Integer(
         compute="_compute_widget_count", string="Widget Count"
     )
 
-    @api.depends("widget_ids")
+    @api.depends("item_ids")
     def _compute_widget_count(self):
         for dashboard in self:
-            dashboard.widget_count = len(dashboard.widget_ids)
+            dashboard.widget_count = len(dashboard.item_ids)
+
+    def _get_next_sequence(self):
+        """Get next sequence number for new items"""
+        self.ensure_one()
+        if self.item_ids:
+            return max(self.item_ids.mapped("sequence")) + 10
+        return 10
+
+    def action_add_widget(self):
+        """Open modal form to create a new data widget (chart/table)"""
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Add Widget",
+            "res_model": "mystic.dashboard.widget",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": self.id,
+                "default_sequence": self._get_next_sequence(),
+                "default_name": "New Widget",
+            },
+        }
+
+    def action_add_heading(self):
+        """Open modal form to create a new text widget (heading)"""
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Add Static HTML",
+            "res_model": "mystic.dashboard.text.widget",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": self.id,
+                "default_sequence": self._get_next_sequence(),
+                "default_name": "New Heading",
+                "default_text_content": "<p>Heading Text</p>",
+            },
+        }
 
     def _compute_can_edit(self):
         """Determine if current user can edit this dashboard"""
