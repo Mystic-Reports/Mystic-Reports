@@ -11,4 +11,11 @@
             parent="mystic_dashboard_menu_root"
             action="mystic_dashboard_action"
             sequence="10"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_my_widgets"
+            name="My Widgets"
+            parent="mystic_dashboard_menu_root"
+            action="action_mystic_dashboard_my_widgets"
+            sequence="20"/>
 </odoo>

@@ -96,18 +96,32 @@ class MysticDashboard(models.Model):
     widget_count = fields.Integer(
         compute="_compute_widget_count", string="Widget Count"
     )
+    last_item_sequence = fields.Integer(
+        compute="_compute_last_item_sequence",
+        string="Last Item Sequence",
+        help="Sequence number of the last item in the dashboard",
+    )
 
     @api.depends("item_ids")
     def _compute_widget_count(self):
         for dashboard in self:
             dashboard.widget_count = len(dashboard.item_ids)
 
+    @api.depends("item_ids.sequence")
+    def _compute_last_item_sequence(self):
+        """Compute the maximum sequence number among dashboard items."""
+        for dashboard in self:
+            if dashboard.item_ids:
+                dashboard.last_item_sequence = max(
+                    dashboard.item_ids.mapped("sequence")
+                )
+            else:
+                dashboard.last_item_sequence = 0
+
     def _get_next_sequence(self):
-        """Get next sequence number for new items"""
+        """Get next sequence number for new items."""
         self.ensure_one()
-        if self.item_ids:
-            return max(self.item_ids.mapped("sequence")) + 10
-        return 10
+        return self.last_item_sequence + 10
 
     def action_add_widget(self):
         """Open modal form to create a new data widget (chart/table)"""
@@ -142,6 +156,21 @@ class MysticDashboard(models.Model):
                 "default_name": "New Widget",
                 "default_static_type": "text",
                 "default_text_content": "<p>Heading Text</p>",
+            },
+        }
+
+    def action_add_existing_widget(self):
+        """Open wizard to select and clone an existing widget"""
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Add Existing Widget",
+            "res_model": "mystic.dashboard.widget.selector",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": self.id,
             },
         }
 
