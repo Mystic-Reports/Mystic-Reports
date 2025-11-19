@@ -49,6 +49,7 @@ export class MysticDashboardAction extends Component {
             widgets: [],
             loading: true,
             error: null,
+            isFullscreen: false,
         });
 
         onWillStart(async () => {
@@ -62,6 +63,22 @@ export class MysticDashboardAction extends Component {
                 }
             },
             () => [this.state.loading]
+        );
+
+        // Track fullscreen state changes
+        useEffect(
+            () => {
+                const handleFullscreenChange = () => {
+                    this.state.isFullscreen = Boolean(document.fullscreenElement);
+                };
+
+                document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+                return () => {
+                    document.removeEventListener('fullscreenchange', handleFullscreenChange);
+                };
+            },
+            () => []
         );
     }
 
@@ -108,6 +125,30 @@ export class MysticDashboardAction extends Component {
         };
         return sizeMap[size] || 'col-6';
     }
+
+    /**
+     * Toggle fullscreen mode for the dashboard
+     */
+    async toggleFullscreen() {
+        // Find the fullscreen wrapper element in the DOM
+        const wrapperEl = this.contentRef.el?.querySelector('.o_fullscreen_wrapper');
+        if (!wrapperEl) return;
+
+        if (!document.fullscreenElement) {
+            try {
+                await wrapperEl.requestFullscreen();
+            } catch (err) {
+                console.error('Failed to enter fullscreen:', err);
+            }
+        } else {
+            try {
+                await document.exitFullscreen();
+            } catch (err) {
+                console.error('Failed to exit fullscreen:', err);
+            }
+        }
+    }
+
 
     /**
      * PHASE 1: Quick Print

@@ -54,10 +54,20 @@
 
                         <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
                             <h2 t-esc="state.dashboard.name" class="mb-0"/>
-                            <button class="btn btn-primary" t-on-click="printDashboard" title="Print dashboard to PDF">
-                                <i class="fa fa-print"/>
-                                Print Dashboard
-                            </button>
+                            <div class="d-flex gap-2">
+                                <button t-if="!state.isFullscreen" class="btn btn-secondary"
+                                        t-on-click="toggleFullscreen"
+                                        title="Toggle fullscreen view (F)">
+                                    <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
+                                    Fullscreen
+                                </button>
+                                <button t-if="!state.isFullscreen" class="btn btn-primary"
+                                        t-on-click="printDashboard"
+                                        title="Print dashboard to PDF">
+                                    <i class="fa fa-print"/>
+                                    Print Dashboard
+                                </button>
+                            </div>
                         </div>
 
                         <div class="o_mystic_dashboard_widgets container-fluid p-3">
