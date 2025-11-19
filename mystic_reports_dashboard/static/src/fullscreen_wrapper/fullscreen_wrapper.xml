@@ -3,7 +3,7 @@
 
     <t t-name="mystic_reports_dashboard.FullscreenWrapper">
         <div t-ref="wrapper"
-             t-attf-class="o_fullscreen_wrapper h-100 p-3 {{state.presentationMode ? 'o_presentation_mode' : ''}} {{!props.mainWrapper ? 'o_fullscreen_wrapper_widget' : ''}}">
+             t-attf-class="o_fullscreen_wrapper h-100 {{state.presentationMode ? 'o_presentation_mode' : ''}} {{!props.mainWrapper ? 'o_fullscreen_wrapper_widget' : ''}}">
             <div class="o_fullscreen_content">
                 <div class="o_fullscreen_controls"
                      t-if="!props.mainWrapper and (!state.presentationMode or props.showNavbar !== false)"

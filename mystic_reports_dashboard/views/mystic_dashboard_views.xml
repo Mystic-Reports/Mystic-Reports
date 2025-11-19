@@ -88,11 +88,19 @@
                             type="object"
                             class="btn-primary"
                             icon="fa-code"/>
+                    <button name="action_add_existing_widget"
+                            string="Add Existing Widget"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-clone"
+                            title="Clone a widget from your other dashboards"
+                            invisible="not show_widget_library"/>
                 </header>
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="is_owner" invisible="1"/>
                     <field name="can_edit" invisible="1"/>
+                    <field name="show_widget_library" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
                     <widget name="web_ribbon" title="Owner" bg_color="bg-success"
@@ -119,6 +127,12 @@
                                             type="object"
                                             icon="fa-cog"
                                             class="btn-link"/>
+                                    <button name="action_clone_widget"
+                                            string="Copy Widget"
+                                            type="object"
+                                            icon="fa-copy"
+                                            class="btn-link"
+                                            title="Create a copy of this widget"/>
                                     <field name="item_model" column_invisible="1"/>
                                     <field name="item_id" column_invisible="1"/>
                                 </list>

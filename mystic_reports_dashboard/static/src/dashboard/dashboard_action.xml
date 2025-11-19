@@ -51,42 +51,32 @@
 
                 <t t-else="">
                     <FullscreenWrapper showPresentationMode="false" mainWrapper="true">
+                        <div class="d-flex flex-column h-100 overflow-hidden">
+                            <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
+                                <h2 t-esc="state.dashboard.name" class="mb-0"/>
 
-                        <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
-                            <h2 t-esc="state.dashboard.name" class="mb-0"/>
-                            <div class="d-flex gap-2">
-                                <button t-if="!state.isFullscreen" class="btn btn-secondary"
-                                        t-on-click="toggleFullscreen"
-                                        title="Toggle fullscreen view (F)">
-                                    <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
-                                    Fullscreen
-                                </button>
-                                <button t-if="!state.isFullscreen" class="btn btn-primary"
-                                        t-on-click="printDashboard"
-                                        title="Print dashboard to PDF">
-                                    <i class="fa fa-print"/>
-                                    Print Dashboard
-                                </button>
-                            </div>
-                        </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <DashboardConfigPanel
+                                            onSave.bind="onConfigSave"
+                                            initialConfig="dashboardConfig"/>
 
-                        <div class="o_mystic_dashboard_widgets container-fluid p-3">
-                            <div class="row g-3">
-                                <t t-foreach="state.widgets" t-as="widget"
-                                   t-key="`${widget._widget_model}_${widget.id}`">
-                                    <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
-                                        <t t-if="widget._widget_model === 'text'">
-                                            <DashboardTextWidget widget="widget"/>
-                                        </t>
-                                        <t t-elif="widget._widget_model === 'page_break'">
-                                            <DashboardPageBreakWidget widget="widget"/>
-                                        </t>
-                                        <t t-else="">
-                                            <DashboardWidget widget="widget"/>
-                                        </t>
-                                    </div>
-                                </t>
+                                    <button t-if="!state.isFullscreen" class="btn btn-secondary"
+                                            t-on-click="toggleFullscreen"
+                                            title="Toggle fullscreen view (F)">
+                                        <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
+                                        Fullscreen
+                                    </button>
+                                    <button t-if="!state.isFullscreen" class="btn btn-primary"
+                                            t-on-click="printDashboard"
+                                            title="Print dashboard to PDF">
+                                        <i class="fa fa-print"/>
+                                        Print Dashboard
+                                    </button>
+                                </div>
                             </div>
+
+                            <Dashboard dashboard="state.dashboard" widgets="state.widgets"
+                                       dashboardConfig="dashboardConfig"/>
                         </div>
                     </FullscreenWrapper>
                 </t>

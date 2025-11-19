@@ -30,14 +30,13 @@ import {Layout} from "@web/search/layout";
 import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
-import {DashboardWidget} from "./dashboard_widget";
-import {DashboardTextWidget} from "./dashboard_text_widget";
-import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
+import {Dashboard} from "./dashboard";
+import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
-    static components = {Layout, DashboardWidget, DashboardTextWidget, DashboardPageBreakWidget, FullscreenWrapper};
+    static components = {Layout, Dashboard, DashboardConfigPanel, FullscreenWrapper};
 
     setup() {
         this.actionService = useService("action");
@@ -50,6 +49,14 @@ export class MysticDashboardAction extends Component {
             loading: true,
             error: null,
             isFullscreen: false,
+        });
+
+        // Dashboard configuration (time period, etc.)
+        // Passed as PROP to Dashboard component for reactivity
+        this.dashboardConfig = useState({
+            period: 'this_month',
+            customStart: null,
+            customEnd: null,
         });
 
         onWillStart(async () => {
@@ -116,14 +123,14 @@ export class MysticDashboardAction extends Component {
         }
     }
 
-    getWidgetSizeClass(size) {
-        const sizeMap = {
-            '1': 'col-3',
-            '2': 'col-6',
-            '3': 'col-9',
-            '4': 'col-12',
-        };
-        return sizeMap[size] || 'col-6';
+    /**
+     * Handle configuration panel save.
+     * Updates dashboard config which is passed as prop to child widgets.
+     */
+    onConfigSave(config) {
+        this.dashboardConfig.period = config.period;
+        this.dashboardConfig.customStart = config.customStart;
+        this.dashboardConfig.customEnd = config.customEnd;
     }
 
     /**

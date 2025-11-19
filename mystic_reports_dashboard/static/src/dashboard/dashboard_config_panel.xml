@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardConfigPanel">
+        <Dropdown state="dropdownState"
+                  menuClass="'o_dashboard_period_dropdown'"
+                  position="'bottom-end'">
+
+            <!-- Calendar Icon Button -->
+            <button class="btn btn-outline-secondary o_dashboard_period_button"
+                    title="Select Time Period">
+                <i class="fa fa-calendar me-2"/>
+                <span t-esc="currentPeriodLabel"/>
+            </button>
+
+            <!-- Dropdown Menu Content -->
+            <t t-set-slot="content">
+                <div class="o_dashboard_period_content p-3">
+
+                    <!-- Preset Period Dropdown -->
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Period</label>
+                        <select class="form-select form-select-sm"
+                                t-model="state.selectedPeriod"
+                                t-on-change="onPeriodChange"
+                                t-att-disabled="state.useCustomPeriod">
+                            <t t-foreach="periodOptions" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id"
+                                        t-att-selected="opt.id === state.selectedPeriod"
+                                        t-esc="opt.label"/>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="my-2"/>
+
+                    <!-- Custom Period Checkbox -->
+                    <div class="form-check mb-3">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="customPeriodCheck"
+                               t-att-checked="state.useCustomPeriod"
+                               t-on-change="onCustomPeriodToggle"/>
+                        <label class="form-check-label small fw-medium"
+                               for="customPeriodCheck">
+                            Custom Period
+                        </label>
+                    </div>
+
+                    <!-- Custom Date Range (Conditional) -->
+                    <t t-if="state.useCustomPeriod">
+                        <div class="o_custom_period_section">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Start Date</label>
+                                <DateTimeInput type="'date'"
+                                               value="state.customStart"
+                                               onDateTimeChanged.bind="onStartDateChanged"/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">End Date</label>
+                                <DateTimeInput type="'date'"
+                                               value="state.customEnd"
+                                               onDateTimeChanged.bind="onEndDateChanged"/>
+                            </div>
+
+                            <!-- Apply Button (Custom Only) -->
+                            <button class="btn btn-primary btn-sm w-100"
+                                    t-on-click="saveCustomPeriod">
+                                <i class="fa fa-check me-1"/>
+                                Apply Custom Period
+                            </button>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </Dropdown>
+    </t>
+
+</templates>

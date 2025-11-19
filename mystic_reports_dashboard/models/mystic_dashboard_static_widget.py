@@ -1,39 +1,42 @@
+"""Dashboard static widget model for non-data elements (text/page breaks)."""
+
 import logging
 
 from odoo import _, api, fields, models
+
+from .mystic_dashboard import FEATURE_FLAGS
 
 _logger = logging.getLogger(__name__)
 
 
 class MysticDashboardStaticWidget(models.Model):
-    """
-    Unified static widget model for non-data dashboard elements.
+    """Dashboard static widget model for non-data dashboard elements.
 
-    Supports multiple static widget types via static_type field:
-    - 'text': HTML content with styling (headings, paragraphs, etc.)
-    - 'page_break': Pagination marker for print/PDF output
+    Unified model supporting multiple static widget types:
+    - Text/HTML: Headings, paragraphs with customizable styling
+    - Page Break: Pagination markers for print/PDF output
 
     This follows the same pattern as mystic.dashboard.widget which uses
     widget_type to distinguish between charts, tables, and pivots.
+
+    Supports cloning widgets with:
+    - Smart naming with (copy) suffix
+    - Archive/restore functionality with frontend placeholder
     """
 
     _name = "mystic.dashboard.static.widget"
+    _inherit = ["mystic.dashboard.widget.mixin"]
     _description = "Dashboard Static Widget (Text/Page Break)"
-    _order = "dashboard_id,sequence,id"
+    _order = "name,id"
 
-    # Core fields (all types)
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
+
     name = fields.Char(
         required=True,
         index=True,
         help="Internal name for this widget",
-    )
-
-    dashboard_id = fields.Many2one(
-        "mystic.dashboard",
-        string="Dashboard",
-        required=True,
-        ondelete="cascade",
-        index=True,
     )
 
     sequence = fields.Integer(
@@ -42,13 +45,6 @@ class MysticDashboardStaticWidget(models.Model):
         help="Order in which the widget appears on the dashboard",
     )
 
-    active = fields.Boolean(
-        default=True,
-        index=True,
-        help="Inactive widgets are hidden from the dashboard",
-    )
-
-    # Type selector (determines which fields are relevant)
     static_type = fields.Selection(
         [
             ("text", _("Text/HTML")),
@@ -57,7 +53,7 @@ class MysticDashboardStaticWidget(models.Model):
         string=_("Static Widget Type"),
         default="text",
         required=True,
-        help=_("Type of static widget"),
+        help=_("Type of static widget determines which fields are relevant"),
     )
 
     # Text widget fields (only relevant when static_type='text')
@@ -97,9 +93,16 @@ class MysticDashboardStaticWidget(models.Model):
         help=_("Display text with a padded background card style"),
     )
 
+    # -------------------------------------------------------------------------
+    # CONSTRAINT METHODS
+    # -------------------------------------------------------------------------
+
     @api.constrains("static_type", "text_content", "text_style")
     def _check_text_widget_requirements(self):
-        """Ensure text widgets have required fields filled"""
+        """Validate that text widgets have required fields filled.
+
+        :raises ValidationError: If text widget is missing content or style
+        """
         for record in self:
             if record.static_type == "text":
                 if not record.text_content:
@@ -111,28 +114,96 @@ class MysticDashboardStaticWidget(models.Model):
                         _("Text style is required for text widgets")
                     )
 
+    # -------------------------------------------------------------------------
+    # CRUD OVERRIDES
+    # -------------------------------------------------------------------------
+
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create to auto-create dashboard.item wrapper"""
+        """Override create to auto-create dashboard items.
+
+        TRANSITION: direct_widget_configuration
+        When widget is created directly (legacy flow), auto-creates the
+        dashboard item wrapper for proper dashboard integration.
+
+        :param list vals_list: List of value dictionaries for creating widgets
+        :return: Created widget records
+        :rtype: mystic.dashboard.static.widget
+        """
+        # Extract dashboard_id from context for legacy flow
+        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
+        ctx_sequence = self.env.context.get("default_sequence", 10)
+
         records = super().create(vals_list)
 
-        for record in records:
-            # Auto-create dashboard.item wrapper if widget has a dashboard
-            if record.dashboard_id:
-                self.env["mystic.dashboard.item"].create(
-                    {
-                        "dashboard_id": record.dashboard_id.id,
-                        "sequence": record.sequence,
-                        "item_model": "mystic.dashboard.static.widget",
-                        "item_id": record.id,
-                        "size": "4",  # Default 100% width for static widgets
-                    }
+        # TRANSITION: direct_widget_configuration
+        # Auto-create dashboard items when widget is created directly
+        if FEATURE_FLAGS.get("direct_widget_configuration") and ctx_dashboard_id:
+            for record in records:
+                # Check if item already exists (to avoid duplicates)
+                existing_item = self.env["mystic.dashboard.item"].search(
+                    [
+                        ("item_model", "=", self._name),
+                        ("item_id", "=", record.id),
+                    ],
+                    limit=1,
                 )
+                if not existing_item:
+                    self.env["mystic.dashboard.item"].create(
+                        {
+                            "dashboard_id": ctx_dashboard_id,
+                            "item_model": self._name,
+                            "item_id": record.id,
+                            "sequence": ctx_sequence,
+                            "size": "4",  # Static widgets default to full width
+                        }
+                    )
+
         return records
 
-    def get_widget_data(self):
-        """Return widget data for frontend rendering based on static_type"""
+    def copy(self, default=None):
+        """Override copy to handle widget cloning with smart naming.
+
+        Implements smart cloning:
+        - Generates unique name with (copy) or (copy N) suffix
+
+        :param dict default: Optional default values for copied record
+        :return: Newly created widget copy
+        :rtype: mystic.dashboard.static.widget
+        """
         self.ensure_one()
+        if default is None:
+            default = {}
+
+        # Generate smart copy name if not provided
+        if "name" not in default:
+            default["name"] = self._generate_copy_name(self.name)
+
+        return super().copy(default)
+
+    # -------------------------------------------------------------------------
+    # HELPER METHODS
+    # -------------------------------------------------------------------------
+
+    def get_widget_data(self):
+        """Return widget data for frontend rendering.
+
+        Overrides parent to return placeholder data for archived widgets.
+        Returns different structure based on static_type field.
+
+        :return: Widget configuration and data
+        :rtype: dict
+        """
+        self.ensure_one()
+
+        # Return placeholder for archived widgets
+        if not self.active:
+            return {
+                "id": self.id,
+                "is_deleted": True,
+                "widget_type": "deleted",
+                "name": self.name,
+            }
 
         if self.static_type == "text":
             return {

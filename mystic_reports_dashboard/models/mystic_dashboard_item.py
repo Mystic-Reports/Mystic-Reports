@@ -1,23 +1,57 @@
+"""Dashboard item polymorphic wrapper for unified widget management."""
+
 import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .mystic_dashboard import FEATURE_FLAGS
+
 _logger = logging.getLogger(__name__)
+
+# Widget type display mappings
+TEXT_STYLE_DISPLAY = {
+    "heading_1": "Heading 1",
+    "heading_2": "Heading 2",
+    "heading_3": "Heading 3",
+    "paragraph": "Paragraph",
+    "small": "Small Text",
+}
+
+CHART_TYPE_DISPLAY = {
+    "bar": "Bar Chart",
+    "line": "Line Chart",
+    "pie": "Pie Chart",
+}
+
+TABLE_MODE_DISPLAY = {
+    "simple": "Table",
+    "pivot": "Pivot Table",
+}
 
 
 class MysticDashboardItem(models.Model):
-    """
-    Polymorphic wrapper for dashboard widgets.
+    """Polymorphic wrapper for dashboard widgets.
 
-    This model uses Odoo's Reference field pattern to create a unified list
-    that can contain both data widgets (charts/tables) and text widgets (headings).
+    Uses Odoo's Reference field pattern to create a unified list
+    that can contain both data widgets (charts/tables) and static widgets (text/page breaks).
     Similar to how mail.activity works with different document types.
+
+    This wrapper allows:
+    - Unified dashboard item ordering regardless of widget type
+    - Consistent layout control (size/width) for all widget types
+    - Polymorphic actions (open, clone) that work across widget types
+
+    Note: Items are auto-created by widget create() hooks, no manual creation needed.
     """
 
     _name = "mystic.dashboard.item"
     _description = "Dashboard Item (Polymorphic Widget Container)"
     _order = "dashboard_id,sequence,id"
+
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
 
     dashboard_id = fields.Many2one(
         "mystic.dashboard",
@@ -25,6 +59,7 @@ class MysticDashboardItem(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        help="Dashboard this item belongs to",
     )
 
     sequence = fields.Integer(
@@ -36,9 +71,9 @@ class MysticDashboardItem(models.Model):
     active = fields.Boolean(
         default=True,
         index=True,
+        help="Inactive items are hidden from dashboard view",
     )
 
-    # Polymorphic reference fields (Odoo pattern)
     item_model = fields.Selection(
         [
             ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
@@ -57,7 +92,6 @@ class MysticDashboardItem(models.Model):
         help="Reference to the actual widget record",
     )
 
-    # Computed convenience fields
     item_ref = fields.Reference(
         string="Widget Reference",
         selection="_selection_item_models",
@@ -80,7 +114,6 @@ class MysticDashboardItem(models.Model):
         help="Display type (Chart, Table, Heading, etc.)",
     )
 
-    # Layout configuration (moved from widgets)
     size = fields.Selection(
         [
             ("1", "25%"),
@@ -94,9 +127,17 @@ class MysticDashboardItem(models.Model):
         help="Width of the widget in the dashboard grid",
     )
 
+    # -------------------------------------------------------------------------
+    # COMPUTED METHODS
+    # -------------------------------------------------------------------------
+
     @api.model
     def _selection_item_models(self):
-        """Return available models for Reference field"""
+        """Return available models for Reference field.
+
+        :return: List of (model, label) tuples
+        :rtype: list
+        """
         return [
             ("mystic.dashboard.widget", "Data Widget"),
             ("mystic.dashboard.static.widget", "Static Widget"),
@@ -104,7 +145,10 @@ class MysticDashboardItem(models.Model):
 
     @api.depends("item_model", "item_id")
     def _compute_item_ref(self):
-        """Compute reference field from model + id"""
+        """Compute reference field from model and ID.
+
+        Builds the standard Reference field format: "model,id"
+        """
         for item in self:
             if item.item_model and item.item_id:
                 item.item_ref = f"{item.item_model},{item.item_id}"
@@ -113,7 +157,11 @@ class MysticDashboardItem(models.Model):
 
     @api.depends("item_model", "item_id")
     def _compute_item_details(self):
-        """Fetch details from referenced widget"""
+        """Fetch name and type display from referenced widget.
+
+        Handles missing/deleted widgets gracefully with fallback values.
+        Uses module-level type mappings for consistent display labels.
+        """
         for item in self:
             if not item.item_model or not item.item_id:
                 item.item_name = False
@@ -128,44 +176,7 @@ class MysticDashboardItem(models.Model):
                     continue
 
                 item.item_name = widget.name
-
-                # Determine display type
-                if item.item_model == "mystic.dashboard.static.widget":
-                    if widget.static_type == "text":
-                        style_map = {
-                            "heading_1": "Heading 1",
-                            "heading_2": "Heading 2",
-                            "heading_3": "Heading 3",
-                            "paragraph": "Paragraph",
-                            "small": "Small Text",
-                        }
-                        item.item_type_display = style_map.get(
-                            widget.text_style, "Heading"
-                        )
-                    elif widget.static_type == "page_break":
-                        item.item_type_display = "Page Break"
-                elif item.item_model == "mystic.dashboard.widget":
-                    if widget.widget_type == "chart":
-                        chart_map = {
-                            "bar": "Bar Chart",
-                            "line": "Line Chart",
-                            "pie": "Pie Chart",
-                        }
-                        item.item_type_display = chart_map.get(
-                            widget.chart_type, "Chart"
-                        )
-                    elif widget.widget_type == "table":
-                        table_map = {
-                            "simple": "Table",
-                            "pivot": "Pivot Table",
-                        }
-                        item.item_type_display = table_map.get(
-                            widget.table_mode, "Table"
-                        )
-                    else:
-                        item.item_type_display = "Widget"
-                else:
-                    item.item_type_display = "Unknown"
+                item.item_type_display = item._get_widget_type_display(widget)
 
             except Exception as e:
                 _logger.warning(
@@ -174,11 +185,82 @@ class MysticDashboardItem(models.Model):
                 item.item_name = _("Error Loading Widget")
                 item.item_type_display = "Error"
 
-    # Note: Items are auto-created by widget create() hooks, no manual creation needed
+    # -------------------------------------------------------------------------
+    # CRUD OVERRIDES
+    # -------------------------------------------------------------------------
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Override create to support widget creation from context.
+
+        If context contains 'create_widget_type', creates a new widget
+        and links it to the item.
+        """
+        widget_type = self.env.context.get("create_widget_type")
+
+        for vals in vals_list:
+            if widget_type and not vals.get("item_id"):
+                # Create new widget based on type
+                if widget_type == "data":
+                    widget = self.env["mystic.dashboard.widget"].create(
+                        {
+                            "name": "New Widget",
+                        }
+                    )
+                    vals["item_model"] = "mystic.dashboard.widget"
+                    vals["item_id"] = widget.id
+                    vals.setdefault("size", "2")
+                elif widget_type == "static":
+                    widget = self.env["mystic.dashboard.static.widget"].create(
+                        {
+                            "name": "New Widget",
+                            "static_type": "text",
+                            "text_content": "<p>Heading Text</p>",
+                        }
+                    )
+                    vals["item_model"] = "mystic.dashboard.static.widget"
+                    vals["item_id"] = widget.id
+                    vals.setdefault("size", "4")
+
+        return super().create(vals_list)
+
+    def unlink(self):
+        """Override unlink to cascade delete underlying widgets.
+
+        TRANSITION: delete_widget_with_item
+        When enabled, deleting a dashboard item also deletes the referenced widget.
+        This provides cleaner UX during transition when widgets aren't exposed separately.
+        """
+        # TRANSITION: delete_widget_with_item
+        if FEATURE_FLAGS.get("delete_widget_with_item"):
+            # Collect widgets to delete before unlinking items
+            widgets_to_delete = []
+            for item in self:
+                if item.item_model and item.item_id:
+                    widgets_to_delete.append((item.item_model, item.item_id))
+
+            result = super().unlink()
+
+            # Delete underlying widgets after item deletion
+            for model, res_id in widgets_to_delete:
+                widget = self.env[model].browse(res_id)
+                if widget.exists():
+                    widget.unlink()
+
+            return result
+
+        return super().unlink()
+
+    # -------------------------------------------------------------------------
+    # CONSTRAINT METHODS
+    # -------------------------------------------------------------------------
 
     @api.constrains("item_model", "item_id")
     def _check_widget_exists(self):
-        """Ensure referenced widget exists"""
+        """Ensure referenced widget exists in database.
+
+        :raises ValidationError: If widget reference is invalid
+        """
         for item in self:
             if item.item_model and item.item_id:
                 widget = self.env[item.item_model].browse(item.item_id)
@@ -188,8 +270,16 @@ class MysticDashboardItem(models.Model):
                         % (item.item_id, item.item_model)
                     )
 
+    # -------------------------------------------------------------------------
+    # ACTION METHODS
+    # -------------------------------------------------------------------------
+
     def action_open_widget(self):
-        """Open the referenced widget form"""
+        """Open the referenced widget in a form view dialog.
+
+        :return: Window action to open widget form
+        :rtype: dict
+        """
         self.ensure_one()
         if not self.item_model or not self.item_id:
             return
@@ -202,3 +292,109 @@ class MysticDashboardItem(models.Model):
             "view_mode": "form",
             "target": "new",
         }
+
+    def action_clone_widget(self):
+        """Clone the referenced widget and create new item in same dashboard.
+
+        :return: Notification action with success/error message
+        :rtype: dict
+        """
+        self.ensure_one()
+        if not self.item_model or not self.item_id:
+            return self._notification_action(
+                _("Error"),
+                _("Cannot clone widget: widget reference is missing"),
+                "warning",
+            )
+
+        try:
+            widget = self.env[self.item_model].browse(self.item_id)
+            if not widget.exists():
+                return self._notification_action(
+                    _("Error"),
+                    _("Cannot clone widget: widget no longer exists"),
+                    "warning",
+                )
+
+            # Clone the widget
+            new_widget = widget.copy()
+
+            # Create new dashboard item for the cloned widget
+            self.create(
+                {
+                    "dashboard_id": self.dashboard_id.id,
+                    "sequence": self.sequence + 1,
+                    "item_model": self.item_model,
+                    "item_id": new_widget.id,
+                    "size": self.size,
+                }
+            )
+
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "title": _("Widget Cloned"),
+                    "message": _("Widget '%s' has been created") % new_widget.name,
+                    "type": "success",
+                    "sticky": False,
+                    "next": {"type": "ir.actions.client", "tag": "reload"},
+                },
+            }
+
+        except Exception as e:
+            _logger.error("Error cloning widget: %s", e)
+            return self._notification_action(
+                _("Error"),
+                _("Failed to clone widget: %s") % str(e),
+                "danger",
+            )
+
+    # -------------------------------------------------------------------------
+    # HELPER METHODS
+    # -------------------------------------------------------------------------
+
+    def _get_widget_type_display(self, widget):
+        """Get human-readable type label for widget.
+
+        :param recordset widget: Widget record to get type for
+        :return: Display label for widget type
+        :rtype: str
+        """
+        if self.item_model == "mystic.dashboard.static.widget":
+            if widget.static_type == "text":
+                return TEXT_STYLE_DISPLAY.get(widget.text_style, "Heading")
+            elif widget.static_type == "page_break":
+                return "Page Break"
+        elif self.item_model == "mystic.dashboard.widget":
+            if widget.widget_type == "chart":
+                return CHART_TYPE_DISPLAY.get(widget.chart_type, "Chart")
+            elif widget.widget_type == "table":
+                return TABLE_MODE_DISPLAY.get(widget.table_mode, "Table")
+            return "Widget"
+        return "Unknown"
+
+    def _notification_action(self, title, message, notification_type):
+        """Build notification action dictionary.
+
+        :param str title: Notification title
+        :param str message: Notification message
+        :param str notification_type: Type (success, warning, danger, info)
+        :return: Client notification action
+        :rtype: dict
+        """
+        action = {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": title,
+                "message": message,
+                "type": notification_type,
+            },
+        }
+
+        # Only add sticky flag for success notifications
+        if notification_type == "success":
+            action["params"]["sticky"] = False
+
+        return action

@@ -1,0 +1,36 @@
+/** @odoo-module **/
+
+import {Component} from "@odoo/owl";
+import {DashboardWidget} from "./dashboard_widget";
+import {DashboardTextWidget} from "./dashboard_text_widget";
+import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
+
+/**
+ * Dashboard component for rendering widget grid.
+ *
+ * Handles widget layout and type dispatch.
+ * Parent component is responsible for data loading and actions.
+ */
+export class Dashboard extends Component {
+    static template = "mystic_reports_dashboard.Dashboard";
+    static components = {DashboardWidget, DashboardTextWidget, DashboardPageBreakWidget};
+    static props = {
+        dashboard: Object,
+        widgets: Array,
+        dashboardConfig: Object,
+    };
+
+    /**
+     * Get Bootstrap grid class for widget size.
+     * Maps size values (1-4) to column widths (25%-100%).
+     */
+    getWidgetSizeClass(size) {
+        const sizeMap = {
+            '1': 'col-3',
+            '2': 'col-6',
+            '3': 'col-9',
+            '4': 'col-12',
+        };
+        return sizeMap[size] || 'col-6';
+    }
+}

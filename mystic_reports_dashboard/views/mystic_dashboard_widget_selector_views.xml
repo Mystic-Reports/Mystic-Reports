@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Widget Selector Wizard Form View (Simple Single Dropdown) -->
+    <record id="mystic_dashboard_widget_selector_view_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.selector.view.form</field>
+        <field name="model">mystic.dashboard.widget.selector</field>
+        <field name="arch" type="xml">
+            <form string="Add Existing Widget">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Clone Existing Widget</h1>
+                        <p class="text-muted">
+                            Select a widget from your dashboards to clone into
+                            <strong>
+                                <field name="dashboard_id" readonly="1" class="oe_inline"/>
+                            </strong>
+                        </p>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="widget_selection"
+                                   placeholder="Choose a widget..."
+                                   required="True"/>
+                        </group>
+                        <group>
+                            <field name="size" widget="radio"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="fa fa-info-circle"/>
+                        <strong>Note:</strong>
+                        This will create an independent copy of the selected widget.
+                        Changes to the copy won't affect the original widget.
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_add_selected_widget"
+                            string="Clone Widget"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-copy"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- TRANSITION: Widget Selector action hidden while direct_widget_configuration is True -->
+    <!-- TODO: Re-enable when widget library features are exposed -->
+    <!-- <record id="action_mystic_dashboard_widget_selector" model="ir.actions.act_window">
+        <field name="name">Add Existing Widget</field>
+        <field name="res_model">mystic.dashboard.widget.selector</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_mystic_dashboard"/>
+        <field name="binding_view_types">form</field>
+    </record> -->
+
+</odoo>
