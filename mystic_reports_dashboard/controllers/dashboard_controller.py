@@ -44,22 +44,20 @@ class MysticDashboardController(http.Controller):
                         widget_data["size"] = item.size  # Use item size
                         all_widgets.append(widget_data)
 
-                elif item.item_model == "mystic.dashboard.text.widget":
-                    text_widget = request.env["mystic.dashboard.text.widget"].browse(
-                        item.item_id
-                    )
-                    if text_widget.exists():
-                        widget_data = text_widget.read(
-                            [
-                                "name",
-                                "text_content",
-                                "text_style",
-                                "text_align",
-                                "show_background",
-                            ]
-                        )[0]
-                        widget_data["_widget_model"] = "text"
-                        widget_data["widget_type"] = "text_line"
+                elif item.item_model == "mystic.dashboard.static.widget":
+                    static_widget = request.env[
+                        "mystic.dashboard.static.widget"
+                    ].browse(item.item_id)
+                    if static_widget.exists():
+                        # Get widget data - method handles different static_type internally
+                        widget_data = static_widget.get_widget_data()
+
+                        # Determine _widget_model based on static_type
+                        if static_widget.static_type == "text":
+                            widget_data["_widget_model"] = "text"
+                        elif static_widget.static_type == "page_break":
+                            widget_data["_widget_model"] = "page_break"
+
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
                         all_widgets.append(widget_data)

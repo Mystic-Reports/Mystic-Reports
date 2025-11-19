@@ -87,11 +87,11 @@ class MysticDashboard(models.Model):
     widget_ids = fields.One2many(
         "mystic.dashboard.widget", "dashboard_id", string="Widgets"
     )
-    text_widget_ids = fields.One2many(
-        "mystic.dashboard.text.widget",
+    static_widget_ids = fields.One2many(
+        "mystic.dashboard.static.widget",
         "dashboard_id",
-        string="Text Widgets",
-        help="Text/heading widgets for dashboard organization",
+        string="Static Widgets",
+        help="Static widgets (text/headings, page breaks) for dashboard organization",
     )
     widget_count = fields.Integer(
         compute="_compute_widget_count", string="Widget Count"
@@ -126,20 +126,21 @@ class MysticDashboard(models.Model):
             },
         }
 
-    def action_add_heading(self):
-        """Open modal form to create a new text widget (heading)"""
+    def action_add_static_widget(self):
+        """Open modal form to create a new static widget (text/page break)"""
         self.ensure_one()
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Static HTML",
-            "res_model": "mystic.dashboard.text.widget",
+            "name": "Add Static Widget",
+            "res_model": "mystic.dashboard.static.widget",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_name": "New Heading",
+                "default_name": "New Widget",
+                "default_static_type": "text",
                 "default_text_content": "<p>Heading Text</p>",
             },
         }

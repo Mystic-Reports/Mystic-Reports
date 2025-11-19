@@ -1,25 +1,35 @@
-// Dashboard Component Styles
-// Uses Mystic Reports Design System for base styling
+// =============================================================================
+// MYSTIC REPORTS DASHBOARD STYLES
+// =============================================================================
 //
-// This file contains dashboard-specific styling including:
-// - Layout and grid structure
-// - Widget containers and states
-// - Chart widget styling
-// - Stat card styling
-// - Table widget styling (with striped rows for dashboard context)
-// - Print media queries
+// Architecture Overview:
+// ----------------------
+// This implementation supports three phases of dashboard printing:
 //
-// Design system variables are imported and used throughout for consistency.
-// Odoo theme variables ($gray-*, $primary, etc.) are preserved for theme compatibility.
+// PHASE 1 (CURRENT): Quick Print
+//   - Simple @print CSS wrapper
+//   - Each widget → 100% width + page break after
+//   - Uses browser's native print dialog
+//
+// PHASE 2 (FUTURE): Report Entity
+//   - Standalone rendering page with fine-tuned document layout
+//   - Independent from dashboard view
+//   - Custom PDF generation pipeline
+//
+// PHASE 3 (FUTURE): Canvas Builder
+//   - Gridstack-powered layout builder
+//   - Drag-and-drop report designer
+//   - Custom templates and layouts
+//
+// =============================================================================
 
 @use '@mystic_reports_design_system/scss/bootstrap' as *;
 
 // =============================================================================
-// DASHBOARD CONTAINER
+// DASHBOARD CONTAINER (SCREEN)
 // =============================================================================
 
 .o_mystic_dashboard {
-  // CSS custom properties for dynamic spacing
   --dashboard-widget-padding: #{$spacing-xl};
   --dashboard-widget-gap: #{$spacing-xl};
   --dashboard-header-spacing: #{$spacing-lg};
@@ -30,7 +40,6 @@
     position: relative;
     height: 100%;
     overflow-y: auto;
-    scroll-behavior: auto;
     padding-bottom: 2rem;
   }
 
@@ -45,122 +54,201 @@
     color: $text-secondary;
   }
 
+  .o_mystic_dashboard_header {
+    background: $bg-white;
+    border-bottom: $border-width-base solid $border-color;
+
+    h2 {
+      margin: 0;
+      font-family: $headings-font-family;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-semibold;
+      color: $headings-color;
+      letter-spacing: $letter-spacing-tight;
+    }
+  }
+
   .o_mystic_dashboard_widgets {
     .row {
       margin-left: 0;
       margin-right: 0;
     }
   }
+}
 
-  // ===========================================================================
-  // DASHBOARD WIDGETS
-  // ===========================================================================
+// =============================================================================
+// DASHBOARD WIDGETS (SCREEN)
+// =============================================================================
 
-  .o_dashboard_widget {
-    background-color: $bg-white;
-    border: none;
-    transition: transform $transition-fast ease-out, box-shadow $transition-fast ease-out;
+.o_dashboard_widget {
+  background-color: $bg-white;
+  border: none;
+  transition: transform $transition-fast ease-out, box-shadow $transition-fast ease-out;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  .o_dashboard_widget_content {
+    padding: var(--dashboard-widget-padding);
+    flex: 1;
     display: flex;
     flex-direction: column;
+  }
 
-    &:hover {
-      transform: translateY(-2px);
+  .o_dashboard_widget_header {
+    padding-bottom: var(--dashboard-header-spacing);
+    margin-bottom: var(--dashboard-header-spacing);
+
+    h6 {
+      font-family: $headings-font-family;
+      font-size: $font-size-base;
+      font-weight: $font-weight-semibold;
+      color: $gray-800;
+      text-transform: uppercase;
+      letter-spacing: $letter-spacing-wider;
+    }
+  }
+
+  .o_dashboard_widget_chart {
+    position: relative;
+    min-height: 300px;
+    max-height: 500px;
+
+    canvas {
+      max-height: 100%;
+    }
+  }
+
+  .o_dashboard_widget_stat {
+    padding: calc(var(--dashboard-widget-padding) * 1.5) var(--dashboard-widget-padding);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .display-3 {
+      font-family: $headings-font-family;
+      font-size: $font-size-3xl;
+      font-weight: $font-weight-bold;
+      line-height: $line-height-tight;
     }
 
-    .o_dashboard_widget_content {
-      padding: var(--dashboard-widget-padding);
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .text-muted {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-medium;
     }
 
-    .o_dashboard_widget_header {
-      padding-bottom: var(--dashboard-header-spacing);
-      margin-bottom: var(--dashboard-header-spacing);
-
-      h6 {
-        font-family: $headings-font-family;
-        font-size: $font-size-base;
-        font-weight: $font-weight-semibold;
-        color: $gray-800;
-        text-transform: uppercase;
-        letter-spacing: $letter-spacing-wider;
-      }
+    small {
+      font-size: $font-size-md;
     }
+  }
 
-    .o_dashboard_widget_chart {
-      position: relative;
-      min-height: 300px; // TODO: Extract to design system variable
-      max-height: 500px; // TODO: Extract to design system variable
+  // Disable interactive elements in dashboard widgets (they're read-only)
+  .o_pivot {
+    th.o_pivot_header_cell_closed,
+    th.o_pivot_header_cell_opened {
+      pointer-events: none;
+      cursor: pointer;
 
-      canvas {
-        max-height: 100%;
+      i.fa {
+        display: none;
       }
     }
 
-    .o_dashboard_widget_stat {
-      padding: calc(var(--dashboard-widget-padding) * 1.5) var(--dashboard-widget-padding);
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-
-      .display-3 {
-        font-family: $headings-font-family;
-        font-size: $font-size-3xl;
-        font-weight: $font-weight-bold;
-        line-height: $line-height-tight;
-      }
-
-      .text-muted {
-        font-size: $font-size-lg;
-        font-weight: $font-weight-medium;
-      }
-
-      small {
-        font-size: $font-size-md;
-      }
-    }
-
-    .o_pivot {
-      th.o_pivot_header_cell_closed,
-      th.o_pivot_header_cell_opened {
-        pointer-events: none;
-        cursor: pointer;
-
-        i.fa {
-          display: none;
-        }
-      }
-
-      .dropdown-menu {
-        display: none !important;
-      }
+    .dropdown-menu {
+      display: none !important;
     }
   }
 }
 
 // =============================================================================
-// PRINT STYLES
+// PRINT STYLES (PHASE 1: QUICK PRINT)
+// =============================================================================
+//
+// Simple, clean print layout:
+// - Each widget at 100% width
+// - Page break after each widget
+// - Minimal styling for document clarity
+//
+// Future phases will use separate report entities with custom layouts.
+//
 // =============================================================================
 
 @media print {
+  // Remove Odoo Layout height constraints
+  .o_action_manager,
+  .o_action,
+  .o_view_controller {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  // Clean document background
   .o_mystic_dashboard {
     background-color: white;
+    height: auto !important;
+    max-height: none !important;
 
     .o_mystic_dashboard_content {
-      overflow: visible;
+      overflow: visible !important;
+      padding: 0;
+      height: auto !important;
+      max-height: none !important;
+    }
+
+    .o_mystic_dashboard_header {
+      background: white;
+      border: none;
+      page-break-after: avoid;
+      margin-bottom: $spacing-lg;
+
+      // Hide the print button when printing
+      button {
+        display: none !important;
+      }
+    }
+
+    .o_mystic_dashboard_widgets {
+      padding: 0;
+
+      // Force single column layout
+      .row {
+        display: block;
+      }
+
+      // Each widget takes full width
+      [class*="col-"] {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+        padding: 0;
+        margin: 0;
+      }
     }
   }
 
+  // Widget print layout
   .o_dashboard_widget {
+    width: 100%;
     box-shadow: none;
     page-break-inside: avoid;
-    margin-bottom: $spacing-xl;
+    // NOTE: Removed automatic page breaks - now controlled by explicit page break widgets
+    margin-bottom: 0;
+    border: none;
+
+    // Remove hover effects
+    &:hover {
+      transform: none;
+    }
 
     .o_dashboard_widget_chart {
       height: auto;
-      min-height: 300px;
+      min-height: 250px;
+      max-height: none;
       page-break-inside: avoid;
 
       canvas {
@@ -169,5 +257,14 @@
         height: auto !important;
       }
     }
+
+    // Tables should flow naturally without constraints
+    .o_dashboard_widget_table {
+      width: 100%;
+      overflow: visible;
+    }
+  }
+  .o_control_panel {
+    display: none !important;
   }
 }

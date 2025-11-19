@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardPageBreakWidget">
+        <div class="o_page_break_widget">
+            <hr class="o_page_break_line"/>
+        </div>
+    </t>
+
+</templates>

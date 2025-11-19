@@ -10,7 +10,7 @@
                 <field name="item_name"/>
                 <field name="item_type_display" widget="badge"
                        decoration-primary="item_model == 'mystic.dashboard.widget'"
-                       decoration-info="item_model == 'mystic.dashboard.text.widget'"/>
+                       decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                 <field name="size"/>
                 <field name="item_model" column_invisible="1"/>
                 <field name="active" column_invisible="1"/>

@@ -1,22 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_mystic_dashboard_text_widget_tree" model="ir.ui.view">
-        <field name="name">mystic.dashboard.text.widget.tree</field>
-        <field name="model">mystic.dashboard.text.widget</field>
-        <field name="arch" type="xml">
-            <list>
-                <field name="sequence" widget="handle"/>
-                <field name="name"/>
-                <field name="text_style"/>
-                <field name="active" column_invisible="1"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="view_mystic_dashboard_text_widget_form" model="ir.ui.view">
-        <field name="name">mystic.dashboard.text.widget.form</field>
-        <field name="model">mystic.dashboard.text.widget</field>
+    <record id="view_mystic_dashboard_static_widget_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.static.widget.form</field>
+        <field name="model">mystic.dashboard.static.widget</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>
@@ -26,18 +13,20 @@
 
                     <group>
                         <group string="Basic Information">
-                            <field name="name" placeholder="e.g., Sales Section Heading, Dashboard Title..."/>
+                            <field name="name" placeholder="e.g., Section Heading, Page Break..."/>
                             <field name="dashboard_id" invisible="1"/>
                             <field name="sequence"/>
+                            <field name="static_type" widget="radio"/>
                         </group>
                     </group>
 
-                    <group string="Text Content">
+                    <!-- Text widget configuration (only shown when static_type='text') -->
+                    <group string="Text Content" invisible="static_type != 'text'">
                         <div class="alert alert-info" role="alert" colspan="2">
                             Add a heading or text line to organize your dashboard
                         </div>
                         <group>
-                            <field name="text_style"/>
+                            <field name="text_style" required="static_type == 'text'"/>
                             <field name="text_align"/>
                             <field name="show_background"/>
                         </group>
@@ -46,18 +35,21 @@
                                    nolabel="1"
                                    placeholder="Enter your heading or text content here..."
                                    widget="html"
-                                   options="{'style-inline': true}"/>
+                                   options="{'style-inline': true}"
+                                   required="static_type == 'text'"/>
                         </group>
+                    </group>
+
+                    <!-- Page break info (only shown when static_type='page_break') -->
+                    <group string="Page Break" invisible="static_type != 'page_break'">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Insert a page break to control pagination when printing or exporting to PDF.
+                            Appears as a horizontal separator in the dashboard, invisible in print output.
+                        </div>
                     </group>
                 </sheet>
             </form>
         </field>
-    </record>
-
-    <record id="action_mystic_dashboard_text_widget" model="ir.actions.act_window">
-        <field name="name">Dashboard Text Widgets</field>
-        <field name="res_model">mystic.dashboard.text.widget</field>
-        <field name="view_mode">list,form</field>
     </record>
 
 </odoo>

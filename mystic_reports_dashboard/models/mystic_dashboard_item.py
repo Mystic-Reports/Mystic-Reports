@@ -42,7 +42,7 @@ class MysticDashboardItem(models.Model):
     item_model = fields.Selection(
         [
             ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
-            ("mystic.dashboard.text.widget", "Text Widget (Heading)"),
+            ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
         ],
         string="Item Type",
         required=True,
@@ -99,7 +99,7 @@ class MysticDashboardItem(models.Model):
         """Return available models for Reference field"""
         return [
             ("mystic.dashboard.widget", "Data Widget"),
-            ("mystic.dashboard.text.widget", "Text Widget"),
+            ("mystic.dashboard.static.widget", "Static Widget"),
         ]
 
     @api.depends("item_model", "item_id")
@@ -130,15 +130,20 @@ class MysticDashboardItem(models.Model):
                 item.item_name = widget.name
 
                 # Determine display type
-                if item.item_model == "mystic.dashboard.text.widget":
-                    style_map = {
-                        "heading_1": "Heading 1",
-                        "heading_2": "Heading 2",
-                        "heading_3": "Heading 3",
-                        "paragraph": "Paragraph",
-                        "small": "Small Text",
-                    }
-                    item.item_type_display = style_map.get(widget.text_style, "Heading")
+                if item.item_model == "mystic.dashboard.static.widget":
+                    if widget.static_type == "text":
+                        style_map = {
+                            "heading_1": "Heading 1",
+                            "heading_2": "Heading 2",
+                            "heading_3": "Heading 3",
+                            "paragraph": "Paragraph",
+                            "small": "Small Text",
+                        }
+                        item.item_type_display = style_map.get(
+                            widget.text_style, "Heading"
+                        )
+                    elif widget.static_type == "page_break":
+                        item.item_type_display = "Page Break"
                 elif item.item_model == "mystic.dashboard.widget":
                     if widget.widget_type == "chart":
                         chart_map = {
