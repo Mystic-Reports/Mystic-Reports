@@ -72,7 +72,8 @@
 
                         <div class="o_mystic_dashboard_widgets container-fluid p-3">
                             <div class="row g-3">
-                                <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
+                                <t t-foreach="state.widgets" t-as="widget"
+                                   t-key="`${widget._widget_model}_${widget.id}`">
                                     <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
                                         <t t-if="widget._widget_model === 'text'">
                                             <DashboardTextWidget widget="widget"/>
