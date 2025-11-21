@@ -6,9 +6,6 @@ from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-# Widget layout constants
-DEFAULT_WIDGET_SIZE = "2"  # 50% width for data widgets
-
 
 class MysticDashboardWidget(models.Model):
     """Dashboard widget model for data visualizations (charts and tables).
@@ -25,7 +22,7 @@ class MysticDashboardWidget(models.Model):
     _name = "mystic.dashboard.widget"
     _inherit = ["dataviz.widget.mixin", "mystic.dashboard.widget.mixin"]
     _description = "Dashboard Visualization Widget"
-    _order = "dashboard_id,sequence,id"
+    _order = "name,id"
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -58,7 +55,7 @@ class MysticDashboardWidget(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create to validate widget and auto-create dashboard item wrapper.
+        """Override create to validate widget configuration.
 
         :param list vals_list: List of value dictionaries for creating widgets
         :return: Created widget records
@@ -66,21 +63,8 @@ class MysticDashboardWidget(models.Model):
         """
         records = super().create(vals_list)
         for record in records:
-            # Validate widget configuration before creating dashboard item
             record._validate_chart_config()
             record._validate_table_config()
-
-            # Auto-create polymorphic dashboard.item wrapper
-            if record.dashboard_id:
-                self.env["mystic.dashboard.item"].create(
-                    {
-                        "dashboard_id": record.dashboard_id.id,
-                        "sequence": record.sequence,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "size": DEFAULT_WIDGET_SIZE,
-                    }
-                )
         return records
 
     def write(self, vals):
@@ -130,9 +114,7 @@ class MysticDashboardWidget(models.Model):
 
         Implements smart cloning:
         - Generates unique name with (copy) or (copy N) suffix
-        - Places copy immediately after original widget
         - Explicitly copies all O2M records (required for validation)
-        - Auto-creates dashboard.item wrapper via create() hook
 
         :param dict default: Optional default values for copied record
         :return: Newly created widget copy
@@ -144,11 +126,7 @@ class MysticDashboardWidget(models.Model):
 
         # Generate smart copy name if not provided
         if "name" not in default:
-            default["name"] = self._generate_copy_name(self.name, self.dashboard_id.id)
-
-        # Calculate sequence to place copy after original
-        if "sequence" not in default and self.dashboard_id:
-            default["sequence"] = self._calculate_copy_sequence()
+            default["name"] = self._generate_copy_name(self.name)
 
         # Explicitly copy O2M records to pass validation on create()
         # This is critical because pivot tables require at least one dimension

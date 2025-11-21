@@ -32,8 +32,6 @@
                     <group>
                         <group string="Basic Information">
                             <field name="name" placeholder="Widget Name..."/>
-                            <field name="dashboard_id" invisible="1"/>
-                            <field name="sequence"/>
                             <field name="widget_type" widget="radio"/>
                             <field name="chart_type" invisible="widget_type != 'chart'"
                                    required="widget_type == 'chart'"/>

@@ -14,8 +14,6 @@
                     <group>
                         <group string="Basic Information">
                             <field name="name" placeholder="e.g., Section Heading, Page Break..."/>
-                            <field name="dashboard_id" invisible="1"/>
-                            <field name="sequence"/>
                             <field name="static_type" widget="radio"/>
                         </group>
                     </group>

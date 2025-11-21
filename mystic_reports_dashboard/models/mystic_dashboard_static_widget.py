@@ -6,9 +6,6 @@ from odoo import _, api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-# Widget layout constants
-DEFAULT_STATIC_WIDGET_SIZE = "4"  # 100% width for static widgets
-
 
 class MysticDashboardStaticWidget(models.Model):
     """Dashboard static widget model for non-data dashboard elements.
@@ -28,7 +25,7 @@ class MysticDashboardStaticWidget(models.Model):
     _name = "mystic.dashboard.static.widget"
     _inherit = ["mystic.dashboard.widget.mixin"]
     _description = "Dashboard Static Widget (Text/Page Break)"
-    _order = "dashboard_id,sequence,id"
+    _order = "name,id"
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -119,37 +116,11 @@ class MysticDashboardStaticWidget(models.Model):
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Override create to auto-create dashboard item wrapper.
-
-        :param list vals_list: List of value dictionaries for creating widgets
-        :return: Created widget records
-        :rtype: mystic.dashboard.static.widget
-        """
-        records = super().create(vals_list)
-
-        for record in records:
-            # Auto-create polymorphic dashboard.item wrapper
-            if record.dashboard_id:
-                self.env["mystic.dashboard.item"].create(
-                    {
-                        "dashboard_id": record.dashboard_id.id,
-                        "sequence": record.sequence,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "size": DEFAULT_STATIC_WIDGET_SIZE,
-                    }
-                )
-        return records
-
     def copy(self, default=None):
         """Override copy to handle widget cloning with smart naming.
 
         Implements smart cloning:
         - Generates unique name with (copy) or (copy N) suffix
-        - Places copy immediately after original widget
-        - Auto-creates dashboard.item wrapper via create() hook
 
         :param dict default: Optional default values for copied record
         :return: Newly created widget copy
@@ -161,11 +132,7 @@ class MysticDashboardStaticWidget(models.Model):
 
         # Generate smart copy name if not provided
         if "name" not in default:
-            default["name"] = self._generate_copy_name(self.name, self.dashboard_id.id)
-
-        # Calculate sequence to place copy after original
-        if "sequence" not in default and self.dashboard_id:
-            default["sequence"] = self._calculate_copy_sequence()
+            default["name"] = self._generate_copy_name(self.name)
 
         return super().copy(default)
 

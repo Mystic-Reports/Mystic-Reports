@@ -82,32 +82,21 @@ class MysticDashboardWidgetSelector(models.TransientModel):
 
     @api.model
     def _selection_available_widgets(self):
-        """Return list of all user's widgets formatted as 'Dashboard > Widget'.
+        """Return list of all user's widgets.
 
-        Returns widgets from dashboards owned by current user.
-        Format: [('model,id', 'Dashboard Name > Widget Name (Type)')]
+        Returns widgets owned by current user.
+        Format: [('model,id', 'Widget Name (Type)')]
 
         :return: Selection options with widget references
         :rtype: list of tuples
         """
         options = []
 
-        # Get all dashboards owned by current user
-        user_dashboards = self.env["mystic.dashboard"].search(
-            [
-                ("create_uid", "=", self.env.uid),
-                ("active", "=", True),
-            ]
-        )
-
-        if not user_dashboards:
-            return []
-
         # Add data widgets (charts/tables)
-        options.extend(self._get_data_widget_options(user_dashboards))
+        options.extend(self._get_data_widget_options())
 
         # Add static widgets (text/page breaks)
-        options.extend(self._get_static_widget_options(user_dashboards))
+        options.extend(self._get_static_widget_options())
 
         return options
 
@@ -142,25 +131,17 @@ class MysticDashboardWidgetSelector(models.TransientModel):
         if not source_widget.exists():
             raise ValidationError(_("Selected widget no longer exists"))
 
-        # Clone the widget to the target dashboard
-        new_widget = source_widget.copy(
-            {
-                "dashboard_id": self.dashboard_id.id,
-                "sequence": self.dashboard_id.last_item_sequence + 10,
-            }
-        )
+        # Clone the widget
+        new_widget = source_widget.copy()
 
-        # Update the dashboard item size if different from default
-        if self.size:
-            item = self.env["mystic.dashboard.item"].search(
-                [
-                    ("item_model", "=", model_name),
-                    ("item_id", "=", new_widget.id),
-                ],
-                limit=1,
-            )
-            if item:
-                item.write({"size": self.size})
+        # Create dashboard item linking to the cloned widget
+        self.env["mystic.dashboard.item"].create({
+            "dashboard_id": self.dashboard_id.id,
+            "sequence": self.dashboard_id.last_item_sequence + 10,
+            "item_model": model_name,
+            "item_id": new_widget.id,
+            "size": self.size or "2",
+        })
 
         return {
             "type": "ir.actions.client",
@@ -179,10 +160,9 @@ class MysticDashboardWidgetSelector(models.TransientModel):
     # HELPER METHODS
     # -------------------------------------------------------------------------
 
-    def _get_data_widget_options(self, dashboards):
+    def _get_data_widget_options(self):
         """Get selection options for data widgets (charts/tables).
 
-        :param recordset dashboards: Dashboard records to fetch widgets from
         :return: List of (value, label) tuples
         :rtype: list
         """
@@ -190,10 +170,10 @@ class MysticDashboardWidgetSelector(models.TransientModel):
 
         data_widgets = self.env["mystic.dashboard.widget"].search(
             [
-                ("dashboard_id", "in", dashboards.ids),
+                ("create_uid", "=", self.env.uid),
                 ("active", "=", True),
             ],
-            order="dashboard_id, name",
+            order="name",
         )
 
         for widget in data_widgets:
@@ -205,17 +185,15 @@ class MysticDashboardWidgetSelector(models.TransientModel):
             else:
                 type_label = "Widget"
 
-            # Format: "Dashboard Name > Widget Name (Type)"
-            label = f"{widget.dashboard_id.name} > {widget.name} ({type_label})"
+            label = f"{widget.name} ({type_label})"
             value = f"mystic.dashboard.widget,{widget.id}"
             options.append((value, label))
 
         return options
 
-    def _get_static_widget_options(self, dashboards):
+    def _get_static_widget_options(self):
         """Get selection options for static widgets (text/page breaks).
 
-        :param recordset dashboards: Dashboard records to fetch widgets from
         :return: List of (value, label) tuples
         :rtype: list
         """
@@ -223,10 +201,10 @@ class MysticDashboardWidgetSelector(models.TransientModel):
 
         static_widgets = self.env["mystic.dashboard.static.widget"].search(
             [
-                ("dashboard_id", "in", dashboards.ids),
+                ("create_uid", "=", self.env.uid),
                 ("active", "=", True),
             ],
-            order="dashboard_id, name",
+            order="name",
         )
 
         for widget in static_widgets:
@@ -238,8 +216,7 @@ class MysticDashboardWidgetSelector(models.TransientModel):
             else:
                 type_label = "Static Widget"
 
-            # Format: "Dashboard Name > Widget Name (Type)"
-            label = f"{widget.dashboard_id.name} > {widget.name} ({type_label})"
+            label = f"{widget.name} ({type_label})"
             value = f"mystic.dashboard.static.widget,{widget.id}"
             options.append((value, label))
 

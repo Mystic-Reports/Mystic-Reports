@@ -19,15 +19,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # FIELDS
     # -------------------------------------------------------------------------
 
-    dashboard_id = fields.Many2one(
-        "mystic.dashboard",
-        string="Dashboard",
-        required=True,
-        ondelete="cascade",
-        index=True,
-        help="Dashboard this widget belongs to",
-    )
-
     active = fields.Boolean(
         default=True,
         index=True,
@@ -45,17 +36,21 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
 
-    @api.depends("dashboard_id")
     def _compute_dashboard_names(self):
         """Compute comma-separated list of dashboards using this widget.
 
-        Currently only shows the primary dashboard, but could be extended
-        to track usage across multiple dashboards.
+        Finds all dashboards through dashboard.item references.
         """
         for record in self:
-            record.dashboard_names = (
-                record.dashboard_id.name if record.dashboard_id else False
-            )
+            items = self.env["mystic.dashboard.item"].search([
+                ("item_model", "=", record._name),
+                ("item_id", "=", record.id),
+            ])
+            if items:
+                names = items.mapped("dashboard_id.name")
+                record.dashboard_names = ", ".join(filter(None, names))
+            else:
+                record.dashboard_names = False
 
     # -------------------------------------------------------------------------
     # ACTION METHODS
@@ -88,14 +83,13 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # HELPER METHODS
     # -------------------------------------------------------------------------
 
-    def _generate_copy_name(self, base_name, dashboard_id):
+    def _generate_copy_name(self, base_name):
         """Generate unique copy name with (copy) or (copy N) suffix.
 
         Handles existing (copy N) suffixes by extracting base name.
-        Searches for existing copies and increments counter.
+        Searches globally for existing copies and increments counter.
 
         :param str base_name: Original widget name
-        :param int dashboard_id: Dashboard ID for uniqueness check
         :return: Unique copy name
         :rtype: str
         """
@@ -104,13 +98,8 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         if match:
             base_name = match.group(1).strip()
 
-        # Find all widgets with similar names in same dashboard
-        similar_widgets = self.search(
-            [
-                ("dashboard_id", "=", dashboard_id),
-                ("name", "=like", f"{base_name}%"),
-            ]
-        )
+        # Find all widgets with similar names globally
+        similar_widgets = self.search([("name", "=like", f"{base_name}%")])
 
         # Extract copy numbers from existing widget names
         copy_numbers = []
@@ -130,13 +119,3 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         if not copy_numbers:
             return f"{base_name} (copy)"
         return f"{base_name} (copy {max(copy_numbers) + 1})"
-
-    def _calculate_copy_sequence(self):
-        """Calculate sequence number for widget copy.
-
-        Places copy immediately after the original widget.
-
-        :return: Sequence number for copy
-        :rtype: int
-        """
-        return self.sequence + 1

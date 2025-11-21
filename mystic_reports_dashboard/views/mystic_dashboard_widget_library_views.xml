@@ -37,7 +37,6 @@
             <search string="Search Widgets">
                 <field name="name"/>
                 <field name="model_id"/>
-                <field name="dashboard_id"/>
                 <separator/>
                 <filter string="Charts" name="filter_charts"
                         domain="[('widget_type', '=', 'chart')]"/>
@@ -63,8 +62,6 @@
                             context="{'group_by': 'model_id'}"/>
                     <filter string="Widget Type" name="group_by_widget_type"
                             context="{'group_by': 'widget_type'}"/>
-                    <filter string="Dashboard" name="group_by_dashboard"
-                            context="{'group_by': 'dashboard_id'}"/>
                 </group>
             </search>
         </field>
@@ -101,7 +98,6 @@
         <field name="arch" type="xml">
             <search string="Search Static Widgets">
                 <field name="name"/>
-                <field name="dashboard_id"/>
                 <separator/>
                 <filter string="Text/Headings" name="filter_text"
                         domain="[('static_type', '=', 'text')]"/>
@@ -113,8 +109,6 @@
                 <group expand="1" string="Group By">
                     <filter string="Type" name="group_by_type"
                             context="{'group_by': 'static_type'}"/>
-                    <filter string="Dashboard" name="group_by_dashboard"
-                            context="{'group_by': 'dashboard_id'}"/>
                 </group>
             </search>
         </field>
@@ -127,7 +121,7 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_mystic_dashboard_widget_library_tree"/>
         <field name="search_view_id" ref="view_mystic_dashboard_widget_library_search"/>
-        <field name="domain">[('dashboard_id.create_uid', '=', uid)]</field>
+        <field name="domain">[('create_uid', '=', uid)]</field>
         <field name="context">{
             'search_default_group_by_model': 1,
             'search_default_group_by_widget_type': 1,
@@ -150,7 +144,7 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_mystic_dashboard_static_widget_library_tree"/>
         <field name="search_view_id" ref="view_mystic_dashboard_static_widget_library_search"/>
-        <field name="domain">[('dashboard_id.create_uid', '=', uid)]</field>
+        <field name="domain">[('create_uid', '=', uid)]</field>
         <field name="context">{
             'search_default_group_by_type': 1,
             }
@@ -172,7 +166,7 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_mystic_dashboard_widget_library_tree"/>
         <field name="search_view_id" ref="view_mystic_dashboard_widget_library_search"/>
-        <field name="domain">[('dashboard_id.create_uid', '=', uid)]</field>
+        <field name="domain">[('create_uid', '=', uid)]</field>
         <field name="context">{
             'search_default_group_by_model': 1,
             'search_default_group_by_widget_type': 1,

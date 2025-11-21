@@ -83,16 +83,6 @@ class MysticDashboard(models.Model):
         help="Unified list of all widgets (charts, tables, headings)",
     )
 
-    # Legacy fields (kept for backward compatibility)
-    widget_ids = fields.One2many(
-        "mystic.dashboard.widget", "dashboard_id", string="Widgets"
-    )
-    static_widget_ids = fields.One2many(
-        "mystic.dashboard.static.widget",
-        "dashboard_id",
-        string="Static Widgets",
-        help="Static widgets (text/headings, page breaks) for dashboard organization",
-    )
     widget_count = fields.Integer(
         compute="_compute_widget_count", string="Widget Count"
     )
@@ -130,13 +120,14 @@ class MysticDashboard(models.Model):
         return {
             "type": "ir.actions.act_window",
             "name": "Add Widget",
-            "res_model": "mystic.dashboard.widget",
+            "res_model": "mystic.dashboard.item",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
+                "default_item_model": "mystic.dashboard.widget",
+                "create_widget_type": "data",
             },
         }
 
@@ -147,15 +138,14 @@ class MysticDashboard(models.Model):
         return {
             "type": "ir.actions.act_window",
             "name": "Add Static Widget",
-            "res_model": "mystic.dashboard.static.widget",
+            "res_model": "mystic.dashboard.item",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
-                "default_static_type": "text",
-                "default_text_content": "<p>Heading Text</p>",
+                "default_item_model": "mystic.dashboard.static.widget",
+                "create_widget_type": "static",
             },
         }
 

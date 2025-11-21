@@ -184,6 +184,41 @@ class MysticDashboardItem(models.Model):
                 item.item_type_display = "Error"
 
     # -------------------------------------------------------------------------
+    # CRUD OVERRIDES
+    # -------------------------------------------------------------------------
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Override create to support widget creation from context.
+
+        If context contains 'create_widget_type', creates a new widget
+        and links it to the item.
+        """
+        widget_type = self.env.context.get("create_widget_type")
+
+        for vals in vals_list:
+            if widget_type and not vals.get("item_id"):
+                # Create new widget based on type
+                if widget_type == "data":
+                    widget = self.env["mystic.dashboard.widget"].create({
+                        "name": "New Widget",
+                    })
+                    vals["item_model"] = "mystic.dashboard.widget"
+                    vals["item_id"] = widget.id
+                    vals.setdefault("size", "2")
+                elif widget_type == "static":
+                    widget = self.env["mystic.dashboard.static.widget"].create({
+                        "name": "New Widget",
+                        "static_type": "text",
+                        "text_content": "<p>Heading Text</p>",
+                    })
+                    vals["item_model"] = "mystic.dashboard.static.widget"
+                    vals["item_id"] = widget.id
+                    vals.setdefault("size", "4")
+
+        return super().create(vals_list)
+
+    # -------------------------------------------------------------------------
     # CONSTRAINT METHODS
     # -------------------------------------------------------------------------
 
@@ -226,12 +261,7 @@ class MysticDashboardItem(models.Model):
         }
 
     def action_clone_widget(self):
-        """Clone the referenced widget in the same dashboard.
-
-        Delegates to the widget's copy() method, which handles:
-        - Smart naming with (copy) suffix
-        - Sequence assignment
-        - Dashboard item wrapper creation
+        """Clone the referenced widget and create new item in same dashboard.
 
         :return: Notification action with success/error message
         :rtype: dict
@@ -253,8 +283,17 @@ class MysticDashboardItem(models.Model):
                     "warning",
                 )
 
-            # Clone the widget (copy() method handles everything)
+            # Clone the widget
             new_widget = widget.copy()
+
+            # Create new dashboard item for the cloned widget
+            self.create({
+                "dashboard_id": self.dashboard_id.id,
+                "sequence": self.sequence + 1,
+                "item_model": self.item_model,
+                "item_id": new_widget.id,
+                "size": self.size,
+            })
 
             return {
                 "type": "ir.actions.client",

@@ -1,0 +1,51 @@
+{
+    "include": [".", "repositories", "odoo", "scripts", "src"],
+    "exclude": [
+        "**/__pycache__",
+        "**/static",
+        "**/migrations",
+        "**/i18n",
+        ".git",
+        ".venv"
+    ],
+    "venvPath": ".",
+    "venv": ".venv",
+
+    "typeCheckingMode": "basic",
+    "useLibraryCodeForTypes": true,
+
+    "analysis": {
+        "autoSearchPaths": true,
+        "diagnosticMode": "workspace",
+        "stubPath": "./stubs",
+
+        "extraPaths": [
+            ".",
+            "./odoo",
+            "./src",
+            "./src/odoo",
+            "./repositories",
+            "./repositories/custom",
+            "./repositories/enterprise",
+            "./repositories/oca",
+            "./repositories/themes"
+        ],
+
+        "diagnosticSeverityOverrides": {
+            "reportMissingImports": "error",
+            "reportMissingTypeStubs": "none",
+
+            "reportPrivateImportUsage": "none",
+            "reportExportedImportUsage": "none",
+            "reportImplicitStringConcatenation": "none",
+
+            "reportAttributeAccessIssue": "none",
+            "reportGeneralTypeIssues": "warning",
+            "reportOptionalMemberAccess": "none",
+            "reportUnknownVariableType": "none",
+            "reportUnknownMemberType": "none",
+            "reportIncompatibleVariableOverride": "none",
+            "reportAny": "none"
+        }
+    }
+}
