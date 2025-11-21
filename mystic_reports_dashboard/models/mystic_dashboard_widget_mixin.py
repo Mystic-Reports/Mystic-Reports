@@ -1,8 +1,6 @@
 """Common mixin for dashboard widget models."""
 
-import re
-
-from odoo import _, api, fields, models
+from odoo import _, fields, models
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -40,17 +38,31 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         """Compute comma-separated list of dashboards using this widget.
 
         Finds all dashboards through dashboard.item references.
+        Uses batch query to avoid N+1 pattern.
         """
+        if not self:
+            return
+
+        # Single query for all items referencing these widgets
+        items = self.env["mystic.dashboard.item"].search(
+            [
+                ("item_model", "=", self._name),
+                ("item_id", "in", self.ids),
+            ]
+        )
+
+        # Build mapping: widget_id -> list of dashboard names
+        widget_dashboards = {}
+        for item in items:
+            if item.item_id not in widget_dashboards:
+                widget_dashboards[item.item_id] = []
+            if item.dashboard_id.name:
+                widget_dashboards[item.item_id].append(item.dashboard_id.name)
+
+        # Assign to records
         for record in self:
-            items = self.env["mystic.dashboard.item"].search([
-                ("item_model", "=", record._name),
-                ("item_id", "=", record.id),
-            ])
-            if items:
-                names = items.mapped("dashboard_id.name")
-                record.dashboard_names = ", ".join(filter(None, names))
-            else:
-                record.dashboard_names = False
+            names = widget_dashboards.get(record.id, [])
+            record.dashboard_names = ", ".join(names) if names else False
 
     # -------------------------------------------------------------------------
     # ACTION METHODS
@@ -84,38 +96,10 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # -------------------------------------------------------------------------
 
     def _generate_copy_name(self, base_name):
-        """Generate unique copy name with (copy) or (copy N) suffix.
-
-        Handles existing (copy N) suffixes by extracting base name.
-        Searches globally for existing copies and increments counter.
+        """Generate copy name by appending 'copy' suffix.
 
         :param str base_name: Original widget name
-        :return: Unique copy name
+        :return: Copy name with suffix
         :rtype: str
         """
-        # Remove existing (copy N) suffix if present to get true base name
-        match = re.match(r"^(.+?)\s*\(copy\s*\d*\)$", base_name, re.IGNORECASE)
-        if match:
-            base_name = match.group(1).strip()
-
-        # Find all widgets with similar names globally
-        similar_widgets = self.search([("name", "=like", f"{base_name}%")])
-
-        # Extract copy numbers from existing widget names
-        copy_numbers = []
-        for widget in similar_widgets:
-            if widget.name == f"{base_name} (copy)":
-                copy_numbers.append(1)
-            else:
-                match = re.match(
-                    rf"^{re.escape(base_name)}\s*\(copy\s+(\d+)\)$",
-                    widget.name,
-                    re.IGNORECASE,
-                )
-                if match:
-                    copy_numbers.append(int(match.group(1)))
-
-        # Generate new copy name with incremented number
-        if not copy_numbers:
-            return f"{base_name} (copy)"
-        return f"{base_name} (copy {max(copy_numbers) + 1})"
+        return f"{base_name} copy"

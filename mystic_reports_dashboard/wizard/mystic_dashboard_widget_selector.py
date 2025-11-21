@@ -135,13 +135,15 @@ class MysticDashboardWidgetSelector(models.TransientModel):
         new_widget = source_widget.copy()
 
         # Create dashboard item linking to the cloned widget
-        self.env["mystic.dashboard.item"].create({
-            "dashboard_id": self.dashboard_id.id,
-            "sequence": self.dashboard_id.last_item_sequence + 10,
-            "item_model": model_name,
-            "item_id": new_widget.id,
-            "size": self.size or "2",
-        })
+        self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": self.dashboard_id.id,
+                "sequence": self.dashboard_id.last_item_sequence + 10,
+                "item_model": model_name,
+                "item_id": new_widget.id,
+                "size": self.size or "2",
+            }
+        )
 
         return {
             "type": "ir.actions.client",

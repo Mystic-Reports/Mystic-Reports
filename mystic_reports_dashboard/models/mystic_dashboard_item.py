@@ -200,18 +200,22 @@ class MysticDashboardItem(models.Model):
             if widget_type and not vals.get("item_id"):
                 # Create new widget based on type
                 if widget_type == "data":
-                    widget = self.env["mystic.dashboard.widget"].create({
-                        "name": "New Widget",
-                    })
+                    widget = self.env["mystic.dashboard.widget"].create(
+                        {
+                            "name": "New Widget",
+                        }
+                    )
                     vals["item_model"] = "mystic.dashboard.widget"
                     vals["item_id"] = widget.id
                     vals.setdefault("size", "2")
                 elif widget_type == "static":
-                    widget = self.env["mystic.dashboard.static.widget"].create({
-                        "name": "New Widget",
-                        "static_type": "text",
-                        "text_content": "<p>Heading Text</p>",
-                    })
+                    widget = self.env["mystic.dashboard.static.widget"].create(
+                        {
+                            "name": "New Widget",
+                            "static_type": "text",
+                            "text_content": "<p>Heading Text</p>",
+                        }
+                    )
                     vals["item_model"] = "mystic.dashboard.static.widget"
                     vals["item_id"] = widget.id
                     vals.setdefault("size", "4")
@@ -287,13 +291,15 @@ class MysticDashboardItem(models.Model):
             new_widget = widget.copy()
 
             # Create new dashboard item for the cloned widget
-            self.create({
-                "dashboard_id": self.dashboard_id.id,
-                "sequence": self.sequence + 1,
-                "item_model": self.item_model,
-                "item_id": new_widget.id,
-                "size": self.size,
-            })
+            self.create(
+                {
+                    "dashboard_id": self.dashboard_id.id,
+                    "sequence": self.sequence + 1,
+                    "item_model": self.item_model,
+                    "item_id": new_widget.id,
+                    "size": self.size,
+                }
+            )
 
             return {
                 "type": "ir.actions.client",
