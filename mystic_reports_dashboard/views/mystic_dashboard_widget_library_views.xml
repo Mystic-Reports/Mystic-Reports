@@ -24,7 +24,7 @@
                         type="object"
                         icon="fa-copy"
                         class="btn-link"
-                        title="Create a copy of this widget in the same dashboard"/>
+                        title="Create a copy of this widget"/>
             </list>
         </field>
     </record>
@@ -86,7 +86,7 @@
                         type="object"
                         icon="fa-copy"
                         class="btn-link"
-                        title="Create a copy of this widget in the same dashboard"/>
+                        title="Create a copy of this widget"/>
             </list>
         </field>
     </record>
