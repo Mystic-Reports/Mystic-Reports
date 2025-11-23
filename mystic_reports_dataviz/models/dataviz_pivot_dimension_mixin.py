@@ -1,27 +1,18 @@
 from odoo import api, fields, models
 
 
-class MysticDashboardWidgetPivotDimension(models.Model):
-    """Pivot dimension configuration for dashboard widgets"""
+class DatavizPivotDimensionMixin(models.AbstractModel):
+    """
+    Mixin for pivot dimension configuration.
 
-    _name = "mystic.dashboard.widget.pivot.dimension"
-    _description = "Dashboard Widget Pivot Dimension"
+    Provides standard fields and logic for defining dimensions in pivot tables.
+    Concrete models must define:
+    - widget_id (or equivalent container)
+    """
+
+    _name = "dataviz.pivot.dimension.mixin"
+    _description = "Data Visualization Pivot Dimension Mixin"
     _order = "sequence, id"
-
-    widget_id = fields.Many2one(
-        "mystic.dashboard.widget",
-        string="Widget",
-        required=True,
-        ondelete="cascade",
-        index=True,
-    )
-
-    model_id = fields.Many2one(
-        "ir.model",
-        related="widget_id.model_id",
-        string="Model",
-        store=True,
-    )
 
     sequence = fields.Integer(
         default=10,

@@ -1,27 +1,18 @@
 from odoo import api, exceptions, fields, models
 
 
-class MysticDashboardWidgetPivotMeasure(models.Model):
-    """Pivot measure configuration for dashboard widgets"""
+class DatavizPivotMeasureMixin(models.AbstractModel):
+    """
+    Mixin for pivot measure configuration.
 
-    _name = "mystic.dashboard.widget.pivot.measure"
-    _description = "Dashboard Widget Pivot Measure"
+    Provides standard fields and logic for defining measures in pivot tables.
+    Concrete models must define:
+    - widget_id (or equivalent container)
+    """
+
+    _name = "dataviz.pivot.measure.mixin"
+    _description = "Data Visualization Pivot Measure Mixin"
     _order = "sequence, id"
-
-    widget_id = fields.Many2one(
-        "mystic.dashboard.widget",
-        string="Widget",
-        required=True,
-        ondelete="cascade",
-        index=True,
-    )
-
-    model_id = fields.Many2one(
-        "ir.model",
-        related="widget_id.model_id",
-        string="Model",
-        store=True,
-    )
 
     sequence = fields.Integer(
         default=10,

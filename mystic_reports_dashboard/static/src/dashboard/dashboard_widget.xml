@@ -6,49 +6,21 @@
             <FullscreenWrapper showPresentationMode="false">
                 <t t-slot="default">
                     <div class="o_dashboard_widget_content">
-                <div class="o_dashboard_widget_header">
-                    <h6 class="mb-0" t-esc="widgetTitle"/>
-                </div>
+                        <div class="o_dashboard_widget_header">
+                            <h6 class="mb-0" t-esc="widgetTitle"/>
+                        </div>
 
-                <t t-if="state.loading">
-                    <div class="text-center p-3">
-                        <i class="fa fa-spinner fa-spin fa-2x"/>
-                        <p class="mt-2 text-muted">Loading...</p>
-                    </div>
-                </t>
+                        <t t-if="props.widget.widget_type === 'chart'">
+                            <ChartWidget widget="props.widget"/>
+                        </t>
 
-                <t t-elif="state.error">
-                    <div class="alert alert-warning mb-0">
-                        <i class="fa fa-exclamation-triangle"/>
-                        <span class="ms-2" t-esc="state.error"/>
-                    </div>
-                </t>
+                        <t t-elif="props.widget.widget_type === 'stat_card'">
+                            <StatCardWidget widget="props.widget"/>
+                        </t>
 
-                <t t-elif="props.widget.widget_type === 'chart'">
-                    <div class="o_dashboard_widget_chart">
-                        <canvas t-ref="canvas"/>
-                    </div>
-                </t>
-
-                <t t-elif="props.widget.widget_type === 'stat_card'">
-                    <div class="o_dashboard_widget_stat text-center">
-                        <div class="display-3 fw-bold text-primary" t-esc="state.data.value"/>
-                        <p class="text-muted mt-2" t-esc="state.data.label"/>
-                        <small class="text-muted">
-                            <t t-esc="state.data.record_count"/>
-                            records
-                        </small>
-                    </div>
-                </t>
-
-                <t t-elif="props.widget.widget_type === 'table'">
-                    <div class="o_dashboard_widget_table">
-                        <t t-if="tableData and tableData.type === 'simple_table'"
-                           t-call="mystic_reports_dataviz.SimpleTable"/>
-                        <t t-elif="tableData and tableData.type === 'pivot_table'"
-                           t-call="mystic_reports_dataviz.PivotTable"/>
-                    </div>
-                </t>
+                        <t t-elif="props.widget.widget_type === 'table'">
+                            <TableWidget widget="props.widget"/>
+                        </t>
                     </div>
                 </t>
             </FullscreenWrapper>
