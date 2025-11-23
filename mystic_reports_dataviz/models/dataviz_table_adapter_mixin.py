@@ -286,7 +286,7 @@ class PivotToListAdapter(models.AbstractModel):
             for measure_idx, measure_config in enumerate(measure_configs):
                 field_name = measure_config["field_name"]
                 measure_val = group.get(field_name, 0) or 0
-                data_map[(row_key_tuple, col_key, measure_idx)] = measure_val
+                data_map[(row_key_tuple, col_key, measure_idx)] = round(measure_val, 2)
 
         return (
             sorted(row_key_tuples),
@@ -413,7 +413,7 @@ class PivotToListAdapter(models.AbstractModel):
         if self.pivot_show_row_totals:
             # Row total = sum of all cells in that row
             for row in matrix_rows:
-                row_totals.append(sum(row["cells"]))
+                row_totals.append(round(sum(row["cells"]), 2))
 
         if self.pivot_show_col_totals:
             # Column totals: sum down each column (only data rows, not subtotals)
@@ -425,10 +425,10 @@ class PivotToListAdapter(models.AbstractModel):
                     if col_idx < len(row["cells"])
                     and not row.get("hierarchy_meta", {}).get("is_subtotal", False)
                 )
-                col_totals.append(col_total)
-            grand_total = sum(col_totals)
+                col_totals.append(round(col_total, 2))
+            grand_total = round(sum(col_totals), 2)
         elif self.pivot_show_row_totals:
-            grand_total = sum(row_totals)
+            grand_total = round(sum(row_totals), 2)
 
         return {
             "type": "pivot_table",
@@ -482,14 +482,14 @@ class PivotToListAdapter(models.AbstractModel):
                         data_map.get((child_key, col_key, measure_idx), 0)
                         for child_key in child_keys
                     )
-                    subtotal_cells.append(total)
+                    subtotal_cells.append(round(total, 2))
         else:
             for measure_idx in range(num_measures):
                 total = sum(
                     data_map.get((child_key, None, measure_idx), 0)
                     for child_key in child_keys
                 )
-                subtotal_cells.append(total)
+                subtotal_cells.append(round(total, 2))
 
         return subtotal_cells
 
