@@ -1,0 +1,141 @@
+/** @odoo-module **/
+
+import {useEffect, useState} from "@odoo/owl";
+import {rpc} from "@web/core/network/rpc";
+
+// Required fields configuration - mirrors backend validation exactly
+// - Strings: alwasys required
+// - Functions: conditional, return field name or null
+const REQUIRED_FIELDS = {
+    chart: ['x_axis_field_id', // Date interval required when x_axis_type is date
+        (config) => config.x_axis_type === 'date' ? 'x_axis_interval' : null, // Measure required when aggregation is NOT count
+        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,],
+    simple_table: ['table_field_ids',  // At least one column
+    ],
+    pivot_table: ['pivot_dimension_ids',  // At least one dimension (measures optional)
+    ],
+    stat_card: [// Measure required when aggregation is NOT count
+        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,],
+};
+
+function getWidgetType(config) {
+    if (config.widget_type === 'chart') return 'chart';
+    if (config.widget_type === 'stat_card') return 'stat_card';
+    if (config.widget_type === 'table') {
+        return config.table_mode === 'pivot' ? 'pivot_table' : 'simple_table';
+    }
+    return null;
+}
+
+function getRequiredFields(config) {
+    const widgetType = getWidgetType(config);
+    if (!widgetType) return [];
+
+    const rules = REQUIRED_FIELDS[widgetType] || [];
+    return rules
+        .map(rule => typeof rule === 'function' ? rule(config) : rule)
+        .filter(Boolean);
+}
+
+function isFieldFilled(config, field) {
+    const value = config[field];
+    if (Array.isArray(value)) return value.length > 0;
+    return value !== null && value !== undefined && value !== false;
+}
+
+function getConfigStatus(config) {
+
+    const widgetType = getWidgetType(config);
+
+    if (!widgetType) return 'empty';
+
+    const required = getRequiredFields(config);
+    const filled = required.filter(field => isFieldFilled(config, field));
+    console.log('getConfigStatus', config, required, filled);
+    if (filled.length === 0) return 'empty';
+    if (filled.length < required.length) return 'partial';
+    return 'complete';
+}
+
+export function useWidgetPreview(getConfig, options = {}) {
+    const {debounceMs = 500} = options;
+
+    const state = useState({
+        data: null, loading: false, error: null, configStatus: 'empty',
+    });
+
+    let debounceTimer = null;
+    let currentRequestId = 0;
+
+    async function fetchPreview(config) {
+        const requestId = ++currentRequestId;
+
+        state.loading = true;
+        state.error = null;
+
+        try {
+            const data = await rpc('/mystic_dashboard/widget_preview', {
+                widget_config: config
+            });
+
+            // Only update if this is still the latest request
+            if (requestId === currentRequestId) {
+                if (data.error) {
+                    state.error = data.error;
+                    state.data = null;
+                } else {
+                    state.data = data;
+                    state.error = null;
+                }
+            }
+        } catch (error) {
+            if (requestId === currentRequestId) {
+                state.error = `Preview failed: ${error.message}`;
+                state.data = null;
+            }
+        } finally {
+            if (requestId === currentRequestId) {
+                state.loading = false;
+            }
+        }
+    }
+
+    function updatePreview() {
+        const config = getConfig();
+
+        state.configStatus = getConfigStatus(config);
+
+        if (state.configStatus !== 'complete') {
+            state.data = null;
+            state.loading = false;
+            state.error = null;
+            return;
+        }
+
+        // Debounce the actual fetch
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetchPreview(config);
+        }, debounceMs);
+    }
+
+    // UseEffect runs AFTER render when config changes
+    useEffect(() => {
+        updatePreview();
+    }, () => [JSON.stringify(getConfig())]);
+
+    return {
+        get data() {
+            return state.data;
+        }, get loading() {
+            return state.loading;
+        }, get error() {
+            return state.error;
+        }, get configStatus() {
+            return state.configStatus;
+        }, refresh: updatePreview,
+    };
+}

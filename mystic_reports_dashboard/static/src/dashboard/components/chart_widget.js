@@ -4,25 +4,24 @@ import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
-import {useWidgetData} from "../hooks/use_widget_data";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
     static props = {
         widget: Object,
+        data: Object,
     };
 
     setup() {
         this.canvasRef = useRef("canvas");
         this.chart = null;
-        this.state = useWidgetData(this.props.widget.id);
 
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
         });
 
         useEffect(() => {
-            if (this.state.data) {
+            if (this.props.data) {
                 this.renderChart();
             }
             return () => {
@@ -31,7 +30,7 @@ export class ChartWidget extends Component {
                     this.chart = null;
                 }
             };
-        }, () => [this.state.data]);
+        }, () => [this.props.data]);
     }
 
     renderChart() {
@@ -39,7 +38,7 @@ export class ChartWidget extends Component {
             this.chart.destroy();
         }
 
-        if (!this.canvasRef.el || !this.state.data) {
+        if (!this.canvasRef.el || !this.props.data) {
             return;
         }
 
@@ -117,7 +116,7 @@ export class ChartWidget extends Component {
 
     getChartConfig() {
         const chartType = this.props.widget.chart_type || 'bar';
-        const data = this.state.data;
+        const data = this.props.data;
         const widget = this.props.widget;
 
         this.applyDatasetColorsAndLabel(data, chartType);

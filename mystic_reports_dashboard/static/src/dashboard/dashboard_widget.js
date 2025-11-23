@@ -1,14 +1,14 @@
 /** @odoo-module **/
 
-import { Component } from "@odoo/owl";
-import { FullscreenWrapper } from "../fullscreen_wrapper/fullscreen_wrapper";
-import { ChartWidget } from "./components/chart_widget";
-import { StatCardWidget } from "./components/stat_card_widget";
-import { TableWidget } from "./components/table_widget";
+import {Component} from "@odoo/owl";
+import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
+import {ChartWidgetView} from "./components/chart_widget_view";
+import {StatCardWidgetView} from "./components/stat_card_widget_view";
+import {TableWidgetView} from "./components/table_widget_view";
 
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";
-    static components = { FullscreenWrapper, ChartWidget, StatCardWidget, TableWidget };
+    static components = {FullscreenWrapper, ChartWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {
         widget: Object,
     };

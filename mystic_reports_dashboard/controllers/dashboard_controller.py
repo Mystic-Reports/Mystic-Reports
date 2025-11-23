@@ -86,3 +86,140 @@ class MysticDashboardController(http.Controller):
         except Exception as e:
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
+
+    @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
+    def widget_preview(self, widget_config):
+        """Generate preview data from unsaved widget configuration"""
+        try:
+            Widget = request.env["mystic.dashboard.widget"]
+
+            # Convert frontend config to create vals
+            vals = self._prepare_preview_vals(widget_config)
+
+            if not vals.get("model_id"):
+                return {"error": "Model is required for preview"}
+
+            # Create a new record (in memory only via new())
+            preview_widget = Widget.new(vals)
+
+            # Generate preview data with limited records
+            original_max = preview_widget.max_records
+            preview_widget.max_records = min(original_max or 5, 5)
+
+            try:
+                return preview_widget.get_widget_data()
+            finally:
+                preview_widget.max_records = original_max
+
+        except Exception as e:
+            _logger.error("Failed to generate preview", exc_info=True)
+            return {"error": f"Preview failed: {str(e)}"}
+
+    # flake8: noqa: C901
+    def _prepare_preview_vals(self, config):
+        """Convert frontend config dict to Odoo create vals"""
+        vals = {}
+
+        # Direct mappings for simple fields
+        simple_fields = [
+            "name",
+            "widget_type",
+            "chart_type",
+            "table_mode",
+            "x_axis_interval",
+            "y_axis_aggregation",
+            "show_legend",
+            "legend_position",
+            "show_grid",
+            "show_stacked",
+            "x_axis_label",
+            "y_axis_label",
+            "simple_sort_order",
+            "max_records",
+            "pivot_show_row_totals",
+            "pivot_show_col_totals",
+        ]
+
+        for field in simple_fields:
+            if field in config and config[field] is not None:
+                vals[field] = config[field]
+
+        # Many2one fields - handle [id, name] format or just id
+        m2o_fields = [
+            "model_id",
+            "x_axis_field_id",
+            "y_axis_measure_id",
+            "series_field_id",
+            "simple_sort_field_id",
+            "pivot_col_field_id",
+            "pivot_col_display_field_id",
+            "date_field_id",
+        ]
+
+        for field in m2o_fields:
+            if field in config:
+                value = config[field]
+                if isinstance(value, list) and len(value) >= 1:
+                    vals[field] = value[0]  # [id, name] format
+                elif isinstance(value, int):
+                    vals[field] = value
+                elif value is False or value is None:
+                    vals[field] = False
+
+        # Many2many/One2many fields - table_field_ids
+        if "table_field_ids" in config:
+            field_ids = config["table_field_ids"]
+            if isinstance(field_ids, list):
+                # Extract IDs from various formats
+                ids = []
+                for item in field_ids:
+                    if isinstance(item, int):
+                        ids.append(item)
+                    elif isinstance(item, list) and len(item) >= 1:
+                        ids.append(item[0])
+                if ids:
+                    vals["table_field_ids"] = [(6, 0, ids)]
+
+        # Handle pivot dimensions and measures if present
+        if "pivot_dimension_ids" in config:
+            dims = config["pivot_dimension_ids"]
+            if isinstance(dims, list) and dims:
+                dim_commands = []
+                for dim in dims:
+                    if isinstance(dim, dict):
+                        dim_vals = {
+                            "field_id": (
+                                dim.get("field_id", [False])[0]
+                                if isinstance(dim.get("field_id"), list)
+                                else dim.get("field_id")
+                            ),
+                            "sequence": dim.get("sequence", 10),
+                        }
+                        dim_commands.append((0, 0, dim_vals))
+                if dim_commands:
+                    vals["pivot_dimension_ids"] = dim_commands
+
+        if "pivot_measure_ids" in config:
+            measures = config["pivot_measure_ids"]
+            if isinstance(measures, list) and measures:
+                measure_commands = []
+                for measure in measures:
+                    if isinstance(measure, dict):
+                        measure_vals = {
+                            "field_id": (
+                                measure.get("field_id", [False])[0]
+                                if isinstance(measure.get("field_id"), list)
+                                else measure.get("field_id")
+                            ),
+                            "aggregation": measure.get("aggregation", "sum"),
+                            "sequence": measure.get("sequence", 10),
+                        }
+                        measure_commands.append((0, 0, measure_vals))
+                if measure_commands:
+                    vals["pivot_measure_ids"] = measure_commands
+
+        # Ensure name has a default
+        if not vals.get("name"):
+            vals["name"] = "Preview"
+
+        return vals

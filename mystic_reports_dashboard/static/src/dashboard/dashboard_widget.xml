@@ -11,15 +11,15 @@
                         </div>
 
                         <t t-if="props.widget.widget_type === 'chart'">
-                            <ChartWidget widget="props.widget"/>
+                            <ChartWidgetView widget="props.widget"/>
                         </t>
 
                         <t t-elif="props.widget.widget_type === 'stat_card'">
-                            <StatCardWidget widget="props.widget"/>
+                            <StatCardWidgetView widget="props.widget"/>
                         </t>
 
                         <t t-elif="props.widget.widget_type === 'table'">
-                            <TableWidget widget="props.widget"/>
+                            <TableWidgetView widget="props.widget"/>
                         </t>
                     </div>
                 </t>

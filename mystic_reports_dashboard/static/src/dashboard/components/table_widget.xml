@@ -1,20 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.TableWidget">
-        <div class="o_dashboard_widget_table h-100">
-            <t t-if="state.loading">
-                <div class="text-center p-3">
-                    <i class="fa fa-spinner fa-spin fa-2x"/>
-                    <p class="mt-2 text-muted">Loading...</p>
-                </div>
-            </t>
-            <t t-elif="state.error">
-                <div class="alert alert-warning mb-0">
-                    <i class="fa fa-exclamation-triangle"/>
-                    <span class="ms-2" t-esc="state.error"/>
-                </div>
-            </t>
-            <t t-elif="tableData and tableData.type === 'simple_table'"
+        <div class="o_dashboard_widget_table h-100 overflow-auto">
+            <t t-if="tableData and tableData.type === 'simple_table'"
                t-call="mystic_reports_dataviz.SimpleTable"/>
             <t t-elif="tableData and tableData.type === 'pivot_table'"
                t-call="mystic_reports_dataviz.PivotTable"/>
