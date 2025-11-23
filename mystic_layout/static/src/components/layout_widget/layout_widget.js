@@ -45,7 +45,6 @@ export class LayoutDashboardWidget extends Component {
 
     async loadData() {
         try {
-            console.log(this)
             const data = await rpc('/dataviz/widget_data', {
                 widget_id: this.props.widget.id,
                 widget_model: this.props.widget_model

@@ -6,7 +6,7 @@ import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 
-const { Component, onWillStart, useState, onMounted } = owl
+const { Component, onWillStart, useState, onMounted, useEffect } = owl
 
 const TypeMapping = {
     header: {
@@ -95,10 +95,37 @@ export class GridstackComponent extends Component {
         else {
             this.opts = {
                 resizable: {
-                    handles: 'e, se, s, sw, w, n, ne, nw'
+                    handles: 'e, w' //'e, se, s, sw, w, n, ne, nw'
                 }
             }
         }
+
+        useEffect(
+            () => {
+                this.getConfig()
+            },
+            () => [this.env.params, this.env.model?.config]
+        );
+
+
+        onWillStart(async () => {
+            if (!window.GridStack) {
+                await loadJS("https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/12.3.3/gridstack-all.min.js")
+                await loadCSS("https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/12.3.3/gridstack.min.css");
+            }
+            this.GridStack = window.GridStack
+            window.GridStack.loadLayout = this.loadLayout.bind(this)
+            window.GridStack.isItemConfigured = this.isItemConfigured.bind(this)
+
+        })
+
+        onMounted(async () => {
+            this.state.grid = this.GridStack.init(this.opts);
+            await this.load()
+        })
+    }
+
+    getConfig() {
         if (this.env.params) {
             this.resId = this.env.params.active_id
             this.resModel = this.env.params.active_model
@@ -111,20 +138,6 @@ export class GridstackComponent extends Component {
             this.serializedData = this.env.data
             this.field_name = this.env.field_name
         }
-
-
-        onWillStart(async () => {
-            if (!window.GridStack) {
-                await loadJS("https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/12.3.3/gridstack-all.min.js")
-                await loadCSS("https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/12.3.3/gridstack.min.css");
-            }
-            this.GridStack = window.GridStack
-
-        })
-        onMounted(async () => {
-            this.state.grid = this.GridStack.init(this.opts);
-            await this.load()
-        })
     }
 
     getItemRemoveButton(target) {
@@ -205,7 +218,8 @@ export class GridstackComponent extends Component {
     }
 
     async isItemConfigured(item) {
-        return await rpc("/web/dataset/call_kw", {
+        this.getConfig()
+        var result = await rpc("/web/dataset/call_kw/mystic.layout.widget/search_read", {
             model: 'mystic.layout.widget',
             method: 'search_read',
             args: [],
@@ -216,9 +230,10 @@ export class GridstackComponent extends Component {
                     ['res_id', '=', this.resId],
                     ['res_model', '=', this.resModel]
                 ],
-                fields: ["id"],
+                fields: ["id", "gridstack_item_id", "res_id", "res_model"],
             },
         })
+        return result
     }
 
     addNewWidget(ev) {
@@ -242,7 +257,7 @@ export class GridstackComponent extends Component {
 
     async load() {
         if (this.serializedData) {
-            this.loadLayout()
+            this.loadLayout(this.serializedData)
         }
     }
 
@@ -251,17 +266,17 @@ export class GridstackComponent extends Component {
         await this.saveData()
     }
 
-    loadLayout() {
-        if (this.state.grid && this.serializedData) {
-            this.state.grid.load(this.serializedData);
+    loadLayout(serializedData) {
+        if (this.state.grid && serializedData) {
+            this.state.grid.load(serializedData);
             var self = this
             var newDiv=null, item_content=null, content = null, edit_div=null;
             this.state.grid.el.childNodes.forEach((item, index) => {
                 if (this.props.options && this.props.options.config) {
                     edit_div = self.getEditDiv(item, index)
                     item.appendChild(edit_div)
-                    self.isItemConfigured(item).then((widgets) => {
-                            if (widgets.length > 0) {
+                    this.isItemConfigured(item).then((widgets) => {
+                        if (widgets.length > 0) {
                             item.appendChild(self.getConfigLabel())
                         }
                     })
@@ -296,9 +311,9 @@ export class GridstackComponent extends Component {
 GridstackComponent.template = "mystic_layout.gridstack";
 GridstackComponent.props = {
     readonly: Boolean,
-    options: {type: Object, optional: true}
+    options: {type: Object, optional: true},
 };
 GridstackComponent.extractProps = ({ attrs }) => ({
     readonly: attrs.readonly,
-    options: attrs.options
+    options: attrs.options,
 });

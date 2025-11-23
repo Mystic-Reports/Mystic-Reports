@@ -1,9 +1,9 @@
 /** @odoo-module **/
 
 import {registry} from "@web/core/registry";
-import {MysticLayoutAction} from "@mystic_layout/components/dashboard/dashboard_action"
+import {MysticLayoutComponent} from "@mystic_layout/components/dashboard/dashboard"
 
-export class MysticDashboardAction extends MysticLayoutAction {
+export class MysticDashboardAction extends MysticLayoutComponent {
 
 }
 

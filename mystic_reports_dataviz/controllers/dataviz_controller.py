@@ -10,18 +10,18 @@ class DatavizWidgetController(http.Controller):
     """
 
     @http.route("/dataviz/load", type="json", auth="user")
-    def load_layout_dashboard(self, dashboard_id, res_model):
+    def load_layout(self, res_id, res_model):
         """Load dashboard with widgets"""
-        dashboard = request.env[res_model].browse(dashboard_id)
+        layout = request.env[res_model].browse(res_id)
 
-        if not dashboard.exists():
+        if not layout.exists():
             return {"error": "Dashboard not found"}
 
         return {
-            "dashboard": dashboard.read(["name", "sequence"])[0],
-            "widget_model": dashboard.widget_ids._name,
-            "widgets": dashboard.widget_ids.filtered(
-                lambda x: x.layout_id == dashboard.layout_id and x.res_id == dashboard_id and res_model == res_model
+            "layout": layout.read(["name", "sequence"])[0],
+            "widget_model": layout.widget_ids._name,
+            "widgets": layout.widget_ids.filtered(
+                lambda x: x.layout_id == layout.layout_id and x.res_id == res_id and x.res_model == res_model
             ).sorted("sequence").read(
                 [
                     "name",
@@ -31,6 +31,8 @@ class DatavizWidgetController(http.Controller):
                     "widget_type",
                     "chart_type",
                     "size",
+                    "offset",
+                    "row",
                     "sequence",
                     "show_legend",
                     "legend_position",

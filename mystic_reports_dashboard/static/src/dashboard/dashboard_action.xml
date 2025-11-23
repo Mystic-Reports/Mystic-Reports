@@ -28,18 +28,19 @@
 
                 <t t-else="">
                     <div class="o_mystic_dashboard_header p-3">
-                        <h2 t-esc="state.dashboard.name"/>
+                        <h2 t-esc="state.layout.name"/>
                     </div>
 
                     <div class="o_mystic_dashboard_widgets container-fluid p-3">
                         <div class="row g-3">
                             <t t-foreach="state.widgets" t-as="widget" t-key="widget.id">
-                                <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
+                                <div t-attf-class="col-{{widget.size}}">
                                     <LayoutDashboardWidget widget="widget" widget_model="state.widget_model"/>
                                 </div>
                             </t>
                         </div>
                     </div>
+
                 </t>
             </div>
         </Layout>

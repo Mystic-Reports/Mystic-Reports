@@ -16,7 +16,7 @@ export class GridstackWidget extends Component {
 
         useSubEnv({
             field_name: this.props.name,
-            data: this.props.record.data[this.props.name]
+            data: this.props.record.data[this.props.name],
         });
 
         useEffect(
@@ -26,7 +26,7 @@ export class GridstackWidget extends Component {
                 }
                 if (this.state.grid) {
                     this.state.grid.removeAll()
-                    this.state.grid.load(this.props.record.data[this.props.name]);
+                    this.GridStack.loadLayout(this.props.record.data[this.props.name])
                     this.config = this.props.record._config
                 }
             },

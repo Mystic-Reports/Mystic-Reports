@@ -4,9 +4,9 @@ import {Layout} from "@web/search/layout";
 import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
-import {LayoutDashboardWidget} from "../layout_widget/dashboard_widget";
+import {LayoutDashboardWidget} from "../layout_widget/layout_widget";
 
-export class MysticLayoutAction extends Component {
+export class MysticLayoutComponent extends Component {
     static components = {Layout, LayoutDashboardWidget};
 
     setup() {
@@ -14,7 +14,7 @@ export class MysticLayoutAction extends Component {
         this.contentRef = useRef("content");
 
         this.state = useState({
-            dashboard: null,
+            layout: null,
             widgets: [],
             widget_model: '',
             loading: true,
@@ -43,24 +43,24 @@ export class MysticLayoutAction extends Component {
 
     async loadDashboard() {
         try {
-            const dashboardId = this.props.action.context.active_id || this.props.action.params?.dashboard_id;
+            const resId = this.props.action.context.active_id || this.props.action.params?.dashboard_id;
             const resModel = this.props.action.context.active_model;
 
-            if (!dashboardId) {
+            if (!resId) {
                 this.state.error = "No dashboard selected";
                 this.state.loading = false;
                 return;
             }
 
             const data = await rpc('/dataviz/load', {
-                dashboard_id: dashboardId,
+                res_id: resId,
                 res_model: resModel,
             });
 
             if (data.error) {
                 this.state.error = data.error;
             } else {
-                this.state.dashboard = data.dashboard;
+                this.state.layout = data.layout;
                 this.state.widgets = data.widgets;
                 this.state.widget_model = data.widget_model;
             }
@@ -71,8 +71,4 @@ export class MysticLayoutAction extends Component {
         }
     }
 
-    getWidgetSizeClass(size) {
-        const sizeClass = 'col-' + size
-        return sizeClass || 'col-6';
-    }
 }

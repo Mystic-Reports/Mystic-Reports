@@ -1,7 +1,6 @@
 import logging
 
 from odoo import api, exceptions, fields, models, _
-from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
 
@@ -31,7 +30,9 @@ class MysticDashboardWidget(models.Model):
         string="Table Columns",
         help="Fields to display as columns",
     )
-    size = fields.Integer(compute='_compute_widget_size')
+    size = fields.Integer(compute='_compute_widget_size', store=True)
+    offset = fields.Integer(compute='_compute_widget_size', store=True)
+    row = fields.Integer(compute='_compute_widget_size', store=True)
 
     def get_widget(self, widget_id):
         for item in self.layout_id.layout:
@@ -44,5 +45,5 @@ class MysticDashboardWidget(models.Model):
         for rec in self:
             widget = rec.get_widget(rec.gridstack_item_id)
             rec.size = widget['w'] if widget else 6
-
-
+            rec.offset = widget['x'] if widget else 0
+            rec.row = widget['y'] if widget else 1

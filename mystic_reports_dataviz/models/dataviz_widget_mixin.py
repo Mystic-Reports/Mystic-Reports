@@ -258,6 +258,10 @@ class DatavizWidgetMixin(models.AbstractModel):
         store=False,
     )
 
+    size = fields.Integer()
+    offset = fields.Integer()
+    row = fields.Integer()
+
     @api.depends("widget_type", "chart_type", "table_mode")
     def _compute_widget_display_name(self):
         for record in self:
