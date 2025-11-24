@@ -1,0 +1,73 @@
+// Form preview panel - main container
+.o_form_preview_panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--o-view-background-color);
+  min-height: 500px;
+}
+
+// Preview field widget
+.o_widget_preview_field {
+  flex: 1;
+  min-height: 0;
+
+  .o_preview_container {
+    min-height: 400px;
+  }
+}
+
+// Widget preview component
+.o_widget_preview {
+  display: flex;
+  flex-direction: column;
+
+  .o_preview_placeholder,
+  .o_preview_loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 200px;
+    background: var(--o-view-background-color);
+    border-radius: 0.25rem;
+  }
+
+  .o_preview_content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// Chart widget - canvas needs positioning
+.o_dashboard_widget_chart {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+
+  canvas {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+// Table widget - scroll within bounds
+.o_dashboard_widget_table {
+  flex: 1;
+  max-height: 100%;
+}
+
+// Stat card widget
+.o_dashboard_widget_stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+// Make widget form modal nearly full width
+.o_dialog .modal-dialog:has(.o_widget_preview_field) {
+  max-width: 95vw;
+}

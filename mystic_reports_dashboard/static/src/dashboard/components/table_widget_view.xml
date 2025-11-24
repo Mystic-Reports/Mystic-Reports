@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mystic_reports_dashboard.TableWidgetView">
+        <div class="o_table_widget_view h-100">
+            <DataStateWrapper state="state">
+                <t t-set-slot="default">
+                    <TableWidget widget="props.widget" data="state.data"/>
+                </t>
+            </DataStateWrapper>
+        </div>
+    </t>
+</templates>

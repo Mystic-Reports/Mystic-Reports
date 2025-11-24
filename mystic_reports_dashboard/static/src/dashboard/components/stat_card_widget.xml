@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mystic_reports_dashboard.StatCardWidget">
+        <div class="o_dashboard_widget_stat text-center h-100 p-3">
+            <div class="display-3 fw-bold text-primary" t-esc="props.data.value"/>
+            <p class="text-muted mt-2" t-esc="props.data.label"/>
+            <small class="text-muted">
+                <t t-esc="props.data.record_count"/>
+                records
+            </small>
+        </div>
+    </t>
+</templates>

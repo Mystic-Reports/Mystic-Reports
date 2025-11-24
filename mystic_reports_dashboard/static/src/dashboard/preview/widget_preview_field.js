@@ -1,0 +1,109 @@
+/** @odoo-module **/
+
+import {Component} from "@odoo/owl";
+import {registry} from "@web/core/registry";
+import {standardFieldProps} from "@web/views/fields/standard_field_props";
+import {WidgetPreview} from "./widget_preview";
+
+export class WidgetPreviewField extends Component {
+    static template = "mystic_reports_dashboard.WidgetPreviewField";
+    static components = {WidgetPreview};
+    static props = {...standardFieldProps};
+
+    get widgetConfig() {
+        const record = this.props.record;
+        const data = record.data;
+
+        return {
+            // Basic info
+            name: data.name || "Preview",
+            widget_type: data.widget_type,
+
+            // Chart config
+            chart_type: data.chart_type,
+            model_id: this._extractId(data.model_id),
+            x_axis_field_id: this._extractId(data.x_axis_field_id),
+            x_axis_interval: data.x_axis_interval,
+            y_axis_measure_id: this._extractId(data.y_axis_measure_id),
+            y_axis_aggregation: data.y_axis_aggregation,
+            series_field_id: this._extractId(data.series_field_id),
+
+            // Chart display
+            show_legend: data.show_legend,
+            legend_position: data.legend_position,
+            show_grid: data.show_grid,
+            show_stacked: data.show_stacked,
+            x_axis_label: data.x_axis_label,
+            y_axis_label: data.y_axis_label,
+
+            // Table config
+            table_mode: data.table_mode,
+            table_field_ids: this._extractIds(data.table_field_ids),
+            simple_sort_field_id: this._extractId(data.simple_sort_field_id),
+            simple_sort_order: data.simple_sort_order,
+
+            // Pivot config
+            pivot_col_field_id: this._extractId(data.pivot_col_field_id),
+            pivot_col_display_field_id: this._extractId(data.pivot_col_display_field_id),
+            pivot_show_row_totals: data.pivot_show_row_totals,
+            pivot_show_col_totals: data.pivot_show_col_totals,
+            pivot_dimension_ids: this._extractRelatedRecords(data.pivot_dimension_ids),
+            pivot_measure_ids: this._extractRelatedRecords(data.pivot_measure_ids),
+
+            // Other
+            max_records: data.max_records,
+            date_field_id: this._extractId(data.date_field_id),
+        };
+    }
+
+    setup() {
+        // No state needed - preview always enabled
+    }
+
+    _extractId(value) {
+        if (!value) return false;
+        if (Array.isArray(value)) return value[0];
+        if (typeof value === "object" && value.id) return value.id;
+        return value;
+    }
+
+    _extractIds(value) {
+        if (!value) return [];
+        if (Array.isArray(value)) {
+            return value.map(item => {
+                if (typeof item === "number") return item;
+                if (Array.isArray(item)) return item[0];
+                if (typeof item === "object" && item.id) return item.id;
+                return item;
+            }).filter(Boolean);
+        }
+        if (value.records) {
+            return value.records.map(r => r.id);
+        }
+        return [];
+    }
+
+    _extractRelatedRecords(value) {
+        if (!value) return [];
+
+        let records = [];
+        if (value.records) {
+            records = value.records;
+        } else if (Array.isArray(value)) {
+            records = value;
+        }
+
+        return records.map(rec => ({
+            field_id: this._extractId(rec.field_id || rec.data?.field_id),
+            aggregation: rec.aggregation || rec.data?.aggregation,
+            sequence: rec.sequence || rec.data?.sequence || 10,
+        }));
+    }
+}
+
+export const widgetPreviewField = {
+    component: WidgetPreviewField,
+    supportedTypes: ["integer"],
+};
+
+registry.category("fields").add("widget_preview", widgetPreviewField);

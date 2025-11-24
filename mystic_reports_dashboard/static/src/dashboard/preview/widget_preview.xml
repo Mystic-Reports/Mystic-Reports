@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.WidgetPreview">
+        <div class="o_widget_preview h-100">
+            <!-- Empty state -->
+            <t t-if="preview.configStatus === 'empty'">
+                <div class="o_preview_placeholder text-center p-4">
+                    <i class="fa fa-eye-slash fa-3x text-muted mb-3"/>
+                    <p class="text-muted mb-0">
+                        Provide more settings to see preview
+                    </p>
+                </div>
+            </t>
+
+            <!-- Partial state -->
+            <t t-elif="preview.configStatus === 'partial'">
+                <div class="o_preview_placeholder text-center p-4">
+                    <i class="fa fa-cog fa-3x text-muted mb-3"/>
+                    <p class="text-muted mb-0">
+                        Please provide more configuration
+                    </p>
+                </div>
+            </t>
+
+            <!-- Loading state -->
+            <t t-elif="preview.loading">
+                <div class="o_preview_loading text-center p-4">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p class="mt-2 text-muted">Generating preview...</p>
+                </div>
+            </t>
+
+            <!-- Error state -->
+            <t t-elif="preview.error">
+                <div class="alert alert-warning m-3">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <span t-esc="preview.error"/>
+                </div>
+            </t>
+
+            <!-- Chart preview -->
+            <t t-elif="showChart">
+                <div class="o_preview_content h-100 p-2">
+                    <ChartWidget
+                            widget="props.widgetConfig"
+                            data="preview.data"/>
+                </div>
+            </t>
+
+            <!-- Table preview -->
+            <t t-elif="showTable">
+                <div class="o_preview_content h-100 p-2">
+                    <TableWidget
+                            widget="props.widgetConfig"
+                            data="preview.data"/>
+                </div>
+            </t>
+
+            <!-- Stat card preview -->
+            <t t-elif="showStatCard">
+                <div class="o_preview_content h-100 p-2">
+                    <StatCardWidget
+                            widget="props.widgetConfig"
+                            data="preview.data"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

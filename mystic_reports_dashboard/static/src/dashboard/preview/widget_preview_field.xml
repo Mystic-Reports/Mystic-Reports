@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.WidgetPreviewField">
+        <div class="o_widget_preview_field h-100 d-flex flex-column">
+            <div class="o_preview_header d-flex align-items-center mb-2 pb-2 border-bottom">
+                <span class="fw-bold text-muted">
+                    <i class="fa fa-eye me-1"/>
+                    Preview
+                </span>
+            </div>
+            <div class="o_preview_container flex-grow-1" style="min-height: 300px;">
+                <WidgetPreview widgetConfig="widgetConfig"/>
+            </div>
+        </div>
+    </t>
+
+</templates>
