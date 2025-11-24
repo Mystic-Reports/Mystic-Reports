@@ -1,7 +1,21 @@
 /** @odoo-module **/
 
-import {useEffect, useState} from "@odoo/owl";
+import {onWillUnmount, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
+
+/**
+ * @typedef {Object} PreviewOptions
+ * @property {number} [debounceMs=500] - Debounce delay in milliseconds
+ */
+
+/**
+ * @typedef {Object} PreviewState
+ * @property {Object|null} data - Preview data from server
+ * @property {boolean} loading - Whether preview is being fetched
+ * @property {string|null} error - Error message if fetch failed
+ * @property {'empty'|'partial'|'complete'} configStatus - Current config completeness
+ * @property {Function} refresh - Manually trigger preview refresh
+ */
 
 // Required fields configuration - mirrors backend validation exactly
 // - Strings: alwasys required
@@ -51,12 +65,19 @@ function getConfigStatus(config) {
 
     const required = getRequiredFields(config);
     const filled = required.filter(field => isFieldFilled(config, field));
-    console.log('getConfigStatus', config, required, filled);
     if (filled.length === 0) return 'empty';
     if (filled.length < required.length) return 'partial';
     return 'complete';
 }
 
+/**
+ * Hook for live widget preview with debounced fetching.
+ * Validates config completeness before making RPC calls.
+ *
+ * @param {Function} getConfig - Returns current widget configuration object
+ * @param {PreviewOptions} [options] - Hook options
+ * @returns {PreviewState}
+ */
 export function useWidgetPreview(getConfig, options = {}) {
     const {debounceMs = 500} = options;
 
@@ -66,6 +87,12 @@ export function useWidgetPreview(getConfig, options = {}) {
 
     let debounceTimer = null;
     let currentRequestId = 0;
+
+    onWillUnmount(() => {
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+        }
+    });
 
     async function fetchPreview(config) {
         const requestId = ++currentRequestId;
