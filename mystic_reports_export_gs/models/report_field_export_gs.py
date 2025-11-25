@@ -98,16 +98,25 @@ class ReportFieldExportGS(models.Model):
                 record.document_id and record.page_id and record.field_line_ids
             )
 
-    @api.depends("period_type", "fixed_start_date")
+    @api.depends(
+        "period_type", "fixed_start_date", "custom_start_date", "custom_end_date"
+    )
     def _compute_report_period(self):
         for record in self:
             if record.period_type == "fixed_start" and record.fixed_start_date:
                 record.report_period = (
                     f"from {record.fixed_start_date.strftime('%d.%m.%y')}"
                 )
+            elif record.period_type == "custom" and record.custom_start_date:
+                start_str = record.custom_start_date.strftime("%d.%m.%y")
+                if record.custom_end_date:
+                    end_str = record.custom_end_date.strftime("%d.%m.%y")
+                    record.report_period = f"{start_str} - {end_str}"
+                else:
+                    record.report_period = f"from {start_str}"
             else:
                 period_type_label = dict(self._fields["period_type"].selection).get(
-                    record.period_type, "Week"
+                    record.period_type, "This Month"
                 )
                 record.report_period = period_type_label
 

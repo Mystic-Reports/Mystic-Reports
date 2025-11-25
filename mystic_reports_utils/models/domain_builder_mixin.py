@@ -1,5 +1,4 @@
 import logging
-from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.osv import expression
@@ -44,17 +43,26 @@ class DomainBuilderMixin(models.AbstractModel):
 
     period_type = fields.Selection(
         [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("year", "Year"),
+            ("today", "Today"),
+            ("yesterday", "Yesterday"),
+            ("this_week", "This Week"),
+            ("last_week", "Last Week"),
+            ("last_2_weeks", "Last 2 Weeks"),
+            ("this_month", "This Month"),
+            ("last_month", "Last Month"),
+            ("this_quarter", "This Quarter"),
+            ("last_quarter", "Last Quarter"),
+            ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
+            ("custom", "Custom Period"),
         ],
         string="Period Type",
-        default="week",
+        default="this_month",
         index=True,
     )
     fixed_start_date = fields.Date(string="Start Date")
+    custom_start_date = fields.Datetime(string="Custom Start Date")
+    custom_end_date = fields.Datetime(string="Custom End Date")
     date_field_id = fields.Many2one(
         "ir.model.fields",
         string="Date Field",
@@ -96,43 +104,42 @@ class DomainBuilderMixin(models.AbstractModel):
         if not self.date_field_id:
             return []
 
-        # Use dashboard period unless widget overrides
+        # Determine which period config to use
         if dashboard_period_config and not self.override_dashboard_period:
+            # Use dashboard period
             period_type = dashboard_period_config.get("period")
             custom_start = dashboard_period_config.get("custom_start")
             custom_end = dashboard_period_config.get("custom_end")
+        else:
+            # Use widget's own period configuration
+            period_type = self.period_type
+            custom_start = self.custom_start_date
+            custom_end = self.custom_end_date
 
-            dates = PeriodCalculator.get_period_dates(
-                period_type, custom_start=custom_start, custom_end=custom_end
+        # Handle fixed_start separately (from date to now)
+        if period_type == "fixed_start" and self.fixed_start_date:
+            from datetime import datetime
+
+            start_datetime = datetime.combine(
+                self.fixed_start_date, datetime.min.time()
             )
+            return [
+                (self.date_field_name, ">=", start_datetime),
+                (self.date_field_name, "<=", fields.Datetime.now()),
+            ]
 
-            if dates:
-                start_date, end_date = dates
-                return [
-                    (self.date_field_name, ">=", start_date),
-                    (self.date_field_name, "<=", end_date),
-                ]
+        # Calculate dates using PeriodCalculator for standard periods
+        dates = PeriodCalculator.get_period_dates(
+            period_type, custom_start=custom_start, custom_end=custom_end
+        )
 
-        # Fall back to widget's own period configuration (legacy behavior)
-        now = fields.Datetime.now()
-        period_map = {
-            "day": timedelta(days=1),
-            "week": timedelta(weeks=1),
-            "month": timedelta(days=30),
-            "year": timedelta(days=365),
-        }
-
-        if self.period_type in period_map:
-            start_date = now - period_map[self.period_type]
+        if dates:
+            start_date, end_date = dates
             return [
                 (self.date_field_name, ">=", start_date),
-                (self.date_field_name, "<=", now),
+                (self.date_field_name, "<=", end_date),
             ]
-        if self.period_type == "fixed_start" and self.fixed_start_date:
-            return [
-                (self.date_field_name, ">=", self.fixed_start_date),
-                (self.date_field_name, "<=", now),
-            ]
+
         return []
 
     def _build_custom_domain(self):
