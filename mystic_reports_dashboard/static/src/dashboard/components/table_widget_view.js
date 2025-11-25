@@ -10,6 +10,7 @@ export class TableWidgetView extends Component {
     static components = {TableWidget, DataStateWrapper};
     static props = {
         widget: Object,
+        dashboardConfig: Object,
     };
 
     setup() {

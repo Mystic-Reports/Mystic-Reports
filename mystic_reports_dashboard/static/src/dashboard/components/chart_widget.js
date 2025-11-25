@@ -127,6 +127,7 @@ export class ChartWidget extends Component {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: false,
                 plugins: {
                     legend: {
                         display: widget.show_legend !== false,

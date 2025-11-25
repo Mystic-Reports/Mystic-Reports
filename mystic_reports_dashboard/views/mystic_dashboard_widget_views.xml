@@ -31,22 +31,22 @@
 
                     <!-- Two-column layout: Form | Preview -->
                     <div class="row">
-                    <!-- Left column: Form fields -->
-                    <div class="col-lg-6">
-                    <group>
-                        <group string="Basic Information">
-                            <field name="name" placeholder="Widget Name..."/>
-                            <field name="widget_type" widget="radio"/>
-                            <field name="chart_type" invisible="widget_type != 'chart'"
-                                   required="widget_type == 'chart'"/>
-                            <field name="table_mode" invisible="widget_type != 'table'"
-                                   required="widget_type == 'table'"/>
-                        </group>
-                        <group string="Model Selection">
-                            <field name="model_id" required="True"
-                                   placeholder="Select a model to configure data sources"/>
-                        </group>
-                    </group>
+                        <!-- Left column: Form fields -->
+                        <div class="col-lg-6">
+                            <group>
+                                <group string="Basic Information">
+                                    <field name="name" placeholder="Widget Name..."/>
+                                    <field name="widget_type" widget="radio"/>
+                                    <field name="chart_type" invisible="widget_type != 'chart'"
+                                           required="widget_type == 'chart'"/>
+                                    <field name="table_mode" invisible="widget_type != 'table'"
+                                           required="widget_type == 'table'"/>
+                                </group>
+                                <group string="Model Selection">
+                                    <field name="model_id" required="True"
+                                           placeholder="Select a model to configure data sources"/>
+                                </group>
+                            </group>
 
                             <group string="Pie Chart Configuration"
                                    invisible="widget_type != 'chart' or chart_type != 'pie'">
@@ -254,26 +254,26 @@
                                 </group>
                             </group>
 
-                    <group string="Advanced: Custom Domain Filter">
-                        <div class="alert alert-warning" role="alert" colspan="2">
-                            Optional: Add advanced filtering (period or custom domain)
-                        </div>
-                        <group>
-                            <field name="date_field_id"
-                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                            <field name="override_dashboard_period"
-                                   invisible="date_field_id == False"
-                                   help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
-                        </group>
-                        <group string="Widget Period Configuration"
-                               invisible="date_field_id == False or override_dashboard_period == False">
-                            <field name="period_type"/>
-                            <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
-                        </group>
-                        <field name="domain" widget="domain"
-                               options="{'model': 'model_name'}"
-                               nolabel="1"
-                               placeholder="Optional custom domain filter...
+                            <group string="Advanced: Custom Domain Filter">
+                                <div class="alert alert-warning" role="alert" colspan="2">
+                                    Optional: Add advanced filtering (period or custom domain)
+                                </div>
+                                <group>
+                                    <field name="date_field_id"
+                                           options="{'no_create': True, 'no_quick_create': True}"/>
+                                    <field name="override_dashboard_period"
+                                           invisible="date_field_id == False"
+                                           help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
+                                    <field name="period_type"
+                                           invisible="date_field_id == False or override_dashboard_period == False"/>
+                                    <field name="fixed_start_date" invisible="period_type != 'fixed_start'"/>
+                                </group>
+
+
+                                <field name="domain" widget="domain"
+                                       options="{'model': 'model_name'}"
+                                       nolabel="1"
+                                       placeholder="Optional custom domain filter...
 e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                 <group>
 

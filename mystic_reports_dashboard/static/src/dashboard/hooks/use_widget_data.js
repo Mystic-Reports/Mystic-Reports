@@ -1,20 +1,30 @@
 /** @odoo-module **/
 
-import { onWillStart, useState } from "@odoo/owl";
-import { rpc } from "@web/core/network/rpc";
+import {onWillStart, useComponent, useEffect, useState} from "@odoo/owl";
+import {rpc} from "@web/core/network/rpc";
 
 export function useWidgetData(widgetId) {
+    const component = useComponent();
     const state = useState({
         data: null,
         loading: true,
         error: null,
     });
 
-    onWillStart(async () => {
+    async function loadData() {
+        state.loading = true;
         try {
-            const data = await rpc('/mystic_dashboard/widget_data', {
-                widget_id: widgetId
-            });
+            const config = component.props.dashboardConfig;
+            const params = {widget_id: widgetId};
+            if (config) {
+                params.dashboard_period = config.period;
+
+                if (config.period === 'custom') {
+                    params.dashboard_custom_start = config.customStart?.toISOString();
+                    params.dashboard_custom_end = config.customEnd?.toISOString();
+                }
+            }
+            const data = await rpc('/mystic_dashboard/widget_data', params);
 
             if (data.error) {
                 state.error = data.error;
@@ -26,6 +36,20 @@ export function useWidgetData(widgetId) {
         } finally {
             state.loading = false;
         }
+    }
+
+    useEffect(() => {
+        if (state.data !== null || state.error !== null) {
+            loadData();
+        }
+    }, () => [
+        component.props.dashboardConfig?.period,
+        component.props.dashboardConfig?.customStart,
+        component.props.dashboardConfig?.customEnd,
+    ]);
+
+    onWillStart(async () => {
+        loadData();
     });
 
     return state;

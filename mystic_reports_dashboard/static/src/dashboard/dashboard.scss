@@ -255,6 +255,7 @@
 
     .o_mystic_dashboard_widgets {
       padding: 0;
+      overflow: visible !important;
 
       // Force single column layout
       .row {
