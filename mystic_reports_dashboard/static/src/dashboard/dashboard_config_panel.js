@@ -30,6 +30,13 @@ export class DashboardConfigPanel extends Component {
         return option ? option.label : 'Select Period';
     }
 
+    /**
+     * Check if custom period can be saved (both dates must be set).
+     */
+    get canSaveCustomPeriod() {
+        return this.state.customStart && this.state.customEnd;
+    }
+
     setup() {
         this.dropdownState = useDropdownState();
         this.state = useState({
@@ -91,15 +98,15 @@ export class DashboardConfigPanel extends Component {
     /**
      * Handle custom start date change.
      */
-    onStartDateChanged(value) {
-        this.state.customStart = value;
+    onStartDateChange(dateTime) {
+        this.state.customStart = dateTime;
     }
 
     /**
      * Handle custom end date change.
      */
-    onEndDateChanged(value) {
-        this.state.customEnd = value;
+    onEndDateChange(dateTime) {
+        this.state.customEnd = dateTime;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 import {onWillStart, useComponent, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
+import {serializeDateTime} from "@web/core/l10n/dates";
 
 export function useWidgetData(widgetId) {
     const component = useComponent();
@@ -20,8 +21,8 @@ export function useWidgetData(widgetId) {
                 params.dashboard_period = config.period;
 
                 if (config.period === 'custom') {
-                    params.dashboard_custom_start = config.customStart?.toISOString();
-                    params.dashboard_custom_end = config.customEnd?.toISOString();
+                    params.dashboard_custom_start = config.customStart ? serializeDateTime(config.customStart) : null;
+                    params.dashboard_custom_end = config.customEnd ? serializeDateTime(config.customEnd) : null;
                 }
             }
             const data = await rpc('/mystic_dashboard/widget_data', params);
