@@ -1334,15 +1334,4 @@ msgstr "Відображати рядок підсумків, що підсум�
 msgid "Maximum number of records to display in the table view (0 = no limit)"
 msgstr "Максимальна кількість записів для відображення у вигляді таблиці (0 = без обмеження)"
 
-msgid "Date Field"
-msgstr "Поле дати"
-
-msgid "Provide more settings to see preview."
-msgstr "Додайте більше налаштувань для попереднього перегляду."
-
-msgid "Override Dashboard Period"
-msgstr "Перезаписати період дашборда"
-
-msgid "Period Type"
-msgstr "Тип періоду"
 

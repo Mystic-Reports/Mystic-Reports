@@ -3,7 +3,7 @@
     "name": "Mystic Reports Utils XLSX",
     "summary": "XLSX rendering extension for Mystic Reports Utils",
     "category": "Mystic Reports",
-    "version": "18.0.0.0.1",
+    "version": "18.0.0.0.2",
     # any module necessary for this one to work correctly
     "depends": [
         "mystic_reports_utils",

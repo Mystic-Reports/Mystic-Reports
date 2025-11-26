@@ -1,0 +1,151 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_gs
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_gs
+#. odoo-python
+#: code:addons/mystic_gs/tools/gs_api.py:0
+msgid "Access denied to Google Sheet %s - check service account permissions"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__active
+msgid "Active"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__create_uid
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__create_date
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__display_name
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__document_id
+msgid "Document"
+msgstr ""
+
+#. module: mystic_gs
+#: model_terms:ir.ui.view,arch_db:mystic_gs.view_mystic_gs_document_form
+msgid "Fetch GS Info"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.actions.act_window,name:mystic_gs.action_mystic_gs_document_tree
+#: model:ir.ui.menu,name:mystic_gs.menu_mystic_gs_document
+msgid "GS Document"
+msgstr ""
+
+#. module: mystic_gs
+#. odoo-python
+#: code:addons/mystic_gs/tools/gs_api.py:0
+msgid "Google Sheet not found: %s"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__id
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__id
+msgid "ID"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__write_uid
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__write_date
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: mystic_gs
+#: model:res.groups,name:mystic_gs.group_mystic_gs_admin
+msgid "Mystic GS Admin"
+msgstr ""
+
+#. module: mystic_gs
+#: model:res.groups,name:mystic_gs.group_mystic_gs_viewer
+msgid "Mystic GS Viewer"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__page_ids
+msgid "Page"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_id
+msgid "Spreadsheet ID"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.constraint,message:mystic_gs.constraint_mystic_gs_document_spreadsheet_id_uniq
+msgid "Spreadsheet ID must be unique."
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_name
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__document_name
+msgid "Spreadsheet Name"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__page_id
+msgid "Spreadsheet Page ID"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.constraint,message:mystic_gs.constraint_mystic_gs_document_page_document_page_id_uniq
+msgid "Spreadsheet Page ID must be unique."
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__page_name
+msgid "Spreadsheet Page Name"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_url
+msgid "Spreadsheet URL"
+msgstr ""
+
+#. module: mystic_gs
+#. odoo-python
+#: code:addons/mystic_gs/tools/gs_api.py:0
+msgid ""
+"`google_account_json_file` setting is not specified in the configuration."
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model,name:mystic_gs.model_mystic_gs_document
+msgid "mystic.gs.document"
+msgstr ""
+
+#. module: mystic_gs
+#: model:ir.model,name:mystic_gs.model_mystic_gs_document_page
+msgid "mystic.gs.document.page"
+msgstr ""
