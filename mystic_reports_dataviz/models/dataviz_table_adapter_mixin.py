@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import _, models
 
 
 class PivotToListAdapter(models.AbstractModel):
@@ -325,15 +325,39 @@ class PivotToListAdapter(models.AbstractModel):
                 )
                 if len(measure_configs) > 1:
                     # Multiple measures: repeat column value for each measure
-                    for _ in measure_configs:
+                    for __ in measure_configs:
                         col_headers.append([display_val])
                 else:
                     # Single measure: just show column value
                     col_headers.append([display_val])
         else:
-            # No columns: show generic "Value" header for each measure
-            for _ in measure_configs:
-                col_headers.append(["Value"])
+            # No columns: show meaningful measure headers (e.g., "Sum: Amount" or "Count")
+            target_model = self.env[self.model_name].sudo()
+            for measure_config in measure_configs:
+                if measure_config["aggregation"] == "count":
+                    col_headers.append([_("Count")])
+                else:
+                    # Get translated field label for the measure
+                    field_name = measure_config["field_name"]
+                    try:
+                        # Get translated field label using get_description
+                        field_description = target_model.fields_get([field_name])
+                        field_label = field_description.get(field_name, {}).get(
+                            "string", field_name
+                        )
+                    except Exception:
+                        field_label = field_name
+
+                    agg = measure_config["aggregation"]
+                    # Translate aggregation labels
+                    agg_labels = {
+                        "sum": _("Sum"),
+                        "avg": _("Average"),
+                        "min": _("Min"),
+                        "max": _("Max"),
+                    }
+                    agg_label = agg_labels.get(agg, agg.capitalize())
+                    col_headers.append([f"{agg_label}: {field_label}"])
 
         return row_headers, col_headers
 
