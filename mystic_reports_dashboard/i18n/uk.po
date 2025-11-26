@@ -1,0 +1,1905 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_reports_dashboard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-26 14:36+0000\n"
+"PO-Revision-Date: 2025-11-26 14:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__4
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__4
+msgid "100%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__1
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__1
+msgid "25%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__2
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__2
+msgid "50%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__3
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__3
+msgid "75%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                                Use <strong>\"Add Widget\"</strong> or <strong>\"Add Static Widget\"</strong> buttons in the\n"
+"                                header to add items.\n"
+"                                Drag and drop to reorder."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                        <strong>Note:</strong>\n"
+"                        This will create an independent copy of the selected widget.\n"
+"                        Changes to the copy won't affect the original widget."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid ""
+"<strong>Tip:</strong>\n"
+"                Use the \"Copy Widget\" button in dashboard edit mode\n"
+"                to quickly duplicate widgets within a dashboard."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Access Rights"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__active
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__active
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__active
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__active
+msgid "Active"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Add Existing Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Static Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Add a heading or text line to organize your dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add groups who can edit this dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add groups who can view this dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add users who can edit this dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add users who can view this dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Add widgets to this dashboard to visualize your data"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Advanced: Custom Domain Filter"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__aggregation
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Aggregation"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_aggregation
+msgid "Aggregation Function"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Apply Custom Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Archived"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_type
+msgid "Automatically determined from field type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Bar Chart Configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Bar Charts"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Bar charts compare values across categories or time periods"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Basic Information"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid ""
+"Browse and manage all widgets from your dashboards.\n"
+"                You can clone, archive, or edit any widget from here."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_ids
+msgid "Calculated measures for pivot table cells"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__can_edit
+msgid "Can Edit"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot clone widget: widget no longer exists"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot clone widget: widget reference is missing"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Categories (Slices)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__center
+msgid "Center"
+msgstr "По центру"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__chart_type
+msgid "Chart Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Charts"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__widget_selection
+msgid "Choose a widget to clone into this dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Choose a widget..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Clone Existing Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Clone Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Clone a widget from your other dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Column Configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_display_field_id
+msgid "Column Display Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_field_id
+msgid "Column Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
+msgid "Column Field Related Model"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__table_field_ids
+msgid "Column configuration for simple table widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Columns"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__dashboard_names
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__dashboard_names
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__dashboard_names
+msgid "Comma-separated list of dashboards using this widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_ref
+msgid "Computed reference field for easy access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
+msgid "Configure Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"Configure row dimensions (hierarchical) and measures for your pivot table.\n"
+"                                        The column field remains single for simplicity."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Copy Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_tree
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "Create a copy of this widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_static_widgets
+msgid ""
+"Create static widgets (text/page breaks) by adding them to your dashboards."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "Create widgets by adding them to your dashboards."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Creates multiple bar series per X-axis value"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Creates separate line per series value"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__domain
+msgid "Custom Domain"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__custom_end_date
+msgid "Custom End Date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Custom Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__custom_start_date
+msgid "Custom Start Date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__display_field_id
+msgid "Custom field from related model to use as display name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_label
+msgid "Custom label for X-axis"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
+msgid "Custom label for Y-axis"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__dashboard_id
+msgid "Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_item
+msgid "Dashboard Item (Polymorphic Widget Container)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_item
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__item_ids
+msgid "Dashboard Items"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Dashboard Name..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.client,name:mystic_reports_dashboard.action_mystic_dashboard_pdf_preview
+msgid "Dashboard PDF Preview"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_static_widget
+msgid "Dashboard Static Widget (Text/Page Break)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.client,name:mystic_reports_dashboard.action_mystic_dashboard_open
+msgid "Dashboard View"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget
+msgid "Dashboard Visualization Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget_mixin
+msgid "Dashboard Widget Common Functionality"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget_pivot_dimension
+msgid "Dashboard Widget Pivot Dimension"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget_pivot_measure
+msgid "Dashboard Widget Pivot Measure"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget_table_field
+msgid "Dashboard Widget Table Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_widget
+msgid "Dashboard Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__dashboard_id
+msgid "Dashboard this item belongs to"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__dashboard_id
+msgid "Dashboard to add the widget to"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.mystic_dashboard_action
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_dashboards
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__item_model__mystic_dashboard_widget
+msgid "Data Widget (Chart/Table)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__date_field_id
+msgid "Date Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__date_field_name
+msgid "Date Field Name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
+msgid "Date Interval"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
+msgid "Deleted Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Dimension"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Dimension Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__display_field_id
+msgid "Display Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Display Options"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__sequence
+msgid "Display order (lower numbers appear first)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__show_background
+msgid "Display text with a padded background card style"
+msgstr "Відобразити текст у стилі картки з відступами"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_show_row_totals
+msgid "Display total column summing values across each row"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_show_col_totals
+msgid "Display total row summing values down each column"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_type_display
+msgid "Display type (Chart, Table, Heading, etc.)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_tree
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "Duplicate"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_tree
+msgid "Edit"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Edit Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Edit Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__editor_group_ids
+msgid "Editor Groups"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__editor_user_ids
+msgid "Editor Users"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "End Date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Enter your heading or text content here..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Error"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Error Loading Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Error Loading Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Failed to clone widget: %s"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__field_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__field_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__field_id
+msgid "Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field for X-axis (e.g., date, category)..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field for X-axis (typically date/time)..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"Field from related model to use as display name (leave empty for default)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_display_field_id
+msgid "Field from the related model to use as display name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field that defines pie chart slices"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_measure_id
+msgid "Field to aggregate for Y-axis values (leave empty to count records)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field to group by (e.g., state, category)..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_field_id
+msgid "Field to group by as columns in pivot table"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__simple_sort_field_id
+msgid "Field to sort records by"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Fullscreen"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
+msgid "Generating preview..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Group By"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Group dates by day, week, month, etc."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
+msgid "Grouping interval for date fields (X-axis)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__editor_group_ids
+msgid "Groups whose members can edit this dashboard (write access)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__viewer_group_ids
+msgid "Groups whose members can view this dashboard (read-only access)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Groups with Edit Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Groups with View Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__heading_1
+msgid "Heading 1 (Largest)"
+msgstr "Заголовок 1 (Найбільший)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__heading_2
+msgid "Heading 2"
+msgstr "Заголовок 2"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__heading_3
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_align
+msgid "Horizontal alignment of the text"
+msgstr "Горизонтальне вирівнювання тексту"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__aggregation
+msgid "How to aggregate values"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_aggregation
+msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__id
+msgid "ID"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__override_dashboard_period
+msgid ""
+"If enabled, widget uses its own period configuration instead of the "
+"dashboard's period."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__active
+msgid "Inactive items are hidden from dashboard view"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__active
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__active
+msgid "Inactive widgets are archived and show placeholder in dashboard view"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid ""
+"Insert a page break to control pagination when printing or exporting to PDF.\n"
+"                            Appears as a horizontal separator in the dashboard, invisible in print output."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__name
+msgid "Internal name for this widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
+msgid "Invalid widget selection format"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__is_owner
+msgid "Is Owner"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_model
+msgid "Item Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__last_item_sequence
+msgid "Last Item Sequence"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__left
+msgid "Left"
+msgstr "Ліворуч"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__legend_position
+msgid "Legend Position"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Line Chart Configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Line Charts"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Line charts show trends over time or progression across ordered values"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Loading dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/data_state_wrapper.xml:0
+msgid "Loading..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:res.groups,name:mystic_reports_dashboard.group_mystic_dashboard_manager
+msgid "Manager"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__max_records
+msgid "Max Records"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__max_records
+msgid "Maximum number of records to display in the table view (0 = no limit)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Maximum records to display (0 = unlimited, default: 10)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Measure"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_measure_id
+msgid "Measure Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Measures"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_id
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Model"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Model Selection"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_name
+msgid "Model Technical Name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Multiple Lines (Optional)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "My Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "My Data Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_my_static_widgets
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_tree
+msgid "My Static Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_my_widgets
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "My Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard
+#: model:ir.module.category,name:mystic_reports_dashboard.module_category_mystic_dashboard
+msgid "Mystic Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_root
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_list
+msgid "Mystic Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__name
+msgid "Name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_name
+msgid "Name from the referenced widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "No Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_static_widgets
+msgid "No static widgets found"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "No widgets found"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__field_id
+msgid "Numeric field to aggregate (leave empty for record count)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Numeric field to aggregate per slice"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Numeric field to measure on Y-axis"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"Optional custom domain filter... e.g. [('state', '=', 'done'), ('user_id', "
+"'=', user.id)]"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__domain
+msgid ""
+"Optional domain filter as Python expression. Available variables: time, "
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: Add advanced filtering (period or custom domain)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__series_field_id
+msgid "Optional: Creates multiple series (lines) or stacks (bars)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: create grouped or stacked bars"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: create multiple trend lines"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: select field for display name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__sequence
+msgid "Order in which items appear on the dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__sequence
+msgid "Order in which the widget appears on the dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__sequence
+msgid "Order of dimensions (lower numbers appear first in hierarchy)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__override_dashboard_period
+msgid "Override Dashboard Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Owner"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__static_type__page_break
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Page Break"
+msgstr "Розрив сторінки"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Page Breaks"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__paragraph
+msgid "Paragraph"
+msgstr "Параграф"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__period_type
+msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Pie Chart Configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Pie Charts"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Pie charts show distribution across categories"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
+msgid "Pivot Dimensions"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_ids
+msgid "Pivot Measures"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Pivot Tables"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
+msgid "Please provide more configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
+msgid "Please select a widget to add"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview_field.xml:0
+msgid "Preview"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_field_id
+msgid "Primary grouping dimension (categories, dates, or numeric values)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Print Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Print dashboard to PDF"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__visibility__private
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Private"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__visibility
+msgid ""
+"Private: Only you and users you share with can access\n"
+"Shared: Specific users and groups can access\n"
+"Public: All dashboard viewers can access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
+msgid "Provide more settings to see preview."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__visibility__public
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Public"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_id
+msgid "Reference to the actual widget record"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Referenced widget (ID: %s) does not exist in model %s"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__relation_model_id
+msgid "Related Model"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__right
+msgid "Right"
+msgstr "Праворуч"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Row Dimensions (Hierarchical)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
+msgid "Row dimensions for hierarchical grouping in pivot tables"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Search Static Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Search Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Select Time Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__widget_selection
+msgid "Select Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Select a model to configure data sources"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Select a widget from your dashboards to clone into"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
+msgid ""
+"Select a widget type and choose an existing widget, or use the \"Add Widget\" or \"Add Static\n"
+"                            HTML\"\n"
+"                            buttons on the dashboard form to create new widgets."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
+msgid "Selected widget no longer exists"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__last_item_sequence
+msgid "Sequence number of the last item in the dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Series"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__series_field_id
+msgid "Series/Group Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Series/Grouping (Optional)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__visibility__shared
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Shared"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid ""
+"Shared dashboards must have at least one viewer or editor user/group "
+"specified."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__show_background
+msgid "Show Background"
+msgstr "Показати фон"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_show_col_totals
+msgid "Show Column Totals"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__show_grid
+msgid "Show Grid"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__show_legend
+msgid "Show Legend"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_show_row_totals
+msgid "Show Row Totals"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__show_widget_library
+msgid "Show Widget Library"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Simple Tables"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Single field to group by as columns"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__small
+msgid "Small Text"
+msgstr "Малий текст"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__simple_sort_field_id
+msgid "Sort By"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__simple_sort_order
+msgid "Sort Order"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__simple_sort_order
+msgid "Sort direction for the selected field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Sort records by this field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Sorting"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__show_stacked
+msgid "Stack Series"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Stack bars on top of each other"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__show_stacked
+msgid "Stack series values on top of each other (requires Series field)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Stacked"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__fixed_start_date
+msgid "Start Date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__item_model__mystic_dashboard_static_widget
+msgid "Static Widget (Text/Page Break)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__static_type
+msgid "Static Widget Type"
+msgstr "Тип статичного віджета"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__table_field_ids
+msgid "Table Columns"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Table Configuration"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__table_mode
+msgid "Table Mode"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__table_mode
+msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"Table shows raw records. Pivot table shows aggregated cross-tabulation."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Tables"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__dashboard_id
+msgid "Target Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_align
+msgid "Text Alignment"
+msgstr "Вирівнювання тексту"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_content
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Text Content"
+msgstr "Текстовий вміст"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_style
+msgid "Text Style"
+msgstr "Стиль тексту"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+msgid "Text content is required for text widgets"
+msgstr "Текстовий вміст обов'язковий для текстових віджетів"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+msgid "Text style is required for text widgets"
+msgstr "Стиль тексту обов'язковий для текстових віджетів"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__static_type__text
+msgid "Text/HTML"
+msgstr "Текст/HTML"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Text/Headings"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid ""
+"The following groups are in both viewers and editors: %s. Please remove them"
+" from viewers as editors already have write access."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid ""
+"The following users are in both viewers and editors: %s. Please remove them "
+"from viewers as editors already have write access."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
+msgid "The model referenced by the column field (for relational fields)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__relation_model_id
+msgid "The model referenced by this field (for relational fields)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_content
+msgid "The text/heading to display (supports HTML formatting)"
+msgstr "Текст/заголовок для відображення (підтримує HTML-форматування)"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
+msgid "This widget has been archived"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Time Granularity"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/fullscreen_wrapper/fullscreen_wrapper.xml:0
+msgid "Toggle Fullscreen (F)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/fullscreen_wrapper/fullscreen_wrapper.xml:0
+msgid "Toggle Presentation Mode (P)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Toggle fullscreen view (F)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_type_display
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__widget_display_name
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__static_type
+msgid "Type of static widget determines which fields are relevant"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_model
+msgid "Type of widget this item references"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__item_ids
+msgid "Unified list of all widgets (charts, tables, headings)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_tree
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "Used In"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__dashboard_names
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__dashboard_names
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__dashboard_names
+msgid "Used in Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.module.category,description:mystic_reports_dashboard.module_category_mystic_dashboard
+msgid "User access level for Mystic Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__editor_user_ids
+msgid "Users who can edit this dashboard (write access)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__viewer_user_ids
+msgid "Users who can view this dashboard (read-only access)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Users with Edit Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Users with View Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Value Calculation"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_list
+msgid "View"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "View Access"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "View Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:res.groups,name:mystic_reports_dashboard.group_mystic_dashboard_viewer
+msgid "Viewer"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__viewer_group_ids
+msgid "Viewer Groups"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__viewer_user_ids
+msgid "Viewer Users"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__visibility
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "Visibility"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_static_widget.py:0
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_style
+msgid "Visual style for the text"
+msgstr "Візуальний стиль для тексту"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"When enabled, this widget uses its own period settings instead of the "
+"dashboard's period configuration."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__can_edit
+msgid "Whether the current user can edit this dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__is_owner
+msgid "Whether the current user is the owner of this dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__show_widget_library
+msgid "Whether to show widget library features (My Widgets, Add Existing)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__widget_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__widget_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__widget_id
+msgid "Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
+msgid "Widget '%s' has been cloned to dashboard '%s'"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
+msgid "Widget '%s' has been created"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
+msgid "Widget Added"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Widget Cloned"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
+msgid "Widget Copied"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__widget_count
+msgid "Widget Count"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
+msgid "Widget Details"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Widget Name..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_ref
+msgid "Widget Reference"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_widget_selector
+msgid "Widget Selector Wizard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__widget_type
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Widget Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__size
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__size
+msgid "Width"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__size
+msgid "Width of the cloned widget in the dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__size
+msgid "Width of the widget in the dashboard grid"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "X-Axis (Categories/Time)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "X-Axis (Time/Sequence)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_field_id
+msgid "X-Axis Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_label
+msgid "X-Axis Label"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_type
+msgid "X-Axis Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Y-Axis (Values)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
+msgid "Y-Axis Label"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid "Your Widget Library"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "e.g., Section Heading, Page Break..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "e.g., sale_amount, create_date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "e.g., user_id, category_id"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/stat_card_widget.xml:0
+msgid "records"
+msgstr ""

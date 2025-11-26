@@ -1,0 +1,624 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_reports_dataviz
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__active
+msgid "Active"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
+msgid "Aggregation"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
+msgid "Aggregation Function"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__asc
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__simple_sort_order__asc
+msgid "Ascending (smallest/oldest first)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "At least one column is required for simple tables."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"At least one row dimension is required for pivot tables. Add dimensions in "
+"'Row Dimensions'."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_type
+msgid "Automatically determined from field type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__avg
+msgid "Average"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__bar
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__bar
+msgid "Bar Chart"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__bottom
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__bottom
+msgid "Bottom"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__category
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__category
+msgid "Category"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__widget_type__chart
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__widget_type__chart
+msgid "Chart"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__chart_type
+msgid "Chart Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
+msgid "Column Display Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
+msgid "Column Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
+msgid "Column Field Related Model"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__count
+msgid "Count"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Count aggregation should not have a field selected. Use the field's "
+"aggregation (sum, avg, etc.) instead."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
+msgid "Custom Domain"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__custom_end_date
+msgid "Custom End Date"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__custom_start_date
+msgid "Custom Start Date"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__display_field_id
+msgid "Custom field from related model to use as display name"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_label
+msgid "Custom label for X-axis"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_label
+msgid "Custom label for Y-axis"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__widget_type__table
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__widget_type__table
+msgid "Data Table"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_chart_adapter_mixin
+msgid "Data Visualization Chart Data Adapter Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_data_formatter_mixin
+msgid "Data Visualization Data Formatter Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_pivot_dimension_mixin
+msgid "Data Visualization Pivot Dimension Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_pivot_measure_mixin
+msgid "Data Visualization Pivot Measure Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_table_adapter_mixin
+msgid "Data Visualization Table Data Adapter"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_mixin
+msgid "Data Visualization Widget Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_table_field_mixin
+msgid "Data Visualization Widget Table Field Mixin"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__date_field_id
+msgid "Date Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__date_field_name
+msgid "Date Field Name"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
+msgid "Date Interval"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Date Interval is required when using date fields on X-axis."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__date
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__date
+msgid "Date/Time"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__day
+msgid "Day"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__desc
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__simple_sort_order__desc
+msgid "Descending (largest/newest first)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__display_field_id
+msgid "Display Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
+msgid "Display order (lower numbers appear first)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_row_totals
+msgid "Display total column summing values across each row"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
+msgid "Display total row summing values down each column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_id
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__field_id
+msgid "Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
+msgid "Field from the related model to use as display name"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
+msgid "Field to aggregate for Y-axis values (leave empty to count records)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
+msgid "Field to group by as columns in pivot table"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
+msgid "Field to sort records by"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
+msgid "Grouping interval for date fields (X-axis)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
+msgid "How to aggregate values"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
+msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
+msgid ""
+"If enabled, widget uses its own period configuration instead of the "
+"dashboard's period."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__left
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__left
+msgid "Left"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__legend_position
+msgid "Legend Position"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__line
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__line
+msgid "Line Chart"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
+msgid "Max Records"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__max
+msgid "Maximum"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
+msgid "Maximum number of records to display in the table view (0 = no limit)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
+msgid "Measure Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Measure with aggregation '%s' requires a field to be selected."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__min
+msgid "Minimum"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_id
+msgid "Model"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_name
+msgid "Model Technical Name"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__month
+msgid "Month"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__name
+msgid "Name"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__numeric
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__numeric
+msgid "Numeric"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
+msgid "Numeric field to aggregate (leave empty for record count)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
+msgid ""
+"Optional domain filter as Python expression. Available variables: time, "
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
+msgid "Optional: Creates multiple series (lines) or stacks (bars)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
+msgid "Order of dimensions (lower numbers appear first in hierarchy)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
+msgid "Override Dashboard Period"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__period_type
+msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__pie
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__pie
+msgid "Pie Chart"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Pie charts do not support Series/Group fields."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__pivot
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__pivot
+msgid "Pivot Table"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
+msgid "Primary grouping dimension (categories, dates, or numeric values)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__quarter
+msgid "Quarter"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
+msgid "Related Model"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__right
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__right
+msgid "Right"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
+msgid "Series/Group Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
+msgid "Show Column Totals"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_grid
+msgid "Show Grid"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_legend
+msgid "Show Legend"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_row_totals
+msgid "Show Row Totals"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
+msgid "Sort By"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_order
+msgid "Sort Order"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_order
+msgid "Sort direction for the selected field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
+msgid "Stack Series"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
+msgid "Stack series values on top of each other (requires Series field)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
+msgid "Start Date"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__sum
+msgid "Sum"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__simple
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__simple
+msgid "Table"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
+msgid "Table Mode"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Table Mode is required for tables."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
+msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
+msgid "The model referenced by the column field (for relational fields)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
+msgid "The model referenced by this field (for relational fields)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__top
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__top
+msgid "Top"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-javascript
+#: code:addons/mystic_reports_dataviz/static/src/components/pivot_table.xml:0
+msgid "Total"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
+msgid "Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__week
+msgid "Week"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
+msgid "Widget Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
+msgid "X-Axis Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "X-Axis Field is required for charts."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_label
+msgid "X-Axis Label"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_type
+msgid "X-Axis Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_label
+msgid "Y-Axis Label"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Y-Axis Measure is required for %s aggregation."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
+msgid "Year"
+msgstr ""

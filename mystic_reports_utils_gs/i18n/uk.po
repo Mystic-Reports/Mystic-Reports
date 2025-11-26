@@ -1,0 +1,46 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_reports_utils_gs
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-26 14:36+0000\n"
+"PO-Revision-Date: 2025-11-26 14:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_reports_utils_gs
+#. odoo-python
+#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
+msgid "API request failed: unable to connect to Google Sheets"
+msgstr ""
+
+#. module: mystic_reports_utils_gs
+#. odoo-python
+#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
+msgid "Export to Google Sheets"
+msgstr ""
+
+#. module: mystic_reports_utils_gs
+#. odoo-python
+#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
+msgid "Export to Google Sheets failed"
+msgstr ""
+
+#. module: mystic_reports_utils_gs
+#. odoo-python
+#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
+msgid "Failed to export report: no data for given parameters"
+msgstr ""
+
+#. module: mystic_reports_utils_gs
+#. odoo-python
+#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
+msgid "Successfully exported to Google Sheets"
+msgstr ""
