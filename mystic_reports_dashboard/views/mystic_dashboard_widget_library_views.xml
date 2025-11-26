@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Enhanced Tree View for Widget Library (Data Widgets) -->
+    <record id="view_mystic_dashboard_widget_library_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.library.tree</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <list string="My Widgets">
+                <field name="name"/>
+                <field name="widget_type" widget="badge"/>
+                <field name="chart_type" optional="show"
+                       decoration-info="chart_type == 'bar'"
+                       decoration-success="chart_type == 'line'"
+                       decoration-warning="chart_type == 'pie'"/>
+                <field name="table_mode" optional="show"
+                       decoration-primary="table_mode == 'simple'"
+                       decoration-info="table_mode == 'pivot'"/>
+                <field name="model_id"/>
+                <field name="dashboard_names" string="Used In"/>
+                <field name="active" widget="boolean_toggle"/>
+                <button name="action_duplicate_widget"
+                        string="Duplicate"
+                        type="object"
+                        icon="fa-copy"
+                        class="btn-link"
+                        title="Create a copy of this widget"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View for Widget Library (Data Widgets) -->
+    <record id="view_mystic_dashboard_widget_library_search" model="ir.ui.view">
+        <field name="name">mystic.dashboard.widget.library.search</field>
+        <field name="model">mystic.dashboard.widget</field>
+        <field name="arch" type="xml">
+            <search string="Search Widgets">
+                <field name="name"/>
+                <field name="model_id"/>
+                <separator/>
+                <filter string="Charts" name="filter_charts"
+                        domain="[('widget_type', '=', 'chart')]"/>
+                <filter string="Tables" name="filter_tables"
+                        domain="[('widget_type', '=', 'table')]"/>
+                <separator/>
+                <filter string="Bar Charts" name="filter_bar"
+                        domain="[('chart_type', '=', 'bar')]"/>
+                <filter string="Line Charts" name="filter_line"
+                        domain="[('chart_type', '=', 'line')]"/>
+                <filter string="Pie Charts" name="filter_pie"
+                        domain="[('chart_type', '=', 'pie')]"/>
+                <separator/>
+                <filter string="Simple Tables" name="filter_simple"
+                        domain="[('table_mode', '=', 'simple')]"/>
+                <filter string="Pivot Tables" name="filter_pivot"
+                        domain="[('table_mode', '=', 'pivot')]"/>
+                <separator/>
+                <filter string="Archived" name="filter_archived"
+                        domain="[('active', '=', False)]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Model" name="group_by_model"
+                            context="{'group_by': 'model_id'}"/>
+                    <filter string="Widget Type" name="group_by_widget_type"
+                            context="{'group_by': 'widget_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View for Static Widgets Library -->
+    <record id="view_mystic_dashboard_static_widget_library_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.static.widget.library.tree</field>
+        <field name="model">mystic.dashboard.static.widget</field>
+        <field name="arch" type="xml">
+            <list string="My Static Widgets">
+                <field name="name"/>
+                <field name="static_type" widget="badge"
+                       decoration-primary="static_type == 'text'"
+                       decoration-muted="static_type == 'page_break'"/>
+                <field name="text_style" optional="show"
+                       invisible="static_type != 'text'"/>
+                <field name="dashboard_names" string="Used In"/>
+                <field name="active" widget="boolean_toggle"/>
+                <button name="action_duplicate_widget"
+                        string="Duplicate"
+                        type="object"
+                        icon="fa-copy"
+                        class="btn-link"
+                        title="Create a copy of this widget"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View for Static Widgets Library -->
+    <record id="view_mystic_dashboard_static_widget_library_search" model="ir.ui.view">
+        <field name="name">mystic.dashboard.static.widget.library.search</field>
+        <field name="model">mystic.dashboard.static.widget</field>
+        <field name="arch" type="xml">
+            <search string="Search Static Widgets">
+                <field name="name"/>
+                <separator/>
+                <filter string="Text/Headings" name="filter_text"
+                        domain="[('static_type', '=', 'text')]"/>
+                <filter string="Page Breaks" name="filter_page_break"
+                        domain="[('static_type', '=', 'page_break')]"/>
+                <separator/>
+                <filter string="Archived" name="filter_archived"
+                        domain="[('active', '=', False)]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Type" name="group_by_type"
+                            context="{'group_by': 'static_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for My Widgets (Data Widgets) -->
+    <record id="action_mystic_dashboard_my_data_widgets" model="ir.actions.act_window">
+        <field name="name">My Data Widgets</field>
+        <field name="res_model">mystic.dashboard.widget</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_mystic_dashboard_widget_library_tree"/>
+        <field name="search_view_id" ref="view_mystic_dashboard_widget_library_search"/>
+        <field name="domain">[('create_uid', '=', uid)]</field>
+        <field name="context">{
+            'search_default_group_by_model': 1,
+            'search_default_group_by_widget_type': 1,
+            }
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No widgets found
+            </p>
+            <p>
+                Create widgets by adding them to your dashboards.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for My Static Widgets -->
+    <record id="action_mystic_dashboard_my_static_widgets" model="ir.actions.act_window">
+        <field name="name">My Static Widgets</field>
+        <field name="res_model">mystic.dashboard.static.widget</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_mystic_dashboard_static_widget_library_tree"/>
+        <field name="search_view_id" ref="view_mystic_dashboard_static_widget_library_search"/>
+        <field name="domain">[('create_uid', '=', uid)]</field>
+        <field name="context">{
+            'search_default_group_by_type': 1,
+            }
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No static widgets found
+            </p>
+            <p>
+                Create static widgets (text/page breaks) by adding them to your dashboards.
+            </p>
+        </field>
+    </record>
+
+    <!-- Combined Action for My Widgets (opens data widgets by default with option to switch) -->
+    <record id="action_mystic_dashboard_my_widgets" model="ir.actions.act_window">
+        <field name="name">My Widgets</field>
+        <field name="res_model">mystic.dashboard.widget</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_mystic_dashboard_widget_library_tree"/>
+        <field name="search_view_id" ref="view_mystic_dashboard_widget_library_search"/>
+        <field name="domain">[('create_uid', '=', uid)]</field>
+        <field name="context">{
+            'search_default_group_by_model': 1,
+            'search_default_group_by_widget_type': 1,
+            }
+        </field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Your Widget Library
+            </p>
+            <p>
+                Browse and manage all widgets from your dashboards.
+                You can clone, archive, or edit any widget from here.
+            </p>
+            <p>
+                <strong>Tip:</strong>
+                Use the "Copy Widget" button in dashboard edit mode
+                to quickly duplicate widgets within a dashboard.
+            </p>
+        </field>
+    </record>
+
+</odoo>

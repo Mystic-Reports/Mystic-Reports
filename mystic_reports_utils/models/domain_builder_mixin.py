@@ -4,6 +4,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.osv import expression
 
+from .period_calculator import PeriodCalculator
+
 _logger = logging.getLogger(__name__)
 
 
@@ -66,6 +68,12 @@ class DomainBuilderMixin(models.AbstractModel):
         readonly=True,
         store=True,
     )
+    override_dashboard_period = fields.Boolean(
+        string="Override Dashboard Period",
+        default=False,
+        help="If enabled, widget uses its own period configuration "
+        "instead of the dashboard's period.",
+    )
 
     @api.model
     def _get_accessible_models_domain(self):
@@ -73,12 +81,39 @@ class DomainBuilderMixin(models.AbstractModel):
         allowed_model_names = self.env["ir.model.access"]._get_allowed_models("read")
         return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
 
-    def _build_period_domain(self):
-        """Build domain for period filtering"""
+    def _build_period_domain(self, dashboard_period_config=None):
+        """Build domain for period filtering.
+
+        Args:
+            dashboard_period_config: Dict with keys: period, custom_start, custom_end
+                                    If provided and use_dashboard_period=True,
+                                    uses dashboard period instead of widget's period_type.
+
+        Returns:
+            List: Domain for date filtering
+        """
         self.ensure_one()
         if not self.date_field_id:
             return []
 
+        # Use dashboard period unless widget overrides
+        if dashboard_period_config and not self.override_dashboard_period:
+            period_type = dashboard_period_config.get("period")
+            custom_start = dashboard_period_config.get("custom_start")
+            custom_end = dashboard_period_config.get("custom_end")
+
+            dates = PeriodCalculator.get_period_dates(
+                period_type, custom_start=custom_start, custom_end=custom_end
+            )
+
+            if dates:
+                start_date, end_date = dates
+                return [
+                    (self.date_field_name, ">=", start_date),
+                    (self.date_field_name, "<=", end_date),
+                ]
+
+        # Fall back to widget's own period configuration (legacy behavior)
         now = fields.Datetime.now()
         period_map = {
             "day": timedelta(days=1),
@@ -121,9 +156,24 @@ class DomainBuilderMixin(models.AbstractModel):
             return []
 
     def _build_domain(self):
-        """Build complete domain from period filtering AND custom domain"""
+        """Build complete domain from period filtering AND custom domain.
+
+        Automatically extracts dashboard period config from context if available.
+        """
         self.ensure_one()
-        period_domain = self._build_period_domain()
+
+        # Extract dashboard period config from context (unless widget overrides)
+        dashboard_period_config = None
+        if not self.override_dashboard_period:
+            period = self.env.context.get("dashboard_period")
+            if period:
+                dashboard_period_config = {
+                    "period": period,
+                    "custom_start": self.env.context.get("dashboard_custom_start"),
+                    "custom_end": self.env.context.get("dashboard_custom_end"),
+                }
+
+        period_domain = self._build_period_domain(dashboard_period_config)
         custom_domain = self._build_custom_domain()
         return expression.AND([period_domain, custom_domain])
 

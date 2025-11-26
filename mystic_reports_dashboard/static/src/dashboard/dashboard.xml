@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.Dashboard">
+        <div class="o_mystic_dashboard_widgets container-fluid p-3">
+            <div class="row g-3">
+                <t t-foreach="props.widgets" t-as="widget"
+                   t-key="`${widget._widget_model}_${widget.id}`">
+                    <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
+                        <t t-if="widget.widget_type === 'deleted'">
+                            <div class="o_dashboard_widget_deleted">
+                                <div class="deleted-icon">
+                                    <i class="fa fa-archive fa-3x"/>
+                                </div>
+                                <h5>Deleted Widget</h5>
+                                <p class="text-muted">This widget has been archived</p>
+                            </div>
+                        </t>
+                        <t t-elif="widget._widget_model === 'text'">
+                            <DashboardTextWidget widget="widget"/>
+                        </t>
+                        <t t-elif="widget._widget_model === 'page_break'">
+                            <DashboardPageBreakWidget widget="widget"/>
+                        </t>
+                        <t t-else="">
+                            <DashboardWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

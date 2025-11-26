@@ -10,6 +10,7 @@ export class StatCardWidgetView extends Component {
     static components = {StatCardWidget, DataStateWrapper};
     static props = {
         widget: Object,
+        dashboardConfig: Object
     };
 
     setup() {

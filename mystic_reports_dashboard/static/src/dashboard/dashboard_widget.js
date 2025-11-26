@@ -11,6 +11,7 @@ export class DashboardWidget extends Component {
     static components = {FullscreenWrapper, ChartWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {
         widget: Object,
+        dashboardConfig: Object,
     };
 
     get widgetTitle() {

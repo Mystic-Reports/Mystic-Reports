@@ -1,6 +1,6 @@
 import logging
 
-from odoo import http
+from odoo import fields, http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -74,15 +74,41 @@ class MysticDashboardController(http.Controller):
         }
 
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
-    def widget_data(self, widget_id):
-        """Fetch data for specific widget"""
+    def widget_data(
+        self,
+        widget_id,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+    ):
+        """Fetch data for specific widget with optional dashboard period config.
+
+        Args:
+            widget_id: ID of the widget to fetch data for
+            dashboard_period: Period type (today, yesterday, this_week, this_month, etc.)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+        """
         widget = request.env["mystic.dashboard.widget"].browse(widget_id)
 
         if not widget.exists():
             return {"error": "Widget not found"}
 
         try:
-            return widget.get_widget_data()
+            # Build context with dashboard period configuration
+            context = {}
+            if dashboard_period:
+                context["dashboard_period"] = dashboard_period
+                if dashboard_custom_start:
+                    context["dashboard_custom_start"] = fields.Datetime.from_string(
+                        dashboard_custom_start
+                    )
+                if dashboard_custom_end:
+                    context["dashboard_custom_end"] = fields.Datetime.from_string(
+                        dashboard_custom_end
+                    )
+
+            return widget.with_context(**context).get_widget_data()
         except Exception as e:
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}

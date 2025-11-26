@@ -1,0 +1,117 @@
+/** @odoo-module **/
+
+import {Component, useState} from "@odoo/owl";
+import {DateTimeInput} from "@web/core/datetime/datetime_input";
+import {Dropdown} from "@web/core/dropdown/dropdown";
+import {useDropdownState} from "@web/core/dropdown/dropdown_hooks";
+
+/**
+ * Dashboard configuration panel with dropdown time period selection.
+ *
+ * Provides preset period options (Today, This Week, etc.) and custom date range.
+ * Dropdown closes on save, config passed to parent via callback.
+ */
+export class DashboardConfigPanel extends Component {
+    static template = "mystic_reports_dashboard.DashboardConfigPanel";
+    static components = {DateTimeInput, Dropdown};
+    static props = {
+        onSave: Function,
+        initialConfig: {type: Object, optional: true},
+    };
+
+    /**
+     * Get current period label for display.
+     */
+    get currentPeriodLabel() {
+        if (this.state.useCustomPeriod) {
+            return 'Custom Period';
+        }
+        const option = this.periodOptions.find(o => o.id === this.state.selectedPeriod);
+        return option ? option.label : 'Select Period';
+    }
+
+    setup() {
+        this.dropdownState = useDropdownState();
+        this.state = useState({
+            selectedPeriod: this.props.initialConfig?.period || 'this_month',
+            useCustomPeriod: this.props.initialConfig?.period === 'custom',
+            customStart: this.props.initialConfig?.customStart || null,
+            customEnd: this.props.initialConfig?.customEnd || null,
+        });
+
+        // Period options - common BI/analytics periods
+        this.periodOptions = [
+            {id: 'today', label: 'Today'},
+            {id: 'yesterday', label: 'Yesterday'},
+            {id: 'this_week', label: 'This Week'},
+            {id: 'last_week', label: 'Last Week'},
+            {id: 'last_2_weeks', label: 'Last 2 Weeks'},
+            {id: 'this_month', label: 'This Month'},
+            {id: 'last_month', label: 'Last Month'},
+            {id: 'this_quarter', label: 'This Quarter'},
+            {id: 'last_quarter', label: 'Last Quarter'},
+            {id: 'this_year', label: 'This Year'},
+        ];
+    }
+
+    /**
+     * Apply preset period immediately and close dropdown.
+     */
+    applyPresetPeriod(period) {
+        const config = {
+            period: period,
+            customStart: null,
+            customEnd: null,
+        };
+        this.props.onSave(config);
+        this.dropdownState.close();
+    }
+
+    /**
+     * Handle period dropdown change.
+     */
+    onPeriodChange(ev) {
+        this.state.selectedPeriod = ev.target.value;
+        // Immediate apply for preset periods
+        if (!this.state.useCustomPeriod) {
+            this.applyPresetPeriod(ev.target.value);
+        }
+    }
+
+    /**
+     * Handle custom period checkbox toggle.
+     */
+    onCustomPeriodToggle(ev) {
+        this.state.useCustomPeriod = ev.target.checked;
+        if (ev.target.checked) {
+            this.state.selectedPeriod = 'custom';
+        }
+    }
+
+    /**
+     * Handle custom start date change.
+     */
+    onStartDateChanged(value) {
+        this.state.customStart = value;
+    }
+
+    /**
+     * Handle custom end date change.
+     */
+    onEndDateChanged(value) {
+        this.state.customEnd = value;
+    }
+
+    /**
+     * Save custom period configuration and close dropdown.
+     */
+    saveCustomPeriod() {
+        const config = {
+            period: 'custom',
+            customStart: this.state.customStart,
+            customEnd: this.state.customEnd,
+        };
+        this.props.onSave(config);
+        this.dropdownState.close();
+    }
+}

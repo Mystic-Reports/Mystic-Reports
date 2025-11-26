@@ -34,7 +34,7 @@
   --dashboard-widget-gap: #{$spacing-xl};
   --dashboard-header-spacing: #{$spacing-lg};
 
-  background-color: $neutral-100;
+  background-color: $bg-white;
 
   .o_mystic_dashboard_content {
     position: relative;
@@ -56,7 +56,6 @@
 
   .o_mystic_dashboard_header {
     background: $bg-white;
-    border-bottom: $border-width-base solid $border-color;
 
     h2 {
       margin: 0;
@@ -92,14 +91,12 @@
   }
 
   .o_dashboard_widget_content {
-    padding: var(--dashboard-widget-padding);
     flex: 1;
     display: flex;
     flex-direction: column;
   }
 
   .o_dashboard_widget_header {
-    padding-bottom: var(--dashboard-header-spacing);
     margin-bottom: var(--dashboard-header-spacing);
 
     h6 {
@@ -165,6 +162,50 @@
 }
 
 // =============================================================================
+// DELETED WIDGET PLACEHOLDER
+// =============================================================================
+
+.o_dashboard_widget_deleted {
+  background-color: $neutral-100;
+  border: 2px dashed $border-color;
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+
+  .deleted-icon {
+    color: $gray-400;
+    margin-bottom: $spacing-lg;
+    opacity: 0.6;
+  }
+
+  h5 {
+    font-family: $headings-font-family;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $gray-700;
+    margin-bottom: $spacing-sm;
+  }
+
+  p {
+    font-size: $font-size-base;
+    color: $text-secondary;
+    margin-bottom: 0;
+  }
+}
+
+// Hide deleted widgets in print mode
+@media print {
+  .o_dashboard_widget_deleted {
+    display: none;
+  }
+}
+
+// =============================================================================
 // PRINT STYLES (PHASE 1: QUICK PRINT)
 // =============================================================================
 //
@@ -214,6 +255,7 @@
 
     .o_mystic_dashboard_widgets {
       padding: 0;
+      overflow: visible !important;
 
       // Force single column layout
       .row {
@@ -266,5 +308,73 @@
   }
   .o_control_panel {
     display: none !important;
+  }
+}
+
+// =============================================================================
+// DASHBOARD PERIOD DROPDOWN
+// =============================================================================
+
+// Button styling - primary color for distinction
+.o_dashboard_period_button {
+  border-color: $primary !important;
+  color: $primary;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: rgba($primary, 0.1);
+    border-color: $primary !important;
+    color: $primary;
+  }
+
+  &:focus {
+    border-color: $primary !important;
+    box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+  }
+
+  .fa-calendar {
+    color: $primary;
+  }
+}
+
+// Dropdown menu
+.o_dashboard_period_dropdown {
+  min-width: 280px;
+  max-width: 320px;
+
+  .o_dashboard_period_content {
+    .form-label {
+      margin-bottom: $spacing-xs;
+      text-transform: uppercase;
+      letter-spacing: $letter-spacing-wide;
+    }
+
+    .form-select {
+      border-color: $border-color;
+
+      &:focus {
+        border-color: $primary;
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+      }
+
+      &:disabled {
+        background-color: $neutral-100;
+        cursor: not-allowed;
+      }
+    }
+
+    hr {
+      border-color: $border-color;
+      opacity: 0.5;
+    }
+  }
+
+  // Custom period section
+  .o_custom_period_section {
+    background-color: $neutral-50;
+    border-radius: $border-radius-base;
+    padding: $spacing-md;
+    margin-top: $spacing-sm;
   }
 }
