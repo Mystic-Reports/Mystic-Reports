@@ -318,17 +318,50 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_headers = []
         if col_config:
-            # When columns present: show column value only
-            for col_key in col_keys:
-                display_val = self._get_display_value(
-                    col_raw_data[col_key], col_config, display_cache
-                )
-                if len(measure_configs) > 1:
-                    # Multiple measures: repeat column value for each measure
-                    for __ in measure_configs:
-                        col_headers.append([display_val])
-                else:
-                    # Single measure: just show column value
+            # When columns present: create 2-level headers for multiple measures
+            if len(measure_configs) > 1:
+                # Multiple measures: Level 1 = column value (colspan=num_measures), Level 2 = measures
+                target_model = self.env[self.model_name].sudo()
+
+                for col_key in col_keys:
+                    display_val = self._get_display_value(
+                        col_raw_data[col_key], col_config, display_cache
+                    )
+
+                    for measure_config in measure_configs:
+                        if measure_config["aggregation"] == "count":
+                            measure_label = _("Count")
+                        else:
+                            field_name = measure_config["field_name"]
+                            try:
+                                field_description = target_model.fields_get(
+                                    [field_name]
+                                )
+                                field_label = field_description.get(field_name, {}).get(
+                                    "string", field_name
+                                )
+                            except Exception:
+                                field_label = field_name
+
+                            agg = measure_config["aggregation"]
+                            agg_labels = {
+                                "sum": _("Sum"),
+                                "avg": _("Average"),
+                                "min": _("Min"),
+                                "max": _("Max"),
+                            }
+                            agg_label = agg_labels.get(agg, agg.capitalize())
+                            measure_label = f"{agg_label}: {field_label}"
+
+                        # [column_value, measure_label] creates 2-level header
+                        # Frontend should render column_value with colspan=num_measures
+                        col_headers.append([display_val, measure_label])
+            else:
+                # Single measure: just show column value (measure is implicit)
+                for col_key in col_keys:
+                    display_val = self._get_display_value(
+                        col_raw_data[col_key], col_config, display_cache
+                    )
                     col_headers.append([display_val])
         else:
             # No columns: show meaningful measure headers (e.g., "Sum: Amount" or "Count")
