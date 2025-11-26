@@ -137,12 +137,6 @@
                                     <field name="item_id" column_invisible="1"/>
                                 </list>
                             </field>
-                            <div class="alert alert-info mt-2" invisible="item_ids">
-                                <i class="fa fa-info-circle"/>
-                                Use <strong>"Add Widget"</strong> or <strong>"Add Static Widget"</strong> buttons in the
-                                header to add items.
-                                Drag and drop to reorder.
-                            </div>
                         </page>
                         <page string="Access Rights" name="access_rights">
                             <group>
