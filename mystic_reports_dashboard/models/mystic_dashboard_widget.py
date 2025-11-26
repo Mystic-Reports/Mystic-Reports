@@ -145,6 +145,7 @@ class MysticDashboardWidget(models.Model):
         Implements smart cloning:
         - Generates unique name with (copy) or (copy N) suffix
         - Explicitly copies all O2M records (required for validation)
+        - Handles legacy period_type values (day/week/month/year -> new format)
 
         :param dict default: Optional default values for copied record
         :return: Newly created widget copy
@@ -157,6 +158,17 @@ class MysticDashboardWidget(models.Model):
         # Generate smart copy name if not provided
         if "name" not in default:
             default["name"] = self._generate_copy_name(self.name)
+
+        # Map legacy period_type values to new format
+        if "period_type" not in default and self.period_type:
+            legacy_mapping = {
+                "day": "today",
+                "week": "this_week",
+                "month": "this_month",
+                "year": "this_year",
+            }
+            if self.period_type in legacy_mapping:
+                default["period_type"] = legacy_mapping[self.period_type]
 
         # Explicitly copy O2M records to pass validation on create()
         # This is critical because pivot tables require at least one dimension
