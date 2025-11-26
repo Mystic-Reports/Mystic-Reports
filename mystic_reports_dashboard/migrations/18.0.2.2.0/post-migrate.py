@@ -1,5 +1,7 @@
 import logging
 
+from odoo.tools.sql import table_exists
+
 _logger = logging.getLogger(__name__)
 
 
@@ -15,6 +17,8 @@ def migrate(cr, version):
 
     Uses bulk INSERT with NOT EXISTS to efficiently handle idempotency.
     """
+    if not table_exists(cr, "mystic_dashboard_text_widget"):
+        return
     _logger.info("Starting migration to unified dashboard.item structure...")
 
     # Check if dashboard.item table exists

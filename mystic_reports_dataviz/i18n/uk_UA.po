@@ -437,3 +437,15 @@ msgid ""
 msgstr ""
 "Агрегування кількості не повинно мати вибраного поля. "
 "Замість цього використовуйте агрегування поля (сума, середнє тощо)."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:352
+#, python-format
+msgid "Min"
+msgstr "Мін"
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:354
+#, python-format
+msgid "Max"
+msgstr "Макс"

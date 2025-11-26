@@ -10,6 +10,7 @@ msgstr ""
 "PO-Revision-Date: 2025-11-26 14:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -40,20 +41,12 @@ msgid "75%"
 msgstr ""
 
 #. module: mystic_reports_dashboard
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
-msgid ""
-"<i class=\"fa fa-info-circle\"/>\n"
-"                                Use <strong>\"Add Widget\"</strong> or <strong>\"Add Static Widget\"</strong> buttons in the\n"
-"                                header to add items.\n"
-"                                Drag and drop to reorder."
-msgstr ""
-
-#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
 "                        <strong>Note:</strong>\n"
-"                        This will create an independent copy of the selected widget.\n"
+"                        This will create an independent copy of the selected "
+"widget.\n"
 "                        Changes to the copy won't affect the original widget."
 msgstr ""
 
@@ -317,7 +310,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid ""
 "Configure row dimensions (hierarchical) and measures for your pivot table.\n"
-"                                        The column field remains single for simplicity."
+"                                        The column field remains single for "
+"simplicity."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -824,8 +818,10 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
 msgid ""
-"Insert a page break to control pagination when printing or exporting to PDF.\n"
-"                            Appears as a horizontal separator in the dashboard, invisible in print output."
+"Insert a page break to control pagination when printing or exporting to "
+"PDF.\n"
+"                            Appears as a horizontal separator in the "
+"dashboard, invisible in print output."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1192,6 +1188,12 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Please select both start and end dates"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview_field.xml:0
 msgid "Preview"
 msgstr ""
@@ -1306,9 +1308,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
 msgid ""
-"Select a widget type and choose an existing widget, or use the \"Add Widget\" or \"Add Static\n"
+"Select a widget type and choose an existing widget, or use the \"Add "
+"Widget\" or \"Add Static\n"
 "                            HTML\"\n"
-"                            buttons on the dashboard form to create new widgets."
+"                            buttons on the dashboard form to create new "
+"widgets."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1497,8 +1501,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
-msgid ""
-"Table shows raw records. Pivot table shows aggregated cross-tabulation."
+msgid "Table shows raw records. Pivot table shows aggregated cross-tabulation."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1561,8 +1564,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
 msgid ""
-"The following groups are in both viewers and editors: %s. Please remove them"
-" from viewers as editors already have write access."
+"The following groups are in both viewers and editors: %s. Please remove them "
+"from viewers as editors already have write access."
 msgstr ""
 
 #. module: mystic_reports_dashboard
