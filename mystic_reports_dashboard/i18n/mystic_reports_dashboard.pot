@@ -38,15 +38,6 @@ msgid "75%"
 msgstr ""
 
 #. module: mystic_reports_dashboard
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
-msgid ""
-"<i class=\"fa fa-info-circle\"/>\n"
-"                                Use <strong>\"Add Widget\"</strong> or <strong>\"Add Static Widget\"</strong> buttons in the\n"
-"                                header to add items.\n"
-"                                Drag and drop to reorder."
-msgstr ""
-
-#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
@@ -1186,6 +1177,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
 msgid "Please select a widget to add"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Please select both start and end dates"
 msgstr ""
 
 #. module: mystic_reports_dashboard

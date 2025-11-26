@@ -10,6 +10,7 @@ msgstr ""
 "PO-Revision-Date: 2025-11-26 14:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -58,6 +59,8 @@ msgid "Automatically determined from field type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__avg
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__avg
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__avg
@@ -110,6 +113,8 @@ msgid "Column Field Related Model"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__count
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__count
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__count
@@ -324,6 +329,12 @@ msgid "Line Chart"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "Max"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
 msgid "Max Records"
 msgstr ""
@@ -351,6 +362,12 @@ msgstr ""
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Measure with aggregation '%s' requires a field to be selected."
 msgstr "Вимірювання з агреганням '%s' потребує вибрання поля."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "Min"
+msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__min
@@ -524,6 +541,8 @@ msgid "Start Date"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__sum
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__y_axis_aggregation__sum
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__sum
