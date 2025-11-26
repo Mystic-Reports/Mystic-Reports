@@ -1,0 +1,439 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_reports_dataviz
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-26 12:00:00\n"
+"PO-Revision-Date: 2025-11-26 12:00:00\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk_UA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_mixin
+msgid "Data Visualization Widget Mixin"
+msgstr "Мікс візуалізації даних віджетів"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,name:mystic_reports_dataviz
+msgid "Name"
+msgstr "Назва"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,sequence:mystic_reports_dataviz
+msgid "Sequence"
+msgstr "Послідовність"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,active:mystic_reports_dataviz
+msgid "Active"
+msgstr "Активний"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,widget_type:mystic_reports_dataviz
+msgid "Widget Type"
+msgstr "Тип віджета"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,widget_type:mystic_reports_dataviz.chart
+msgid "Chart"
+msgstr "Діаграма"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,widget_type:mystic_reports_dataviz.table
+msgid "Data Table"
+msgstr "Таблиця даних"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,chart_type:mystic_reports_dataviz
+msgid "Chart Type"
+msgstr "Тип діаграми"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,chart_type:mystic_reports_dataviz.bar
+msgid "Bar Chart"
+msgstr "Стовпчикова діаграма"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,chart_type:mystic_reports_dataviz.line
+msgid "Line Chart"
+msgstr "Лінійна діаграма"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,chart_type:mystic_reports_dataviz.pie
+msgid "Pie Chart"
+msgstr "Кругова діаграма"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,x_axis_field_id:mystic_reports_dataviz
+msgid "X-Axis Field"
+msgstr "Поле осі X"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_x_axis_field_id
+msgid "Primary grouping dimension (categories, dates, or numeric values)"
+msgstr "Основний вимір групування (категорії, дати або числові значення)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,x_axis_type:mystic_reports_dataviz
+msgid "X-Axis Type"
+msgstr "Тип осі X"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_type:mystic_reports_dataviz.category
+msgid "Category"
+msgstr "Категорія"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_type:mystic_reports_dataviz.date
+msgid "Date/Time"
+msgstr "Дата/Час"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_type:mystic_reports_dataviz.numeric
+msgid "Numeric"
+msgstr "Числовий"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_x_axis_type
+msgid "Automatically determined from field type"
+msgstr "Автоматично визначається за типом поля"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz
+msgid "Date Interval"
+msgstr "Інтервал дати"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz.day
+msgid "Day"
+msgstr "День"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz.week
+msgid "Week"
+msgstr "Тиждень"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz.month
+msgid "Month"
+msgstr "Місяць"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz.quarter
+msgid "Quarter"
+msgstr "Квартал"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,x_axis_interval:mystic_reports_dataviz.year
+msgid "Year"
+msgstr "Рік"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_x_axis_interval
+msgid "Grouping interval for date fields (X-axis)"
+msgstr "Інтервал групування для полів дати (вісь X)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,y_axis_measure_id:mystic_reports_dataviz
+msgid "Measure Field"
+msgstr "Поле вимірювання"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_y_axis_measure_id
+msgid "Field to aggregate for Y-axis values (leave empty to count records)"
+msgstr "Поле для агрегування значень осі Y (залишіть порожнім для підрахунку записів)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz
+msgid "Aggregation Function"
+msgstr "Функція агрегування"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz.count
+msgid "Count"
+msgstr "Кількість"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz.sum
+msgid "Sum"
+msgstr "Сума"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz.avg
+msgid "Average"
+msgstr "Середнє"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz.max
+msgid "Maximum"
+msgstr "Максимум"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,y_axis_aggregation:mystic_reports_dataviz.min
+msgid "Minimum"
+msgstr "Мінімум"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_y_axis_aggregation
+msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
+msgstr "Як розраховуються значення осі Y (агрегує записи, згруповані за віссю X)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,series_field_id:mystic_reports_dataviz
+msgid "Series/Group Field"
+msgstr "Поле серії/групи"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_series_field_id
+msgid "Optional: Creates multiple series (lines) or stacks (bars)"
+msgstr "За бажанням: створює кілька серій (ліній) або стеків (стовпців)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,show_legend:mystic_reports_dataviz
+msgid "Show Legend"
+msgstr "Показати легенду"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,legend_position:mystic_reports_dataviz
+msgid "Legend Position"
+msgstr "Позиція легенди"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,legend_position:mystic_reports_dataviz.top
+msgid "Top"
+msgstr "Зверху"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,legend_position:mystic_reports_dataviz.bottom
+msgid "Bottom"
+msgstr "Знизу"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,legend_position:mystic_reports_dataviz.left
+msgid "Left"
+msgstr "Ліворуч"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,legend_position:mystic_reports_dataviz.right
+msgid "Right"
+msgstr "Праворуч"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,show_grid:mystic_reports_dataviz
+msgid "Show Grid"
+msgstr "Показати сітку"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,show_stacked:mystic_reports_dataviz
+msgid "Stack Series"
+msgstr "Стекувати серії"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_show_stacked
+msgid "Stack series values on top of each other (requires Series field)"
+msgstr "Укладати значення серій одне на одне (потребує поля серії)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,x_axis_label:mystic_reports_dataviz
+msgid "X-Axis Label"
+msgstr "Мітка осі X"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_x_axis_label
+msgid "Custom label for X-axis"
+msgstr "Користувацька мітка для осі X"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,y_axis_label:mystic_reports_dataviz
+msgid "Y-Axis Label"
+msgstr "Мітка осі Y"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_y_axis_label
+msgid "Custom label for Y-axis"
+msgstr "Користувацька мітка для осі Y"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,table_mode:mystic_reports_dataviz
+msgid "Table Mode"
+msgstr "Режим таблиці"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,table_mode:mystic_reports_dataviz.simple
+msgid "Table"
+msgstr "Таблиця"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,table_mode:mystic_reports_dataviz.pivot
+msgid "Pivot Table"
+msgstr "Зведена таблиця"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_table_mode
+msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
+msgstr "Таблиця показує сирові записи, зведена таблиця показує агреговану кростабуляцію"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,simple_sort_field_id:mystic_reports_dataviz
+msgid "Sort By"
+msgstr "Сортувати за"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_simple_sort_field_id
+msgid "Field to sort records by"
+msgstr "Поле для сортування записів"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,simple_sort_order:mystic_reports_dataviz
+msgid "Sort Order"
+msgstr "Порядок сортування"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,simple_sort_order:mystic_reports_dataviz.asc
+msgid "Ascending (smallest/oldest first)"
+msgstr "За зростанням (найменший/найстаріший першим)"
+
+#. module: mystic_reports_dataviz
+#: model:dataviz.widget.mixin,simple_sort_order:mystic_reports_dataviz.desc
+msgid "Descending (largest/newest first)"
+msgstr "За спаданням (найбільший/найновіший першим)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_simple_sort_order
+msgid "Sort direction for the selected field"
+msgstr "Напрямок сортування для вибраного поля"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,pivot_col_field_id:mystic_reports_dataviz
+msgid "Column Field"
+msgstr "Поле стовпця"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_pivot_col_field_id
+msgid "Field to group by as columns in pivot table"
+msgstr "Поле для групування як стовпці у зведеній таблиці"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,pivot_col_relation_model_id:mystic_reports_dataviz
+msgid "Column Field Related Model"
+msgstr "Пов'язана модель поля стовпця"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_pivot_col_relation_model_id
+msgid "The model referenced by the column field (for relational fields)"
+msgstr "Модель, на яку посилається поле стовпця (для реляційних полів)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,pivot_col_display_field_id:mystic_reports_dataviz
+msgid "Column Display Field"
+msgstr "Поле відображення стовпця"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_pivot_col_display_field_id
+msgid "Field from the related model to use as display name"
+msgstr "Поле з пов'язаної моделі для використання як навмисна назва"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,pivot_show_row_totals:mystic_reports_dataviz
+msgid "Show Row Totals"
+msgstr "Показати підсумки рядків"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_pivot_show_row_totals
+msgid "Display total column summing values across each row"
+msgstr "Відображати стовпець підсумків, що підсумовує значення кожного рядка"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,pivot_show_col_totals:mystic_reports_dataviz
+msgid "Show Column Totals"
+msgstr "Показати підсумки стовпців"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_pivot_show_col_totals
+msgid "Display total row summing values down each column"
+msgstr "Відображати рядок підсумків, що підсумовує значення кожного стовпця"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,max_records:mystic_reports_dataviz
+msgid "Max Records"
+msgstr "Максимум записів"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_max_records
+msgid "Maximum number of records to display in the table view (0 = no limit)"
+msgstr "Максимальна кількість записів для відображення у вигляді таблиці (0 = без обмеження)"
+
+#. module: mystic_reports_dataviz
+#: model_terms:dataviz.widget.mixin,widget_display_name:mystic_reports_dataviz
+msgid "Type"
+msgstr "Тип"
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:375
+#, python-format
+msgid "X-Axis Field is required for charts."
+msgstr "Поле осі X обов'язкове для діаграм."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:379
+#, python-format
+msgid "Date Interval is required when using date fields on X-axis."
+msgstr "Інтервал дати обов'язковий при використанні полів дати на осі X."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:384
+#, python-format
+msgid "Y-Axis Measure is required for %s aggregation."
+msgstr "Вимірювання осі Y необхідне для агрегування %s."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:390
+#, python-format
+msgid "Pie charts do not support Series/Group fields."
+msgstr "Кругові діаграми не підтримують поля серії/групи."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:401
+#, python-format
+msgid "Table Mode is required for tables."
+msgstr "Режим таблиці обов'язковий для таблиць."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:405
+#, python-format
+msgid "At least one column is required for simple tables."
+msgstr "Для простих таблиць необхідний принаймні один стовпець."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:417
+#, python-format
+msgid ""
+"At least one row dimension is required for pivot tables. "
+"Add dimensions in 'Row Dimensions'."
+msgstr ""
+"Для зведених таблиць необхідна принаймні одна розмірність рядка. "
+"Додайте розмірності в 'Розмірності рядків'."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:456
+#, python-format
+msgid "Measure with aggregation '%s' requires a field to be selected."
+msgstr "Вимірювання з агреганням '%s' потребує вибрання поля."
+
+#. module: mystic_reports_dataviz
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:463
+#, python-format
+msgid ""
+"Count aggregation should not have a field selected. "
+"Use the field's aggregation (sum, avg, etc.) instead."
+msgstr ""
+"Агрегування кількості не повинно мати вибраного поля. "
+"Замість цього використовуйте агрегування поля (сума, середнє тощо)."

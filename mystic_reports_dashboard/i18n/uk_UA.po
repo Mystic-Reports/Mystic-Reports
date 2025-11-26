@@ -463,3 +463,886 @@ msgstr "Деталі віджета"
 #: view:mystic.dashboard.item:mystic_reports_dashboard.view_mystic_dashboard_item_form
 msgid "Configure Widget"
 msgstr "Налаштувати віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Archived"
+msgstr "Архівовано"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Basic Information"
+msgstr "Основна інформація"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Widget Name..."
+msgstr "Назва віджета..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Model Selection"
+msgstr "Вибір моделі"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Select a model to configure data sources"
+msgstr "Виберіть модель для налаштування джерел даних"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Pie Chart Configuration"
+msgstr "Налаштування кругової діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Pie charts show distribution across categories"
+msgstr "Кругові діаграми показують розподіл за категоріями"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Categories (Slices)"
+msgstr "Категорії (скибини)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Dimension"
+msgstr "Розмірність"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field to group by (e.g., state, category)..."
+msgstr "Поле для групування (наприклад, стан, категорія)..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field that defines pie chart slices"
+msgstr "Поле, яке визначає скибини кругової діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Dimension Type"
+msgstr "Тип розмірності"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Value Calculation"
+msgstr "Розрахунок значень"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Aggregation"
+msgstr "Агрегування"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Measure"
+msgstr "Вимірювання"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Numeric field to aggregate per slice"
+msgstr "Числове поле для агрегування на кожну скибину"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Bar Chart Configuration"
+msgstr "Налаштування стовпчикової діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Bar charts compare values across categories or time periods"
+msgstr "Стовпчикові діаграми порівнюють значення за категоріями або періодами часу"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "X-Axis (Categories/Time)"
+msgstr "Вісь X (категорії/час)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field for X-axis (e.g., date, category)..."
+msgstr "Поле для осі X (наприклад, дата, категорія)..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Type"
+msgstr "Тип"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Time Granularity"
+msgstr "Гранулярність часу"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Group dates by day, week, month, etc."
+msgstr "Групувати дати за днем, тижнем, місяцем тощо"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Y-Axis (Values)"
+msgstr "Вісь Y (значення)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Numeric field to measure on Y-axis"
+msgstr "Числове поле для вимірювання на осі Y"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Series/Grouping (Optional)"
+msgstr "Серія/Групування (додатково)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Group By"
+msgstr "Групувати за"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: create grouped or stacked bars"
+msgstr "Додатково: створіть згруповані або стековані стовпці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Creates multiple bar series per X-axis value"
+msgstr "Створює кілька серій стовпців для кожного значення осі X"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Stacked"
+msgstr "Стекувано"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Stack bars on top of each other"
+msgstr "Укласти стовпці один на одного"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Line Chart Configuration"
+msgstr "Налаштування лінійної діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Line charts show trends over time or progression across ordered values"
+msgstr "Лінійні діаграми показують тенденції з часом або прогресування впорядкованих значень"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "X-Axis (Time/Sequence)"
+msgstr "Вісь X (час/послідовність)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field for X-axis (typically date/time)..."
+msgstr "Поле для осі X (як правило, дата/час)..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Multiple Lines (Optional)"
+msgstr "Кілька ліній (додатково)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Series"
+msgstr "Серія"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: create multiple trend lines"
+msgstr "Додатково: створіть кілька ліній тренду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Creates separate line per series value"
+msgstr "Створює окремий рядок для кожного значення серії"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Table Configuration"
+msgstr "Налаштування таблиці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Table shows raw records. Pivot table shows aggregated cross-tabulation."
+msgstr "Таблиця показує сирові записи. Зведена таблиця показує агреговану кростабуляцію."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Columns"
+msgstr "Стовпці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Sorting"
+msgstr "Сортування"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "e.g., sale_amount, create_date"
+msgstr "наприклад, sale_amount, create_date"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Sort records by this field"
+msgstr "Сортувати записи за цим полем"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Configure row dimensions (hierarchical) and measures for your pivot table. The column field remains single for simplicity."
+msgstr "Налаштуйте розмірності рядків (ієрархічні) та вимірювання для вашої зведеної таблиці. Поле стовпця залишається одиничним для простоти."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Row Dimensions (Hierarchical)"
+msgstr "Розмірності рядків (ієрархічні)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Measures"
+msgstr "Вимірювання"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Column Configuration"
+msgstr "Налаштування стовпця"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "e.g., user_id, category_id"
+msgstr "наприклад, user_id, category_id"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Single field to group by as columns"
+msgstr "Одне поле для групування як стовпці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: select field for display name"
+msgstr "Додатково: виберіть поле для навмисної назви"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Field from related model to use as display name (leave empty for default)"
+msgstr "Поле з пов'язаної моделі для використання як навмисна назва (залишіть порожнім за замовчуванням)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Display Options"
+msgstr "Параметри відображення"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Advanced: Custom Domain Filter"
+msgstr "Додатково: користувацький фільтр домену"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional: Add advanced filtering (period or custom domain)"
+msgstr "Додатково: додайте розширену фільтрацію (період або користувацький домен)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "When enabled, this widget uses its own period settings instead of the dashboard's period configuration."
+msgstr "При ввімкненні цей віджет використовує власні параметри періоду замість налаштування періоду дашборду."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Optional custom domain filter...\ne.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"
+msgstr "Додатковий користувацький фільтр домену...\nнаприклад [('state', '=', 'done'), ('user_id', '=', user.id)]"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Maximum records to display (0 = unlimited, default: 10)"
+msgstr "Максимум записів для відображення (0 = без обмежень, за замовчуванням: 10)"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Dashboard Widgets"
+msgstr "Віджети дашборду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.action_mystic_dashboard_open
+msgid "Dashboard View"
+msgstr "Перегляд дашборду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.action_mystic_dashboard_pdf_preview
+msgid "Dashboard PDF Preview"
+msgstr "Попередній перегляд PDF дашборду"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Dashboard Name..."
+msgstr "Назва дашборду..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Widgets"
+msgstr "Віджети"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Copy Widget"
+msgstr "Копіювати віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Create a copy of this widget"
+msgstr "Створити копію цього віджета"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Use <strong>\"Add Widget\"</strong> or <strong>\"Add Static Widget\"</strong> buttons in the header to add items. Drag and drop to reorder."
+msgstr "Використовуйте кнопки <strong>\"Додати віджет\"</strong> або <strong>\"Додати статичний віджет\"</strong> у заголовку для додавання елементів. Перетягніть для зміни порядку."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add Existing Widget"
+msgstr "Додати існуючий віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Clone a widget from your other dashboards"
+msgstr "Клонувати віджет з інших ваших дашбордів"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Owner"
+msgstr "Власник"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add users who can view this dashboard..."
+msgstr "Додайте користувачів, які можуть переглядати цей дашборд..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add groups who can view this dashboard..."
+msgstr "Додайте групи, які можуть переглядати цей дашборд..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add users who can edit this dashboard..."
+msgstr "Додайте користувачів, які можуть редагувати цей дашборд..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Add groups who can edit this dashboard..."
+msgstr "Додайте групи, які можуть редагувати цей дашборд..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "My Widgets"
+msgstr "Мої віджети"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "Used In"
+msgstr "Використовується у"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_tree
+msgid "Duplicate"
+msgstr "Дублювати"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Search Widgets"
+msgstr "Пошук віджетів"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Charts"
+msgstr "Діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Tables"
+msgstr "Таблиці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Bar Charts"
+msgstr "Стовпчикові діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Line Charts"
+msgstr "Лінійні діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Pie Charts"
+msgstr "Кругові діаграми"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Simple Tables"
+msgstr "Прості таблиці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Pivot Tables"
+msgstr "Зведені таблиці"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Model"
+msgstr "Модель"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
+msgid "Widget Type"
+msgstr "Тип віджета"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_tree
+msgid "My Static Widgets"
+msgstr "Мої статичні віджети"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Search Static Widgets"
+msgstr "Пошук статичних віджетів"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Text/Headings"
+msgstr "Текст/Заголовки"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
+msgid "Page Breaks"
+msgstr "Розриви сторінок"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "My Data Widgets"
+msgstr "Мої віджети даних"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "No widgets found"
+msgstr "Віджети не знайдено"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_data_widgets
+msgid "Create widgets by adding them to your dashboards."
+msgstr "Створюйте віджети, додаючи їх до своїх дашбордів."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.action_mystic_dashboard_my_static_widgets
+msgid "No static widgets found"
+msgstr "Статичні віджети не знайдено"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.action_mystic_dashboard_my_static_widgets
+msgid "Create static widgets (text/page breaks) by adding them to your dashboards."
+msgstr "Створюйте статичні віджети (текст/розриви сторінок), додаючи їх до своїх дашбордів."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid "Your Widget Library"
+msgstr "Ваша бібліотека віджетів"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid "Browse and manage all widgets from your dashboards. You can clone, archive, or edit any widget from here."
+msgstr "Переглядайте та керуйте всіма віджетами з ваших дашбордів. Ви можете клонувати, архівувати або редагувати будь-який віджет звідси."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
+msgid "<strong>Tip:</strong> Use the \"Copy Widget\" button in dashboard edit mode to quickly duplicate widgets within a dashboard."
+msgstr "<strong>Порада:</strong> Використовуйте кнопку \"Копіювати віджет\" у режимі редагування дашборду для швидкого дублювання віджетів у межах дашборду."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Clone Existing Widget"
+msgstr "Клонувати існуючий віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Select a widget from your dashboards to clone into"
+msgstr "Виберіть віджет зі своїх дашбордів для клонування у"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Choose a widget..."
+msgstr "Виберіть віджет..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "<strong>Note:</strong> This will create an independent copy of the selected widget. Changes to the copy won't affect the original widget."
+msgstr "<strong>Примітка:</strong> Це створить незалежну копію вибраного віджета. Зміни у копії не вплинуть на оригінальний віджет."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Clone Widget"
+msgstr "Клонувати віджет"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.widget.selector:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
+msgid "Cancel"
+msgstr "Скасувати"
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "e.g., Section Heading, Page Break..."
+msgstr "наприклад, Заголовок розділу, Розрив сторінки..."
+
+#. module: mystic_reports_dashboard
+#: view:mystic.dashboard.static.widget:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
+msgid "Enter your heading or text content here..."
+msgstr "Введіть ваш заголовок або текстовий вміст тут..."
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:widget_type
+msgid "Widget Type"
+msgstr "Тип віджета"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:chart_type
+msgid "Chart Type"
+msgstr "Тип діаграми"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:x_axis_field_id
+msgid "X-Axis Field"
+msgstr "Поле осі X"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:x_axis_type
+msgid "X-Axis Type"
+msgstr "Тип осі X"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:x_axis_interval
+msgid "Date Interval"
+msgstr "Інтервал дати"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:y_axis_measure_id
+msgid "Measure Field"
+msgstr "Поле вимірювання"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:y_axis_aggregation
+msgid "Aggregation Function"
+msgstr "Функція агрегування"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:series_field_id
+msgid "Series/Group Field"
+msgstr "Поле серії/групи"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:show_legend
+msgid "Show Legend"
+msgstr "Показати легенду"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:legend_position
+msgid "Legend Position"
+msgstr "Позиція легенди"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:show_grid
+msgid "Show Grid"
+msgstr "Показати сітку"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:show_stacked
+msgid "Stack Series"
+msgstr "Стекувати серії"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:x_axis_label
+msgid "X-Axis Label"
+msgstr "Мітка осі X"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:y_axis_label
+msgid "Y-Axis Label"
+msgstr "Мітка осі Y"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:table_mode
+msgid "Table Mode"
+msgstr "Режим таблиці"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:simple_sort_field_id
+msgid "Sort By"
+msgstr "Сортувати за"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:simple_sort_order
+msgid "Sort Order"
+msgstr "Порядок сортування"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:pivot_col_field_id
+msgid "Column Field"
+msgstr "Поле стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:pivot_col_relation_model_id
+msgid "Column Field Related Model"
+msgstr "Пов'язана модель поля стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:pivot_col_display_field_id
+msgid "Column Display Field"
+msgstr "Поле відображення стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:pivot_show_row_totals
+msgid "Show Row Totals"
+msgstr "Показати підсумки рядків"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:pivot_show_col_totals
+msgid "Show Column Totals"
+msgstr "Показати підсумки стовпців"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,field:max_records
+msgid "Max Records"
+msgstr "Максимум записів"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:widget_type
+msgid "Chart"
+msgstr "Діаграма"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:widget_type
+msgid "Data Table"
+msgstr "Таблиця даних"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:chart_type
+msgid "Bar Chart"
+msgstr "Стовпчикова діаграма"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:chart_type
+msgid "Line Chart"
+msgstr "Лінійна діаграма"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:chart_type
+msgid "Pie Chart"
+msgstr "Кругова діаграма"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_type
+msgid "Category"
+msgstr "Категорія"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_type
+msgid "Date/Time"
+msgstr "Дата/Час"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_type
+msgid "Numeric"
+msgstr "Числовий"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_interval
+msgid "Day"
+msgstr "День"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_interval
+msgid "Week"
+msgstr "Тиждень"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_interval
+msgid "Month"
+msgstr "Місяць"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_interval
+msgid "Quarter"
+msgstr "Квартал"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:x_axis_interval
+msgid "Year"
+msgstr "Рік"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:y_axis_aggregation
+msgid "Count"
+msgstr "Кількість"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:y_axis_aggregation
+msgid "Sum"
+msgstr "Сума"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:y_axis_aggregation
+msgid "Average"
+msgstr "Середнє"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:y_axis_aggregation
+msgid "Maximum"
+msgstr "Максимум"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:y_axis_aggregation
+msgid "Minimum"
+msgstr "Мінімум"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:legend_position
+msgid "Top"
+msgstr "Зверху"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:legend_position
+msgid "Bottom"
+msgstr "Знизу"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:legend_position
+msgid "Left"
+msgstr "Ліворуч"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:legend_position
+msgid "Right"
+msgstr "Праворуч"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:table_mode
+msgid "Table"
+msgstr "Таблиця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:table_mode
+msgid "Pivot Table"
+msgstr "Зведена таблиця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:simple_sort_order
+msgid "Ascending (smallest/oldest first)"
+msgstr "За зростанням (найменший/найстаріший першим)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,selection:simple_sort_order
+msgid "Descending (largest/newest first)"
+msgstr "За спаданням (найбільший/найновіший першим)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:x_axis_field_id
+msgid "Primary grouping dimension (categories, dates, or numeric values)"
+msgstr "Основний вимір групування (категорії, дати або числові значення)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:x_axis_type
+msgid "Automatically determined from field type"
+msgstr "Автоматично визначається за типом поля"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:x_axis_interval
+msgid "Grouping interval for date fields (X-axis)"
+msgstr "Інтервал групування для полів дати (вісь X)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:y_axis_measure_id
+msgid "Field to aggregate for Y-axis values (leave empty to count records)"
+msgstr "Поле для агрегування значень осі Y (залишіть порожнім для підрахунку записів)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:y_axis_aggregation
+msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
+msgstr "Як розраховуються значення осі Y (агрегує записи, згруповані за віссю X)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:series_field_id
+msgid "Optional: Creates multiple series (lines) or stacks (bars)"
+msgstr "За бажанням: створює кілька серій (ліній) або стеків (стовпців)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:show_stacked
+msgid "Stack series values on top of each other (requires Series field)"
+msgstr "Укладати значення серій одне на одне (потребує поля серії)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:x_axis_label
+msgid "Custom label for X-axis"
+msgstr "Користувацька мітка для осі X"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:y_axis_label
+msgid "Custom label for Y-axis"
+msgstr "Користувацька мітка для осі Y"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:table_mode
+msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
+msgstr "Таблиця показує сирові записи, зведена таблиця показує агреговану кростабуляцію"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:simple_sort_field_id
+msgid "Field to sort records by"
+msgstr "Поле для сортування записів"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:simple_sort_order
+msgid "Sort direction for the selected field"
+msgstr "Напрямок сортування для вибраного поля"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:pivot_col_field_id
+msgid "Field to group by as columns in pivot table"
+msgstr "Поле для групування як стовпці у зведеній таблиці"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:pivot_col_relation_model_id
+msgid "The model referenced by the column field (for relational fields)"
+msgstr "Модель, на яку посилається поле стовпця (для реляційних полів)"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:pivot_col_display_field_id
+msgid "Field from the related model to use as display name"
+msgstr "Поле з пов'язаної моделі для використання як навмисна назва"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:pivot_show_row_totals
+msgid "Display total column summing values across each row"
+msgstr "Відображати стовпець підсумків, що підсумовує значення кожного рядка"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:pivot_show_col_totals
+msgid "Display total row summing values down each column"
+msgstr "Відображати рядок підсумків, що підсумовує значення кожного стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.widget,help:max_records
+msgid "Maximum number of records to display in the table view (0 = no limit)"
+msgstr "Максимальна кількість записів для відображення у вигляді таблиці (0 = без обмеження)"
+
+msgid "Date Field"
+msgstr "Поле дати"
+
+msgid "Provide more settings to see preview."
+msgstr "Додайте більше налаштувань для попереднього перегляду."
+
+msgid "Override Dashboard Period"
+msgstr "Перезаписати період дашборда"
+
+msgid "Period Type"
+msgstr "Тип періоду"
+
