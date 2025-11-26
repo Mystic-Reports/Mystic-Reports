@@ -62,6 +62,12 @@
                             <field name="fixed_start_date"
                                    invisible="period_type != 'fixed_start'"
                                    required="period_type == 'fixed_start' and cron_enabled"/>
+                            <field name="custom_start_date"
+                                   invisible="period_type != 'custom'"
+                                   required="period_type == 'custom' and cron_enabled"/>
+                            <field name="custom_end_date"
+                                   invisible="period_type != 'custom'"
+                                   required="period_type == 'custom' and cron_enabled"/>
                             <field name="date_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"/>
                             <field name="domain"
