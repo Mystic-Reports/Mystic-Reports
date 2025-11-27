@@ -44,6 +44,7 @@ export class DashboardConfigPanel extends Component {
             useCustomPeriod: this.props.initialConfig?.period === 'custom',
             customStart: this.props.initialConfig?.customStart || null,
             customEnd: this.props.initialConfig?.customEnd || null,
+            filterType: this.props.initialConfig?.filterType || 'datetime',
         });
 
         // Period options - common BI/analytics periods
@@ -69,6 +70,7 @@ export class DashboardConfigPanel extends Component {
             period: period,
             customStart: null,
             customEnd: null,
+            filterType: 'date', // Preset periods are always date-based
         };
         this.props.onSave(config);
         this.dropdownState.close();
@@ -110,6 +112,14 @@ export class DashboardConfigPanel extends Component {
     }
 
     /**
+     * Handle filter type toggle (only for custom periods).
+     */
+    onFilterTypeChange(ev) {
+        this.state.filterType = ev.target.value;
+        // No need to apply here - will be applied when user clicks "Apply Custom Period"
+    }
+
+    /**
      * Save custom period configuration and close dropdown.
      */
     saveCustomPeriod() {
@@ -117,6 +127,7 @@ export class DashboardConfigPanel extends Component {
             period: 'custom',
             customStart: this.state.customStart,
             customEnd: this.state.customEnd,
+            filterType: this.state.filterType,
         };
         this.props.onSave(config);
         this.dropdownState.close();

@@ -80,6 +80,7 @@ class MysticDashboardController(http.Controller):
         dashboard_period=None,
         dashboard_custom_start=None,
         dashboard_custom_end=None,
+        dashboard_filter_type=None,
     ):
         """Fetch data for specific widget with optional dashboard period config.
 
@@ -88,6 +89,7 @@ class MysticDashboardController(http.Controller):
             dashboard_period: Period type (today, yesterday, this_week, this_month, etc.)
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
         """
         widget = request.env["mystic.dashboard.widget"].browse(widget_id)
 
@@ -99,6 +101,7 @@ class MysticDashboardController(http.Controller):
             context = {}
             if dashboard_period:
                 context["dashboard_period"] = dashboard_period
+                context["dashboard_filter_type"] = dashboard_filter_type or "datetime"
                 if dashboard_custom_start:
                     context["dashboard_custom_start"] = fields.Datetime.from_string(
                         dashboard_custom_start
