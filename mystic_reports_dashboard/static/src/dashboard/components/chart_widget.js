@@ -51,7 +51,7 @@ export class ChartWidget extends Component {
         const colorScheme = cookie.get("color_scheme");
         const isPieChart = chartType === 'pie';
 
-        if (!data.datasets) return;
+        if (data.datasets.length == 0) return;
 
         if (isPieChart) {
             // Pie charts: one color per slice
