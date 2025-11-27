@@ -82,6 +82,30 @@ class DomainBuilderMixin(models.AbstractModel):
         help="If enabled, widget uses its own period configuration "
         "instead of the dashboard's period.",
     )
+    has_period_type_mismatch = fields.Boolean(
+        compute="_compute_period_type_mismatch",
+        string="Period Type Mismatch",
+        help="Indicates if dashboard filter type doesn't match widget's date field type",
+    )
+
+    @api.depends("date_field_id", "date_field_id.ttype")
+    def _compute_period_type_mismatch(self):
+        """Compute if dashboard filter type doesn't match widget's date field type."""
+        dashboard_filter_type = self.env.context.get(
+            "dashboard_filter_type", "datetime"
+        )
+
+        for record in self:
+            if not record.date_field_id or record.override_dashboard_period:
+                record.has_period_type_mismatch = False
+                continue
+
+            widget_field_type = record.date_field_id.ttype
+
+            # Mismatch when types don't align
+            record.has_period_type_mismatch = (
+                dashboard_filter_type == "datetime" and widget_field_type == "date"
+            ) or (dashboard_filter_type == "date" and widget_field_type == "datetime")
 
     @api.model
     def _get_accessible_models_domain(self):
@@ -90,10 +114,11 @@ class DomainBuilderMixin(models.AbstractModel):
         return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
 
     def _build_period_domain(self, dashboard_period_config=None):
-        """Build domain for period filtering.
+        """Build domain for period filtering with graceful date/datetime mismatch handling.
 
         Args:
-            dashboard_period_config: Dict with keys: period, custom_start, custom_end
+            dashboard_period_config: Dict with keys: period, custom_start, custom_end,
+                                    filter_type ('date' or 'datetime')
                                     If provided and use_dashboard_period=True,
                                     uses dashboard period instead of widget's period_type.
 
@@ -110,11 +135,13 @@ class DomainBuilderMixin(models.AbstractModel):
             period_type = dashboard_period_config.get("period")
             custom_start = dashboard_period_config.get("custom_start")
             custom_end = dashboard_period_config.get("custom_end")
+            filter_type = dashboard_period_config.get("filter_type", "datetime")
         else:
             # Use widget's own period configuration
             period_type = self.period_type
             custom_start = self.custom_start_date
             custom_end = self.custom_end_date
+            filter_type = "datetime"  # Widget-level always uses datetime
 
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
@@ -135,12 +162,49 @@ class DomainBuilderMixin(models.AbstractModel):
 
         if dates:
             start_date, end_date = dates
+            # Handle date/datetime mismatch gracefully
+            widget_field_type = self.date_field_id.ttype
+            start_date, end_date = self._normalize_period_bounds(
+                start_date, end_date, filter_type, widget_field_type
+            )
             return [
                 (self.date_field_name, ">=", start_date),
                 (self.date_field_name, "<=", end_date),
             ]
 
         return []
+
+    def _normalize_period_bounds(self, start, end, filter_type, field_type):
+        """Normalize period bounds to handle date/datetime mismatches.
+
+        Args:
+            start: Start datetime
+            end: End datetime
+            filter_type: 'date' or 'datetime' (from dashboard config)
+            field_type: 'date' or 'datetime' (widget's date field type)
+
+        Returns:
+            Tuple: (normalized_start, normalized_end)
+        """
+        from datetime import datetime
+
+        # Case 1: Dashboard uses date filter, widget has datetime field
+        # Expand to full day boundaries to be inclusive
+        if filter_type == "date" and field_type == "datetime":
+            if isinstance(start, datetime):
+                start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+            if isinstance(end, datetime):
+                end = end.replace(hour=23, minute=59, second=59, microsecond=999999)
+
+        # Case 2: Dashboard uses datetime filter, widget has date field
+        # Truncate to date only (Odoo will handle comparison)
+        elif filter_type == "datetime" and field_type == "date":
+            if isinstance(start, datetime):
+                start = start.date()
+            if isinstance(end, datetime):
+                end = end.date()
+
+        return start, end
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
@@ -178,6 +242,9 @@ class DomainBuilderMixin(models.AbstractModel):
                     "period": period,
                     "custom_start": self.env.context.get("dashboard_custom_start"),
                     "custom_end": self.env.context.get("dashboard_custom_end"),
+                    "filter_type": self.env.context.get(
+                        "dashboard_filter_type", "datetime"
+                    ),
                 }
 
         period_domain = self._build_period_domain(dashboard_period_config)

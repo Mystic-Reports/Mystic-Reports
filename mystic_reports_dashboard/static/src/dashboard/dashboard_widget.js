@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component} from "@odoo/owl";
+import {Component, useState} from "@odoo/owl";
 import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
@@ -14,7 +14,17 @@ export class DashboardWidget extends Component {
         dashboardConfig: Object,
     };
 
+    setup() {
+        this.state = useState({
+            hasMismatch: false,
+        });
+    }
+
     get widgetTitle() {
         return this.props.widget.name || 'Untitled Widget';
+    }
+
+    onMismatchChange(hasMismatch) {
+        this.state.hasMismatch = hasMismatch;
     }
 }

@@ -147,6 +147,7 @@ class PivotToListAdapter(models.AbstractModel):
             "type": "simple_table",
             "col_headers": col_headers,
             "rows": rows,
+            "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
     def _pivot_to_list_data(self):
@@ -497,6 +498,7 @@ class PivotToListAdapter(models.AbstractModel):
             "grand_total": grand_total,
             "show_row_totals": self.pivot_show_row_totals,
             "show_col_totals": self.pivot_show_col_totals,
+            "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):

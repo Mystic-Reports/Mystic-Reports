@@ -25,6 +25,7 @@ export function useWidgetData(widgetId) {
             const params = {widget_id: widgetId};
             if (config) {
                 params.dashboard_period = config.period;
+                params.dashboard_filter_type = config.filterType || 'datetime';
 
                 if (config.period === 'custom') {
                     params.dashboard_custom_start = config.customStart ? serializeDateTime(config.customStart) : null;
@@ -70,7 +71,8 @@ export function useWidgetData(widgetId) {
             component.props.dashboardConfig?.period,
             component.props.dashboardConfig?.customStart,
             component.props.dashboardConfig?.customEnd,
-        ]
+            component.props.dashboardConfig?.filterType,
+        ],
     );
 
     // Cancel in-flight requests when component unmounts

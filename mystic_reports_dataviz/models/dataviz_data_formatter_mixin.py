@@ -19,7 +19,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         self.ensure_one()
 
         if not self.sudo().model_id or not self.sudo().x_axis_field_id:
-            return {"labels": [], "datasets": [], "record_count": 0}
+            return {
+                "labels": [],
+                "datasets": [],
+                "record_count": 0,
+                "has_period_type_mismatch": self.has_period_type_mismatch,
+            }
 
         domain = self._build_domain()
 
@@ -91,6 +96,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "labels": labels,
             "datasets": [{"data": data}],
             "record_count": len(groups),
+            "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
     def _format_series_data(self, groups, x_key, agg_field):
@@ -130,4 +136,5 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "datasets": datasets,
             "stacked": self.show_stacked,
             "record_count": len(groups),
+            "has_period_type_mismatch": self.has_period_type_mismatch,
         }

@@ -51,18 +51,64 @@
                     <!-- Custom Date Range (Conditional) -->
                     <t t-if="state.useCustomPeriod">
                         <div class="o_custom_period_section">
+                            <!-- Filter Type Toggle (Custom Period Only) -->
                             <div class="mb-3">
-                                <label class="form-label small text-muted">Start Date</label>
-                                <DateTimeInput type="'date'"
-                                               value="state.customStart"
-                                               onChange.bind="onStartDateChange"/>
+                                <label class="form-label small text-muted fw-bold">Filter Type</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio"
+                                           class="btn-check"
+                                           name="filterType"
+                                           id="filterTypeDate"
+                                           value="date"
+                                           t-att-checked="state.filterType === 'date'"
+                                           t-on-change="onFilterTypeChange"/>
+                                    <label class="btn btn-outline-secondary btn-sm" for="filterTypeDate">
+                                        Date Only
+                                    </label>
+                                    <input type="radio"
+                                           class="btn-check"
+                                           name="filterType"
+                                           id="filterTypeDatetime"
+                                           value="datetime"
+                                           t-att-checked="state.filterType === 'datetime'"
+                                           t-on-change="onFilterTypeChange"/>
+                                    <label class="btn btn-outline-secondary btn-sm" for="filterTypeDatetime">
+                                        Date &amp; Time
+                                    </label>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label small text-muted">End Date</label>
-                                <DateTimeInput type="'date'"
-                                               value="state.customEnd"
-                                               onChange.bind="onEndDateChange"/>
-                            </div>
+
+                            <!-- Date & Time inputs -->
+                            <t t-if="state.filterType === 'datetime'">
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">Start Date &amp; Time</label>
+                                    <DateTimeInput type="'datetime'"
+                                                   value="state.customStart"
+                                                   onChange.bind="onStartDateChange"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">End Date &amp; Time</label>
+                                    <DateTimeInput type="'datetime'"
+                                                   value="state.customEnd"
+                                                   onChange.bind="onEndDateChange"/>
+                                </div>
+                            </t>
+
+                            <!-- Date only inputs -->
+                            <t t-if="state.filterType === 'date'">
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">Start Date</label>
+                                    <DateTimeInput type="'date'"
+                                                   value="state.customStart"
+                                                   onChange.bind="onStartDateChange"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">End Date</label>
+                                    <DateTimeInput type="'date'"
+                                                   value="state.customEnd"
+                                                   onChange.bind="onEndDateChange"/>
+                                </div>
+                            </t>
 
                             <!-- Apply Button (Custom Only) -->
                             <button class="btn btn-primary btn-sm w-100"

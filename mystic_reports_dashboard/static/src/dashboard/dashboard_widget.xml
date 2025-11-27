@@ -6,20 +6,25 @@
             <FullscreenWrapper showPresentationMode="false">
                 <t t-slot="default">
                     <div class="o_dashboard_widget_content">
-                        <div class="o_dashboard_widget_header">
+                        <div class="o_dashboard_widget_header d-flex align-items-center">
                             <h6 class="mb-0" t-esc="widgetTitle"/>
+                            <!-- TODO: Enable mismatch indicator when date/datetime filtering feature is complete -->
+                            <t t-if="false and state.hasMismatch">
+                                <i class="fa fa-exclamation-triangle text-warning ms-2"
+                                   title="Period filter type mismatch - filtering at reduced precision"/>
+                            </t>
                         </div>
 
                         <t t-if="props.widget.widget_type === 'chart'">
-                            <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
+                            <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
                         </t>
 
                         <t t-elif="props.widget.widget_type === 'stat_card'">
-                            <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
+                            <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
                         </t>
 
                         <t t-elif="props.widget.widget_type === 'table'">
-                            <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
+                            <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
                         </t>
                     </div>
                 </t>
