@@ -2,9 +2,24 @@
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.DataStateWrapper">
         <t t-if="props.state.loading">
-            <div class="text-center p-3">
-                <i class="fa fa-spinner fa-spin fa-2x"/>
-                <p class="mt-2 text-muted">Loading...</p>
+            <div class="o_dashboard_widget_loading">
+                <!-- Header skeleton -->
+                <div class="o_skeleton_header">
+                    <div class="o_skeleton_title"/>
+                </div>
+
+                <!-- Content skeleton -->
+                <div class="o_skeleton_content">
+                    <div class="o_skeleton_line" style="width: 80%"/>
+                    <div class="o_skeleton_line" style="width: 65%"/>
+                    <div class="o_skeleton_line" style="width: 90%"/>
+                    <div class="o_skeleton_line" style="width: 75%"/>
+                </div>
+
+                <!-- Subtle spinner overlay -->
+                <div class="o_skeleton_spinner_overlay">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                </div>
             </div>
         </t>
         <t t-elif="props.state.error">

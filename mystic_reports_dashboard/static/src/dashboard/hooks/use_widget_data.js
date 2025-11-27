@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {onWillStart, useComponent, useEffect, useState} from "@odoo/owl";
+import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
 
@@ -12,8 +12,14 @@ export function useWidgetData(widgetId) {
         error: null,
     });
 
+    // Track request cancellation to prevent stale updates
+    let currentRequestId = 0;
+
     async function loadData() {
+        const requestId = ++currentRequestId;
         state.loading = true;
+        state.error = null;
+
         try {
             const config = component.props.dashboardConfig;
             const params = {widget_id: widgetId};
@@ -27,30 +33,49 @@ export function useWidgetData(widgetId) {
             }
             const data = await rpc('/mystic_dashboard/widget_data', params);
 
+            // Only update if this is still the latest request
+            if (requestId !== currentRequestId) {
+                return;
+            }
+
             if (data.error) {
                 state.error = data.error;
+                state.data = null;
             } else {
                 state.data = data;
+                state.error = null;
             }
         } catch (error) {
+            // Only update if this is still the latest request
+            if (requestId !== currentRequestId) {
+                return;
+            }
             state.error = `Failed to load data: ${error.message}`;
+            state.data = null;
         } finally {
-            state.loading = false;
+            // Only update if this is still the latest request
+            if (requestId === currentRequestId) {
+                state.loading = false;
+            }
         }
     }
 
-    useEffect(() => {
-        if (state.data !== null || state.error !== null) {
+    // Load data on mount AND when dashboard config changes
+    // Removed buggy conditional - always trigger on dependency change
+    useEffect(
+        () => {
             loadData();
-        }
-    }, () => [
-        component.props.dashboardConfig?.period,
-        component.props.dashboardConfig?.customStart,
-        component.props.dashboardConfig?.customEnd,
-    ]);
+        },
+        () => [
+            component.props.dashboardConfig?.period,
+            component.props.dashboardConfig?.customStart,
+            component.props.dashboardConfig?.customEnd,
+        ]
+    );
 
-    onWillStart(async () => {
-        loadData();
+    // Cancel in-flight requests when component unmounts
+    onWillUnmount(() => {
+        currentRequestId++; // Increment to invalidate any pending requests
     });
 
     return state;
