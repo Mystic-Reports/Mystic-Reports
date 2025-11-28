@@ -96,11 +96,11 @@ class DomainBuilderMixin(models.AbstractModel):
         )
 
         for record in self:
-            if not record.date_field_id or record.override_dashboard_period:
+            if not record.sudo().date_field_id or record.override_dashboard_period:
                 record.has_period_type_mismatch = False
                 continue
 
-            widget_field_type = record.date_field_id.ttype
+            widget_field_type = record.sudo().date_field_id.ttype
 
             # Mismatch when types don't align
             record.has_period_type_mismatch = (
@@ -126,7 +126,7 @@ class DomainBuilderMixin(models.AbstractModel):
             List: Domain for date filtering
         """
         self.ensure_one()
-        if not self.date_field_id:
+        if not self.sudo().date_field_id:
             return []
 
         # Determine which period config to use
@@ -151,8 +151,8 @@ class DomainBuilderMixin(models.AbstractModel):
                 self.fixed_start_date, datetime.min.time()
             )
             return [
-                (self.date_field_name, ">=", start_datetime),
-                (self.date_field_name, "<=", fields.Datetime.now()),
+                (self.sudo().date_field_name, ">=", start_datetime),
+                (self.sudo().date_field_name, "<=", fields.Datetime.now()),
             ]
 
         # Calculate dates using PeriodCalculator for standard periods
@@ -163,7 +163,7 @@ class DomainBuilderMixin(models.AbstractModel):
         if dates:
             start_date, end_date = dates
             # Handle date/datetime mismatch gracefully
-            widget_field_type = self.date_field_id.ttype
+            widget_field_type = self.sudo().date_field_id.ttype
             start_date, end_date = self._normalize_period_bounds(
                 start_date, end_date, filter_type, widget_field_type
             )
