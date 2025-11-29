@@ -27,7 +27,7 @@
 
 import {registry} from "@web/core/registry";
 import {Layout} from "@web/search/layout";
-import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
+import {Component, onWillStart, useEffect, useRef, useState, useSubEnv} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {Dashboard} from "./dashboard";
@@ -57,6 +57,13 @@ export class MysticDashboardAction extends Component {
             period: 'this_month',
             customStart: null,
             customEnd: null,
+        });
+
+        // Color bindings for consistent chart coloring across widgets
+        // Provided via env to avoid prop drilling
+        this.colorBindings = {};
+        useSubEnv({
+            colorBindings: this.colorBindings,
         });
 
         onWillStart(async () => {

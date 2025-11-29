@@ -2,8 +2,7 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
-import {getColor} from "@web/core/colors/colors";
-import {cookie} from "@web/core/browser/cookie";
+import {useColorBinding} from "../hooks/use_color_binding";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -15,6 +14,7 @@ export class ChartWidget extends Component {
     setup() {
         this.canvasRef = useRef("canvas");
         this.chart = null;
+        this.getColorForValue = useColorBinding();
 
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
@@ -48,30 +48,27 @@ export class ChartWidget extends Component {
     }
 
     applyDatasetColorsAndLabel(data, chartType) {
-        const colorScheme = cookie.get("color_scheme");
         const isPieChart = chartType === 'pie';
 
-        if (data.datasets.length == 0) return;
+        if (data.datasets.length === 0) {
+            return;
+        }
 
         if (isPieChart) {
-            // Pie charts: one color per slice
-            const colors = [];
-            for (let i = 0; i < data.labels.length; i++) {
-                colors.push(getColor(i, colorScheme, data.labels.length));
-            }
+            // Pie charts: one color per slice, bound to label value
+            const colors = data.labels.map((label) => this.getColorForValue(label));
             data.datasets[0].backgroundColor = colors;
             data.datasets[0].borderColor = colors;
             data.datasets[0].borderWidth = 2;
         } else {
-            // Bar/line charts: one color per dataset (series)
-            data.datasets.forEach((dataset, index) => {
-                const color = getColor(index, colorScheme, data.datasets.length);
+            // Bar/line charts: one color per dataset, bound to dataset label
+            data.datasets.forEach((dataset) => {
+                const label = dataset.label || 'Data';
+                const color = this.getColorForValue(label);
                 dataset.backgroundColor = color;
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;
-                if (!dataset.label) {
-                    dataset.label = 'Data';
-                }
+                dataset.label = label;
             });
         }
     }
