@@ -1,26 +1,67 @@
 /** @odoo-module **/
 
 /**
- * Standard 16-color palette for chart widgets.
- * Provides consistent coloring across dashboard widgets.
+ * Odoo color palette for chart widgets.
+ * Combines primary and secondary colors (52+ total) from Odoo's data visualization system.
+ * Used for tags, kanban cards, calendar events, and chart views.
  */
 export const COLOR_PALETTE = [
-    '#1f77b4', // Blue
-    '#ff7f0e', // Orange
-    '#2ca02c', // Green
-    '#d62728', // Red
-    '#9467bd', // Purple
-    '#8c564b', // Brown
-    '#e377c2', // Pink
-    '#7f7f7f', // Gray
-    '#bcbd22', // Olive
-    '#17becf', // Cyan
-    '#aec7e8', // Light blue
-    '#ffbb78', // Light orange
-    '#98df8a', // Light green
-    '#ff9896', // Light red
-    '#c5b0d5', // Light purple
-    '#c49c94', // Light brown
+    // Primary Colors ($o-colors) - 12 colors
+    '#a2a2a2', // Gray
+    '#ee2d2d', // Red
+    '#dc8534', // Orange
+    '#e8bb1d', // Yellow
+    '#5794dd', // Blue
+    '#9f628f', // Purple
+    '#db8865', // Peach
+    '#41a9a2', // Teal
+    '#304be0', // Dark Blue
+    '#ee2f8a', // Pink
+    '#61c36e', // Green
+    '#9872e6', // Lavender
+
+    // Secondary Colors ($o-colors-secondary) - 40+ colors
+    '#aa4b6b',
+    '#30C381',
+    '#97743a',
+    '#F7CD1F',
+    '#4285F4',
+    '#8E24AA',
+    '#D6145F',
+    '#173e43',
+    '#348F50',
+    '#AA3A38',
+    '#795548',
+    '#5e0231',
+    '#6be585',
+    '#999966',
+    '#e9d362',
+    '#b56969',
+    '#bdc3c7',
+    '#649173',
+    '#e67e22',
+    '#95a5a6',
+    '#34495e',
+    '#2ecc71',
+    '#3498db',
+    '#9b59b6',
+    '#1abc9c',
+    '#f39c12',
+    '#c0392b',
+    '#16a085',
+    '#27ae60',
+    '#2980b9',
+    '#8e44ad',
+    '#f1c40f',
+    '#e74c3c',
+    '#ecf0f1',
+    '#7f8c8d',
+    '#d35400',
+    '#c39bd3',
+    '#aed6f1',
+    '#a9dfbf',
+    '#f9e79f',
+    '#f5b7b1',
 ];
 
 /**
