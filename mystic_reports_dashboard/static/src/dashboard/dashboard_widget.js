@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {Component, useState} from "@odoo/owl";
+import {useService} from "@web/core/utils/hooks";
 import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
@@ -18,6 +19,7 @@ export class DashboardWidget extends Component {
         this.state = useState({
             hasMismatch: false,
         });
+        this.actionService = useService("action");
     }
 
     get widgetTitle() {
@@ -26,5 +28,25 @@ export class DashboardWidget extends Component {
 
     onMismatchChange(hasMismatch) {
         this.state.hasMismatch = hasMismatch;
+    }
+
+    async onConfigClick() {
+        await this.actionService.doAction(
+            {
+                type: "ir.actions.act_window",
+                name: this.props.widget.name || "Configure Widget",
+                res_model: "mystic.dashboard.widget",
+                res_id: this.props.widget.id,
+                views: [[false, "form"]],
+                view_mode: "form",
+                target: "new",
+            },
+            {
+                onClose: () => {
+                    // Reload the current action to refresh the dashboard
+                    location.reload();
+                },
+            }
+        );
     }
 }

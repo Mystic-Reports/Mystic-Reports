@@ -116,6 +116,7 @@
 
   .o_dashboard_widget_header {
     margin-bottom: var(--dashboard-header-spacing);
+    padding-right: 80px; // Reserve space for fullscreen controls
 
     h6 {
       font-family: $headings-font-family;
@@ -125,6 +126,21 @@
       text-transform: uppercase;
       letter-spacing: $letter-spacing-wider;
     }
+
+    .o_widget_config_btn {
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+      flex-shrink: 0;
+      color: $gray-600;
+
+      &:hover {
+        color: $primary;
+      }
+    }
+  }
+
+  &:hover .o_widget_config_btn {
+    opacity: 1;
   }
 
   .o_dashboard_widget_chart {

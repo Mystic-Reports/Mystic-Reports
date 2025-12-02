@@ -8,6 +8,11 @@
                     <div class="o_dashboard_widget_content">
                         <div class="o_dashboard_widget_header d-flex align-items-center">
                             <h6 class="mb-0" t-esc="widgetTitle"/>
+                            <button class="btn btn-link btn-sm o_widget_config_btn p-0 ms-2"
+                                    t-on-click="onConfigClick"
+                                    title="Edit Widget">
+                                <i class="fa fa-pencil"/>
+                            </button>
                             <!-- TODO: Enable mismatch indicator when date/datetime filtering feature is complete -->
                             <t t-if="false and state.hasMismatch">
                                 <i class="fa fa-exclamation-triangle text-warning ms-2"
