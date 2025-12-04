@@ -32,23 +32,23 @@ import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
-import {FullscreenWrapper} from "../fullscreen_wrapper/fullscreen_wrapper";
+import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
-    static components = {Layout, Dashboard, DashboardConfigPanel, FullscreenWrapper};
+    static components = {Layout, Dashboard, DashboardConfigPanel, ToggleFullscreenButton};
 
     setup() {
         this.actionService = useService("action");
         this.notification = useService("notification");
         this.contentRef = useRef("content");
+        this.dashboardWrapperRef = useRef("dashboardWrapper");
 
         this.state = useState({
             dashboard: null,
             widgets: [],
             loading: true,
             error: null,
-            isFullscreen: false,
         });
 
         // Dashboard configuration (time period, etc.)
@@ -70,22 +70,6 @@ export class MysticDashboardAction extends Component {
                 }
             },
             () => [this.state.loading]
-        );
-
-        // Track fullscreen state changes
-        useEffect(
-            () => {
-                const handleFullscreenChange = () => {
-                    this.state.isFullscreen = Boolean(document.fullscreenElement);
-                };
-
-                document.addEventListener('fullscreenchange', handleFullscreenChange);
-
-                return () => {
-                    document.removeEventListener('fullscreenchange', handleFullscreenChange);
-                };
-            },
-            () => []
         );
     }
 
@@ -132,30 +116,6 @@ export class MysticDashboardAction extends Component {
         this.dashboardConfig.customStart = config.customStart;
         this.dashboardConfig.customEnd = config.customEnd;
     }
-
-    /**
-     * Toggle fullscreen mode for the dashboard
-     */
-    async toggleFullscreen() {
-        // Find the fullscreen wrapper element in the DOM
-        const wrapperEl = this.contentRef.el?.querySelector('.o_fullscreen_wrapper');
-        if (!wrapperEl) return;
-
-        if (!document.fullscreenElement) {
-            try {
-                await wrapperEl.requestFullscreen();
-            } catch (err) {
-                console.error('Failed to enter fullscreen:', err);
-            }
-        } else {
-            try {
-                await document.exitFullscreen();
-            } catch (err) {
-                console.error('Failed to exit fullscreen:', err);
-            }
-        }
-    }
-
 
     /**
      * PHASE 1: Quick Print

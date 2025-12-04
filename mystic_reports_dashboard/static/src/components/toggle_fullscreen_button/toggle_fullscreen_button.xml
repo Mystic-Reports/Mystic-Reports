@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.ToggleFullscreenButton">
+        <button t-attf-class="o_toggle_fullscreen_btn o_toggle_fullscreen_btn_{{variant}}"
+                t-on-click="toggleFullscreen"
+                t-att-title="buttonTitle">
+            <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
+            <t t-if="variant === 'base'">
+                <span t-esc="state.isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'"/>
+            </t>
+        </button>
+    </t>
+
+</templates>

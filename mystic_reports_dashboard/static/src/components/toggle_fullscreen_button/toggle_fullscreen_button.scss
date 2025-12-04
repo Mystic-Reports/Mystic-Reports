@@ -1,0 +1,122 @@
+// Toggle Fullscreen Button Component
+// Power BI-inspired compact button design
+
+@use '@mystic_reports_design_system/scss/bootstrap' as *;
+
+// =============================================================================
+// BASE VARIANT (Header-style wide button)
+// =============================================================================
+
+.o_toggle_fullscreen_btn_base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-xs;
+    padding: $spacing-sm $spacing-md;
+    border: 1px solid $border-color;
+    border-radius: $border-radius-base;
+    background-color: $bg-white;
+    color: $text-primary;
+    font-size: $font-size-base;  // Bumped from $font-size-sm
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all $transition-fast ease-out;
+
+    i {
+        font-size: $font-size-base;
+        line-height: 1;
+    }
+
+    &:hover {
+        background-color: $neutral-100;
+        border-color: $gray-400;
+        color: $gray-900;
+    }
+
+    &:active {
+        background-color: $neutral-200;
+        transform: translateY(1px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: 2px;
+    }
+}
+
+// =============================================================================
+// COMPACT VARIANT (Widget action button - Power BI style)
+// =============================================================================
+
+.o_toggle_fullscreen_btn_compact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;  // 28px - matches 0.8125rem (13px) text scale
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: $border-radius-sm;
+    background-color: transparent;
+    color: $gray-600;
+    font-size: 0.8125rem;  // 13px
+    cursor: pointer;
+    transition: all $transition-fast ease-out;
+    flex-shrink: 0;
+
+    i {
+        font-size: 0.8125rem;  // Match button scale
+        line-height: 1;
+    }
+
+    // Subtle hover effect
+    &:hover {
+        background-color: $neutral-100;
+        border-color: $gray-300;
+        color: $gray-900;
+    }
+
+    // Active state
+    &:active {
+        background-color: $neutral-200;
+        border-color: $gray-400;
+    }
+
+    // Focus state for keyboard navigation
+    &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: 2px;
+        border-color: $primary;
+    }
+}
+
+// =============================================================================
+// FULLSCREEN STATE STYLES
+// =============================================================================
+
+// Enhanced visibility when in fullscreen mode
+.o_toggle_fullscreen_btn_compact,
+.o_toggle_fullscreen_btn_base {
+    &:has(i.fa-compress) {
+        color: $primary;
+        background-color: rgba($primary, 0.1);
+        border-color: rgba($primary, 0.2);
+
+        &:hover {
+            background-color: rgba($primary, 0.15);
+            border-color: rgba($primary, 0.3);
+        }
+    }
+}
+
+// =============================================================================
+// PRINT STYLES
+// =============================================================================
+
+@media print {
+    .o_toggle_fullscreen_btn_base,
+    .o_toggle_fullscreen_btn_compact {
+        display: none !important;
+    }
+}

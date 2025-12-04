@@ -40,6 +40,25 @@
   height: 100%;
 }
 
+// Fullscreen mode for dashboard wrapper
+.o_content > [t-ref="dashboardWrapper"]:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  background: $bg-white;
+  overflow-y: auto;
+
+  .o_mystic_dashboard_header {
+    position: sticky;
+    top: 0;
+    background: $bg-white;
+    border-bottom: 1px solid $border-color;
+    z-index: 10;
+  }
+}
+
 // Dashboard content - the scrolling container
 // Target it directly to override Odoo's .o_content defaults
 .o_content.o_mystic_dashboard_content {
@@ -83,6 +102,64 @@
       color: $headings-color;
       letter-spacing: $letter-spacing-tight;
     }
+
+    // Unified button styling for all header actions
+    .btn,
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: $spacing-xs;
+      padding: $spacing-sm $spacing-md;
+      border: 1px solid $border-color;
+      border-radius: $border-radius-base;
+      background-color: $bg-white;
+      color: $text-primary;
+      font-size: $font-size-base;
+      font-weight: $font-weight-medium;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all $transition-fast ease-out;
+
+      i {
+        font-size: $font-size-base;
+        line-height: 1;
+      }
+
+      &:hover {
+        background-color: $neutral-100;
+        border-color: $gray-400;
+        color: $gray-900;
+      }
+
+      &:active {
+        background-color: $neutral-200;
+        transform: translateY(1px);
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: 2px;
+      }
+
+      // Primary button variant
+      &.btn-primary {
+        background-color: $primary;
+        border-color: $primary;
+        color: $white;
+
+        &:hover {
+          background-color: darken($primary, 8%);
+          border-color: darken($primary, 8%);
+          color: $white;
+        }
+
+        &:active {
+          background-color: darken($primary, 12%);
+          border-color: darken($primary, 12%);
+        }
+      }
+    }
   }
 
   .o_mystic_dashboard_widgets {
@@ -104,10 +181,6 @@
   display: flex;
   flex-direction: column;
 
-  &:hover {
-    transform: translateY(-2px);
-  }
-
   .o_dashboard_widget_content {
     flex: 1;
     display: flex;
@@ -116,30 +189,87 @@
 
   .o_dashboard_widget_header {
     margin-bottom: var(--dashboard-header-spacing);
-    padding-right: 80px; // Reserve space for fullscreen controls
+    min-height: 1.75rem; // Ensure consistent height with action buttons
 
-    h6 {
-      font-family: $headings-font-family;
-      font-size: $font-size-base;
-      font-weight: $font-weight-semibold;
-      color: $gray-800;
-      text-transform: uppercase;
-      letter-spacing: $letter-spacing-wider;
+    .o_widget_title_wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-width: 0; // Allow text truncation
+
+      h6 {
+        font-family: $headings-font-family;
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
+        color: $gray-800;
+        text-transform: uppercase;
+        letter-spacing: $letter-spacing-wider;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
-    .o_widget_config_btn {
-      opacity: 0;
-      transition: opacity 0.2s ease-in-out;
+    // Power BI-style Action Buttons Panel
+    .o_widget_actions_panel {
       flex-shrink: 0;
-      color: $gray-600;
+      margin-left: $spacing-md;
+      opacity: 0;
+      transition: opacity $transition-base ease-in-out;
 
-      &:hover {
-        color: $primary;
+      // Base action button style (matches ToggleFullscreenButton compact variant)
+      .o_widget_action_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;  // 28px
+        height: 1.75rem;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: $border-radius-sm;
+        background-color: transparent;
+        color: $gray-600;
+        font-size: 0.8125rem;  // 13px
+        cursor: pointer;
+        transition: all $transition-fast ease-out;
+        flex-shrink: 0;
+
+        i {
+          font-size: 0.8125rem;
+          line-height: 1;
+        }
+
+        &:hover {
+          background-color: $neutral-100;
+          border-color: $gray-300;
+          color: $gray-900;
+        }
+
+        &:active {
+          background-color: $neutral-200;
+          border-color: $gray-400;
+        }
+
+        &:focus-visible {
+          outline: 2px solid $primary;
+          outline-offset: 2px;
+          border-color: $primary;
+        }
+      }
+
+      // Edit button specific styling
+      .o_widget_edit_btn {
+        &:hover {
+          color: $primary;
+          border-color: rgba($primary, 0.2);
+          background-color: rgba($primary, 0.05);
+        }
       }
     }
   }
 
-  &:hover .o_widget_config_btn {
+  // Show action buttons on widget hover
+  &:hover .o_widget_actions_panel {
     opacity: 1;
   }
 
@@ -191,6 +321,36 @@
 
     .dropdown-menu {
       display: none !important;
+    }
+  }
+
+  // Fullscreen mode for individual widgets
+  &:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100vh;
+    background: $bg-white;
+    padding: $spacing-xl;
+    overflow-y: auto;
+
+    .o_dashboard_widget_content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .o_dashboard_widget_header {
+      flex-shrink: 0;
+      margin-bottom: $spacing-xl;
+    }
+
+    .o_dashboard_widget_chart,
+    .o_dashboard_widget_table {
+      flex: 1;
+      max-height: none !important;
+      height: 100%;
     }
   }
 }
@@ -406,6 +566,11 @@
       transform: none;
     }
 
+    // Hide action buttons in print
+    .o_widget_actions_panel {
+      display: none !important;
+    }
+
     .o_dashboard_widget_chart {
       height: auto;
       min-height: 250px;
@@ -434,26 +599,12 @@
 // DASHBOARD PERIOD DROPDOWN
 // =============================================================================
 
-// Button styling - primary color for distinction
+// Button styling - subtle border like other header buttons
 .o_dashboard_period_button {
-  border-color: $primary !important;
-  color: $primary;
-  font-weight: $font-weight-medium;
-  white-space: nowrap;
-
-  &:hover {
-    background-color: rgba($primary, 0.1);
-    border-color: $primary !important;
-    color: $primary;
-  }
-
-  &:focus {
-    border-color: $primary !important;
-    box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
-  }
-
+  // Inherits base button styling from .o_mystic_dashboard_header
+  // Just override specific colors for calendar button
   .fa-calendar {
-    color: $primary;
+    color: inherit;
   }
 }
 

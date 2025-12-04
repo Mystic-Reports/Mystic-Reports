@@ -7,9 +7,9 @@
                   position="'bottom-end'">
 
             <!-- Calendar Icon Button -->
-            <button class="btn btn-outline-secondary o_dashboard_period_button"
+            <button class="btn o_dashboard_period_button"
                     title="Select Time Period">
-                <i class="fa fa-calendar me-2"/>
+                <i class="fa fa-calendar"/>
                 <span t-esc="currentPeriodLabel"/>
             </button>
 

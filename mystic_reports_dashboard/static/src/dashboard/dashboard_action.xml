@@ -50,35 +50,32 @@
                 </t>
 
                 <t t-else="">
-                    <FullscreenWrapper showPresentationMode="false" mainWrapper="true">
-                        <div class="d-flex flex-column">
-                            <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
-                                <h2 t-esc="state.dashboard.name" class="mb-0"/>
+                    <div class="d-flex flex-column h-100" t-ref="dashboardWrapper">
+                        <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
+                            <h2 t-esc="state.dashboard.name" class="mb-0"/>
 
-                                <div class="d-flex gap-2 align-items-center">
-                                    <DashboardConfigPanel
-                                            onSave.bind="onConfigSave"
-                                            initialConfig="dashboardConfig"/>
+                            <div class="d-flex gap-2 align-items-center">
+                                <DashboardConfigPanel
+                                        onSave.bind="onConfigSave"
+                                        initialConfig="dashboardConfig"/>
 
-                                    <button t-if="!state.isFullscreen" class="btn btn-secondary"
-                                            t-on-click="toggleFullscreen"
-                                            title="Toggle fullscreen view (F)">
-                                        <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
-                                        Fullscreen
-                                    </button>
-                                    <button t-if="!state.isFullscreen" class="btn btn-primary"
-                                            t-on-click="printDashboard"
-                                            title="Print dashboard to PDF">
-                                        <i class="fa fa-print"/>
-                                        Print Dashboard
-                                    </button>
-                                </div>
+                                <ToggleFullscreenButton
+                                        variant="'base'"
+                                        targetRef="dashboardWrapperRef"
+                                        fullscreenScope="'page'"/>
+
+                                <button class="btn"
+                                        t-on-click="printDashboard"
+                                        title="Print dashboard to PDF">
+                                    <i class="fa fa-print"/>
+                                    Print Dashboard
+                                </button>
                             </div>
-
-                            <Dashboard dashboard="state.dashboard" widgets="state.widgets"
-                                       dashboardConfig="dashboardConfig"/>
                         </div>
-                    </FullscreenWrapper>
+
+                        <Dashboard dashboard="state.dashboard" widgets="state.widgets"
+                                   dashboardConfig="dashboardConfig"/>
+                    </div>
                 </t>
             </div>
         </Layout>
