@@ -1,0 +1,78 @@
+/** @odoo-module **/
+
+import {Component, onWillUnmount, useState} from "@odoo/owl";
+
+export class ToggleFullscreenButton extends Component {
+    static template = "mystic_reports_dashboard.ToggleFullscreenButton";
+    static props = {
+        targetRef: {type: Object, optional: true},
+        variant: {type: String, optional: true}, // 'base' | 'compact'
+        fullscreenScope: {type: String, optional: true}, // 'component' | 'page'
+        title: {type: String, optional: true},
+    };
+
+    setup() {
+        this.state = useState({
+            isFullscreen: false,
+        });
+
+        this.fullscreenChangeHandler = this._onFullscreenChange.bind(this);
+        document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
+
+        this.keydownHandler = this._onKeyDown.bind(this);
+        document.addEventListener('keydown', this.keydownHandler);
+
+        onWillUnmount(() => {
+            document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
+            document.removeEventListener('keydown', this.keydownHandler);
+        });
+    }
+
+    get variant() {
+        return this.props.variant || 'compact';
+    }
+
+    get buttonTitle() {
+        if (this.props.title) {
+            return this.props.title;
+        }
+        return this.state.isFullscreen ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)';
+    }
+
+    _onFullscreenChange() {
+        this.state.isFullscreen = Boolean(document.fullscreenElement);
+    }
+
+    _onKeyDown(ev) {
+        if (!ev.target.matches('input, textarea, select')) {
+            if (ev.key === 'f' || ev.key === 'F') {
+                ev.preventDefault();
+                this.toggleFullscreen();
+            }
+        }
+    }
+
+    async toggleFullscreen() {
+        const scope = this.props.fullscreenScope || 'component';
+        let target = scope === 'page'? document.documentElement : this.props.targetRef.el;
+
+        if (!target) {
+            // Fallback: find the closest fullscreen container
+            target = this.__owl__.bdom.el.closest('.o_dashboard_widget');
+        }
+
+        if (!document.fullscreenElement) {
+            try {
+                await target.requestFullscreen();
+            } catch (err) {
+                console.error('Failed to enter fullscreen:', err);
+            }
+        } else {
+            try {
+                await document.exitFullscreen();
+            } catch (err) {
+                console.error('Failed to exit fullscreen:', err);
+            }
+        }
+    }
+}
