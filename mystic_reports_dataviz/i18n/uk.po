@@ -312,6 +312,12 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
+msgid ""
+"Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__left
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__left
 msgid "Left"
@@ -435,6 +441,11 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__period_type
 msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
+msgid "Period Type Mismatch"
 msgstr ""
 
 #. module: mystic_reports_dataviz

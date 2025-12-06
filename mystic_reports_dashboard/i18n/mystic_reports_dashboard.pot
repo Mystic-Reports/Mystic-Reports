@@ -491,6 +491,12 @@ msgid "Data Widget (Chart/Table)"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Date & Time"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__date_field_id
 msgid "Date Field"
 msgstr ""
@@ -503,6 +509,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
 msgid "Date Interval"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Date Only"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -589,6 +601,8 @@ msgid "Edit Access"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.xml:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 msgid "Edit Widget"
 msgstr ""
@@ -607,6 +621,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "End Date"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "End Date & Time"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -693,8 +713,8 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Fullscreen"
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Filter Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -811,6 +831,12 @@ msgid "Inactive widgets are archived and show placeholder in dashboard view"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__has_period_type_mismatch
+msgid ""
+"Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
 msgid ""
 "Insert a page break to control pagination when printing or exporting to PDF.\n"
@@ -898,12 +924,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Loading dashboard..."
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/data_state_wrapper.xml:0
-msgid "Loading..."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1135,6 +1155,17 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__period_type
 msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__has_period_type_mismatch
+msgid "Period Type Mismatch"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.xml:0
+msgid "Period filter type mismatch - filtering at reduced precision"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1459,6 +1490,12 @@ msgid "Start Date"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
+msgid "Start Date & Time"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__item_model__mystic_dashboard_static_widget
 msgid "Static Widget (Text/Page Break)"
 msgstr ""
@@ -1606,12 +1643,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/fullscreen_wrapper/fullscreen_wrapper.xml:0
 msgid "Toggle Presentation Mode (P)"
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Toggle fullscreen view (F)"
 msgstr ""
 
 #. module: mystic_reports_dashboard

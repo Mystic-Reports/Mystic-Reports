@@ -62,6 +62,12 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
+msgid ""
+"Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_2_weeks
@@ -129,6 +135,11 @@ msgstr ""
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__period_type
 msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
+msgid "Period Type Mismatch"
 msgstr ""
 
 #. module: mystic_reports_utils

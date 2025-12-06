@@ -343,6 +343,12 @@ msgid "Indexed"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
+msgid ""
+"Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
 msgid "Is Export Ready"
 msgstr ""
@@ -432,6 +438,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__period_type
 msgid "Period Type"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
+msgid "Period Type Mismatch"
 msgstr ""
 
 #. module: mystic_reports_export_gs
