@@ -19,23 +19,23 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__active
 msgid "Active"
-msgstr ""
+msgstr "Активно"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "Aggregation"
-msgstr ""
+msgstr "Агрегація"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
 msgid "Aggregation Function"
-msgstr ""
+msgstr "Функція агрегації"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__asc
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__simple_sort_order__asc
 msgid "Ascending (smallest/oldest first)"
-msgstr ""
+msgstr "По зростанню (найменший/найстаріший перший)"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -56,7 +56,7 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_type
 msgid "Automatically determined from field type"
-msgstr ""
+msgstr "Автоматично визначено з типу поля"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -66,51 +66,51 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__avg
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__avg
 msgid "Average"
-msgstr ""
+msgstr "Середнє"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__bar
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__bar
 msgid "Bar Chart"
-msgstr ""
+msgstr "Ствопчаста діаграма"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__bottom
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__bottom
 msgid "Bottom"
-msgstr ""
+msgstr "Знизу"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__category
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__category
 msgid "Category"
-msgstr ""
+msgstr "Категорія"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__widget_type__chart
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__widget_type__chart
 msgid "Chart"
-msgstr ""
+msgstr "Графік"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__chart_type
 msgid "Chart Type"
-msgstr ""
+msgstr "Тип графіку"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
 msgid "Column Display Field"
-msgstr ""
+msgstr "Поле для відображення стовпця"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
 msgid "Column Field"
-msgstr ""
+msgstr "Поле стовпця"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
 msgid "Column Field Related Model"
-msgstr ""
+msgstr "Пов'язана модель поля стовпця"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -120,7 +120,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__count
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__count
 msgid "Count"
-msgstr ""
+msgstr "Кількість"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -135,38 +135,38 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid "Custom Domain"
-msgstr ""
+msgstr "Власний домен"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__custom_end_date
 msgid "Custom End Date"
-msgstr ""
+msgstr "Власна дата завершення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__custom_start_date
 msgid "Custom Start Date"
-msgstr ""
+msgstr "Власна дата початку"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__display_field_id
 msgid "Custom field from related model to use as display name"
-msgstr ""
+msgstr "Власне поле з пов'язаної моделі яке використовувати для відображення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_label
 msgid "Custom label for X-axis"
-msgstr ""
+msgstr "Власна позначка для осі X"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_label
 msgid "Custom label for Y-axis"
-msgstr ""
+msgstr "Власна позначка для осі Y "
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__widget_type__table
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__widget_type__table
 msgid "Data Table"
-msgstr ""
+msgstr "Таблиця з даними"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model,name:mystic_reports_dataviz.model_dataviz_widget_chart_adapter_mixin
@@ -206,17 +206,17 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__date_field_id
 msgid "Date Field"
-msgstr ""
+msgstr "Поле дати"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__date_field_name
 msgid "Date Field Name"
-msgstr ""
+msgstr "Назва поля дати"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Date Interval"
-msgstr ""
+msgstr "Інтервал дати"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -228,122 +228,122 @@ msgstr "Інтервал дати обов'язковий при викорис�
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__date
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__date
 msgid "Date/Time"
-msgstr ""
+msgstr "Дата/час"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__day
 msgid "Day"
-msgstr ""
+msgstr "День"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__desc
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__simple_sort_order__desc
 msgid "Descending (largest/newest first)"
-msgstr ""
+msgstr "По спаданню (найбільший/найновіший перший)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__display_field_id
 msgid "Display Field"
-msgstr ""
+msgstr "Поле для відображення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
 msgid "Display order (lower numbers appear first)"
-msgstr ""
+msgstr "Порядок відображення (менші номери з'являються першими)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_row_totals
 msgid "Display total column summing values across each row"
-msgstr ""
+msgstr "Показувати стовпець \"Загалом\", який відображає суму за кожен рядок"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
 msgid "Display total row summing values down each column"
-msgstr ""
+msgstr "Показувати рядок \"Загалом\", який відображає суму за кожен стовпець"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_id
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__field_id
 msgid "Field"
-msgstr ""
+msgstr "Поле"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
 msgid "Field from the related model to use as display name"
-msgstr ""
+msgstr "Поле із пов'язаної модель, яке використовувати як назву для відображення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
 msgid "Field to aggregate for Y-axis values (leave empty to count records)"
-msgstr ""
+msgstr "Поле для агрегації по осі Y значень (залиште порожнім щоб підрахувати записи)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
 msgid "Field to group by as columns in pivot table"
-msgstr ""
+msgstr "Поле для групування за стовпцями в зведеній таблиці"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
 msgid "Field to sort records by"
-msgstr ""
+msgstr "Поле за яким сортувати записи"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Grouping interval for date fields (X-axis)"
-msgstr ""
+msgstr "Інтервал для групування дат (вісь X)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "How to aggregate values"
-msgstr ""
+msgstr "Як агрегувати значення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
 msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
-msgstr ""
+msgstr "Як обраховувати значення по осі Y (агрегувати записи згруповані по осі X)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
 msgid ""
 "If enabled, widget uses its own period configuration instead of the "
 "dashboard's period."
-msgstr ""
+msgstr "Якщо ввімкнено, віджет використовує власний період замість періоду з дешборда."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
-msgstr ""
+msgstr "Вказує, якщо тип фільтра дешборда не співпадає з типом поля дати"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__left
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__left
 msgid "Left"
-msgstr ""
+msgstr "Зліва"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__legend_position
 msgid "Legend Position"
-msgstr ""
+msgstr "Розташування легенди"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__line
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__line
 msgid "Line Chart"
-msgstr ""
+msgstr "Лінійний графік"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Max"
-msgstr ""
+msgstr "Макс"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
 msgid "Max Records"
-msgstr ""
+msgstr "Максимальна к-сть записів"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__max
@@ -351,17 +351,17 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__max
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__max
 msgid "Maximum"
-msgstr ""
+msgstr "Максимум"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
 msgid "Maximum number of records to display in the table view (0 = no limit)"
-msgstr ""
+msgstr "Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
 msgid "Measure Field"
-msgstr ""
+msgstr "Поле вимірювання"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -373,7 +373,7 @@ msgstr "Вимірювання з агреганням '%s' потребує в�
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Min"
-msgstr ""
+msgstr "Мін"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__min
@@ -381,39 +381,39 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__min
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__min
 msgid "Minimum"
-msgstr ""
+msgstr "Мінімум"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_id
 msgid "Model"
-msgstr ""
+msgstr "Модель"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_name
 msgid "Model Technical Name"
-msgstr ""
+msgstr "Технічна назва моделі"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__month
 msgid "Month"
-msgstr ""
+msgstr "Місяць"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__name
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__numeric
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__numeric
 msgid "Numeric"
-msgstr ""
+msgstr "Числовий"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
 msgid "Numeric field to aggregate (leave empty for record count)"
-msgstr ""
+msgstr "Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
@@ -426,33 +426,33 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
 msgid "Optional: Creates multiple series (lines) or stacks (bars)"
-msgstr ""
+msgstr "Опціонально: Створює кілька серій (ліній) або стеків (стовпчики)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
 msgid "Order of dimensions (lower numbers appear first in hierarchy)"
-msgstr ""
+msgstr "Порядок вимірів (менше значення з'являється першим в ієрархії)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
 msgid "Override Dashboard Period"
-msgstr ""
+msgstr "Перевизначити період дешборду"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__period_type
 msgid "Period Type"
-msgstr ""
+msgstr "Тип періоду"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
 msgid "Period Type Mismatch"
-msgstr ""
+msgstr "Тип періоду не співпадає"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__chart_type__pie
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__pie
 msgid "Pie Chart"
-msgstr ""
+msgstr "Кругова діаграма"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -464,29 +464,29 @@ msgstr "Кругові діаграми не підтримують поля с�
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__pivot
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__pivot
 msgid "Pivot Table"
-msgstr ""
+msgstr "Зведена таблиця"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
 msgid "Primary grouping dimension (categories, dates, or numeric values)"
-msgstr ""
+msgstr "Основний вимір для групування"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__quarter
 msgid "Quarter"
-msgstr ""
+msgstr "Квартал"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
 msgid "Related Model"
-msgstr ""
+msgstr "Пов'язана модель"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__right
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__right
 msgid "Right"
-msgstr ""
+msgstr "Справа"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
@@ -494,62 +494,62 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Послідовність"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
 msgid "Series/Group Field"
-msgstr ""
+msgstr "Поле для групування"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
 msgid "Show Column Totals"
-msgstr ""
+msgstr "Показати стовпець підсумків"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_grid
 msgid "Show Grid"
-msgstr ""
+msgstr "Показати сітку"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_legend
 msgid "Show Legend"
-msgstr ""
+msgstr "Показати легенду"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_row_totals
 msgid "Show Row Totals"
-msgstr ""
+msgstr "Показати рядок підсумків"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
 msgid "Sort By"
-msgstr ""
+msgstr "Сортувати за"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_order
 msgid "Sort Order"
-msgstr ""
+msgstr "Напрямок сортування"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_order
 msgid "Sort direction for the selected field"
-msgstr ""
+msgstr "Напрямок сортування для обраного поля"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
 msgid "Stack Series"
-msgstr ""
+msgstr "Скласти групи"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
 msgid "Stack series values on top of each other (requires Series field)"
-msgstr ""
+msgstr "Скласти значення груп одне на одне (вимагає вказати поле для групування)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
 msgid "Start Date"
-msgstr ""
+msgstr "Дата початку"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -559,18 +559,18 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__y_axis_aggregation__sum
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__sum
 msgid "Sum"
-msgstr ""
+msgstr "Сума"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__simple
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__simple
 msgid "Table"
-msgstr ""
+msgstr "Таблиця"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
 msgid "Table Mode"
-msgstr ""
+msgstr "Режим таблиці"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -581,50 +581,50 @@ msgstr "Режим таблиці обов'язковий для таблиць.
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
 msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
-msgstr ""
+msgstr "Таблиця показує сирі рядки, зведена таблиця показує агреговані значення по кількох вимірах"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
 msgid "The model referenced by the column field (for relational fields)"
-msgstr ""
+msgstr "Модель на яку посилається поле стовпця (для реляційних полів)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
 msgid "The model referenced by this field (for relational fields)"
-msgstr ""
+msgstr "Модель на яку посилається це поле (для реляційних полів)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__top
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__top
 msgid "Top"
-msgstr ""
+msgstr "Зверху"
 
 #. module: mystic_reports_dataviz
 #. odoo-javascript
 #: code:addons/mystic_reports_dataviz/static/src/components/pivot_table.xml:0
 msgid "Total"
-msgstr ""
+msgstr "Загалом"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__week
 msgid "Week"
-msgstr ""
+msgstr "Тиждень"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
 msgid "Widget Type"
-msgstr ""
+msgstr "Тип віджета"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
 msgid "X-Axis Field"
-msgstr ""
+msgstr "Поле осі X"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -635,17 +635,17 @@ msgstr "Поле осі X обов'язкове для діаграм."
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_label
 msgid "X-Axis Label"
-msgstr ""
+msgstr "Позначка осі X"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_type
 msgid "X-Axis Type"
-msgstr ""
+msgstr "Тип осі X"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_label
 msgid "Y-Axis Label"
-msgstr ""
+msgstr "Позначка осі Y"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -657,4 +657,4 @@ msgstr "Вимірювання осі Y необхідне для агрегув
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
 msgid "Year"
-msgstr ""
+msgstr "Рік"
