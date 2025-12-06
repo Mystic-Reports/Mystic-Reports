@@ -84,7 +84,7 @@ class PivotToListAdapter(models.AbstractModel):
         self.ensure_one()
 
         domain = self._build_domain()
-        target_model = self.env[self.model_name].sudo()
+        target_model = self.env[self.model_name]
 
         limit = self.max_records if self.max_records > 0 else 10
 
@@ -185,16 +185,18 @@ class PivotToListAdapter(models.AbstractModel):
         groupby = []
 
         for dim in row_dimensions:
-            field_name = dim.field_id.name
+            field_name = dim.sudo().field_id.name
             groupby.append(field_name)
 
             row_configs.append(
                 {
                     "name": field_name,
-                    "label": dim.field_id.field_description,
-                    "relation": dim.field_id.relation,
+                    "label": dim.sudo().field_id.field_description,
+                    "relation": dim.sudo().field_id.relation,
                     "display_field": (
-                        dim.display_field_id.name if dim.display_field_id else None
+                        dim.sudo().display_field_id.name
+                        if dim.sudo().display_field_id
+                        else None
                     ),
                 }
             )
@@ -226,7 +228,7 @@ class PivotToListAdapter(models.AbstractModel):
                         }
                     )
                 else:
-                    field_name = measure.field_id.name
+                    field_name = measure.sudo().field_id.name
                     agg = measure.aggregation
                     measure_specs.append(f"{field_name}:{agg}")
                     measure_configs.append(
@@ -322,7 +324,7 @@ class PivotToListAdapter(models.AbstractModel):
             # When columns present: create 2-level headers for multiple measures
             if len(measure_configs) > 1:
                 # Multiple measures: Level 1 = column value (colspan=num_measures), Level 2 = measures
-                target_model = self.env[self.model_name].sudo()
+                target_model = self.env[self.model_name]
 
                 for col_key in col_keys:
                     display_val = self._get_display_value(
@@ -366,7 +368,7 @@ class PivotToListAdapter(models.AbstractModel):
                     col_headers.append([display_val])
         else:
             # No columns: show meaningful measure headers (e.g., "Sum: Amount" or "Count")
-            target_model = self.env[self.model_name].sudo()
+            target_model = self.env[self.model_name]
             for measure_config in measure_configs:
                 if measure_config["aggregation"] == "count":
                     col_headers.append([_("Count")])
@@ -422,7 +424,7 @@ class PivotToListAdapter(models.AbstractModel):
             return {"error": "At least one row dimension required"}
 
         domain = self._build_domain()
-        target_model = self.env[self.model_name].sudo()
+        target_model = self.env[self.model_name]
 
         try:
             groups = target_model.read_group(
