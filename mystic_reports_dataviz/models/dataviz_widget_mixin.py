@@ -481,7 +481,6 @@ class DatavizWidgetMixin(models.AbstractModel):
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()
-        self.sudo()
 
         if self.widget_type == "chart":
             return self._format_read_group_data()
