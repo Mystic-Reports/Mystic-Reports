@@ -2,7 +2,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .mystic_dashboard import FEATURE_FLAGS
@@ -179,7 +179,7 @@ class MysticDashboardItem(models.Model):
             try:
                 widget = self.env[item.item_model].browse(item.item_id)
                 if not widget.exists():
-                    item.item_name = _("Deleted Widget")
+                    item.item_name = self.env._("Deleted Widget")
                     item.item_type_display = "N/A"
                     item.item_is_system = False
                     continue
@@ -192,7 +192,7 @@ class MysticDashboardItem(models.Model):
                 _logger.warning(
                     "Failed to load widget details for item %s: %s", item.id, e
                 )
-                item.item_name = _("Error Loading Widget")
+                item.item_name = self.env._("Error Loading Widget")
                 item.item_type_display = "Error"
                 item.item_is_system = False
 
@@ -241,7 +241,7 @@ class MysticDashboardItem(models.Model):
             # Check if dashboard is system
             if item.dashboard_id.system and not self.env.su:
                 raise UserError(
-                    _("Cannot modify items in system dashboard '%s'")
+                    self.env._("Cannot modify items in system dashboard '%s'")
                     % item.dashboard_id.name
                 )
 
@@ -250,7 +250,7 @@ class MysticDashboardItem(models.Model):
                 widget = self.env[item.item_model].browse(item.item_id)
                 if widget.exists() and widget.system and not self.env.su:
                     raise UserError(
-                        _("Cannot modify item: widget '%s' is a system widget")
+                        self.env._("Cannot modify item: widget '%s' is a system widget")
                         % widget.name
                     )
 
@@ -268,7 +268,7 @@ class MysticDashboardItem(models.Model):
             # Check if dashboard is system
             if item.dashboard_id.system:
                 raise UserError(
-                    _("Cannot delete items from system dashboard '%s'")
+                    self.env._("Cannot delete items from system dashboard '%s'")
                     % item.dashboard_id.name
                 )
 
@@ -277,7 +277,7 @@ class MysticDashboardItem(models.Model):
                 widget = self.env[item.item_model].browse(item.item_id)
                 if widget.exists() and widget.system:
                     raise UserError(
-                        _("Cannot delete item: widget '%s' is a system widget")
+                        self.env._("Cannot delete item: widget '%s' is a system widget")
                         % widget.name
                     )
 
@@ -316,7 +316,9 @@ class MysticDashboardItem(models.Model):
                 widget = self.env[item.item_model].browse(item.item_id)
                 if not widget.exists():
                     raise ValidationError(
-                        _("Referenced widget (ID: %s) does not exist in model %s")
+                        self.env._(
+                            "Referenced widget (ID: %s) does not exist in model %s"
+                        )
                         % (item.item_id, item.item_model)
                     )
 
@@ -356,8 +358,8 @@ class MysticDashboardItem(models.Model):
         self.ensure_one()
         if not self.item_model or not self.item_id:
             return self._notification_action(
-                _("Error"),
-                _("Cannot clone widget: widget reference is missing"),
+                self.env._("Error"),
+                self.env._("Cannot clone widget: widget reference is missing"),
                 "warning",
             )
 
@@ -365,8 +367,8 @@ class MysticDashboardItem(models.Model):
             widget = self.env[self.item_model].browse(self.item_id)
             if not widget.exists():
                 return self._notification_action(
-                    _("Error"),
-                    _("Cannot clone widget: widget no longer exists"),
+                    self.env._("Error"),
+                    self.env._("Cannot clone widget: widget no longer exists"),
                     "warning",
                 )
 
@@ -388,8 +390,9 @@ class MysticDashboardItem(models.Model):
                 "type": "ir.actions.client",
                 "tag": "display_notification",
                 "params": {
-                    "title": _("Widget Cloned"),
-                    "message": _("Widget '%s' has been created") % new_widget.name,
+                    "title": self.env._("Widget Cloned"),
+                    "message": self.env._("Widget '%s' has been created")
+                    % new_widget.name,
                     "type": "success",
                     "sticky": False,
                     "next": {"type": "ir.actions.client", "tag": "reload"},
@@ -399,8 +402,8 @@ class MysticDashboardItem(models.Model):
         except Exception as e:
             _logger.error("Error cloning widget: %s", e)
             return self._notification_action(
-                _("Error"),
-                _("Failed to clone widget: %s") % str(e),
+                self.env._("Error"),
+                self.env._("Failed to clone widget: %s") % str(e),
                 "danger",
             )
 

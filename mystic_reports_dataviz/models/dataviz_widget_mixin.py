@@ -372,22 +372,26 @@ class DatavizWidgetMixin(models.AbstractModel):
             return
 
         if not self.sudo().x_axis_field_id:
-            raise exceptions.ValidationError(_("X-Axis Field is required for charts."))
+            raise exceptions.ValidationError(
+                self.env._("X-Axis Field is required for charts.")
+            )
 
         if self.x_axis_type == "date" and not self.x_axis_interval:
             raise exceptions.ValidationError(
-                _("Date Interval is required when using date fields on X-axis.")
+                self.env._(
+                    "Date Interval is required when using date fields on X-axis."
+                )
             )
 
         if self.y_axis_aggregation != "count" and not self.sudo().y_axis_measure_id:
             raise exceptions.ValidationError(
-                _("Y-Axis Measure is required for %s aggregation.")
+                self.env._("Y-Axis Measure is required for %s aggregation.")
                 % self.y_axis_aggregation
             )
 
         if self.chart_type == "pie" and self.sudo().series_field_id:
             raise exceptions.ValidationError(
-                _("Pie charts do not support Series/Group fields.")
+                self.env._("Pie charts do not support Series/Group fields.")
             )
 
     def _validate_table_config(self):
@@ -398,11 +402,13 @@ class DatavizWidgetMixin(models.AbstractModel):
             return
 
         if not self.table_mode:
-            raise exceptions.ValidationError(_("Table Mode is required for tables."))
+            raise exceptions.ValidationError(
+                self.env._("Table Mode is required for tables.")
+            )
 
         if self.table_mode == "simple" and not self.sudo().table_field_ids:
             raise exceptions.ValidationError(
-                _("At least one column is required for simple tables.")
+                self.env._("At least one column is required for simple tables.")
             )
 
         if self.table_mode == "pivot":
@@ -453,7 +459,9 @@ class DatavizWidgetMixin(models.AbstractModel):
                     measure.aggregation, measure.aggregation
                 )
                 raise exceptions.ValidationError(
-                    _("Measure with aggregation '%s' requires a field to be selected.")
+                    self.env._(
+                        "Measure with aggregation '%s' requires a field to be selected."
+                    )
                     % agg_label
                 )
 

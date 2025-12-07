@@ -279,7 +279,7 @@ msgstr "Зведена таблиця"
 #. module: mystic_reports_dataviz
 #: model_terms:dataviz.widget.mixin,help:mystic_reports_dataviz.field_table_mode
 msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
-msgstr "Таблиця показує сирові записи, зведена таблиця показує агреговану кростабуляцію"
+msgstr "Таблиця показує необроблені записи, зведена таблиця показує агреговану кростабуляцію"
 
 #. module: mystic_reports_dataviz
 #: model_terms:dataviz.widget.mixin,simple_sort_field_id:mystic_reports_dataviz

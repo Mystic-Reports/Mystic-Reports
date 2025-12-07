@@ -29,6 +29,7 @@ import {registry} from "@web/core/registry";
 import {Layout} from "@web/search/layout";
 import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
+import {_t} from "@web/core/l10n/translation";
 import {rpc} from "@web/core/network/rpc";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
@@ -84,7 +85,7 @@ export class MysticDashboardAction extends Component {
             const dashboardId = this.props.action.context.active_id || this.props.action.params?.dashboard_id;
 
             if (!dashboardId) {
-                this.state.error = "No dashboard selected";
+                this.state.error = _t("No dashboard selected");
                 this.state.loading = false;
                 return;
             }
@@ -124,7 +125,7 @@ export class MysticDashboardAction extends Component {
      */
     async printDashboard() {
         if (!this.dashboardId) {
-            this.notification.add("No dashboard loaded", {
+            this.notification.add(_t("No dashboard loaded"), {
                 type: "danger",
             });
             return;
@@ -140,7 +141,7 @@ export class MysticDashboardAction extends Component {
             // Print layout is controlled by @media print CSS
             window.print();
         } catch (error) {
-            this.notification.add(`Failed to open print dialog: ${error.message}`, {
+            this.notification.add(_t("Failed to open print dialog: %s", error.message), {
                 type: "danger",
             });
         }

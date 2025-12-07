@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 
 
 class PivotToListAdapter(models.AbstractModel):
@@ -333,7 +333,7 @@ class PivotToListAdapter(models.AbstractModel):
 
                     for measure_config in measure_configs:
                         if measure_config["aggregation"] == "count":
-                            measure_label = _("Count")
+                            measure_label = self.env._("Count")
                         else:
                             field_name = measure_config["field_name"]
                             try:
@@ -348,10 +348,10 @@ class PivotToListAdapter(models.AbstractModel):
 
                             agg = measure_config["aggregation"]
                             agg_labels = {
-                                "sum": _("Sum"),
-                                "avg": _("Average"),
-                                "min": _("Min"),
-                                "max": _("Max"),
+                                "sum": self.env._("Sum"),
+                                "avg": self.env._("Average"),
+                                "min": self.env._("Min"),
+                                "max": self.env._("Max"),
                             }
                             agg_label = agg_labels.get(agg, agg.capitalize())
                             measure_label = f"{agg_label}: {field_label}"
@@ -371,7 +371,7 @@ class PivotToListAdapter(models.AbstractModel):
             target_model = self.env[self.model_name]
             for measure_config in measure_configs:
                 if measure_config["aggregation"] == "count":
-                    col_headers.append([_("Count")])
+                    col_headers.append([self.env._("Count")])
                 else:
                     # Get translated field label for the measure
                     field_name = measure_config["field_name"]
@@ -387,10 +387,10 @@ class PivotToListAdapter(models.AbstractModel):
                     agg = measure_config["aggregation"]
                     # Translate aggregation labels
                     agg_labels = {
-                        "sum": _("Sum"),
-                        "avg": _("Average"),
-                        "min": _("Min"),
-                        "max": _("Max"),
+                        "sum": self.env._("Sum"),
+                        "avg": self.env._("Average"),
+                        "min": self.env._("Min"),
+                        "max": self.env._("Max"),
                     }
                     agg_label = agg_labels.get(agg, agg.capitalize())
                     col_headers.append([f"{agg_label}: {field_label}"])

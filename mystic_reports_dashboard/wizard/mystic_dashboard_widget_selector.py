@@ -2,7 +2,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -117,19 +117,21 @@ class MysticDashboardWidgetSelector(models.TransientModel):
         self.ensure_one()
 
         if not self.widget_selection:
-            raise ValidationError(_("Please select a widget to add"))
+            raise ValidationError(self.env._("Please select a widget to add"))
 
         # Parse widget selection (format: "model,id")
         try:
             model_name, widget_id = self.widget_selection.split(",")
             widget_id = int(widget_id)
         except (ValueError, AttributeError):
-            raise ValidationError(_("Invalid widget selection format")) from None
+            raise ValidationError(
+                self.env._("Invalid widget selection format")
+            ) from None
 
         # Get the source widget
         source_widget = self.env[model_name].browse(widget_id)
         if not source_widget.exists():
-            raise ValidationError(_("Selected widget no longer exists"))
+            raise ValidationError(self.env._("Selected widget no longer exists"))
 
         # Clone the widget
         new_widget = source_widget.copy()
@@ -149,8 +151,8 @@ class MysticDashboardWidgetSelector(models.TransientModel):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Widget Added"),
-                "message": _("Widget '%s' has been cloned to dashboard '%s'")
+                "title": self.env._("Widget Added"),
+                "message": self.env._("Widget '%s' has been cloned to dashboard '%s'")
                 % (new_widget.name, self.dashboard_id.name),
                 "type": "success",
                 "sticky": False,
