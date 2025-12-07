@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 # Feature flags for gradual transition
 # These allow toggling between legacy and new behaviors during rollout
@@ -21,6 +21,11 @@ class MysticDashboard(models.Model):
     name = fields.Char(required=True, index=True, translate=True)
     sequence = fields.Integer(default=10, index=True)
     active = fields.Boolean(default=True, index=True)
+    system = fields.Boolean(
+        default=False,
+        index=True,
+        help="System dashboards cannot be edited or deleted by users",
+    )
 
     # Visibility and Access Control
     visibility = fields.Selection(
@@ -228,9 +233,15 @@ class MysticDashboard(models.Model):
             },
         }
 
+    @api.depends("create_uid", "system")
     def _compute_can_edit(self):
         """Determine if current user can edit this dashboard"""
         for dashboard in self:
+            # System dashboards cannot be edited
+            if dashboard.system:
+                dashboard.can_edit = False
+                continue
+
             user = self.env.user
             # Managers can edit everything (handled by record rules)
             # Owner can always edit
@@ -309,6 +320,20 @@ class MysticDashboard(models.Model):
                     )
                     % ", ".join(overlapping_groups.mapped("name"))
                 )
+
+    def write(self, vals):
+        """Prevent modification of system dashboards"""
+        for dashboard in self:
+            if dashboard.system and not self.env.su:
+                raise UserError(_("System dashboards cannot be modified."))
+        return super().write(vals)
+
+    def unlink(self):
+        """Prevent deletion of system dashboards"""
+        for dashboard in self:
+            if dashboard.system:
+                raise UserError(_("System dashboards cannot be deleted."))
+        return super().unlink()
 
     def action_view_dashboard(self):
         """Open the dashboard visualization view"""

@@ -3,7 +3,7 @@
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from .mystic_dashboard import FEATURE_FLAGS
 
@@ -114,6 +114,13 @@ class MysticDashboardItem(models.Model):
         help="Display type (Chart, Table, Heading, etc.)",
     )
 
+    item_is_system = fields.Boolean(
+        string="Widget is System",
+        compute="_compute_item_details",
+        store=False,
+        help="Whether the referenced widget is a system widget",
+    )
+
     size = fields.Selection(
         [
             ("1", "25%"),
@@ -166,6 +173,7 @@ class MysticDashboardItem(models.Model):
             if not item.item_model or not item.item_id:
                 item.item_name = False
                 item.item_type_display = False
+                item.item_is_system = False
                 continue
 
             try:
@@ -173,10 +181,12 @@ class MysticDashboardItem(models.Model):
                 if not widget.exists():
                     item.item_name = _("Deleted Widget")
                     item.item_type_display = "N/A"
+                    item.item_is_system = False
                     continue
 
                 item.item_name = widget.name
                 item.item_type_display = item._get_widget_type_display(widget)
+                item.item_is_system = widget.system
 
             except Exception as e:
                 _logger.warning(
@@ -184,6 +194,7 @@ class MysticDashboardItem(models.Model):
                 )
                 item.item_name = _("Error Loading Widget")
                 item.item_type_display = "Error"
+                item.item_is_system = False
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
@@ -224,6 +235,27 @@ class MysticDashboardItem(models.Model):
 
         return super().create(vals_list)
 
+    def write(self, vals):
+        """Prevent modification of items in system dashboards or referencing system widgets"""
+        for item in self:
+            # Check if dashboard is system
+            if item.dashboard_id.system and not self.env.su:
+                raise UserError(
+                    _("Cannot modify items in system dashboard '%s'")
+                    % item.dashboard_id.name
+                )
+
+            # Check if widget is system
+            if item.item_model and item.item_id:
+                widget = self.env[item.item_model].browse(item.item_id)
+                if widget.exists() and widget.system and not self.env.su:
+                    raise UserError(
+                        _("Cannot modify item: widget '%s' is a system widget")
+                        % widget.name
+                    )
+
+        return super().write(vals)
+
     def unlink(self):
         """Override unlink to cascade delete underlying widgets.
 
@@ -231,6 +263,24 @@ class MysticDashboardItem(models.Model):
         When enabled, deleting a dashboard item also deletes the referenced widget.
         This provides cleaner UX during transition when widgets aren't exposed separately.
         """
+        # Check system protection before deletion
+        for item in self:
+            # Check if dashboard is system
+            if item.dashboard_id.system:
+                raise UserError(
+                    _("Cannot delete items from system dashboard '%s'")
+                    % item.dashboard_id.name
+                )
+
+            # Check if widget is system
+            if item.item_model and item.item_id:
+                widget = self.env[item.item_model].browse(item.item_id)
+                if widget.exists() and widget.system:
+                    raise UserError(
+                        _("Cannot delete item: widget '%s' is a system widget")
+                        % widget.name
+                    )
+
         # TRANSITION: delete_widget_with_item
         if FEATURE_FLAGS.get("delete_widget_with_item"):
             # Collect widgets to delete before unlinking items
@@ -296,6 +346,10 @@ class MysticDashboardItem(models.Model):
     def action_clone_widget(self):
         """Clone the referenced widget and create new item in same dashboard.
 
+        Note: Cloning system widgets is allowed - the copy will be
+        a regular (non-system) widget.
+        This is prevented at the dashboard item level for system dashboards.
+
         :return: Notification action with success/error message
         :rtype: dict
         """
@@ -316,7 +370,7 @@ class MysticDashboardItem(models.Model):
                     "warning",
                 )
 
-            # Clone the widget
+            # Clone the widget (copy() will create a non-system widget)
             new_widget = widget.copy()
 
             # Create new dashboard item for the cloned widget
