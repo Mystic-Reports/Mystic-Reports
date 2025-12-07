@@ -107,11 +107,11 @@ class MysticDashboardStaticWidget(models.Model):
             if record.static_type == "text":
                 if not record.text_content:
                     raise models.ValidationError(
-                        _("Text content is required for text widgets")
+                        self.env._("Text content is required for text widgets")
                     )
                 if not record.text_style:
                     raise models.ValidationError(
-                        _("Text style is required for text widgets")
+                        self.env._("Text style is required for text widgets")
                     )
 
     # -------------------------------------------------------------------------

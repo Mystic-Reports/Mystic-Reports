@@ -4,6 +4,7 @@ import {Component, useState} from "@odoo/owl";
 import {DateTimeInput} from "@web/core/datetime/datetime_input";
 import {Dropdown} from "@web/core/dropdown/dropdown";
 import {useDropdownState} from "@web/core/dropdown/dropdown_hooks";
+import {_t} from "@web/core/l10n/translation";
 
 /**
  * Dashboard configuration panel with dropdown time period selection.
@@ -24,10 +25,10 @@ export class DashboardConfigPanel extends Component {
      */
     get currentPeriodLabel() {
         if (this.state.useCustomPeriod) {
-            return 'Custom Period';
+            return _t('Custom Period');
         }
         const option = this.periodOptions.find(o => o.id === this.state.selectedPeriod);
-        return option ? option.label : 'Select Period';
+        return option ? option.label : _t('Select Period');
     }
 
     /**
@@ -49,16 +50,16 @@ export class DashboardConfigPanel extends Component {
 
         // Period options - common BI/analytics periods
         this.periodOptions = [
-            {id: 'today', label: 'Today'},
-            {id: 'yesterday', label: 'Yesterday'},
-            {id: 'this_week', label: 'This Week'},
-            {id: 'last_week', label: 'Last Week'},
-            {id: 'last_2_weeks', label: 'Last 2 Weeks'},
-            {id: 'this_month', label: 'This Month'},
-            {id: 'last_month', label: 'Last Month'},
-            {id: 'this_quarter', label: 'This Quarter'},
-            {id: 'last_quarter', label: 'Last Quarter'},
-            {id: 'this_year', label: 'This Year'},
+            {id: 'today', label: _t('Today')},
+            {id: 'yesterday', label: _t('Yesterday')},
+            {id: 'this_week', label: _t('This Week')},
+            {id: 'last_week', label: _t('Last Week')},
+            {id: 'last_2_weeks', label: _t('Last 2 Weeks')},
+            {id: 'this_month', label: _t('This Month')},
+            {id: 'last_month', label: _t('Last Month')},
+            {id: 'this_quarter', label: _t('This Quarter')},
+            {id: 'last_quarter', label: _t('Last Quarter')},
+            {id: 'this_year', label: _t('This Year')},
         ];
     }
 

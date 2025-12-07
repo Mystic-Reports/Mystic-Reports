@@ -325,14 +325,14 @@ class MysticDashboard(models.Model):
         """Prevent modification of system dashboards"""
         for dashboard in self:
             if dashboard.system and not self.env.su:
-                raise UserError(_("System dashboards cannot be modified."))
+                raise UserError(self.env._("System dashboards cannot be modified."))
         return super().write(vals)
 
     def unlink(self):
         """Prevent deletion of system dashboards"""
         for dashboard in self:
             if dashboard.system:
-                raise UserError(_("System dashboards cannot be deleted."))
+                raise UserError(self.env._("System dashboards cannot be deleted."))
         return super().unlink()
 
     def action_view_dashboard(self):

@@ -7,7 +7,7 @@
                 t-att-title="buttonTitle">
             <i t-attf-class="fa fa-{{state.isFullscreen ? 'compress' : 'expand'}}"/>
             <t t-if="variant === 'base'">
-                <span t-esc="state.isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'"/>
+                <span t-esc="buttonText"/>
             </t>
         </button>
     </t>

@@ -4,6 +4,7 @@ import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
+import {_t} from "@web/core/l10n/translation";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -70,7 +71,7 @@ export class ChartWidget extends Component {
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;
                 if (!dataset.label) {
-                    dataset.label = 'Data';
+                    dataset.label = _t('Data');
                 }
             });
         }

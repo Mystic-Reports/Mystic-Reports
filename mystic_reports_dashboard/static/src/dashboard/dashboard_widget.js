@@ -2,6 +2,7 @@
 
 import {Component, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
+import {_t} from "@web/core/l10n/translation";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
@@ -24,7 +25,7 @@ export class DashboardWidget extends Component {
     }
 
     get widgetTitle() {
-        return this.props.widget.name || 'Untitled Widget';
+        return this.props.widget.name || _t('Untitled Widget');
     }
 
     onMismatchChange(hasMismatch) {
@@ -35,7 +36,7 @@ export class DashboardWidget extends Component {
         await this.actionService.doAction(
             {
                 type: "ir.actions.act_window",
-                name: this.props.widget.name || "Configure Widget",
+                name: this.props.widget.name || _t("Configure Widget"),
                 res_model: "mystic.dashboard.widget",
                 res_id: this.props.widget.id,
                 views: [[false, "form"]],

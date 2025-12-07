@@ -1,6 +1,6 @@
 """Common mixin for dashboard widget models."""
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -90,8 +90,8 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Widget Copied"),
-                "message": _("Widget '%s' has been created") % new_widget.name,
+                "title": self.env._("Widget Copied"),
+                "message": self.env._("Widget '%s' has been created") % new_widget.name,
                 "type": "success",
                 "sticky": False,
                 "next": {"type": "ir.actions.act_window_close"},
@@ -119,12 +119,12 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         """Prevent modification of system widgets"""
         for widget in self:
             if widget.system and not self.env.su:
-                raise UserError(_("System widgets cannot be modified."))
+                raise UserError(self.env._("System widgets cannot be modified."))
         return super().write(vals)
 
     def unlink(self):
         """Prevent deletion of system widgets"""
         for widget in self:
             if widget.system:
-                raise UserError(_("System widgets cannot be deleted."))
+                raise UserError(self.env._("System widgets cannot be deleted."))
         return super().unlink()

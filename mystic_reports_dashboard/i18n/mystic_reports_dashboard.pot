@@ -209,6 +209,30 @@ msgid "Cannot clone widget: widget reference is missing"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot delete item: widget '%s' is a system widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot delete items from system dashboard '%s'"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot modify item: widget '%s' is a system widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
+msgid "Cannot modify items in system dashboard '%s'"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Categories (Slices)"
 msgstr ""
@@ -298,6 +322,8 @@ msgid "Computed reference field for easy access"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
 msgid "Configure Widget"
 msgstr ""
@@ -378,6 +404,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "Custom Period"
 msgstr ""
@@ -483,6 +510,12 @@ msgstr ""
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_dashboards
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
 msgid "Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/chart_widget.js:0
+msgid "Data"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -630,6 +663,12 @@ msgid "End Date & Time"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
+msgid "Enter Fullscreen (F)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
 msgid "Enter your heading or text content here..."
 msgstr ""
@@ -653,9 +692,27 @@ msgid "Error Loading Widget"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
+msgid "Exit Fullscreen"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
+msgid "Exit Fullscreen (F)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
 msgid "Failed to clone widget: %s"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
+msgid "Failed to open print dialog: %s"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -715,6 +772,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "Filter Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
+msgid "Fullscreen"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -865,8 +928,26 @@ msgid "Item Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Last 2 Weeks"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__last_item_sequence
 msgid "Last Item Sequence"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Last Month"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Last Quarter"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -891,6 +972,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_selector__write_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_table_field__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Last Week"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1034,6 +1121,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "No Widgets"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
+msgid "No dashboard loaded"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
+msgid "No dashboard selected"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1310,6 +1409,12 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Select Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "Select Time Period"
 msgstr ""
@@ -1508,6 +1613,60 @@ msgid "Static Widget Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__system
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__system
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__system
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__system
+msgid "System"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "System Dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
+msgid "System Dashboards"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid "System dashboards cannot be deleted."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__system
+msgid "System dashboards cannot be edited or deleted by users"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid "System dashboards cannot be modified."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
+msgid "System widgets cannot be deleted."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__system
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__system
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__system
+msgid "System widgets cannot be edited or deleted by users"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
+msgid "System widgets cannot be modified."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__table_field_ids
 msgid "Table Columns"
 msgstr ""
@@ -1624,6 +1783,30 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "This Month"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "This Quarter"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "This Week"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "This Year"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
 msgid "This widget has been archived"
 msgstr ""
@@ -1631,6 +1814,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Time Granularity"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Today"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1668,6 +1857,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__item_ids
 msgid "Unified list of all widgets (charts, tables, headings)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
+msgid "Untitled Widget"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1774,6 +1969,11 @@ msgid "Whether the current user is the owner of this dashboard"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_is_system
+msgid "Whether the referenced widget is a system widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__show_widget_library
 msgid "Whether to show widget library features (My Widgets, Add Existing)"
 msgstr ""
@@ -1849,6 +2049,11 @@ msgid "Widget Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_is_system
+msgid "Widget is System"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 msgid "Widgets"
 msgstr ""
@@ -1902,6 +2107,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
 msgid "Y-Axis Label"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+msgid "Yesterday"
 msgstr ""
 
 #. module: mystic_reports_dashboard

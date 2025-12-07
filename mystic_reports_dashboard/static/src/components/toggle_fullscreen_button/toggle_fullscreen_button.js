@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {Component, onWillUnmount, useState} from "@odoo/owl";
+import {_t} from "@web/core/l10n/translation";
 
 export class ToggleFullscreenButton extends Component {
     static template = "mystic_reports_dashboard.ToggleFullscreenButton";
@@ -36,7 +37,11 @@ export class ToggleFullscreenButton extends Component {
         if (this.props.title) {
             return this.props.title;
         }
-        return this.state.isFullscreen ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)';
+        return this.state.isFullscreen ? _t('Exit Fullscreen (F)') : _t('Enter Fullscreen (F)');
+    }
+
+    get buttonText() {
+        return this.state.isFullscreen ? _t('Exit Fullscreen') : _t('Fullscreen');
     }
 
     _onFullscreenChange() {
