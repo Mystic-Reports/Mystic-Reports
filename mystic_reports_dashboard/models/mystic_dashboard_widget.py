@@ -146,6 +146,7 @@ class MysticDashboardWidget(models.Model):
         - Generates unique name with (copy) or (copy N) suffix
         - Explicitly copies all O2M records (required for validation)
         - Handles legacy period_type values (day/week/month/year -> new format)
+        - System widgets are copied as regular (non-system) widgets
 
         :param dict default: Optional default values for copied record
         :return: Newly created widget copy
@@ -158,6 +159,10 @@ class MysticDashboardWidget(models.Model):
         # Generate smart copy name if not provided
         if "name" not in default:
             default["name"] = self._generate_copy_name(self.name)
+
+        # Ensure copied widget is not marked as system
+        if "system" not in default:
+            default["system"] = False
 
         # Map legacy period_type values to new format
         if "period_type" not in default and self.period_type:

@@ -6,7 +6,8 @@
         <field name="name">mystic.dashboard.widget.library.tree</field>
         <field name="model">mystic.dashboard.widget</field>
         <field name="arch" type="xml">
-            <list string="My Widgets">
+            <list string="My Widgets" edit="system == False" decoration-muted="system == True">
+                <field name="system" column_invisible="1"/>
                 <field name="name"/>
                 <field name="widget_type" widget="badge"/>
                 <field name="chart_type" optional="show"
@@ -72,7 +73,8 @@
         <field name="name">mystic.dashboard.static.widget.library.tree</field>
         <field name="model">mystic.dashboard.static.widget</field>
         <field name="arch" type="xml">
-            <list string="My Static Widgets">
+            <list string="My Static Widgets" edit="system == True" decoration-muted="system == True">
+                <field name="system" column_invisible="1"/>
                 <field name="name"/>
                 <field name="static_type" widget="badge"
                        decoration-primary="static_type == 'text'"

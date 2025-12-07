@@ -1,6 +1,7 @@
 """Common mixin for dashboard widget models."""
 
 from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -21,6 +22,12 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         default=True,
         index=True,
         help="Inactive widgets are archived and show placeholder in dashboard view",
+    )
+
+    system = fields.Boolean(
+        default=False,
+        index=True,
+        help="System widgets cannot be edited or deleted by users",
     )
 
     dashboard_names = fields.Char(
@@ -103,3 +110,21 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         :rtype: str
         """
         return f"{base_name} copy"
+
+    # -------------------------------------------------------------------------
+    # CRUD OVERRIDES
+    # -------------------------------------------------------------------------
+
+    def write(self, vals):
+        """Prevent modification of system widgets"""
+        for widget in self:
+            if widget.system and not self.env.su:
+                raise UserError(_("System widgets cannot be modified."))
+        return super().write(vals)
+
+    def unlink(self):
+        """Prevent deletion of system widgets"""
+        for widget in self:
+            if widget.system:
+                raise UserError(_("System widgets cannot be deleted."))
+        return super().unlink()

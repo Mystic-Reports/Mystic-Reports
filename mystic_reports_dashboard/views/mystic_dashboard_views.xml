@@ -20,8 +20,9 @@
         <field name="name">mystic.dashboard.view.list</field>
         <field name="model">mystic.dashboard</field>
         <field name="arch" type="xml">
-            <list string="Mystic Dashboards">
+            <list string="Mystic Dashboards" edit="system == False" decoration-muted="system == True">
                 <field name="sequence" widget="handle"/>
+                <field name="system" column_invisible="1"/>
                 <field name="name"/>
                 <field name="visibility" widget="badge" decoration-success="visibility == 'public'"
                        decoration-warning="visibility == 'shared'" decoration-info="visibility == 'private'"/>
@@ -57,6 +58,8 @@
                 <filter string="Public" name="public"
                         domain="[('visibility', '=', 'public')]"/>
                 <separator/>
+                <filter string="System Dashboards" name="system"
+                        domain="[('system', '=', True)]"/>
                 <filter string="Archived" name="archived"
                         domain="[('active', '=', False)]"/>
                 <group expand="0" string="Group By">
@@ -82,39 +85,44 @@
                             string="Add Widget"
                             type="object"
                             class="btn-primary"
-                            icon="fa-plus"/>
+                            icon="fa-plus"
+                            invisible="system == True"/>
                     <button name="action_add_static_widget"
                             string="Add Static Widget"
                             type="object"
                             class="btn-primary"
-                            icon="fa-code"/>
+                            icon="fa-code"
+                            invisible="system == True"/>
                     <button name="action_add_existing_widget"
                             string="Add Existing Widget"
                             type="object"
                             class="btn-secondary"
                             icon="fa-clone"
                             title="Clone a widget from your other dashboards"
-                            invisible="not show_widget_library"/>
+                            invisible="not show_widget_library or system == True"/>
                 </header>
                 <sheet>
+                    <field name="system" invisible="1"/>
                     <field name="active" invisible="1"/>
                     <field name="is_owner" invisible="1"/>
                     <field name="can_edit" invisible="1"/>
                     <field name="show_widget_library" invisible="1"/>
+                    <widget name="web_ribbon" title="System Dashboard" bg_color="text-bg-secondary"
+                            invisible="system == False"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
-                            invisible="active == True"/>
+                            invisible="active == True or system == True"/>
                     <widget name="web_ribbon" title="Owner" bg_color="bg-success"
-                            invisible="is_owner == False or active == False"/>
+                            invisible="is_owner == False or active == False or system == True"/>
 
                     <div class="oe_title">
                         <h1>
-                            <field name="name" placeholder="Dashboard Name..."/>
+                            <field name="name" placeholder="Dashboard Name..." readonly="system == True"/>
                         </h1>
                     </div>
 
                     <notebook>
                         <page string="Widgets" name="widgets">
-                            <field name="item_ids">
+                            <field name="item_ids" readonly="system == True">
                                 <list editable="bottom" create="false">
                                     <field name="sequence" widget="handle"/>
                                     <field name="item_name"/>
@@ -122,17 +130,20 @@
                                            decoration-primary="item_model == 'mystic.dashboard.widget'"
                                            decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                                     <field name="size"/>
+                                    <field name="item_is_system" column_invisible="1"/>
                                     <button name="action_open_widget"
                                             string="Edit Widget"
                                             type="object"
                                             icon="fa-cog"
-                                            class="btn-link"/>
+                                            class="btn-link"
+                                            invisible="item_is_system == True"/>
                                     <button name="action_clone_widget"
                                             string="Copy Widget"
                                             type="object"
                                             icon="fa-copy"
                                             class="btn-link"
-                                            title="Create a copy of this widget"/>
+                                            title="Create a copy of this widget"
+                                            invisible="item_is_system == True"/>
                                     <field name="item_model" column_invisible="1"/>
                                     <field name="item_id" column_invisible="1"/>
                                 </list>
@@ -140,30 +151,34 @@
                         </page>
                         <page string="Access Rights" name="access_rights">
                             <group>
-                                <field name="visibility" widget="radio"/>
+                                <field name="visibility" widget="radio" readonly="system == True"/>
                             </group>
                             <group string="View Access" invisible="visibility == 'public'">
                                 <group string="Users with View Access">
                                     <field name="viewer_user_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add users who can view this dashboard..."/>
+                                           placeholder="Add users who can view this dashboard..."
+                                           readonly="system == True"/>
                                 </group>
                                 <group string="Groups with View Access" invisible="visibility != 'shared'">
                                     <field name="viewer_group_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add groups who can view this dashboard..."/>
+                                           placeholder="Add groups who can view this dashboard..."
+                                           readonly="system == True"/>
                                 </group>
                             </group>
                             <group string="Edit Access" invisible="visibility == 'public'">
                                 <group string="Users with Edit Access">
                                     <field name="editor_user_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add users who can edit this dashboard..."/>
+                                           placeholder="Add users who can edit this dashboard..."
+                                           readonly="system == True"/>
                                 </group>
                                 <group string="Groups with Edit Access" invisible="visibility != 'shared'">
                                     <field name="editor_group_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add groups who can edit this dashboard..."/>
+                                           placeholder="Add groups who can edit this dashboard..."
+                                           readonly="system == True"/>
                                 </group>
                             </group>
                         </page>
