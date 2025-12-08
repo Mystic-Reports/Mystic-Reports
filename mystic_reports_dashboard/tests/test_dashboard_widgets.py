@@ -1,0 +1,876 @@
+"""Test dashboard and widget CRUD operations, relationships, and data integrity."""
+
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestDashboardWidgets(TransactionCase):
+    """Test dashboard creation, widget management via polymorphic items."""
+
+    @classmethod
+    def setUpClass(cls):
+        """Set up shared test data for all test methods."""
+        super().setUpClass()
+        cls.maxDiff = None
+
+        # Model references
+        cls.Dashboard = cls.env["mystic.dashboard"]
+        cls.DashboardItem = cls.env["mystic.dashboard.item"]
+        cls.Widget = cls.env["mystic.dashboard.widget"]
+        cls.StaticWidget = cls.env["mystic.dashboard.static.widget"]
+
+        # Test data: partners for widget data source
+        cls.partner_model = cls.env["ir.model"]._get("res.partner")
+        cls.field_name = cls.env["ir.model.fields"]._get("res.partner", "name")
+        cls.field_email = cls.env["ir.model.fields"]._get("res.partner", "email")
+        cls.field_country = cls.env["ir.model.fields"]._get("res.partner", "country_id")
+
+        cls.test_partners = cls.env["res.partner"].create(
+            [
+                {"name": "Test Partner 1", "email": "test1@example.com"},
+                {"name": "Test Partner 2", "email": "test2@example.com"},
+                {"name": "Test Partner 3", "email": "test3@example.com"},
+            ]
+        )
+
+        # Base dashboard for testing
+        cls.base_dashboard = cls.Dashboard.create(
+            {
+                "name": "Test Dashboard",
+                "visibility": "private",
+            }
+        )
+
+    # =========================================================================
+    # BAREBONES TESTS (1-4): Core dashboard and widget functionality
+    # =========================================================================
+
+    def test_dashboard_create_basic(self):
+        """Test basic dashboard creation and initial state."""
+        dashboard = self.Dashboard.create(
+            {
+                "name": "New Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        # Verify basic fields
+        self.assertRecordValues(
+            dashboard,
+            [
+                {
+                    "name": "New Dashboard",
+                    "visibility": "private",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+        # Verify computed fields
+        self.assertEqual(dashboard.widget_count, 0)
+        self.assertTrue(dashboard.is_owner)
+        self.assertTrue(dashboard.can_edit)
+
+        # Verify no items
+        self.assertEqual(len(dashboard.item_ids), 0)
+
+    def test_widget_creation_all_types(self):
+        """Test creating one of each widget type and verify structure."""
+        # Create chart widget
+        chart_widget = self.Widget.create(
+            {
+                "name": "Test Bar Chart",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        self.assertRecordValues(
+            chart_widget,
+            [
+                {
+                    "name": "Test Bar Chart",
+                    "widget_type": "chart",
+                    "chart_type": "bar",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+        # Create table widget with required fields
+        table_widget = self.Widget.create(
+            {
+                "name": "Test Table",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "table_field_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_name.id,
+                            "sequence": 10,
+                        },
+                    ),
+                ],
+            }
+        )
+
+        self.assertRecordValues(
+            table_widget,
+            [
+                {
+                    "name": "Test Table",
+                    "widget_type": "table",
+                    "table_mode": "simple",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+        # Create text widget
+        text_widget = self.StaticWidget.create(
+            {
+                "name": "Test Heading",
+                "static_type": "text",
+                "text_content": "<h1>Test Content</h1>",
+                "text_style": "heading_1",
+                "text_align": "center",
+            }
+        )
+
+        self.assertRecordValues(
+            text_widget,
+            [
+                {
+                    "name": "Test Heading",
+                    "static_type": "text",
+                    "text_style": "heading_1",
+                    "text_align": "center",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+        # Create page break widget
+        page_break = self.StaticWidget.create(
+            {
+                "name": "Page Break",
+                "static_type": "page_break",
+            }
+        )
+
+        self.assertRecordValues(
+            page_break,
+            [
+                {
+                    "name": "Page Break",
+                    "static_type": "page_break",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+    def test_dashboard_add_widgets_via_items(self):
+        """Test adding all 4 widget types to dashboard via item creation."""
+        # Create 4 widgets
+        chart_widget = self.Widget.create(
+            {
+                "name": "Test Bar Chart",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        table_widget = self.Widget.create(
+            {
+                "name": "Test Table",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "table_field_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_name.id,
+                            "sequence": 10,
+                        },
+                    ),
+                ],
+            }
+        )
+
+        text_widget = self.StaticWidget.create(
+            {
+                "name": "Test Heading",
+                "static_type": "text",
+                "text_content": "<h1>Test</h1>",
+                "text_style": "heading_1",
+            }
+        )
+
+        page_break = self.StaticWidget.create(
+            {
+                "name": "Page Break",
+                "static_type": "page_break",
+            }
+        )
+
+        # Create dashboard items linking each widget
+        chart_item = self.DashboardItem.create(
+            {
+                "dashboard_id": self.base_dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": chart_widget.id,
+                "sequence": 10,
+                "size": "4",
+            }
+        )
+
+        table_item = self.DashboardItem.create(
+            {
+                "dashboard_id": self.base_dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": table_widget.id,
+                "sequence": 20,
+                "size": "2",
+            }
+        )
+
+        text_item = self.DashboardItem.create(
+            {
+                "dashboard_id": self.base_dashboard.id,
+                "item_model": "mystic.dashboard.static.widget",
+                "item_id": text_widget.id,
+                "sequence": 30,
+                "size": "4",
+            }
+        )
+
+        page_break_item = self.DashboardItem.create(
+            {
+                "dashboard_id": self.base_dashboard.id,
+                "item_model": "mystic.dashboard.static.widget",
+                "item_id": page_break.id,
+                "sequence": 40,
+                "size": "4",
+            }
+        )
+
+        # Verify polymorphic references
+        self.assertEqual(chart_item.item_model, "mystic.dashboard.widget")
+        self.assertEqual(chart_item.item_id, chart_widget.id)
+        self.assertEqual(chart_item.item_name, "Test Bar Chart")
+
+        self.assertEqual(table_item.item_model, "mystic.dashboard.widget")
+        self.assertEqual(table_item.item_id, table_widget.id)
+        self.assertEqual(table_item.item_name, "Test Table")
+
+        self.assertEqual(text_item.item_model, "mystic.dashboard.static.widget")
+        self.assertEqual(text_item.item_id, text_widget.id)
+        self.assertEqual(text_item.item_name, "Test Heading")
+
+        self.assertEqual(page_break_item.item_model, "mystic.dashboard.static.widget")
+        self.assertEqual(page_break_item.item_id, page_break.id)
+
+        # Verify dashboard computed fields
+        self.assertEqual(self.base_dashboard.widget_count, 4)
+        self.assertEqual(len(self.base_dashboard.item_ids), 4)
+
+    def test_dashboard_load_all_widgets(self):
+        """Test complete dashboard loading with all widget types."""
+        # Create dashboard with 4 widgets
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Full Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        chart_widget = self.Widget.create(
+            {
+                "name": "Chart Widget",
+                "widget_type": "chart",
+                "chart_type": "line",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        table_widget = self.Widget.create(
+            {
+                "name": "Table Widget",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "table_field_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_name.id,
+                            "sequence": 10,
+                        },
+                    ),
+                ],
+            }
+        )
+
+        text_widget = self.StaticWidget.create(
+            {
+                "name": "Heading Widget",
+                "static_type": "text",
+                "text_content": "<h2>Section</h2>",
+                "text_style": "heading_2",
+            }
+        )
+
+        page_break = self.StaticWidget.create(
+            {
+                "name": "Break",
+                "static_type": "page_break",
+            }
+        )
+
+        # Create items in specific order
+        self.DashboardItem.create(
+            [
+                {
+                    "dashboard_id": dashboard.id,
+                    "item_model": "mystic.dashboard.widget",
+                    "item_id": chart_widget.id,
+                    "sequence": 5,
+                    "size": "2",
+                },
+                {
+                    "dashboard_id": dashboard.id,
+                    "item_model": "mystic.dashboard.static.widget",
+                    "item_id": text_widget.id,
+                    "sequence": 10,
+                    "size": "4",
+                },
+                {
+                    "dashboard_id": dashboard.id,
+                    "item_model": "mystic.dashboard.widget",
+                    "item_id": table_widget.id,
+                    "sequence": 15,
+                    "size": "3",
+                },
+                {
+                    "dashboard_id": dashboard.id,
+                    "item_model": "mystic.dashboard.static.widget",
+                    "item_id": page_break.id,
+                    "sequence": 20,
+                    "size": "4",
+                },
+            ]
+        )
+
+        # Verify items loaded in correct order
+        items = dashboard.item_ids.sorted("sequence")
+        self.assertEqual(len(items), 4)
+
+        # Verify first item (chart)
+        chart_item = items[0]
+        self.assertEqual(chart_item.item_model, "mystic.dashboard.widget")
+        self.assertEqual(chart_item.item_name, "Chart Widget")
+        self.assertIn("Chart", chart_item.item_type_display)
+
+        # Verify second item (text)
+        text_item = items[1]
+        self.assertEqual(text_item.item_model, "mystic.dashboard.static.widget")
+        self.assertEqual(text_item.item_name, "Heading Widget")
+        self.assertIn("Heading", text_item.item_type_display)
+
+        # Verify third item (table)
+        table_item = items[2]
+        self.assertEqual(table_item.item_model, "mystic.dashboard.widget")
+        self.assertEqual(table_item.item_name, "Table Widget")
+        self.assertIn("Table", table_item.item_type_display)
+
+        # Verify fourth item (page break)
+        break_item = items[3]
+        self.assertEqual(break_item.item_model, "mystic.dashboard.static.widget")
+        self.assertEqual(break_item.item_type_display, "Page Break")
+
+        # Verify polymorphic resolution works
+        resolved_widget = chart_item.item_id
+        widget_record = self.env["mystic.dashboard.widget"].browse(resolved_widget)
+        self.assertTrue(widget_record.exists())
+        self.assertEqual(widget_record._name, "mystic.dashboard.widget")
+
+    # =========================================================================
+    # EXTENDED TESTS (5-13): Computed fields, cascades, cloning, etc.
+    # =========================================================================
+
+    def test_widget_computed_field_dashboard_names(self):
+        """Test the computed field that shows where widgets are used."""
+        # Create widget
+        widget = self.Widget.create(
+            {
+                "name": "Shared Widget",
+                "widget_type": "chart",
+                "chart_type": "pie",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        # Create first dashboard and add widget
+        dashboard_a = self.Dashboard.create(
+            {
+                "name": "Dashboard A",
+                "visibility": "private",
+            }
+        )
+
+        self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard_a.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget.id,
+                "sequence": 10,
+            }
+        )
+
+        # Verify dashboard_names contains Dashboard A
+        self.assertIn("Dashboard A", widget.dashboard_names)
+
+        # Create second dashboard and add same widget
+        dashboard_b = self.Dashboard.create(
+            {
+                "name": "Dashboard B",
+                "visibility": "private",
+            }
+        )
+
+        self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard_b.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget.id,
+                "sequence": 10,
+            }
+        )
+
+        # Force recompute of dashboard_names
+        widget.invalidate_recordset(["dashboard_names"])
+
+        # Verify dashboard_names contains both
+        self.assertIn("Dashboard A", widget.dashboard_names)
+        self.assertIn("Dashboard B", widget.dashboard_names)
+
+    def test_widget_deletion_cascade_to_item(self):
+        """Test feature flag delete_widget_with_item behavior."""
+        # Create widget and item
+        widget = self.Widget.create(
+            {
+                "name": "Temporary Widget",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Temp Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        item = self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget.id,
+                "sequence": 10,
+            }
+        )
+
+        widget_id = widget.id
+
+        # Delete item
+        item.unlink()
+
+        # Widget should be deleted if flag is True
+        widget_exists = self.Widget.search([("id", "=", widget_id)])
+        self.assertFalse(widget_exists, "Widget should be deleted with item")
+
+    def test_dashboard_deletion_cascade(self):
+        """Test cascading deletes from dashboard to items.
+
+        Note: Dashboard deletion CASCADE deletes items at DB level,
+        which bypasses item.unlink() method. Therefore widgets are
+        NOT automatically deleted when dashboard is deleted.
+        """
+        # Create dashboard with 2 widgets
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Cascade Test Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        widget1 = self.Widget.create(
+            {
+                "name": "Widget 1",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        widget2 = self.StaticWidget.create(
+            {
+                "name": "Widget 2",
+                "static_type": "text",
+                "text_content": "<p>Text</p>",
+                "text_style": "paragraph",
+            }
+        )
+
+        item1 = self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget1.id,
+                "sequence": 10,
+            }
+        )
+
+        item2 = self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.static.widget",
+                "item_id": widget2.id,
+                "sequence": 20,
+            }
+        )
+
+        item_ids = [item1.id, item2.id]
+
+        # Delete dashboard
+        dashboard.unlink()
+
+        # Verify items are deleted (CASCADE from dashboard)
+        items_exist = self.DashboardItem.search([("id", "in", item_ids)])
+        self.assertFalse(items_exist)
+
+        # Widgets should still exist (CASCADE doesn't trigger unlink())
+        # They become orphaned but remain in database
+        data_widget_exists = self.Widget.search([("id", "=", widget1.id)])
+        static_widget_exists = self.StaticWidget.search([("id", "=", widget2.id)])
+        self.assertTrue(data_widget_exists)
+        self.assertTrue(static_widget_exists)
+
+    def test_widget_clone_via_copy(self):
+        """Test widget.copy() method for cloning."""
+        # Create complex chart widget
+        widget = self.Widget.create(
+            {
+                "name": "Original Chart",
+                "widget_type": "chart",
+                "chart_type": "line",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+                "show_legend": True,
+                "show_grid": True,
+            }
+        )
+
+        # Clone widget
+        cloned = widget.copy()
+
+        # Verify clone exists and has correct properties
+        self.assertTrue(" copy" in cloned.name)
+        self.assertEqual(cloned.widget_type, widget.widget_type)
+        self.assertEqual(cloned.chart_type, widget.chart_type)
+        self.assertEqual(cloned.model_id, widget.model_id)
+        self.assertEqual(cloned.x_axis_field_id, widget.x_axis_field_id)
+        self.assertFalse(cloned.system)
+        self.assertNotEqual(cloned.id, widget.id)
+
+    def test_widget_archive_behavior(self):
+        """Test widget archiving (active=False)."""
+        # Create widget and item
+        widget = self.Widget.create(
+            {
+                "name": "Archive Test Widget",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Archive Test Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        item = self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget.id,
+                "sequence": 10,
+            }
+        )
+
+        # Archive widget
+        widget.active = False
+
+        # Verify widget is archived
+        self.assertFalse(widget.active)
+
+        # Verify item still exists
+        self.assertTrue(item.exists())
+
+        # Verify get_widget_data returns placeholder
+        data = widget.get_widget_data()
+        # Should return deleted/placeholder state
+        self.assertTrue(data.get("is_deleted") or data.get("widget_type") == "deleted")
+
+    def test_item_computed_fields(self):
+        """Test all computed fields on dashboard items."""
+        # Create chart widget and item
+        widget = self.Widget.create(
+            {
+                "name": "Computed Test Widget",
+                "widget_type": "chart",
+                "chart_type": "pie",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+            }
+        )
+
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Computed Test Dashboard",
+                "visibility": "private",
+            }
+        )
+
+        item = self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.widget",
+                "item_id": widget.id,
+                "sequence": 10,
+            }
+        )
+
+        # Verify computed fields
+        self.assertEqual(item.item_name, widget.name)
+        self.assertIn("Chart", item.item_type_display)
+        self.assertEqual(item.item_is_system, widget.system)
+
+    def test_table_widget_with_fields(self):
+        """Test table widget with O2M field configuration."""
+        # Create simple table widget with fields
+        table_widget = self.Widget.create(
+            {
+                "name": "Test Table with Fields",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "table_field_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_name.id,
+                            "sequence": 10,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_email.id,
+                            "sequence": 20,
+                        },
+                    ),
+                ],
+            }
+        )
+
+        # Verify fields are linked
+        self.assertEqual(len(table_widget.table_field_ids), 2)
+
+        # Clone widget
+        cloned = table_widget.copy()
+
+        # Verify O2M records are also copied
+        self.assertEqual(len(cloned.table_field_ids), 2)
+        self.assertNotEqual(
+            cloned.table_field_ids[0].id, table_widget.table_field_ids[0].id
+        )
+        self.assertNotEqual(
+            cloned.table_field_ids[1].id, table_widget.table_field_ids[1].id
+        )
+
+    def test_table_mode_pivot_widget_with_fields(self):
+        """Test pivot table widget with O2M dimension and measure configuration."""
+        # Create pivot table widget with dimensions and measures
+        pivot_widget = self.Widget.create(
+            {
+                "name": "Test Pivot Table",
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "model_id": self.partner_model.id,
+                "pivot_dimension_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_country.id,
+                            "sequence": 10,
+                        },
+                    ),
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_name.id,
+                            "sequence": 20,
+                        },
+                    ),
+                ],
+                "pivot_measure_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "aggregation": "count",
+                            "sequence": 10,
+                        },
+                    ),
+                ],
+            }
+        )
+
+        # Verify dimensions and measures are linked
+        self.assertEqual(len(pivot_widget.pivot_dimension_ids), 2)
+        self.assertEqual(len(pivot_widget.pivot_measure_ids), 1)
+
+        # Verify basic fields
+        self.assertRecordValues(
+            pivot_widget,
+            [
+                {
+                    "name": "Test Pivot Table",
+                    "widget_type": "table",
+                    "table_mode": "pivot",
+                    "active": True,
+                    "system": False,
+                }
+            ],
+        )
+
+        # Clone widget
+        cloned = pivot_widget.copy()
+
+        # Verify O2M records are also copied
+        self.assertEqual(len(cloned.pivot_dimension_ids), 2)
+        self.assertEqual(len(cloned.pivot_measure_ids), 1)
+
+        # Verify cloned O2M records have different IDs
+        self.assertNotEqual(
+            cloned.pivot_dimension_ids[0].id, pivot_widget.pivot_dimension_ids[0].id
+        )
+        self.assertNotEqual(
+            cloned.pivot_dimension_ids[1].id, pivot_widget.pivot_dimension_ids[1].id
+        )
+        self.assertNotEqual(
+            cloned.pivot_measure_ids[0].id, pivot_widget.pivot_measure_ids[0].id
+        )
+
+        # Verify cloned dimensions/measures have same configuration
+        cloned_dims = cloned.pivot_dimension_ids.sorted("sequence")
+        original_dims = pivot_widget.pivot_dimension_ids.sorted("sequence")
+        self.assertEqual(cloned_dims[0].field_id, original_dims[0].field_id)
+        self.assertEqual(cloned_dims[1].field_id, original_dims[1].field_id)
+
+        cloned_measures = cloned.pivot_measure_ids.sorted("sequence")
+        pivot_widget.pivot_measure_ids.sorted("sequence")
+        # Measure is count (no field)
+        self.assertFalse(cloned_measures[0].field_id)
+        self.assertEqual(cloned_measures[0].aggregation, "count")
+
+    def test_static_widget_text_type(self):
+        """Test static text widget configuration."""
+        # Create text widget with HTML content
+        text_widget = self.StaticWidget.create(
+            {
+                "name": "Test Heading Widget",
+                "static_type": "text",
+                "text_content": "<h1>Test Content</h1>",
+                "text_style": "heading_1",
+                "text_align": "center",
+                "show_background": True,
+            }
+        )
+
+        # Verify all text fields
+        self.assertRecordValues(
+            text_widget,
+            [
+                {
+                    "name": "Test Heading Widget",
+                    "static_type": "text",
+                    "text_content": "<h1>Test Content</h1>",
+                    "text_style": "heading_1",
+                    "text_align": "center",
+                    "show_background": True,
+                }
+            ],
+        )
+
+        # Call get_widget_data and verify structure
+        data = text_widget.get_widget_data()
+        self.assertEqual(data["widget_type"], "text_line")
+        self.assertEqual(data["text_style"], "heading_1")
+        self.assertEqual(data["text_align"], "center")
+        self.assertTrue(data["show_background"])
+
+    def test_static_widget_page_break(self):
+        """Test page break widget."""
+        # Create page break widget
+        page_break = self.StaticWidget.create(
+            {
+                "name": "Test Page Break",
+                "static_type": "page_break",
+            }
+        )
+
+        # Verify basic fields
+        self.assertRecordValues(
+            page_break,
+            [
+                {
+                    "name": "Test Page Break",
+                    "static_type": "page_break",
+                }
+            ],
+        )
+
+        # Call get_widget_data and verify structure
+        data = page_break.get_widget_data()
+        self.assertEqual(data["widget_type"], "page_break")
