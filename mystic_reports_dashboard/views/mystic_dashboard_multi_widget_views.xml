@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_mystic_dashboard_multi_widget_tree" model="ir.ui.view">
+        <field name="name">mystic.dashboard.multi.widget.tree</field>
+        <field name="model">mystic.dashboard.multi.widget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="chart_type"/>
+                <field name="x_axis_interval"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mystic_dashboard_multi_widget_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.multi.widget.form</field>
+        <field name="model">mystic.dashboard.multi.widget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True"/>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name" placeholder="Multi-Source Widget Name..."/>
+                            <field name="chart_type"/>
+                            <field name="x_axis_interval"/>
+                        </group>
+
+                        <group string="Display Options">
+                            <field name="show_legend" widget="boolean_toggle"/>
+                            <field name="legend_position" invisible="not show_legend"/>
+                            <field name="show_grid" widget="boolean_toggle"/>
+                            <field name="x_axis_label" placeholder="e.g., Time"/>
+                            <field name="y_axis_label" placeholder="e.g., Amount"/>
+                        </group>
+                    </group>
+
+                    <group string="Data Sources">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            Add data sources from different models. Each source can be displayed as bar or line.
+                        </div>
+                        <field name="data_source_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="label" required="1" placeholder="e.g., Sales, Expenses"/>
+                                <field name="model_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       required="1"/>
+                                <field name="date_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       required="1"/>
+                                <field name="aggregation" required="1"/>
+                                <field name="measure_field_id"
+                                       options="{'no_create': True, 'no_quick_create': True}"
+                                       invisible="aggregation == 'count'"
+                                       required="aggregation != 'count'"/>
+                                <field name="chart_type" required="1"/>
+                                <field name="domain" optional="hide" placeholder="[]"/>
+                                <field name="model_name" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_multi_widget" model="ir.actions.act_window">
+        <field name="name">Multi-Source Widgets</field>
+        <field name="res_model">mystic.dashboard.multi.widget</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a multi-source widget
+            </p>
+            <p>
+                Combine data from multiple models into a single chart with mixed bar/line types.
+            </p>
+        </field>
+    </record>
+
+</odoo>

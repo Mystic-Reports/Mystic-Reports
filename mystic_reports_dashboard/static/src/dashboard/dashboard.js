@@ -1,9 +1,10 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
-import {DashboardWidget} from "./dashboard_widget";
-import {DashboardTextWidget} from "./dashboard_text_widget";
+import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
+import {DashboardTextWidget} from "./dashboard_text_widget";
+import {DashboardWidget} from "./dashboard_widget";
 
 /**
  * Dashboard component for rendering widget grid.
@@ -13,7 +14,7 @@ import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
-    static components = {DashboardWidget, DashboardTextWidget, DashboardPageBreakWidget};
+    static components = {DashboardWidget, DashboardMultiWidget, DashboardTextWidget, DashboardPageBreakWidget};
     static props = {
         dashboard: Object,
         widgets: Array,

@@ -221,6 +221,23 @@ class MysticDashboard(models.Model):
             },
         }
 
+    def action_add_multi_widget(self):
+        """Open modal form to create a new multi-source widget"""
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Add Multi-Source Widget",
+            "res_model": "mystic.dashboard.multi.widget",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": self.id,
+                "default_sequence": self._get_next_sequence(),
+                "default_name": "New Multi-Source Widget",
+            },
+        }
+
     def action_add_static_widget(self):
         """Open modal form to create a new static widget (text/page break)"""
         self.ensure_one()

@@ -24,6 +24,12 @@ CHART_TYPE_DISPLAY = {
     "pie": "Pie Chart",
 }
 
+MULTI_CHART_TYPE_DISPLAY = {
+    "bar": "Multi-Bar Chart",
+    "line": "Multi-Line Chart",
+    "mixed": "Mixed Chart",
+}
+
 TABLE_MODE_DISPLAY = {
     "simple": "Table",
     "pivot": "Pivot Table",
@@ -77,6 +83,7 @@ class MysticDashboardItem(models.Model):
     item_model = fields.Selection(
         [
             ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
+            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
             ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
         ],
         string="Item Type",
@@ -147,6 +154,7 @@ class MysticDashboardItem(models.Model):
         """
         return [
             ("mystic.dashboard.widget", "Data Widget"),
+            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
             ("mystic.dashboard.static.widget", "Static Widget"),
         ]
 
@@ -429,6 +437,8 @@ class MysticDashboardItem(models.Model):
             elif widget.widget_type == "table":
                 return TABLE_MODE_DISPLAY.get(widget.table_mode, "Table")
             return "Widget"
+        elif self.item_model == "mystic.dashboard.multi.widget":
+            return MULTI_CHART_TYPE_DISPLAY.get(widget.chart_type, "Multi-Source Chart")
         return "Unknown"
 
     def _notification_action(self, title, message, notification_type):
