@@ -490,6 +490,17 @@ class PivotToListAdapter(models.AbstractModel):
         elif self.pivot_show_row_totals:
             grand_total = round(sum(row_totals), 2)
 
+        # Prepare raw column values for drill-down (parallel to col_keys)
+        col_raw_values = []
+        if col_keys:
+            for col_key in col_keys:
+                raw_val = col_raw_data.get(col_key, False)
+                # Convert tuples to lists for JSON serialization
+                if isinstance(raw_val, tuple):
+                    col_raw_values.append(list(raw_val))
+                else:
+                    col_raw_values.append(raw_val)
+
         return {
             "type": "pivot_table",
             "row_headers": row_headers,
@@ -501,6 +512,11 @@ class PivotToListAdapter(models.AbstractModel):
             "show_row_totals": self.pivot_show_row_totals,
             "show_col_totals": self.pivot_show_col_totals,
             "has_period_type_mismatch": self.has_period_type_mismatch,
+            # Drill-down metadata
+            "model_name": self.model_name,
+            "col_keys": list(col_keys) if col_keys else [],
+            "col_raw_values": col_raw_values,  # Raw values parallel to col_keys
+            "measure_count": len(measure_configs),
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):
@@ -654,11 +670,21 @@ class PivotToListAdapter(models.AbstractModel):
                 # Find which column contains the leaf label (for highlighting)
                 highlight_column = indent_level
 
+                # Store raw values for drill-down (preserve tuples as lists for JSON)
+                raw_values_list = []
+                for raw_val in raw_values:
+                    # Keep tuples as lists so they survive JSON serialization
+                    if isinstance(raw_val, tuple):
+                        raw_values_list.append(list(raw_val))
+                    else:
+                        raw_values_list.append(raw_val)
+
                 hierarchical_rows.append(
                     {
                         "id": len(hierarchical_rows),
                         "row_labels": row_labels,
                         "cells": cells,
+                        "raw_values": raw_values_list,  # Store raw values for drill-down
                         "hierarchy_meta": {
                             "level": indent_level,
                             "highlight_column": highlight_column,
@@ -695,3 +721,118 @@ class PivotToListAdapter(models.AbstractModel):
         )
 
         return hierarchical_rows
+
+    def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
+        """
+        Build domain for cell drill-down and return action.
+
+        Args:
+            row_values: List of raw dimension values [country_id, salesperson_id, ...]
+            col_value: Raw column dimension value (optional)
+            measure_idx: Measure index (for future multi-measure support)
+
+        Returns:
+            dict: ir.actions.act_window to open list view
+
+        Note:
+            Date/datetime dimensions with grouped values (e.g., "April 2025") are
+            automatically skipped since they can't be used in equality filters.
+            The dashboard period filter is still applied via base_domain.
+        """
+        from datetime import date, datetime
+
+        from odoo.osv import expression
+
+        self.ensure_one()
+
+        # Get base domain (includes period filters + custom domain from widget config)
+        base_domain = self._build_domain()
+
+        # Extract pivot configuration
+        row_configs, col_config, _, _, _ = self._extract_multidim_config()
+
+        # Build cell-specific filters
+        cell_domain = []
+        target_model = self.env[self.model_name]
+
+        for idx, row_config in enumerate(row_configs):
+            if idx < len(row_values):
+                raw_val = row_values[idx]
+                field_name = row_config["name"]
+
+                # Get field type to validate value compatibility
+                field_obj = target_model._fields.get(field_name)
+
+                # Skip date/datetime fields with invalid values (grouped display strings)
+                if field_obj and field_obj.type in ("date", "datetime"):
+                    # Check if value is a valid date type or can be parsed
+                    if not isinstance(raw_val, (date, datetime)):
+                        # Try to parse if it's a string in ISO format
+                        if isinstance(raw_val, str):
+                            try:
+                                if field_obj.type == "date":
+                                    datetime.strptime(raw_val, "%Y-%m-%d")
+                                else:
+                                    datetime.fromisoformat(raw_val)
+                            except (ValueError, TypeError):
+                                # Invalid date format - skip this dimension in drill-down
+                                continue
+                        else:
+                            # Not a date and not a parseable string - skip
+                            continue
+
+                # Handle Many2one: (id, 'name') -> id
+                if isinstance(raw_val, (list, tuple)) and len(raw_val) == 2:
+                    cell_domain.append((field_name, "=", raw_val[0]))
+                elif raw_val is False:
+                    cell_domain.append((field_name, "=", False))
+                else:
+                    cell_domain.append((field_name, "=", raw_val))
+
+        # Add column filter if present
+        if col_config and col_value is not None:
+            col_field_name = col_config["name"]
+            col_field_obj = target_model._fields.get(col_field_name)
+
+            # Skip date/datetime column fields with invalid values
+            skip_col = False
+            if col_field_obj and col_field_obj.type in ("date", "datetime"):
+                if not isinstance(col_value, (date, datetime)):
+                    if isinstance(col_value, str):
+                        try:
+                            if col_field_obj.type == "date":
+                                datetime.strptime(col_value, "%Y-%m-%d")
+                            else:
+                                datetime.fromisoformat(col_value)
+                        except (ValueError, TypeError):
+                            skip_col = True
+                    else:
+                        skip_col = True
+
+            if not skip_col:
+                if isinstance(col_value, (list, tuple)) and len(col_value) == 2:
+                    cell_domain.append((col_field_name, "=", col_value[0]))
+                elif col_value is not False:
+                    cell_domain.append((col_field_name, "=", col_value))
+                else:
+                    cell_domain.append((col_field_name, "=", False))
+
+        # Combine domains
+        final_domain = expression.AND([base_domain, cell_domain])
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.name,
+            "res_model": self.model_name,
+            "view_mode": "list,form",
+            "views": [(False, "list"), (False, "form")],
+            "domain": final_domain,
+            "target": "new",  # Open in modal
+            "limit": 80,  # Reasonable limit for drill-down
+            "context": {
+                "create": False,  # Disable create button
+                "edit": False,  # Disable edit in list view
+                "delete": False,  # Disable delete
+                "dialog_size": "extra-large",  # Make modal large (95% viewport)
+            },
+        }

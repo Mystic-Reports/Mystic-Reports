@@ -6,12 +6,12 @@
             <table class="table table-sm table-bordered table-hover align-middle">
                 <thead>
                     <!-- First header row: column values with colspan when multiple measures -->
-                    <tr t-if="tableData.col_headers.length > 0 and tableData.col_headers[0].length > 1">
-                        <th t-att-colspan="tableData.row_headers.length"
+                    <tr t-if="props.tableData.col_headers.length > 0 and props.tableData.col_headers[0].length > 1">
+                        <th t-att-colspan="props.tableData.row_headers.length"
                             class="text-start fw-semibold bg-light align-middle table-col-label"/>
                         <t t-set="prev_col_val" t-value="null"/>
                         <t t-set="colspan_count" t-value="0"/>
-                        <t t-foreach="tableData.col_headers" t-as="ch" t-key="ch_index">
+                        <t t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index">
                             <t t-if="ch[0] !== prev_col_val">
                                 <!-- Render previous column header if exists -->
                                 <th t-if="prev_col_val !== null"
@@ -32,18 +32,18 @@
                             class="text-center fw-semibold bg-light align-middle table-col-data"
                             t-esc="prev_col_val"
                             t-att-title="prev_col_val"/>
-                        <th t-if="tableData.show_row_totals"
+                        <th t-if="props.tableData.show_row_totals"
                             rowspan="2"
                             class="text-end fw-bold bg-secondary bg-opacity-25 text-dark align-middle table-col-number"
                             title="Total">Total</th>
                     </tr>
                     <!-- Second header row: row headers + measure labels (or single row if no multi-level) -->
                     <tr>
-                        <th t-foreach="tableData.row_headers" t-as="rh" t-key="rh_index"
+                        <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
                             class="text-start fw-semibold bg-light align-middle table-col-label"
                             t-esc="rh"
                             t-att-title="rh"/>
-                        <th t-foreach="tableData.col_headers" t-as="ch" t-key="ch_index"
+                        <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
                             class="text-end fw-semibold bg-light align-middle table-col-data"
                             t-att-title="ch.join(' / ')">
                             <t t-if="ch.length > 1">
@@ -55,13 +55,13 @@
                                 <span class="d-block" t-esc="ch[0]"/>
                             </t>
                         </th>
-                        <th t-if="tableData.show_row_totals and (tableData.col_headers.length === 0 or tableData.col_headers[0].length === 1)"
+                        <th t-if="props.tableData.show_row_totals and (props.tableData.col_headers.length === 0 or props.tableData.col_headers[0].length === 1)"
                             class="text-end fw-bold bg-secondary bg-opacity-25 text-dark align-middle table-col-number"
                             title="Total">Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="tableData.rows" t-as="row" t-key="row.id"
+                    <tr t-foreach="props.tableData.rows" t-as="row" t-key="row.id"
                         t-att-class="row.hierarchy_meta?.is_subtotal ? 'table-secondary fw-semibold' : ''">
                         <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
                             t-att-class="'text-start table-col-label' +
@@ -70,28 +70,30 @@
                             t-esc="label"
                             t-att-title="label"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
-                            t-att-class="'text-end font-monospace table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '')"
+                            t-att-class="'text-end font-monospace table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (!row.hierarchy_meta?.is_subtotal ? ' pivot-cell-clickable' : '')"
+                            t-on-click="() => this.onCellClick(row_index, cell_index)"
+                            t-att-style="!row.hierarchy_meta?.is_subtotal ? 'cursor: pointer;' : ''"
                             t-esc="cell"
                             t-att-title="cell"/>
-                        <td t-if="tableData.show_row_totals"
+                        <td t-if="props.tableData.show_row_totals"
                             t-att-class="'text-end font-monospace fw-bold bg-secondary text-dark table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' bg-opacity-50' : ' bg-opacity-25')"
-                            t-esc="tableData.row_totals[row_index]"
-                            t-att-title="tableData.row_totals[row_index]"/>
+                            t-esc="props.tableData.row_totals[row_index]"
+                            t-att-title="props.tableData.row_totals[row_index]"/>
                     </tr>
                 </tbody>
-                <tfoot t-if="tableData.show_col_totals">
+                <tfoot t-if="props.tableData.show_col_totals">
                     <tr class="table-light">
                         <td class="text-start fw-bold text-uppercase border table-col-label"
-                            t-att-colspan="tableData.row_headers.length"
+                            t-att-colspan="props.tableData.row_headers.length"
                             title="Total">Total</td>
-                        <td t-foreach="tableData.col_totals" t-as="total" t-key="total_index"
+                        <td t-foreach="props.tableData.col_totals" t-as="total" t-key="total_index"
                             class="text-end fw-bold font-monospace bg-secondary bg-opacity-25 text-dark border table-col-number"
                             t-esc="total"
                             t-att-title="total"/>
-                        <td t-if="tableData.show_row_totals"
+                        <td t-if="props.tableData.show_row_totals"
                             class="text-end fw-bold fs-5 font-monospace bg-secondary bg-opacity-50 text-dark border table-col-number"
-                            t-esc="tableData.grand_total"
-                            t-att-title="tableData.grand_total"/>
+                            t-esc="props.tableData.grand_total"
+                            t-att-title="props.tableData.grand_total"/>
                     </tr>
                 </tfoot>
             </table>

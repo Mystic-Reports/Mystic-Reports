@@ -2,10 +2,14 @@
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.TableWidget">
         <div class="o_dashboard_widget_table h-100 overflow-auto">
-            <t t-if="tableData and tableData.type === 'simple_table'"
-               t-call="mystic_reports_dataviz.SimpleTable"/>
-            <t t-elif="tableData and tableData.type === 'pivot_table'"
-               t-call="mystic_reports_dataviz.PivotTable"/>
+            <t t-if="this.tableData?.type === 'simple_table'"
+               t-call="mystic_reports_dataviz.SimpleTable"
+               t-set="tableData"
+               t-value="this.tableData"/>
+            <PivotTable t-elif="this.tableData?.type === 'pivot_table'"
+                        tableData="this.tableData"
+                        widgetId="props.widget.id"
+                        dashboardConfig="props.dashboardConfig"/>
         </div>
     </t>
 </templates>

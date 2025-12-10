@@ -1,12 +1,15 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
+import {PivotTable} from "@mystic_reports_dataviz/components/pivot_table";
 
 export class TableWidget extends Component {
     static template = "mystic_reports_dashboard.TableWidget";
+    static components = {PivotTable};
     static props = {
         widget: Object,
         data: Object,
+        dashboardConfig: {type: Object, optional: true},
     };
 
     get tableData() {
