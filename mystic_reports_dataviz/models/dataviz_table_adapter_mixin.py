@@ -195,11 +195,19 @@ class PivotToListAdapter(models.AbstractModel):
 
         for dim in row_dimensions:
             field_name = dim.sudo().field_id.name
-            groupby.append(field_name)
+
+            # Apply date granularity if specified
+            if dim.date_granularity:
+                groupby_field = f"{field_name}:{dim.date_granularity}"
+                groupby.append(groupby_field)
+            else:
+                groupby_field = field_name
+                groupby.append(field_name)
 
             row_configs.append(
                 {
                     "name": field_name,
+                    "groupby_field": groupby_field,  # Track the actual groupby key
                     "label": dim.sudo().field_id.field_description,
                     "relation": dim.sudo().field_id.relation,
                     "display_field": (
@@ -214,10 +222,22 @@ class PivotToListAdapter(models.AbstractModel):
         col_config = None
         col_field = self.sudo().pivot_col_field_id
         if col_field:
-            groupby.append(col_field.name)
+            col_field_name = col_field.name
+
+            # Apply date granularity if specified
+            if self.sudo().pivot_col_date_granularity:
+                col_groupby_field = (
+                    f"{col_field_name}:{self.sudo().pivot_col_date_granularity}"
+                )
+                groupby.append(col_groupby_field)
+            else:
+                col_groupby_field = col_field_name
+                groupby.append(col_field_name)
+
             col_display_field = self.sudo().pivot_col_display_field_id
             col_config = {
-                "name": col_field.name,
+                "name": col_field_name,
+                "groupby_field": col_groupby_field,  # Track actual groupby key
                 "label": col_field.field_description,
                 "relation": col_field.relation,
                 "display_field": col_display_field.name if col_display_field else None,
@@ -276,7 +296,8 @@ class PivotToListAdapter(models.AbstractModel):
         for group in groups:
             row_values = []
             for row_config in row_configs:
-                raw_val = group.get(row_config["name"], False)
+                # Use groupby_field which includes interval (e.g., "date:month")
+                raw_val = group.get(row_config["groupby_field"], False)
                 row_values.append(self._serialize_value(raw_val))
 
             row_key_tuple = tuple(row_values)
@@ -284,12 +305,13 @@ class PivotToListAdapter(models.AbstractModel):
 
             if row_key_tuple not in row_raw_data:
                 row_raw_data[row_key_tuple] = [
-                    group.get(rc["name"], False) for rc in row_configs
+                    group.get(rc["groupby_field"], False) for rc in row_configs
                 ]
 
             col_key = None
             if col_config:
-                col_raw = group.get(col_config["name"], False)
+                # Use groupby_field for column too
+                col_raw = group.get(col_config["groupby_field"], False)
                 col_key = self._serialize_value(col_raw)
                 col_keys.add(col_key)
                 if col_key not in col_raw_data:

@@ -291,6 +291,11 @@ msgid "Column Configuration"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_date_granularity
+msgid "Column Date Granularity"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_display_field_id
 msgid "Column Display Field"
 msgstr ""
@@ -298,6 +303,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_field_id
 msgid "Column Field"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_is_date_field
+msgid "Column Field Is Date"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -546,6 +556,11 @@ msgid "Date Field Name"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__date_granularity
+msgid "Date Granularity"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
 msgid "Date Interval"
 msgstr ""
@@ -787,6 +802,11 @@ msgid "Filter Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "For date/datetime fields only"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
 msgid "Fullscreen"
@@ -814,6 +834,19 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
 msgid "Grouping interval for date fields (X-axis)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_date_granularity
+msgid ""
+"Grouping interval for date/datetime column field. Leave empty for default "
+"(month)."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__date_granularity
+msgid ""
+"Grouping interval for date/datetime fields. Leave empty for default (month)."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -927,6 +960,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
 msgid "Invalid widget selection format"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__is_date_field
+msgid "Is Date Field"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1080,6 +1118,16 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_name
 msgid "Model Technical Name"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Month"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Month (default)"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1850,6 +1898,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/fullscreen_wrapper/fullscreen_wrapper.xml:0
 msgid "Toggle Presentation Mode (P)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_is_date_field
+msgid "True if the column field is date or datetime type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__is_date_field
+msgid "True if the selected field is date or datetime type"
 msgstr ""
 
 #. module: mystic_reports_dashboard

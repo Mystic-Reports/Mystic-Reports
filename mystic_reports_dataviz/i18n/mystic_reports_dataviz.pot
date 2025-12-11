@@ -93,6 +93,11 @@ msgid "Chart Type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
+msgid "Column Date Granularity"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
 msgid "Column Display Field"
 msgstr ""
@@ -100,6 +105,11 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
 msgid "Column Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_is_date_field
+msgid "Column Field Is Date"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -207,6 +217,11 @@ msgid "Date Field Name"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
+msgid "Date Granularity"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Date Interval"
 msgstr ""
@@ -224,8 +239,12 @@ msgid "Date/Time"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__day
 msgid "Day"
 msgstr ""
 
@@ -288,6 +307,19 @@ msgid "Grouping interval for date fields (X-axis)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
+msgid ""
+"Grouping interval for date/datetime column field. Leave empty for default "
+"(month)."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
+msgid ""
+"Grouping interval for date/datetime fields. Leave empty for default (month)."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "How to aggregate values"
 msgstr ""
@@ -308,6 +340,11 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__is_date_field
+msgid "Is Date Field"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -387,8 +424,12 @@ msgid "Model Technical Name"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__month
 msgid "Month"
 msgstr ""
 
@@ -465,8 +506,12 @@ msgid "Primary grouping dimension (categories, dates, or numeric values)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__quarter
 msgid "Quarter"
 msgstr ""
 
@@ -599,13 +644,27 @@ msgid "Total"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_is_date_field
+msgid "True if the column field is date or datetime type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__is_date_field
+msgid "True if the selected field is date or datetime type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
 msgid "Type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__week
 msgid "Week"
 msgstr ""
 
@@ -647,7 +706,11 @@ msgid "Y-Axis Measure is required for %s aggregation."
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
 msgstr ""

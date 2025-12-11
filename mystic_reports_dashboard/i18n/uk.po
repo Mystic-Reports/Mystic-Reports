@@ -298,6 +298,11 @@ msgid "Column Configuration"
 msgstr "Налаштування стовпця"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_date_granularity
+msgid "Column Date Granularity"
+msgstr "Деталізація дати"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_display_field_id
 msgid "Column Display Field"
 msgstr "Поле відображення стовпця"
@@ -306,6 +311,11 @@ msgstr "Поле відображення стовпця"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_field_id
 msgid "Column Field"
 msgstr "Поле стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_is_date_field
+msgid "Column Field Is Date"
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
@@ -559,6 +569,11 @@ msgid "Date Field Name"
 msgstr "Назва поля дати"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__date_granularity
+msgid "Date Granularity"
+msgstr "Деталізація дати"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
 msgid "Date Interval"
 msgstr "Інтервал дати"
@@ -805,6 +820,11 @@ msgid "Filter Type"
 msgstr "Тип фільтру"
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "For date/datetime fields only"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/components/toggle_fullscreen_button/toggle_fullscreen_button.js:0
 msgid "Fullscreen"
@@ -833,6 +853,19 @@ msgstr "Групувати дати за днем, тижнем, місяцем 
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_interval
 msgid "Grouping interval for date fields (X-axis)"
 msgstr "Інтервал групування для полів дати (вісь X)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_date_granularity
+msgid ""
+"Grouping interval for date/datetime column field. Leave empty for default "
+"(month)."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__date_granularity
+msgid ""
+"Grouping interval for date/datetime fields. Leave empty for default (month)."
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__editor_group_ids
@@ -955,6 +988,11 @@ msgstr "Внутрішня назва для віджета"
 #: code:addons/mystic_reports_dashboard/wizard/mystic_dashboard_widget_selector.py:0
 msgid "Invalid widget selection format"
 msgstr "Неправильний формат вибірки віджета"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__is_date_field
+msgid "Is Date Field"
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__is_owner
@@ -1115,6 +1153,16 @@ msgstr "Вибір моделі"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_name
 msgid "Model Technical Name"
 msgstr "Технічна назва моделі"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Month"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Month (default)"
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -1898,6 +1946,16 @@ msgstr "Ввімкнути повноекранний режим (F)"
 #: code:addons/mystic_reports_dashboard/static/src/fullscreen_wrapper/fullscreen_wrapper.xml:0
 msgid "Toggle Presentation Mode (P)"
 msgstr "Ввімкнути презентаційний режим (P)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_is_date_field
+msgid "True if the column field is date or datetime type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__is_date_field
+msgid "True if the selected field is date or datetime type"
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_type_display
