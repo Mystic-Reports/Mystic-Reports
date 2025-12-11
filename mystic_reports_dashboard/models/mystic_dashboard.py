@@ -227,7 +227,7 @@ class MysticDashboard(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Multi-Source Widget",
+            "name": self.env._("Add Multi-Source Widget"),
             "res_model": "mystic.dashboard.multi.widget",
             "view_mode": "form",
             "target": "new",

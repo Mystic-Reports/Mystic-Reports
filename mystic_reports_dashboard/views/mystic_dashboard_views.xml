@@ -91,7 +91,7 @@
                             string="Add Multi-Source Widget"
                             type="object"
                             class="btn-primary"
-                            icon="fa-layer-group"
+                            icon="fa-random"
                             invisible="system == True"/>
                     <button name="action_add_static_widget"
                             string="Add Static Widget"

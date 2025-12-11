@@ -1,7 +1,7 @@
 """Data fetching and formatting logic for multi-source widgets."""
 
 import logging
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
@@ -67,6 +67,9 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                         "backgroundColor": None,  # Will be set by frontend
                         "borderColor": None,
                         "borderWidth": 2,
+                        # Drill-down metadata
+                        "source_id": source.id,
+                        "raw_x_values": sorted_periods,  # Store raw period values
                     }
                 )
 
@@ -89,6 +92,7 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                 "error": f"Failed to load data: {str(e)}",
             }
 
+    # flake8: noqa: C901
     def _fetch_source_data(self, source):
         """Fetch aggregated data for a single source.
 
@@ -164,8 +168,28 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
             for group in groups:
                 period_value = group.get(groupby_key)
                 if period_value:
-                    # Normalize period to string key
-                    period_key = self._normalize_period(period_value)
+                    # Extract the actual date from __range or __domain if available
+                    # read_group adds these special keys when grouping by intervals
+                    range_key = f"{groupby_key}_range"
+                    domain_key = f"{groupby_key}_domain"
+
+                    # Try to get the actual date value from range or domain
+                    if range_key in group and isinstance(group[range_key], dict):
+                        # Use the 'from' date from range
+                        period_key = group[range_key].get("from")
+                    elif domain_key in group and isinstance(group[domain_key], list):
+                        # Extract from domain: [('field', '>=', date), ('field', '<=', date)]
+                        for clause in group[domain_key]:
+                            if isinstance(clause, (list, tuple)) and len(clause) == 3:
+                                if clause[1] == ">=":
+                                    period_key = clause[2]
+                                    break
+                        else:
+                            period_key = self._normalize_period(period_value)
+                    else:
+                        # Fallback to normalizing the display value
+                        period_key = self._normalize_period(period_value)
+
                     agg_value = group.get(agg_field, 0)
                     result[period_key] = agg_value
 
@@ -280,3 +304,164 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                 end = end.date()
 
         return start, end
+
+    def get_source_drilldown_action(self, source_id, x_value):
+        """
+        Build drill-down action for multi-widget data source.
+
+        Args:
+            source_id: ID of the data source
+            x_value: Raw period value from read_group (date string or date object)
+
+        Returns:
+            dict: ir.actions.act_window to open list view
+        """
+        from odoo.osv import expression
+
+        self.ensure_one()
+
+        # Get the data source
+        source = self.env["mystic.dashboard.multi.widget.data.source"].browse(source_id)
+        if not source.exists():
+            return {"error": "Data source not found"}
+
+        # Build base domain from source configuration
+        try:
+            if source.domain and source.domain.strip():
+                base_domain = safe_eval(source.domain)
+            else:
+                base_domain = []
+        except Exception as e:
+            _logger.warning("Invalid domain for source %s: %s", source.id, e)
+            base_domain = []
+
+        # Apply dashboard period filtering if configured
+        dashboard_period = self.env.context.get("dashboard_period")
+        if dashboard_period and source.date_field_id:
+            period_domain = self._build_period_domain_for_source(
+                source,
+                {
+                    "period": dashboard_period,
+                    "custom_start": self.env.context.get("dashboard_custom_start"),
+                    "custom_end": self.env.context.get("dashboard_custom_end"),
+                    "filter_type": self.env.context.get(
+                        "dashboard_filter_type", "datetime"
+                    ),
+                },
+            )
+            base_domain = expression.AND([base_domain, period_domain])
+
+        # Add cell-specific filter for the clicked period
+        # Convert period value to date range based on interval
+        date_field = source.date_field_id.name
+        period_domain = self._build_period_range_domain(
+            date_field, x_value, self.x_axis_interval, source.date_field_id.ttype
+        )
+
+        final_domain = expression.AND([base_domain, period_domain])
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": f"{source.label} - {x_value}",
+            "res_model": source.model_name,
+            "view_mode": "list,form",
+            "views": [(False, "list"), (False, "form")],
+            "domain": final_domain,
+            "target": "new",
+            "limit": 80,
+            "context": {
+                "create": False,
+                "edit": False,
+                "delete": False,
+                "dialog_size": "extra-large",
+            },
+        }
+
+    def _build_period_range_domain(
+        self, field_name, period_value, interval, field_type
+    ):
+        """
+        Build date range domain from a period value.
+
+        Args:
+            field_name: Date field name
+            period_value: Raw period value from read_group
+            interval: Grouping interval (day, week, month, quarter, year)
+            field_type: Field type ('date' or 'datetime')
+
+        Returns:
+            list: Domain clauses for the period range
+        """
+
+        # Parse period_value to a date
+        if isinstance(period_value, (date, datetime)):
+            period_date = (
+                period_value if isinstance(period_value, date) else period_value.date()
+            )
+        elif isinstance(period_value, str):
+            # Try parsing ISO format date string
+            try:
+                period_date = datetime.strptime(period_value, "%Y-%m-%d").date()
+            except ValueError:
+                _logger.warning(
+                    "Cannot parse period value for drill-down: %s", period_value
+                )
+                return []
+        else:
+            _logger.warning("Invalid period value type: %s", type(period_value))
+            return []
+
+        # Calculate range based on interval
+        if interval == "day":
+            start_date = period_date
+            end_date = period_date
+        elif interval == "week":
+            # Get week start (Monday)
+            start_date = period_date - timedelta(days=period_date.weekday())
+            end_date = start_date + timedelta(days=6)
+        elif interval == "month":
+            # First day of month
+            start_date = period_date.replace(day=1)
+            # Last day of month
+            if start_date.month == 12:
+                end_date = start_date.replace(
+                    year=start_date.year + 1, month=1, day=1
+                ) - timedelta(days=1)
+            else:
+                end_date = start_date.replace(
+                    month=start_date.month + 1, day=1
+                ) - timedelta(days=1)
+        elif interval == "quarter":
+            # First day of quarter
+            quarter_month = ((period_date.month - 1) // 3) * 3 + 1
+            start_date = period_date.replace(month=quarter_month, day=1)
+            # Last day of quarter
+            end_quarter_month = quarter_month + 2
+            if end_quarter_month == 12:
+                end_date = start_date.replace(
+                    year=start_date.year + 1, month=1, day=1
+                ) - timedelta(days=1)
+            else:
+                end_date = start_date.replace(
+                    month=end_quarter_month + 1, day=1
+                ) - timedelta(days=1)
+        elif interval == "year":
+            start_date = period_date.replace(month=1, day=1)
+            end_date = period_date.replace(month=12, day=31)
+        else:
+            _logger.warning("Unknown interval: %s", interval)
+            return []
+
+        # Convert to datetime if field is datetime type
+        if field_type == "datetime":
+            start_dt = datetime.combine(start_date, datetime.min.time())
+            end_dt = datetime.combine(end_date, datetime.max.time())
+            return [
+                (field_name, ">=", start_dt),
+                (field_name, "<=", end_dt),
+            ]
+        else:
+            return [
+                (field_name, ">=", start_date),
+                (field_name, "<=", end_date),
+            ]

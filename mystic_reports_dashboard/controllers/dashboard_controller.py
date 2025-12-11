@@ -471,3 +471,78 @@ class MysticDashboardController(http.Controller):
         except Exception as e:
             _logger.error("Chart drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}
+
+    @http.route("/mystic_dashboard/multi_source_drilldown", type="json", auth="user")
+    def multi_source_drilldown(
+        self,
+        multi_widget_id,
+        source_id,
+        x_value,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+    ):
+        """Get drill-down action for multi-widget data source.
+
+        CRITICAL: Passes same context as widget_data to respect period filters.
+
+        Args:
+            multi_widget_id: ID of the multi-widget
+            source_id: ID of the data source within the multi-widget
+            x_value: Value from X-axis (period string)
+            dashboard_period: Period type (same as widget_data)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
+        """
+        widget = request.env["mystic.dashboard.multi.widget"].browse(multi_widget_id)
+
+        if not widget.exists():
+            return {"error": "Multi-widget not found"}
+
+        # Check read access on target model
+        try:
+            source = request.env["mystic.dashboard.multi.widget.data.source"].browse(
+                source_id
+            )
+            if not source.exists():
+                return {"error": "Data source not found"}
+
+            model_name = source.model_name
+            if not request.env[model_name].check_access_rights(
+                "read", raise_exception=False
+            ):
+                from odoo import _
+
+                return {"error": _("Access denied")}
+        except Exception:
+            return {"error": "Invalid source configuration"}
+
+        try:
+            # Build same context as widget_data (respects period filters!)
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+
+            action = widget.with_context(**context).get_source_drilldown_action(
+                source_id, x_value
+            )
+
+            # Log the action for debugging
+            _logger.info(
+                "Multi-widget drill-down action: model=%s, domain=%s, record_count=%s",
+                action.get("res_model"),
+                action.get("domain"),
+                request.env[action["res_model"]].search_count(action["domain"])
+                if "domain" in action
+                else "N/A",
+            )
+
+            return action
+        except Exception as e:
+            _logger.error("Multi-widget drill-down failed", exc_info=True)
+            return {"error": f"Drill-down failed: {str(e)}"}
