@@ -345,6 +345,11 @@ msgid "Computed reference field for easy access"
 msgstr "Обраховане поле-посилання для зручного доступу"
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Configuration"
+msgstr "Налаштування"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_item_form
@@ -583,6 +588,32 @@ msgstr "Інтервал дати"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "Date Only"
 msgstr "Лише дата"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__default_config
+msgid "Default Configuration"
+msgstr "Конфігурація за замовчуванням"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__default_period
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Default Time Period"
+msgstr "Часовий період за замовчуванням"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__default_config
+msgid "Default dashboard configuration (time period, filters, etc.)"
+msgstr "Конфігурація дашборду за замовчуванням (часовий період, фільтри тощо)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__default_period
+msgid "Default time period for dashboard widgets"
+msgstr "Часовий період за замовчуванням для віджетів дашборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
+msgid "Default time period when opening this dashboard."
+msgstr "Часовий період за замовчуванням при відкритті цього дашборду."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -1007,6 +1038,7 @@ msgstr "Тип елемента"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__last_2_weeks
 msgid "Last 2 Weeks"
 msgstr "Останні 2 тижні"
 
@@ -1018,12 +1050,14 @@ msgstr "Послідовність останнього елемента"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__last_month
 msgid "Last Month"
 msgstr "Минулого місяця"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__last_quarter
 msgid "Last Quarter"
 msgstr "Минулого кварталу"
 
@@ -1054,6 +1088,7 @@ msgstr "Востаннє оновлено (коли)"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__last_week
 msgid "Last Week"
 msgstr "Минулого тижня"
 
@@ -1897,24 +1932,28 @@ msgstr "Текст/заголовок для відображення (підт�
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__this_month
 msgid "This Month"
 msgstr "Цього місяця"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__this_quarter
 msgid "This Quarter"
 msgstr "Цього кварталу"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__this_week
 msgid "This Week"
 msgstr "Цього тижня"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__this_year
 msgid "This Year"
 msgstr "Цього року"
 
@@ -1932,6 +1971,7 @@ msgstr "Гранулярність часу"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__today
 msgid "Today"
 msgstr "Сьогодні"
 
@@ -2243,6 +2283,7 @@ msgstr "Мітка осі Y"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.js:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__default_period__yesterday
 msgid "Yesterday"
 msgstr "Вчора"
 
