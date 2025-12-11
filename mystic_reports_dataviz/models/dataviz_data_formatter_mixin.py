@@ -80,6 +80,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         """Format data for charts without series grouping"""
         labels = []
         data = []
+        raw_x_values = []
 
         for group in groups:
             raw_value = group.get(x_key, "Unknown")
@@ -92,9 +93,16 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             labels.append(x_label)
             data.append(agg_value)
 
+            # Preserve raw values for drill-down
+            if isinstance(raw_value, tuple):
+                raw_x_values.append(list(raw_value))
+            else:
+                raw_x_values.append(raw_value)
+
         return {
             "labels": labels,
             "datasets": [{"data": data}],
+            "raw_x_values": raw_x_values,
             "record_count": len(groups),
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
@@ -104,16 +112,32 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         series_data = defaultdict(dict)
         x_values_ordered = []
         seen_x_values = set()
+        raw_x_values = []
+        raw_series_map = {}
 
         for group in groups:
-            series_value = self._serialize_value(
-                group.get(self.sudo().series_field_id.name, "Unknown")
-            )
-            x_value = self._serialize_value(group.get(x_key, "Unknown"))
+            raw_series = group.get(self.sudo().series_field_id.name, "Unknown")
+            raw_x = group.get(x_key, "Unknown")
+
+            series_value = self._serialize_value(raw_series)
+            x_value = self._serialize_value(raw_x)
 
             if x_value not in seen_x_values:
                 x_values_ordered.append(x_value)
                 seen_x_values.add(x_value)
+
+                # Preserve raw x values
+                if isinstance(raw_x, tuple):
+                    raw_x_values.append(list(raw_x))
+                else:
+                    raw_x_values.append(raw_x)
+
+            # Preserve raw series values
+            if series_value not in raw_series_map:
+                if isinstance(raw_series, tuple):
+                    raw_series_map[series_value] = list(raw_series)
+                else:
+                    raw_series_map[series_value] = raw_series
 
             agg_value = group.get(agg_field, 0)
             series_data[series_value][x_value] = agg_value
@@ -129,11 +153,18 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             )
 
             data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]
-            datasets.append({"label": series_label, "data": data})
+            datasets.append(
+                {
+                    "label": series_label,
+                    "data": data,
+                    "raw_series_value": raw_series_map.get(series_value),
+                }
+            )
 
         return {
             "labels": labels,
             "datasets": datasets,
+            "raw_x_values": raw_x_values,
             "stacked": self.show_stacked,
             "record_count": len(groups),
             "has_period_type_mismatch": self.has_period_type_mismatch,
