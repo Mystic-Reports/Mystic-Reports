@@ -54,10 +54,12 @@ export class MysticDashboardAction extends Component {
 
         // Dashboard configuration (time period, etc.)
         // Passed as PROP to Dashboard component for reactivity
+        // Initialized with defaults, will be overridden by server data
         this.dashboardConfig = useState({
             period: 'this_month',
             customStart: null,
             customEnd: null,
+            filterType: 'datetime',
         });
 
         onWillStart(async () => {
@@ -100,6 +102,30 @@ export class MysticDashboardAction extends Component {
                 this.state.dashboard = data.dashboard;
                 this.state.widgets = data.widgets;
                 this.dashboardId = data.dashboard.id;
+
+                // Load dashboard configuration with priority:
+                // 1. User's session preference (localStorage)
+                // 2. Dashboard default_config (from DB)
+                // 3. Hardcoded fallback
+                const localStorageKey = `dashboard_config_${this.dashboardId}`;
+                const userConfig = localStorage.getItem(localStorageKey);
+
+                if (userConfig) {
+                    // User has a saved preference - use it
+                    try {
+                        const config = JSON.parse(userConfig);
+                        this.dashboardConfig.period = config.period || 'this_month';
+                        this.dashboardConfig.customStart = config.customStart || null;
+                        this.dashboardConfig.customEnd = config.customEnd || null;
+                        this.dashboardConfig.filterType = config.filterType || 'datetime';
+                    } catch (e) {
+                        // Invalid JSON in localStorage, fall back to default_config
+                        this._loadDefaultConfig(data.dashboard.default_config);
+                    }
+                } else {
+                    // No user preference, use dashboard default
+                    this._loadDefaultConfig(data.dashboard.default_config);
+                }
             }
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
@@ -109,13 +135,32 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Handle configuration panel save.
-     * Updates dashboard config which is passed as prop to child widgets.
+     * Load dashboard default configuration from server data.
+     */
+    _loadDefaultConfig(defaultConfig) {
+        if (defaultConfig) {
+            this.dashboardConfig.period = defaultConfig.period || 'this_month';
+            this.dashboardConfig.customStart = defaultConfig.customStart || null;
+            this.dashboardConfig.customEnd = defaultConfig.customEnd || null;
+            this.dashboardConfig.filterType = defaultConfig.filterType || 'datetime';
+        }
+    }
+
+    /**
+     * Handle configuration panel save from dropdown.
+     * Updates dashboard config (reactively updates widgets) and saves to localStorage.
+     * This is per-user preference, separate from dashboard default_config (set in form view).
      */
     onConfigSave(config) {
+        // Update state immediately
         this.dashboardConfig.period = config.period;
         this.dashboardConfig.customStart = config.customStart;
         this.dashboardConfig.customEnd = config.customEnd;
+        this.dashboardConfig.filterType = config.filterType;
+
+        // Persist to localStorage (per-user preference)
+        const localStorageKey = `dashboard_config_${this.dashboardId}`;
+        localStorage.setItem(localStorageKey, JSON.stringify(config));
     }
 
     /**

@@ -27,6 +27,32 @@ class MysticDashboard(models.Model):
         help="System dashboards cannot be edited or deleted by users",
     )
 
+    # Dashboard Configuration
+    default_config = fields.Json(
+        string="Default Configuration",
+        default=lambda self: {"period": "this_month", "filterType": "datetime"},
+        help="Default dashboard configuration (time period, filters, etc.)",
+    )
+    default_period = fields.Selection(
+        [
+            ("today", "Today"),
+            ("yesterday", "Yesterday"),
+            ("this_week", "This Week"),
+            ("last_week", "Last Week"),
+            ("last_2_weeks", "Last 2 Weeks"),
+            ("this_month", "This Month"),
+            ("last_month", "Last Month"),
+            ("this_quarter", "This Quarter"),
+            ("last_quarter", "Last Quarter"),
+            ("this_year", "This Year"),
+        ],
+        string="Default Time Period",
+        compute="_compute_default_period",
+        inverse="_inverse_default_period",
+        store=False,
+        help="Default time period for dashboard widgets",
+    )
+
     # Visibility and Access Control
     visibility = fields.Selection(
         [
@@ -114,6 +140,20 @@ class MysticDashboard(models.Model):
         string="Last Item Sequence",
         help="Sequence number of the last item in the dashboard",
     )
+
+    @api.depends("default_config")
+    def _compute_default_period(self):
+        """Extract period from default_config JSON for form display."""
+        for dashboard in self:
+            config = dashboard.default_config or {}
+            dashboard.default_period = config.get("period", "this_month")
+
+    def _inverse_default_period(self):
+        """Update default_config JSON when period selection changes."""
+        for dashboard in self:
+            config = dashboard.default_config or {}
+            config["period"] = dashboard.default_period
+            dashboard.default_config = config
 
     @api.depends("item_ids")
     def _compute_widget_count(self):

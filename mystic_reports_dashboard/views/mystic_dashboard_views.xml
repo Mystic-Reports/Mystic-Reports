@@ -182,6 +182,16 @@
                                 </group>
                             </group>
                         </page>
+                        <page string="Configuration" name="configuration">
+                            <group>
+                                <group string="Default Time Period">
+                                    <field name="default_period" readonly="system == True"/>
+                                    <div class="text-muted">
+                                        Default time period when opening this dashboard.
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
             </form>

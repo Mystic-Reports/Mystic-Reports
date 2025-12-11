@@ -92,7 +92,7 @@ class MysticDashboardController(http.Controller):
                 continue
 
         return {
-            "dashboard": dashboard.read(["name", "sequence"])[0],
+            "dashboard": dashboard.read(["name", "sequence", "default_config"])[0],
             "widgets": all_widgets,
         }
 
