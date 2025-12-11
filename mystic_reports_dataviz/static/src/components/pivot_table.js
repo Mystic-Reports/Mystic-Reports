@@ -1,9 +1,7 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
-import {useService} from "@web/core/utils/hooks";
-import {rpc} from "@web/core/network/rpc";
-import {serializeDateTime} from "@web/core/l10n/dates";
+import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";
@@ -14,7 +12,10 @@ export class PivotTable extends Component {
     };
 
     setup() {
-        this.action = useService('action');
+        this.drilldownService = useDrilldown(
+            this.props.widgetId,
+            this.props.dashboardConfig
+        );
     }
 
     async onCellClick(rowIndex, colIndex) {
@@ -40,36 +41,11 @@ export class PivotTable extends Component {
 
         const measureIdx = colIndex % numMeasures;
 
-        // Build RPC params with dashboard period (CRITICAL for period filtering!)
-        const params = {
-            widget_id: this.props.widgetId,
+        // Perform drill-down using reusable composable
+        await this.drilldownService.drilldown("/mystic_dashboard/cell_drilldown", {
             row_values: rowValues,
             col_value: colValue,
             measure_idx: measureIdx,
-        };
-
-        // Pass dashboard period config (same as useWidgetData)
-        const config = this.props.dashboardConfig;
-        if (config) {
-            params.dashboard_period = config.period;
-            params.dashboard_filter_type = config.filterType || 'datetime';
-
-            if (config.period === 'custom') {
-                params.dashboard_custom_start = config.customStart ? serializeDateTime(config.customStart) : null;
-                params.dashboard_custom_end = config.customEnd ? serializeDateTime(config.customEnd) : null;
-            }
-        }
-
-        try {
-            const action = await rpc('/mystic_dashboard/cell_drilldown', params);
-
-            if (action.error) {
-                console.error('Drill-down error:', action.error);
-            } else {
-                await this.action.doAction(action);
-            }
-        } catch (error) {
-            console.error('Drill-down failed:', error);
-        }
+        });
     }
 }

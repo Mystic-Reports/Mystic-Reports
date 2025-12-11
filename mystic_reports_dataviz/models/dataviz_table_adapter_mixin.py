@@ -722,9 +722,94 @@ class PivotToListAdapter(models.AbstractModel):
 
         return hierarchical_rows
 
+    def _build_drilldown_dimension_domain(self, dimension_filters):
+        """
+        Build domain clauses from dimension filters with validation.
+
+        Args:
+            dimension_filters: List of dicts with 'field_name' and 'value' keys
+                Example: [{"field_name": "country_id", "value": [5, "USA"]}, ...]
+
+        Returns:
+            list: Odoo domain clauses
+
+        Note:
+            Date/datetime fields with grouped display strings (e.g., "April 2025")
+            are automatically skipped since they can't be used in equality filters.
+        """
+        from datetime import date, datetime
+
+        domain = []
+        target_model = self.env[self.model_name]
+
+        for dim_filter in dimension_filters:
+            field_name = dim_filter["field_name"]
+            raw_val = dim_filter["value"]
+
+            # Get field type to validate value compatibility
+            field_obj = target_model._fields.get(field_name)
+
+            # Skip date/datetime fields with invalid values (grouped display strings)
+            if field_obj and field_obj.type in ("date", "datetime"):
+                # Check if value is a valid date type or can be parsed
+                if not isinstance(raw_val, (date, datetime)):
+                    # Try to parse if it's a string in ISO format
+                    if isinstance(raw_val, str):
+                        try:
+                            if field_obj.type == "date":
+                                datetime.strptime(raw_val, "%Y-%m-%d")
+                            else:
+                                datetime.fromisoformat(raw_val)
+                        except (ValueError, TypeError):
+                            # Invalid date format - skip this dimension in drill-down
+                            continue
+                    else:
+                        # Not a date and not a parseable string - skip
+                        continue
+
+            # Handle Many2one: [id, name] -> id
+            if isinstance(raw_val, (list, tuple)) and len(raw_val) == 2:
+                domain.append((field_name, "=", raw_val[0]))
+            elif raw_val is False:
+                domain.append((field_name, "=", False))
+            else:
+                domain.append((field_name, "=", raw_val))
+
+        return domain
+
+    def _make_drilldown_action(self, domain, name=None):
+        """
+        Create standard drill-down action dict.
+
+        Args:
+            domain: Odoo domain for filtering records
+            name: Optional action name (defaults to widget name)
+
+        Returns:
+            dict: ir.actions.act_window configuration
+        """
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": name or self.name,
+            "res_model": self.model_name,
+            "view_mode": "list,form",
+            "views": [(False, "list"), (False, "form")],
+            "domain": domain,
+            "target": "new",
+            "limit": 80,
+            "context": {
+                "create": False,
+                "edit": False,
+                "delete": False,
+                "dialog_size": "extra-large",
+            },
+        }
+
     def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
         """
-        Build domain for cell drill-down and return action.
+        Build domain for pivot table cell drill-down and return action.
 
         Args:
             row_values: List of raw dimension values [country_id, salesperson_id, ...]
@@ -733,14 +818,7 @@ class PivotToListAdapter(models.AbstractModel):
 
         Returns:
             dict: ir.actions.act_window to open list view
-
-        Note:
-            Date/datetime dimensions with grouped values (e.g., "April 2025") are
-            automatically skipped since they can't be used in equality filters.
-            The dashboard period filter is still applied via base_domain.
         """
-        from datetime import date, datetime
-
         from odoo.osv import expression
 
         self.ensure_one()
@@ -751,88 +829,83 @@ class PivotToListAdapter(models.AbstractModel):
         # Extract pivot configuration
         row_configs, col_config, _, _, _ = self._extract_multidim_config()
 
-        # Build cell-specific filters
-        cell_domain = []
-        target_model = self.env[self.model_name]
+        # Build dimension filters list
+        dimension_filters = []
 
+        # Add row dimensions
         for idx, row_config in enumerate(row_configs):
             if idx < len(row_values):
-                raw_val = row_values[idx]
-                field_name = row_config["name"]
+                dimension_filters.append(
+                    {
+                        "field_name": row_config["name"],
+                        "value": row_values[idx],
+                    }
+                )
 
-                # Get field type to validate value compatibility
-                field_obj = target_model._fields.get(field_name)
-
-                # Skip date/datetime fields with invalid values (grouped display strings)
-                if field_obj and field_obj.type in ("date", "datetime"):
-                    # Check if value is a valid date type or can be parsed
-                    if not isinstance(raw_val, (date, datetime)):
-                        # Try to parse if it's a string in ISO format
-                        if isinstance(raw_val, str):
-                            try:
-                                if field_obj.type == "date":
-                                    datetime.strptime(raw_val, "%Y-%m-%d")
-                                else:
-                                    datetime.fromisoformat(raw_val)
-                            except (ValueError, TypeError):
-                                # Invalid date format - skip this dimension in drill-down
-                                continue
-                        else:
-                            # Not a date and not a parseable string - skip
-                            continue
-
-                # Handle Many2one: (id, 'name') -> id
-                if isinstance(raw_val, (list, tuple)) and len(raw_val) == 2:
-                    cell_domain.append((field_name, "=", raw_val[0]))
-                elif raw_val is False:
-                    cell_domain.append((field_name, "=", False))
-                else:
-                    cell_domain.append((field_name, "=", raw_val))
-
-        # Add column filter if present
+        # Add column dimension if present
         if col_config and col_value is not None:
-            col_field_name = col_config["name"]
-            col_field_obj = target_model._fields.get(col_field_name)
+            dimension_filters.append(
+                {
+                    "field_name": col_config["name"],
+                    "value": col_value,
+                }
+            )
 
-            # Skip date/datetime column fields with invalid values
-            skip_col = False
-            if col_field_obj and col_field_obj.type in ("date", "datetime"):
-                if not isinstance(col_value, (date, datetime)):
-                    if isinstance(col_value, str):
-                        try:
-                            if col_field_obj.type == "date":
-                                datetime.strptime(col_value, "%Y-%m-%d")
-                            else:
-                                datetime.fromisoformat(col_value)
-                        except (ValueError, TypeError):
-                            skip_col = True
-                    else:
-                        skip_col = True
-
-            if not skip_col:
-                if isinstance(col_value, (list, tuple)) and len(col_value) == 2:
-                    cell_domain.append((col_field_name, "=", col_value[0]))
-                elif col_value is not False:
-                    cell_domain.append((col_field_name, "=", col_value))
-                else:
-                    cell_domain.append((col_field_name, "=", False))
+        # Build cell-specific domain using reusable helper
+        cell_domain = self._build_drilldown_dimension_domain(dimension_filters)
 
         # Combine domains
         final_domain = expression.AND([base_domain, cell_domain])
 
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.name,
-            "res_model": self.model_name,
-            "view_mode": "list,form",
-            "views": [(False, "list"), (False, "form")],
-            "domain": final_domain,
-            "target": "new",  # Open in modal
-            "limit": 80,  # Reasonable limit for drill-down
-            "context": {
-                "create": False,  # Disable create button
-                "edit": False,  # Disable edit in list view
-                "delete": False,  # Disable delete
-                "dialog_size": "extra-large",  # Make modal large (95% viewport)
-            },
-        }
+        return self._make_drilldown_action(final_domain)
+
+    def get_chart_drilldown_action(self, x_value, series_value=None):
+        """
+        Build domain for chart drill-down and return action.
+
+        Args:
+            x_value: Value from X-axis field (date, category, etc.)
+            series_value: Value from series field (optional)
+
+        Returns:
+            dict: ir.actions.act_window to open list view
+
+        Note:
+            For charts, x_axis_field_id and series_field_id are used.
+            Works with bar, line, area, and pie charts.
+        """
+        from odoo.osv import expression
+
+        self.ensure_one()
+
+        # Get base domain (includes period filters + custom domain)
+        base_domain = self._build_domain()
+
+        # Build dimension filters list
+        dimension_filters = []
+
+        # Add X-axis filter
+        if self.x_axis_field_id and x_value is not None:
+            dimension_filters.append(
+                {
+                    "field_name": self.x_axis_field_id.name,
+                    "value": x_value,
+                }
+            )
+
+        # Add series filter if present
+        if self.series_field_id and series_value is not None:
+            dimension_filters.append(
+                {
+                    "field_name": self.series_field_id.name,
+                    "value": series_value,
+                }
+            )
+
+        # Build chart-specific domain using reusable helper
+        chart_domain = self._build_drilldown_dimension_domain(dimension_filters)
+
+        # Combine domains
+        final_domain = expression.AND([base_domain, chart_domain])
+
+        return self._make_drilldown_action(final_domain)

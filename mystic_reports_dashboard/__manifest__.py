@@ -22,6 +22,7 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "mystic_reports_dashboard/static/src/composables/**/*.js",
             "mystic_reports_dashboard/static/src/components/**/*.js",
             "mystic_reports_dashboard/static/src/components/**/*.xml",
             "mystic_reports_dashboard/static/src/components/**/*.scss",

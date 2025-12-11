@@ -7,6 +7,29 @@ _logger = logging.getLogger(__name__)
 
 
 class MysticDashboardController(http.Controller):
+    def _build_dashboard_context(
+        self, period=None, custom_start=None, custom_end=None, filter_type=None
+    ):
+        """
+        Build context dict from dashboard period parameters.
+
+        Reusable helper to avoid duplication across widget_data, cell_drilldown,
+        and chart_drilldown endpoints.
+        """
+        context = {}
+        if period:
+            context["dashboard_period"] = period
+            context["dashboard_filter_type"] = filter_type or "datetime"
+            if custom_start:
+                context["dashboard_custom_start"] = fields.Datetime.from_string(
+                    custom_start
+                )
+            if custom_end:
+                context["dashboard_custom_end"] = fields.Datetime.from_string(
+                    custom_end
+                )
+        return context
+
     @http.route("/mystic_dashboard/load", type="json", auth="user")
     def load_dashboard(self, dashboard_id):
         """Load dashboard with widgets via dashboard items"""
@@ -98,18 +121,12 @@ class MysticDashboardController(http.Controller):
 
         try:
             # Build context with dashboard period configuration
-            context = {}
-            if dashboard_period:
-                context["dashboard_period"] = dashboard_period
-                context["dashboard_filter_type"] = dashboard_filter_type or "datetime"
-                if dashboard_custom_start:
-                    context["dashboard_custom_start"] = fields.Datetime.from_string(
-                        dashboard_custom_start
-                    )
-                if dashboard_custom_end:
-                    context["dashboard_custom_end"] = fields.Datetime.from_string(
-                        dashboard_custom_end
-                    )
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
 
             return widget.with_context(**context).get_widget_data()
         except Exception as e:
@@ -286,18 +303,12 @@ class MysticDashboardController(http.Controller):
 
         try:
             # Build same context as widget_data (respects period filters!)
-            context = {}
-            if dashboard_period:
-                context["dashboard_period"] = dashboard_period
-                context["dashboard_filter_type"] = dashboard_filter_type or "datetime"
-                if dashboard_custom_start:
-                    context["dashboard_custom_start"] = fields.Datetime.from_string(
-                        dashboard_custom_start
-                    )
-                if dashboard_custom_end:
-                    context["dashboard_custom_end"] = fields.Datetime.from_string(
-                        dashboard_custom_end
-                    )
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
 
             action = widget.with_context(**context).get_cell_drilldown_action(
                 row_values, col_value, measure_idx
@@ -316,4 +327,61 @@ class MysticDashboardController(http.Controller):
             return action
         except Exception as e:
             _logger.error("Cell drill-down failed", exc_info=True)
+            return {"error": f"Drill-down failed: {str(e)}"}
+
+    @http.route("/mystic_dashboard/chart_drilldown", type="json", auth="user")
+    def chart_drilldown(
+        self,
+        widget_id,
+        x_value,
+        series_value=None,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+    ):
+        """Get drill-down action for chart data point.
+
+        CRITICAL: Passes same context as widget_data to respect period filters.
+
+        Args:
+            widget_id: ID of the widget
+            x_value: Value from X-axis field (date, category, etc.)
+            series_value: Value from series field (optional)
+            dashboard_period: Period type (same as widget_data)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
+        """
+        widget = request.env["mystic.dashboard.widget"].browse(widget_id)
+
+        if not widget.exists():
+            return {"error": "Widget not found"}
+
+        try:
+            # Build same context as widget_data (respects period filters!)
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+
+            action = widget.with_context(**context).get_chart_drilldown_action(
+                x_value, series_value
+            )
+
+            # Log the action for debugging
+            _logger.info(
+                "Chart drill-down action: model=%s, domain=%s, record_count=%s",
+                action.get("res_model"),
+                action.get("domain"),
+                request.env[action["res_model"]].search_count(action["domain"])
+                if "domain" in action
+                else "N/A",
+            )
+
+            return action
+        except Exception as e:
+            _logger.error("Chart drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}
