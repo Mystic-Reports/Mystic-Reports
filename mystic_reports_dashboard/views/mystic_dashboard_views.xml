@@ -87,6 +87,12 @@
                             class="btn-primary"
                             icon="fa-plus"
                             invisible="system == True"/>
+                    <button name="action_add_multi_widget"
+                            string="Add Multi-Source Widget"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-random"
+                            invisible="system == True"/>
                     <button name="action_add_static_widget"
                             string="Add Static Widget"
                             type="object"

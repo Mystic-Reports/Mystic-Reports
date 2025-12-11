@@ -193,25 +193,44 @@ export class ChartWidget extends Component {
         const dataIndex = element.index;
         const datasetIndex = element.datasetIndex;
 
-        // Get raw X-axis value
-        const rawXValues = this.props.data.raw_x_values || [];
-        const xValue = rawXValues[dataIndex];
+        const dataset = this.props.data.datasets[datasetIndex];
 
-        if (xValue === undefined) {
-            console.warn('No raw x value for drill-down');
-            return;
+        // Check if this is a multi-widget (datasets have source_id)
+        if (dataset && dataset.source_id) {
+            // Multi-widget drill-down
+            const rawXValues = dataset.raw_x_values || [];
+            const xValue = rawXValues[dataIndex];
+
+            if (xValue === undefined) {
+                console.warn('No raw x value for drill-down');
+                return;
+            }
+
+            await this.drilldownService.drilldown("/mystic_dashboard/multi_source_drilldown", {
+                multi_widget_id: this.props.widget.id,
+                source_id: dataset.source_id,
+                x_value: xValue,
+            });
+        } else {
+            // Single-widget drill-down
+            const rawXValues = this.props.data.raw_x_values || [];
+            const xValue = rawXValues[dataIndex];
+
+            if (xValue === undefined) {
+                console.warn('No raw x value for drill-down');
+                return;
+            }
+
+            // Get raw series value if present
+            let seriesValue = null;
+            if (dataset) {
+                seriesValue = dataset.raw_series_value;
+            }
+
+            await this.drilldownService.drilldown("/mystic_dashboard/chart_drilldown", {
+                x_value: xValue,
+                series_value: seriesValue,
+            });
         }
-
-        // Get raw series value if present
-        let seriesValue = null;
-        if (this.props.data.datasets && this.props.data.datasets[datasetIndex]) {
-            seriesValue = this.props.data.datasets[datasetIndex].raw_series_value;
-        }
-
-        // Perform drill-down
-        await this.drilldownService.drilldown("/mystic_dashboard/chart_drilldown", {
-            x_value: xValue,
-            series_value: seriesValue,
-        });
     }
 }

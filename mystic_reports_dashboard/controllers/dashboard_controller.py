@@ -67,6 +67,28 @@ class MysticDashboardController(http.Controller):
                         widget_data["size"] = item.size  # Use item size
                         all_widgets.append(widget_data)
 
+                elif item.item_model == "mystic.dashboard.multi.widget":
+                    multi_widget = request.env["mystic.dashboard.multi.widget"].browse(
+                        item.item_id
+                    )
+                    if multi_widget.exists():
+                        widget_data = multi_widget.read(
+                            [
+                                "name",
+                                "chart_type",
+                                "x_axis_interval",
+                                "show_legend",
+                                "legend_position",
+                                "show_grid",
+                                "x_axis_label",
+                                "y_axis_label",
+                            ]
+                        )[0]
+                        widget_data["_widget_model"] = "multi"
+                        widget_data["sequence"] = item.sequence
+                        widget_data["size"] = item.size
+                        all_widgets.append(widget_data)
+
                 elif item.item_model == "mystic.dashboard.static.widget":
                     static_widget = request.env[
                         "mystic.dashboard.static.widget"
@@ -132,6 +154,46 @@ class MysticDashboardController(http.Controller):
         except Exception as e:
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
+
+    @http.route("/mystic_dashboard/multi_widget_data", type="json", auth="user")
+    def multi_widget_data(
+        self,
+        widget_id,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+    ):
+        """Fetch data for multi-source widget with optional dashboard period config.
+
+        Args:
+            widget_id: ID of the multi-widget to fetch data for
+            dashboard_period: Period type (today, yesterday, this_week, etc.)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
+
+        Returns:
+            dict: Chart.js formatted data with aligned time-series
+        """
+        widget = request.env["mystic.dashboard.multi.widget"].browse(widget_id)
+
+        if not widget.exists():
+            return {"error": "Multi-widget not found"}
+
+        try:
+            # Build context with dashboard period configuration
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+
+            return widget.with_context(**context).get_widget_data()
+        except Exception as e:
+            _logger.error("Failed to load multi-widget data", exc_info=True)
+            return {"error": f"Failed to load multi-widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
     def widget_preview(self, widget_config):
@@ -408,4 +470,79 @@ class MysticDashboardController(http.Controller):
             return action
         except Exception as e:
             _logger.error("Chart drill-down failed", exc_info=True)
+            return {"error": f"Drill-down failed: {str(e)}"}
+
+    @http.route("/mystic_dashboard/multi_source_drilldown", type="json", auth="user")
+    def multi_source_drilldown(
+        self,
+        multi_widget_id,
+        source_id,
+        x_value,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+    ):
+        """Get drill-down action for multi-widget data source.
+
+        CRITICAL: Passes same context as widget_data to respect period filters.
+
+        Args:
+            multi_widget_id: ID of the multi-widget
+            source_id: ID of the data source within the multi-widget
+            x_value: Value from X-axis (period string)
+            dashboard_period: Period type (same as widget_data)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
+        """
+        widget = request.env["mystic.dashboard.multi.widget"].browse(multi_widget_id)
+
+        if not widget.exists():
+            return {"error": "Multi-widget not found"}
+
+        # Check read access on target model
+        try:
+            source = request.env["mystic.dashboard.multi.widget.data.source"].browse(
+                source_id
+            )
+            if not source.exists():
+                return {"error": "Data source not found"}
+
+            model_name = source.model_name
+            if not request.env[model_name].check_access_rights(
+                "read", raise_exception=False
+            ):
+                from odoo import _
+
+                return {"error": _("Access denied")}
+        except Exception:
+            return {"error": "Invalid source configuration"}
+
+        try:
+            # Build same context as widget_data (respects period filters!)
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+
+            action = widget.with_context(**context).get_source_drilldown_action(
+                source_id, x_value
+            )
+
+            # Log the action for debugging
+            _logger.info(
+                "Multi-widget drill-down action: model=%s, domain=%s, record_count=%s",
+                action.get("res_model"),
+                action.get("domain"),
+                request.env[action["res_model"]].search_count(action["domain"])
+                if "domain" in action
+                else "N/A",
+            )
+
+            return action
+        except Exception as e:
+            _logger.error("Multi-widget drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}

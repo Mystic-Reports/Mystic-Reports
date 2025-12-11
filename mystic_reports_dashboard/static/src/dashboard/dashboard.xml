@@ -16,6 +16,9 @@
                                 <p class="text-muted">This widget has been archived</p>
                             </div>
                         </t>
+                        <t t-elif="widget._widget_model === 'multi'">
+                            <DashboardMultiWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
+                        </t>
                         <t t-elif="widget._widget_model === 'text'">
                             <DashboardTextWidget widget="widget"/>
                         </t>
