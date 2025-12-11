@@ -43,6 +43,26 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
         ondelete="cascade",
     )
 
+    # Date/datetime field detection and granularity
+    is_date_field = fields.Boolean(
+        string="Is Date Field",
+        compute="_compute_is_date_field",
+        store=True,
+        help="True if the selected field is date or datetime type",
+    )
+
+    date_granularity = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Date Granularity",
+        help="Grouping interval for date/datetime fields. Leave empty for default (month).",
+    )
+
     @api.depends("field_id", "field_id.relation")
     def _compute_relation_model(self):
         """Compute the related model for relational fields"""
@@ -60,7 +80,16 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
             else:
                 record.relation_model_id = False
 
+    @api.depends("field_id", "field_id.ttype")
+    def _compute_is_date_field(self):
+        """Detect if the selected field is a date/datetime field"""
+        for record in self:
+            field_type = record.sudo().field_id.ttype if record.field_id else False
+            record.is_date_field = field_type in ("date", "datetime")
+
     @api.onchange("field_id")
     def _onchange_field_id(self):
-        """Clear display field when main field changes"""
+        """Clear display field and date granularity when main field changes"""
         self.display_field_id = False
+        if not self.is_date_field:
+            self.date_granularity = False

@@ -215,6 +215,10 @@
                                                        domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
                                                        optional="hide"
                                                        options="{'no_create': True, 'no_quick_create': True}"/>
+                                                <field name="is_date_field" column_invisible="1"/>
+                                                <field name="date_granularity"
+                                                       placeholder="Month"
+                                                       help="For date/datetime fields only"/>
                                             </list>
                                         </field>
                                     </group>
@@ -245,6 +249,10 @@
                                                options="{'no_create': True, 'no_quick_create': True}"
                                                placeholder="Optional: select field for display name"
                                                help="Field from related model to use as display name (leave empty for default)"/>
+                                        <field name="pivot_col_is_date_field" invisible="1"/>
+                                        <field name="pivot_col_date_granularity"
+                                               invisible="not pivot_col_is_date_field"
+                                               placeholder="Month (default)"/>
                                     </group>
 
                                     <group string="Display Options">

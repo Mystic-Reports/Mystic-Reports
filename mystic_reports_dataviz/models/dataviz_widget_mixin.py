@@ -199,6 +199,27 @@ class DatavizWidgetMixin(models.AbstractModel):
         ondelete="cascade",
     )
 
+    # Date/datetime field detection and granularity for column field
+    pivot_col_is_date_field = fields.Boolean(
+        string="Column Field Is Date",
+        compute="_compute_pivot_col_is_date_field",
+        store=True,
+        help="True if the column field is date or datetime type",
+    )
+
+    pivot_col_date_granularity = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Column Date Granularity",
+        help="Grouping interval for date/datetime column field. "
+        "Leave empty for default (month).",
+    )
+
     # NEW: Multi-dimensional pivot configuration
     # Note: pivot_dimension_ids and pivot_measure_ids must be defined in concrete model
     # with correct comodel_name (e.g., mystic.dashboard.widget.pivot.dimension)
@@ -281,6 +302,17 @@ class DatavizWidgetMixin(models.AbstractModel):
             else:
                 record.pivot_col_relation_model_id = False
 
+    @api.depends("pivot_col_field_id", "pivot_col_field_id.ttype")
+    def _compute_pivot_col_is_date_field(self):
+        """Detect if the column field is a date/datetime field"""
+        for record in self:
+            field_type = (
+                record.sudo().pivot_col_field_id.ttype
+                if record.pivot_col_field_id
+                else False
+            )
+            record.pivot_col_is_date_field = field_type in ("date", "datetime")
+
     @api.onchange("model_id")
     def _onchange_model_id(self):
         self._clear_domain_filter()
@@ -292,6 +324,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.simple_sort_field_id = False
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
+        self.pivot_col_date_granularity = False
 
     @api.onchange("widget_type")
     def _onchange_widget_type(self):
@@ -317,6 +350,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.simple_sort_order = False
             self.pivot_col_field_id = False
             self.pivot_col_display_field_id = False
+            self.pivot_col_date_granularity = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
 
@@ -333,6 +367,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             # Clear pivot fields
             self.pivot_col_field_id = False
             self.pivot_col_display_field_id = False
+            self.pivot_col_date_granularity = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
 
@@ -349,8 +384,10 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     @api.onchange("pivot_col_field_id")
     def _onchange_pivot_col_field_id(self):
-        """Clear display field when column field changes"""
+        """Clear display field and date granularity when column field changes"""
         self.pivot_col_display_field_id = False
+        if not self.pivot_col_is_date_field:
+            self.pivot_col_date_granularity = False
 
     @api.onchange("x_axis_type")
     def _onchange_x_axis_type(self):

@@ -98,6 +98,11 @@ msgid "Chart Type"
 msgstr "Тип графіку"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
+msgid "Column Date Granularity"
+msgstr "Деталізація дати стовпця"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
 msgid "Column Display Field"
 msgstr "Поле для відображення стовпця"
@@ -106,6 +111,11 @@ msgstr "Поле для відображення стовпця"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
 msgid "Column Field"
 msgstr "Поле стовпця"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_is_date_field
+msgid "Column Field Is Date"
+msgstr "Стовпець є датою"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
@@ -214,6 +224,11 @@ msgid "Date Field Name"
 msgstr "Назва поля дати"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
+msgid "Date Granularity"
+msgstr "Деталізація дати"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Date Interval"
 msgstr "Інтервал дати"
@@ -231,8 +246,12 @@ msgid "Date/Time"
 msgstr "Дата/час"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__day
 msgid "Day"
 msgstr "День"
 
@@ -272,12 +291,14 @@ msgstr "Поле"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
 msgid "Field from the related model to use as display name"
-msgstr "Поле із пов'язаної модель, яке використовувати як назву для відображення"
+msgstr ""
+"Поле із пов'язаної модель, яке використовувати як назву для відображення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
 msgid "Field to aggregate for Y-axis values (leave empty to count records)"
-msgstr "Поле для агрегації по осі Y значень (залиште порожнім щоб підрахувати записи)"
+msgstr ""
+"Поле для агрегації по осі Y значень (залиште порожнім щоб підрахувати записи)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
@@ -295,6 +316,23 @@ msgid "Grouping interval for date fields (X-axis)"
 msgstr "Інтервал для групування дат (вісь X)"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
+msgid ""
+"Grouping interval for date/datetime column field. Leave empty for default "
+"(month)."
+msgstr ""
+"Інтервал групування для полів дати/дати-часу стовпця. Залиште пустим для "
+"значення за замовчуванням (місяць)."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
+msgid ""
+"Grouping interval for date/datetime fields. Leave empty for default (month)."
+msgstr ""
+"Інтервал групування для полів дати/дати-часу. Залиште пустим для значення "
+"за замовчуванням (місяць)."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "How to aggregate values"
 msgstr "Як агрегувати значення"
@@ -302,20 +340,28 @@ msgstr "Як агрегувати значення"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
 msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
-msgstr "Як обраховувати значення по осі Y (агрегувати записи згруповані по осі X)"
+msgstr ""
+"Як обраховувати значення по осі Y (агрегувати записи згруповані по осі X)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
 msgid ""
 "If enabled, widget uses its own period configuration instead of the "
 "dashboard's period."
-msgstr "Якщо ввімкнено, віджет використовує власний період замість періоду з дешборда."
+msgstr ""
+"Якщо ввімкнено, віджет використовує власний період замість періоду з "
+"дешборда."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
 msgstr "Вказує, якщо тип фільтра дешборда не співпадає з типом поля дати"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__is_date_field
+msgid "Is Date Field"
+msgstr "Поле дати"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__left
@@ -356,7 +402,8 @@ msgstr "Максимум"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
 msgid "Maximum number of records to display in the table view (0 = no limit)"
-msgstr "Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
+msgstr ""
+"Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
@@ -394,8 +441,12 @@ msgid "Model Technical Name"
 msgstr "Технічна назва моделі"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__month
 msgid "Month"
 msgstr "Місяць"
 
@@ -413,7 +464,8 @@ msgstr "Числовий"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
 msgid "Numeric field to aggregate (leave empty for record count)"
-msgstr "Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
+msgstr ""
+"Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
@@ -472,8 +524,12 @@ msgid "Primary grouping dimension (categories, dates, or numeric values)"
 msgstr "Основний вимір для групування"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__quarter
 msgid "Quarter"
 msgstr "Квартал"
 
@@ -544,7 +600,8 @@ msgstr "Скласти групи"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
 msgid "Stack series values on top of each other (requires Series field)"
-msgstr "Скласти значення груп одне на одне (вимагає вказати поле для групування)"
+msgstr ""
+"Скласти значення груп одне на одне (вимагає вказати поле для групування)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
@@ -581,7 +638,9 @@ msgstr "Режим таблиці обов'язковий для таблиць.
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
 msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
-msgstr "Таблиця показує сирі рядки, зведена таблиця показує агреговані значення по кількох вимірах"
+msgstr ""
+"Таблиця показує сирі рядки, зведена таблиця показує агреговані значення по "
+"кількох вимірах"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
@@ -606,13 +665,27 @@ msgid "Total"
 msgstr "Загалом"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_is_date_field
+msgid "True if the column field is date or datetime type"
+msgstr "Істина, якщо поле стовпця має тип дата або дата-час"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__is_date_field
+msgid "True if the selected field is date or datetime type"
+msgstr "Істина, якщо обране поле має тип дата або дата-час"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
 msgid "Type"
 msgstr "Тип"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__week
 msgid "Week"
 msgstr "Тиждень"
 
@@ -654,7 +727,11 @@ msgid "Y-Axis Measure is required for %s aggregation."
 msgstr "Вимірювання осі Y необхідне для агрегування %s."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
 msgstr "Рік"
