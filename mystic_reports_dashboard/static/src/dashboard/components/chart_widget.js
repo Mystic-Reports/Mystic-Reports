@@ -5,17 +5,23 @@ import {loadBundle} from "@web/core/assets";
 import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
 import {_t} from "@web/core/l10n/translation";
+import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
     static props = {
         widget: Object,
         data: Object,
+        dashboardConfig: {type: Object, optional: true},
     };
 
     setup() {
         this.canvasRef = useRef("canvas");
         this.chart = null;
+        this.drilldownService = useDrilldown(
+            this.props.widget.id,
+            this.props.dashboardConfig
+        );
 
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
@@ -57,12 +63,18 @@ export class ChartWidget extends Component {
         if (isPieChart) {
             // Pie charts: one color per slice
             const colors = [];
+            const hoverColors = [];
             for (let i = 0; i < data.labels.length; i++) {
-                colors.push(getColor(i, colorScheme, data.labels.length));
+                const color = getColor(i, colorScheme, data.labels.length);
+                colors.push(color);
+                hoverColors.push(this.lightenColor(color, 0.15));
             }
             data.datasets[0].backgroundColor = colors;
             data.datasets[0].borderColor = colors;
             data.datasets[0].borderWidth = 2;
+            data.datasets[0].hoverBackgroundColor = hoverColors;
+            data.datasets[0].hoverBorderColor = hoverColors;
+            data.datasets[0].hoverBorderWidth = 3;
         } else {
             // Bar/line charts: one color per dataset (series)
             data.datasets.forEach((dataset, index) => {
@@ -70,11 +82,30 @@ export class ChartWidget extends Component {
                 dataset.backgroundColor = color;
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;
+                dataset.hoverBackgroundColor = this.lightenColor(color, 0.15);
+                dataset.hoverBorderColor = this.lightenColor(color, 0.15);
+                dataset.hoverBorderWidth = 3;
                 if (!dataset.label) {
                     dataset.label = _t('Data');
                 }
             });
         }
+    }
+
+    lightenColor(color, factor) {
+        // Convert hex to RGB
+        const hex = color.replace('#', '');
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+
+        // Lighten by mixing with white
+        const nr = Math.min(255, Math.round(r + (255 - r) * factor));
+        const ng = Math.min(255, Math.round(g + (255 - g) * factor));
+        const nb = Math.min(255, Math.round(b + (255 - b) * factor));
+
+        // Convert back to hex
+        return `#${nr.toString(16).padStart(2, '0')}${ng.toString(16).padStart(2, '0')}${nb.toString(16).padStart(2, '0')}`;
     }
 
     getScaleConfig(chartType, data) {
@@ -139,9 +170,48 @@ export class ChartWidget extends Component {
                     }
                 },
                 scales: this.getScaleConfig(chartType, data),
+                onClick: (event, elements) => this.onChartClick(event, elements),
+                onHover: (event, elements) => {
+                    event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+                },
+                interaction: {
+                    mode: 'nearest',
+                    intersect: true,
+                },
             }
         };
 
         return config;
+    }
+
+    async onChartClick(event, elements) {
+        if (!elements || elements.length === 0) {
+            return;
+        }
+
+        const element = elements[0];
+        const dataIndex = element.index;
+        const datasetIndex = element.datasetIndex;
+
+        // Get raw X-axis value
+        const rawXValues = this.props.data.raw_x_values || [];
+        const xValue = rawXValues[dataIndex];
+
+        if (xValue === undefined) {
+            console.warn('No raw x value for drill-down');
+            return;
+        }
+
+        // Get raw series value if present
+        let seriesValue = null;
+        if (this.props.data.datasets && this.props.data.datasets[datasetIndex]) {
+            seriesValue = this.props.data.datasets[datasetIndex].raw_series_value;
+        }
+
+        // Perform drill-down
+        await this.drilldownService.drilldown("/mystic_dashboard/chart_drilldown", {
+            x_value: xValue,
+            series_value: seriesValue,
+        });
     }
 }

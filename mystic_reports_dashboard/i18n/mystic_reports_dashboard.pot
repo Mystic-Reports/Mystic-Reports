@@ -60,6 +60,12 @@ msgid "Access Rights"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/controllers/dashboard_controller.py:0
+msgid "Access denied"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__active
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__active
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
@@ -711,6 +717,12 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Failed to load data"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 msgid "Failed to open print dialog: %s"
 msgstr ""
@@ -1011,6 +1023,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Loading dashboard..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Loading data..."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1852,6 +1870,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_model
 msgid "Type of widget this item references"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Unable to load data: %s"
 msgstr ""
 
 #. module: mystic_reports_dashboard

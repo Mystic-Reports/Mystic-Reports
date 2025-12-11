@@ -4,7 +4,7 @@
         <div class="o_table_widget_view h-100">
             <DataStateWrapper state="state">
                 <t t-set-slot="default">
-                    <TableWidget widget="props.widget" data="state.data"/>
+                    <TableWidget widget="props.widget" data="state.data" dashboardConfig="props.dashboardConfig"/>
                 </t>
             </DataStateWrapper>
         </div>
