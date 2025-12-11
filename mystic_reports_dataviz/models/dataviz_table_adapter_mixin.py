@@ -6,6 +6,15 @@ class PivotToListAdapter(models.AbstractModel):
     _description = "Data Visualization Table Data Adapter"
     _auto = False
 
+    def _serialize_for_json(self, value):
+        """
+        Convert value for JSON serialization.
+
+        Many2one tuples (id, name) must be converted to lists for JSON transport.
+        All other values pass through unchanged.
+        """
+        return list(value) if isinstance(value, tuple) else value
+
     def _get_pivot_field_config(self, field_obj, display_field_obj):
         """Build field config dict for pivot dimensions."""
         if not field_obj:
@@ -495,11 +504,7 @@ class PivotToListAdapter(models.AbstractModel):
         if col_keys:
             for col_key in col_keys:
                 raw_val = col_raw_data.get(col_key, False)
-                # Convert tuples to lists for JSON serialization
-                if isinstance(raw_val, tuple):
-                    col_raw_values.append(list(raw_val))
-                else:
-                    col_raw_values.append(raw_val)
+                col_raw_values.append(self._serialize_for_json(raw_val))
 
         return {
             "type": "pivot_table",
@@ -671,13 +676,7 @@ class PivotToListAdapter(models.AbstractModel):
                 highlight_column = indent_level
 
                 # Store raw values for drill-down (preserve tuples as lists for JSON)
-                raw_values_list = []
-                for raw_val in raw_values:
-                    # Keep tuples as lists so they survive JSON serialization
-                    if isinstance(raw_val, tuple):
-                        raw_values_list.append(list(raw_val))
-                    else:
-                        raw_values_list.append(raw_val)
+                raw_values_list = [self._serialize_for_json(rv) for rv in raw_values]
 
                 hierarchical_rows.append(
                     {

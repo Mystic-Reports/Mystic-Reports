@@ -3,6 +3,7 @@
 import {useService} from "@web/core/utils/hooks";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
+import {_t} from "@web/core/l10n/translation";
 
 /**
  * Composable for drill-down functionality.
@@ -17,6 +18,7 @@ import {serializeDateTime} from "@web/core/l10n/dates";
  */
 export function useDrilldown(widgetId, dashboardConfig) {
     const action = useService("action");
+    const notification = useService("notification");
 
     /**
      * Perform drill-down for any visualization type.
@@ -46,16 +48,29 @@ export function useDrilldown(widgetId, dashboardConfig) {
             }
         }
 
+        // Show loading notification
+        const closeNotification = notification.add(_t("Loading data..."), {
+            type: "info",
+            sticky: false,
+        });
+
         try {
             const actionResult = await rpc(endpoint, rpcParams);
 
             if (actionResult.error) {
-                console.error("Drill-down error:", actionResult.error);
+                notification.add(_t("Unable to load data: %s", actionResult.error), {
+                    type: "danger",
+                });
             } else {
                 await action.doAction(actionResult);
             }
         } catch (error) {
-            console.error("Drill-down failed:", error);
+            notification.add(_t("Failed to load data"), {
+                type: "danger",
+            });
+            console.error("Data loading failed:", error);
+        } finally {
+            closeNotification();
         }
     }
 

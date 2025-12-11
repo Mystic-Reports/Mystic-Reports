@@ -301,6 +301,18 @@ class MysticDashboardController(http.Controller):
         if not widget.exists():
             return {"error": "Widget not found"}
 
+        # Check read access on target model
+        try:
+            model_name = widget.model_name
+            if not request.env[model_name].check_access_rights(
+                "read", raise_exception=False
+            ):
+                from odoo import _
+
+                return {"error": _("Access denied")}
+        except Exception:
+            return {"error": "Invalid model configuration"}
+
         try:
             # Build same context as widget_data (respects period filters!)
             context = self._build_dashboard_context(
@@ -357,6 +369,18 @@ class MysticDashboardController(http.Controller):
 
         if not widget.exists():
             return {"error": "Widget not found"}
+
+        # Check read access on target model
+        try:
+            model_name = widget.model_name
+            if not request.env[model_name].check_access_rights(
+                "read", raise_exception=False
+            ):
+                from odoo import _
+
+                return {"error": _("Access denied")}
+        except Exception:
+            return {"error": "Invalid model configuration"}
 
         try:
             # Build same context as widget_data (respects period filters!)

@@ -64,6 +64,12 @@ msgid "Access Rights"
 msgstr "Права доступу"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/controllers/dashboard_controller.py:0
+msgid "Access denied"
+msgstr "Доступ заборонено"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__active
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__active
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
@@ -170,8 +176,10 @@ msgstr "Стовпчикові діаграми"
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Bar charts compare values across categories or time periods"
-msgstr "Стовпчасті діаграми порівнюють значення по категоріях або часових періодах"
-"Стовпчикові діаграми порівнюють значення за категоріями або періодами часу"
+msgstr ""
+"Стовпчасті діаграми порівнюють значення по категоріях або часових "
+"періодахСтовпчикові діаграми порівнюють значення за категоріями або "
+"періодами часу"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
@@ -722,6 +730,12 @@ msgstr "Не вдалось клонувати віджет: %s"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Failed to load data"
+msgstr "Не вдалося завантажити дані"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 msgid "Failed to open print dialog: %s"
 msgstr "Не вдалося відкрити діалог друку: %s"
@@ -764,8 +778,10 @@ msgstr "Поле, яке визначає скибини кругової діа
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_measure_id
 msgid "Field to aggregate for Y-axis values (leave empty to count records)"
-msgstr "Поле для агрегації значень Y-осі (залиште порожнім для підрахунку записів)"
-"Поле для агрегування значень осі Y (залишіть порожнім для підрахунку записів)"
+msgstr ""
+"Поле для агрегації значень Y-осі (залиште порожнім для підрахунку "
+"записів)Поле для агрегування значень осі Y (залишіть порожнім для підрахунку "
+"записів)"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -874,8 +890,9 @@ msgstr "Як агрегувати значення"
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_aggregation
 msgid "How to calculate Y-axis values (aggregates records grouped by X-axis)"
-msgstr "Як обчислювати значення Y-осі (агрегує записи згруповані за X-віссю)"
-"Як розраховуються значення осі Y (агрегує записи, згруповані за віссю X)"
+msgstr ""
+"Як обчислювати значення Y-осі (агрегує записи згруповані за X-віссю)Як "
+"розраховуються значення осі Y (агрегує записи, згруповані за віссю X)"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__id
@@ -908,8 +925,10 @@ msgstr "Неактивні елементи будуть приховані з �
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__active
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__active
 msgid "Inactive widgets are archived and show placeholder in dashboard view"
-msgstr "Неактивні віджети архівуються та показуються як заповнювач у вигляді дашборду"
-"Вказує віджети які заархіваовані і показує заповнювач в перегляді дешборда"
+msgstr ""
+"Неактивні віджети архівуються та показуються як заповнювач у вигляді "
+"дашбордуВказує віджети які заархіваовані і показує заповнювач в перегляді "
+"дешборда"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__has_period_type_mismatch
@@ -1025,15 +1044,22 @@ msgstr "Лінійні діаграми"
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Line charts show trends over time or progression across ordered values"
-msgstr "Лінійні діаграми показують тенденції у часі або прогресію впорядкованих значень"
-"Лінійні діаграми показують тенденції з часом або прогресування впорядкованих "
-"значень"
+msgstr ""
+"Лінійні діаграми показують тенденції у часі або прогресію впорядкованих "
+"значеньЛінійні діаграми показують тенденції з часом або прогресування "
+"впорядкованих значень"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Loading dashboard..."
 msgstr "Завантаження дешборда"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Loading data..."
+msgstr "Завантаження даних..."
 
 #. module: mystic_reports_dashboard
 #: model:res.groups,name:mystic_reports_dashboard.group_mystic_dashboard_manager
@@ -1048,9 +1074,10 @@ msgstr "Максимум записів"
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__max_records
 msgid "Maximum number of records to display in the table view (0 = no limit)"
-msgstr "Максимальна кількість записів для відображення в таблиці (0 = без обмежень)"
-"Максимальна кількість записів для відображення у вигляді таблиці (0 = без "
-"обмеження)"
+msgstr ""
+"Максимальна кількість записів для відображення в таблиці (0 = без "
+"обмежень)Максимальна кількість записів для відображення у вигляді таблиці (0 "
+"= без обмеження)"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -1205,8 +1232,10 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Optional: Add advanced filtering (period or custom domain)"
-msgstr "Опціонально: Додайте розширену фільтрацію (період або власний домен)"
-"Додатково: додайте розширену фільтрацію (період або користувацький домен)"
+msgstr ""
+"Опціонально: Додайте розширену фільтрацію (період або власний "
+"домен)Додатково: додайте розширену фільтрацію (період або користувацький "
+"домен)"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__series_field_id
@@ -1717,12 +1746,16 @@ msgstr "Режим таблиці"
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__table_mode
 msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
-msgstr "Таблиця показує необроблені записи, зведена таблиця показує агреговані перехресні дані"
+msgstr ""
+"Таблиця показує необроблені записи, зведена таблиця показує агреговані "
+"перехресні дані"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Table shows raw records. Pivot table shows aggregated cross-tabulation."
-msgstr "Таблиця показує необроблені записи. Зведена таблиця показує агреговані перехресні дані."
+msgstr ""
+"Таблиця показує необроблені записи. Зведена таблиця показує агреговані "
+"перехресні дані."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_library_search
@@ -1885,6 +1918,12 @@ msgstr "Тип статичного віджету визначає які по�
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_model
 msgid "Type of widget this item references"
 msgstr "Тип віджета, на який посилається цей елемент"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Unable to load data: %s"
+msgstr "Не вдалося завантажити дані: %s"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__item_ids

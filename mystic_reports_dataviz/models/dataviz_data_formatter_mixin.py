@@ -94,10 +94,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             data.append(agg_value)
 
             # Preserve raw values for drill-down
-            if isinstance(raw_value, tuple):
-                raw_x_values.append(list(raw_value))
-            else:
-                raw_x_values.append(raw_value)
+            raw_x_values.append(self._serialize_for_json(raw_value))
 
         return {
             "labels": labels,
@@ -125,19 +122,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             if x_value not in seen_x_values:
                 x_values_ordered.append(x_value)
                 seen_x_values.add(x_value)
-
                 # Preserve raw x values
-                if isinstance(raw_x, tuple):
-                    raw_x_values.append(list(raw_x))
-                else:
-                    raw_x_values.append(raw_x)
+                raw_x_values.append(self._serialize_for_json(raw_x))
 
             # Preserve raw series values
             if series_value not in raw_series_map:
-                if isinstance(raw_series, tuple):
-                    raw_series_map[series_value] = list(raw_series)
-                else:
-                    raw_series_map[series_value] = raw_series
+                raw_series_map[series_value] = self._serialize_for_json(raw_series)
 
             agg_value = group.get(agg_field, 0)
             series_data[series_value][x_value] = agg_value
