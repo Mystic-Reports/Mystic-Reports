@@ -183,18 +183,12 @@ class MysticDashboardController(http.Controller):
 
         try:
             # Build context with dashboard period configuration
-            context = {}
-            if dashboard_period:
-                context["dashboard_period"] = dashboard_period
-                context["dashboard_filter_type"] = dashboard_filter_type or "datetime"
-                if dashboard_custom_start:
-                    context["dashboard_custom_start"] = fields.Datetime.from_string(
-                        dashboard_custom_start
-                    )
-                if dashboard_custom_end:
-                    context["dashboard_custom_end"] = fields.Datetime.from_string(
-                        dashboard_custom_end
-                    )
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
 
             return widget.with_context(**context).get_widget_data()
         except Exception as e:
