@@ -818,13 +818,12 @@ class PivotToListAdapter(models.AbstractModel):
             "view_mode": "list,form",
             "views": [(False, "list"), (False, "form")],
             "domain": domain,
-            "target": "new",
+            "target": "current",
             "limit": 80,
             "context": {
                 "create": False,
                 "edit": False,
                 "delete": False,
-                "dialog_size": "extra-large",
             },
         }
 
