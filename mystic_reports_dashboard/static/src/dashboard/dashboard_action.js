@@ -79,6 +79,7 @@ export class MysticDashboardAction extends Component {
     get display() {
         return {
             controlPanel: {},
+            displayName: this.state.dashboard?.name || _t("Dashboard"),
         };
     }
 
