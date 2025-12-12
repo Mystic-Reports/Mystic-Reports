@@ -17,8 +17,6 @@ def migrate(cr, version):
 
     Uses bulk INSERT with NOT EXISTS to efficiently handle idempotency.
     """
-    if not table_exists(cr, "mystic_dashboard_text_widget"):
-        return
     _logger.info("Starting migration to unified dashboard.item structure...")
 
     # Check if dashboard.item table exists
@@ -90,35 +88,38 @@ def migrate(cr, version):
 
         # Migrate text widgets (headings) - bulk insert with NOT EXISTS
         # Default size to '4' = 100% (size field removed from widget model)
-        cr.execute(
-            """
-            INSERT INTO mystic_dashboard_item
-                (dashboard_id, sequence, item_model, item_id, size,
-                 active, create_uid, create_date, write_uid, write_date)
-            SELECT
-                w.dashboard_id,
-                w.sequence,
-                'mystic.dashboard.text.widget',
-                w.id,
-                '4',
-                w.active,
-                %s,
-                NOW(),
-                %s,
-                NOW()
-            FROM mystic_dashboard_text_widget w
-            WHERE NOT EXISTS (
-                SELECT 1 FROM mystic_dashboard_item i
-                WHERE i.item_model = 'mystic.dashboard.text.widget'
-                AND i.item_id = w.id
+        if table_exists(cr, "mystic_dashboard_text_widget"):
+            cr.execute(
+                """
+                INSERT INTO mystic_dashboard_item
+                    (dashboard_id, sequence, item_model, item_id, size,
+                    active, create_uid, create_date, write_uid, write_date)
+                SELECT
+                    w.dashboard_id,
+                    w.sequence,
+                    'mystic.dashboard.text.widget',
+                    w.id,
+                    '4',
+                    w.active,
+                    %s,
+                    NOW(),
+                    %s,
+                    NOW()
+                FROM mystic_dashboard_text_widget w
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM mystic_dashboard_item i
+                    WHERE i.item_model = 'mystic.dashboard.text.widget'
+                    AND i.item_id = w.id
+                )
+                """,
+                (user_id, user_id),
             )
-            """,
-            (user_id, user_id),
-        )
-        text_count = cr.rowcount
-        _logger.info(
-            "Migrated %d text widgets (headings) to dashboard.item", text_count
-        )
+            text_count = cr.rowcount
+            _logger.info(
+                "Migrated %d text widgets (headings) to dashboard.item", text_count
+            )
+        else:
+            text_count = 0
 
         _logger.info(
             "Migration complete! Total items created: %d", data_count + text_count
