@@ -30,6 +30,8 @@
                         </t>
                     </div>
                 </t>
+                <!-- Spacer to prevent the last widget (especially charts) from being cut off -->
+                <div class="col-12" style="height: 4rem;"/>
             </div>
         </div>
     </t>
