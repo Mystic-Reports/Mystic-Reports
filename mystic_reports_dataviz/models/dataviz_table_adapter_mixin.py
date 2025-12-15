@@ -1,3 +1,5 @@
+from datetime import date, datetime
+
 from odoo import models
 
 
@@ -287,34 +289,44 @@ class PivotToListAdapter(models.AbstractModel):
         Returns:
             tuple: (row_key_tuples, col_keys, data_map, row_raw_data, col_raw_data)
         """
-        row_key_tuples = set()
-        col_keys = set()
+        row_key_tuples = []  # Preserve Odoo's order from read_group
+        col_keys = []
         data_map = {}
         row_raw_data = {}
         col_raw_data = {}
+        seen_row_keys = set()
+        seen_col_keys = set()
 
         for group in groups:
             row_values = []
-            for row_config in row_configs:
+            row_raw_values = []
+
+            for idx, row_config in enumerate(row_configs):
                 # Use groupby_field which includes interval (e.g., "date:month")
                 raw_val = group.get(row_config["groupby_field"], False)
+
+                row_raw_values.append(raw_val)
                 row_values.append(self._serialize_value(raw_val))
 
             row_key_tuple = tuple(row_values)
-            row_key_tuples.add(row_key_tuple)
 
-            if row_key_tuple not in row_raw_data:
-                row_raw_data[row_key_tuple] = [
-                    group.get(rc["groupby_field"], False) for rc in row_configs
-                ]
+            # Add to list only if not seen (preserves Odoo's order)
+            if row_key_tuple not in seen_row_keys:
+                row_key_tuples.append(row_key_tuple)
+                seen_row_keys.add(row_key_tuple)
+                row_raw_data[row_key_tuple] = row_raw_values
 
             col_key = None
             if col_config:
                 # Use groupby_field for column too
                 col_raw = group.get(col_config["groupby_field"], False)
+
                 col_key = self._serialize_value(col_raw)
-                col_keys.add(col_key)
-                if col_key not in col_raw_data:
+
+                # Add to list only if not seen (preserves Odoo's order)
+                if col_key not in seen_col_keys:
+                    col_keys.append(col_key)
+                    seen_col_keys.add(col_key)
                     col_raw_data[col_key] = col_raw
 
             for measure_idx, measure_config in enumerate(measure_configs):
@@ -322,9 +334,10 @@ class PivotToListAdapter(models.AbstractModel):
                 measure_val = group.get(field_name, 0) or 0
                 data_map[(row_key_tuple, col_key, measure_idx)] = round(measure_val, 2)
 
+        # Return data in the order Odoo provided via orderby parameter
         return (
-            sorted(row_key_tuples),
-            sorted(col_keys),
+            row_key_tuples,
+            col_keys,
             data_map,
             row_raw_data,
             col_raw_data,
@@ -458,8 +471,15 @@ class PivotToListAdapter(models.AbstractModel):
         target_model = self.env[self.model_name]
 
         try:
+            # Order by groupby fields for chronological sorting
+            # For date:month, date:quarter, etc., Odoo sorts by the underlying date
+            orderby = ",".join(groupby)
             groups = target_model.read_group(
-                domain, fields=measure_specs, groupby=groupby, lazy=False
+                domain,
+                fields=measure_specs,
+                groupby=groupby,
+                orderby=orderby,
+                lazy=False,
             )
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
@@ -553,12 +573,16 @@ class PivotToListAdapter(models.AbstractModel):
         Tree structure enables efficient subtotal calculation at each grouping level
         and natural parent-child traversal for hierarchical display.
 
+        Note:
+            row_key_tuples is already sorted (by Odoo's orderby parameter in read_group).
+            Don't re-sort here to preserve chronological ordering for date fields.
+
         Example:
             [('Brazil', 'Bob'), ('Brazil', 'Alice'), ('USA', 'John')]
             -> {'Brazil': {children: {'Bob': {}, 'Alice': {}}}, 'USA': {children: {'John': {}}}}
         """
         tree = {}
-        for key_tuple in sorted(row_key_tuples):
+        for key_tuple in row_key_tuples:
             current = tree
             for i, value in enumerate(key_tuple):
                 if value not in current:
@@ -567,6 +591,7 @@ class PivotToListAdapter(models.AbstractModel):
                         "child_keys": [],
                         "full_key": key_tuple[: i + 1],
                         "label": value,
+                        "order": len(current),  # Preserve insertion order
                     }
                 if i == len(key_tuple) - 1:
                     current[value]["child_keys"].append(key_tuple)
@@ -629,8 +654,12 @@ class PivotToListAdapter(models.AbstractModel):
 
         Recursive logic is clearer as a named method rather than a nested function,
         and can be tested independently.
+
+        Note:
+            node_dict preserves insertion order (Python 3.7+), which matches Odoo's
+            orderby sorting from read_group. Don't re-sort the keys.
         """
-        for key in sorted(node_dict.keys()):
+        for key in node_dict.keys():
             node = node_dict[key]
 
             if node["children"]:
@@ -758,7 +787,6 @@ class PivotToListAdapter(models.AbstractModel):
             Date/datetime fields with grouped display strings (e.g., "April 2025")
             are automatically skipped since they can't be used in equality filters.
         """
-        from datetime import date, datetime
 
         domain = []
         target_model = self.env[self.model_name]
