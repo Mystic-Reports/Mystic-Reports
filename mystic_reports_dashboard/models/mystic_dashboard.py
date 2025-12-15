@@ -1,5 +1,10 @@
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+_logger = logging.getLogger(__name__)
+
 
 # Feature flags for gradual transition
 # These allow toggling between legacy and new behaviors during rollout
@@ -379,7 +384,9 @@ class MysticDashboard(models.Model):
                 )
 
     def write(self, vals):
-        """Prevent modification of system dashboards"""
+        """Prevent modification of system dashboards unless sequence"""
+        if set(vals.keys()) == {"sequence"}:
+            return super().write(vals)
         for dashboard in self:
             if dashboard.system and not self.env.su:
                 raise UserError(self.env._("System dashboards cannot be modified."))
