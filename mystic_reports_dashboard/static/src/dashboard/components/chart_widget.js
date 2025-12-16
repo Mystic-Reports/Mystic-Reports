@@ -6,6 +6,7 @@ import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
 import {_t} from "@web/core/l10n/translation";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
+import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin} from "../utils/pie_outlabels";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -160,6 +161,15 @@ export class ChartWidget extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
+                layout: chartType === 'pie' ? {
+                    padding: () => {
+                        const dataset = data.datasets[0];
+                        if (!dataset) return 50;
+
+                        const labelCount = countVisibleLabels(dataset, data.labels);
+                        return calculateDynamicPadding(labelCount);
+                    }
+                } : {},
                 plugins: {
                     legend: {
                         display: widget.show_legend !== false,
@@ -167,7 +177,7 @@ export class ChartWidget extends Component {
                     },
                     tooltip: {
                         enabled: true,
-                    }
+                    },
                 },
                 scales: this.getScaleConfig(chartType, data),
                 onClick: (event, elements) => this.onChartClick(event, elements),
@@ -180,6 +190,12 @@ export class ChartWidget extends Component {
                 },
             }
         };
+
+        // Register custom plugin for pie chart outlabels
+        if (chartType === 'pie' && !this.pieOutlabelsRegistered) {
+            registerPieOutlabelsPlugin();
+            this.pieOutlabelsRegistered = true;
+        }
 
         return config;
     }
