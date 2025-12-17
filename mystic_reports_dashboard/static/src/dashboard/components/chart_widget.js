@@ -6,7 +6,7 @@ import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
 import {_t} from "@web/core/l10n/translation";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
-import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "../utils/pie_outlabels";
+import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
