@@ -275,11 +275,12 @@
 
   .o_dashboard_widget_chart {
     position: relative;
-    min-height: 300px;
-    max-height: 500px;
+    flex: 1; // Grow to fill parent flex container
+    // Dynamic height based on widget column size (set via cascade)
 
     canvas {
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
     }
   }
 
@@ -352,6 +353,40 @@
       max-height: none !important;
       height: 100%;
     }
+  }
+}
+
+// =============================================================================
+// RESPONSIVE CHART HEIGHTS (GRID-BASED)
+// =============================================================================
+//
+// Chart height scales proportionally with widget column width:
+// - col-3 (25% width) → 300px height
+// - col-6 (50% width) → 425px height
+// - col-9 (75% width) → 550px height
+// - col-12 (100% width) → 600px height
+//
+// =============================================================================
+
+.o_mystic_dashboard_widgets {
+  // Size '1' → col-3 (25% width)
+  .col-3 .o_dashboard_widget .o_dashboard_widget_chart {
+    min-height: 300px;
+  }
+
+  // Size '2' → col-6 (50% width)
+  .col-6 .o_dashboard_widget .o_dashboard_widget_chart {
+    min-height: 400px;
+  }
+
+  // Size '3' → col-9 (75% width)
+  .col-9 .o_dashboard_widget .o_dashboard_widget_chart {
+    min-height: 500px;
+  }
+
+  // Size '4' → col-12 (100% width)
+  .col-12 .o_dashboard_widget .o_dashboard_widget_chart {
+    min-height: 600px;
   }
 }
 

@@ -6,6 +6,7 @@ import {getColor} from "@web/core/colors/colors";
 import {cookie} from "@web/core/browser/cookie";
 import {_t} from "@web/core/l10n/translation";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
+import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "../utils/pie_outlabels";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -40,6 +41,25 @@ export class ChartWidget extends Component {
         }, () => [this.props.data]);
     }
 
+    enhanceCanvasQuality(canvas) {
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+
+        // Enable high-quality rendering
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // For retina displays, ensure sharp rendering
+        if (dpr > 1) {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.height}px`;
+            ctx.scale(dpr, dpr);
+        }
+    }
+
     renderChart() {
         if (this.chart) {
             this.chart.destroy();
@@ -48,6 +68,8 @@ export class ChartWidget extends Component {
         if (!this.canvasRef.el || !this.props.data) {
             return;
         }
+
+        this.enhanceCanvasQuality(this.canvasRef.el);
 
         const config = this.getChartConfig();
         // eslint-disable-next-line no-undef
@@ -70,11 +92,12 @@ export class ChartWidget extends Component {
                 hoverColors.push(this.lightenColor(color, 0.15));
             }
             data.datasets[0].backgroundColor = colors;
-            data.datasets[0].borderColor = colors;
-            data.datasets[0].borderWidth = 2;
+            data.datasets[0].borderColor = '#fff';
+            data.datasets[0].borderWidth = 0;
+            data.datasets[0].borderAlign = 'center';
             data.datasets[0].hoverBackgroundColor = hoverColors;
-            data.datasets[0].hoverBorderColor = hoverColors;
-            data.datasets[0].hoverBorderWidth = 3;
+            data.datasets[0].hoverBorderColor = '#fff';
+            data.datasets[0].hoverBorderWidth = 0;
         } else {
             // Bar/line charts: one color per dataset (series)
             data.datasets.forEach((dataset, index) => {
@@ -148,8 +171,17 @@ export class ChartWidget extends Component {
 
     getChartConfig() {
         const chartType = this.props.widget.chart_type || 'bar';
-        const data = this.props.data;
+        let data = this.props.data;
         const widget = this.props.widget;
+
+        // Reorder pie segments for better label distribution
+        if (chartType === 'pie') {
+            data = reorderPieSegments(data);
+            // Store reordered data for click handler
+            this.chartData = data;
+        } else {
+            this.chartData = data;
+        }
 
         this.applyDatasetColorsAndLabel(data, chartType);
 
@@ -160,6 +192,15 @@ export class ChartWidget extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
+                layout: chartType === 'pie' && widget.show_legend === false ? {
+                    padding: () => {
+                        const dataset = data.datasets[0];
+                        if (!dataset) return 50;
+
+                        const labelCount = countVisibleLabels(dataset, data.labels);
+                        return calculateDynamicPadding(labelCount);
+                    }
+                } : {},
                 plugins: {
                     legend: {
                         display: widget.show_legend !== false,
@@ -167,7 +208,7 @@ export class ChartWidget extends Component {
                     },
                     tooltip: {
                         enabled: true,
-                    }
+                    },
                 },
                 scales: this.getScaleConfig(chartType, data),
                 onClick: (event, elements) => this.onChartClick(event, elements),
@@ -181,6 +222,12 @@ export class ChartWidget extends Component {
             }
         };
 
+        // Register custom plugin for pie chart outlabels
+        if (chartType === 'pie' && !this.pieOutlabelsRegistered) {
+            registerPieOutlabelsPlugin();
+            this.pieOutlabelsRegistered = true;
+        }
+
         return config;
     }
 
@@ -193,7 +240,9 @@ export class ChartWidget extends Component {
         const dataIndex = element.index;
         const datasetIndex = element.datasetIndex;
 
-        const dataset = this.props.data.datasets[datasetIndex];
+        // Use the potentially reordered chart data
+        const chartData = this.chartData || this.props.data;
+        const dataset = chartData.datasets[datasetIndex];
 
         // Check if this is a multi-widget (datasets have source_id)
         if (dataset && dataset.source_id) {
@@ -213,7 +262,7 @@ export class ChartWidget extends Component {
             });
         } else {
             // Single-widget drill-down
-            const rawXValues = this.props.data.raw_x_values || [];
+            const rawXValues = chartData.raw_x_values || [];
             const xValue = rawXValues[dataIndex];
 
             if (xValue === undefined) {
