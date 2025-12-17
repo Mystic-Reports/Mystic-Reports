@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.2.3.20",
+    "version": "18.0.2.3.21",
     "depends": [
         "web",
         "mystic_reports_utils",
@@ -30,6 +30,7 @@
             "mystic_reports_dashboard/static/src/fullscreen_wrapper/**/*.js",
             "mystic_reports_dashboard/static/src/fullscreen_wrapper/**/*.xml",
             "mystic_reports_dashboard/static/src/fullscreen_wrapper/**/*.scss",
+            "mystic_reports_dashboard/static/src/utils/**/*.js",
             "mystic_reports_dashboard/static/src/widgets/**/*.js",
             "mystic_reports_dashboard/static/src/widgets/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.js",
