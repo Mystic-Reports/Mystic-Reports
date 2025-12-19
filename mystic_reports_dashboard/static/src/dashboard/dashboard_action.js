@@ -31,6 +31,7 @@ import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {_t} from "@web/core/l10n/translation";
 import {rpc} from "@web/core/network/rpc";
+import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
@@ -113,14 +114,60 @@ export class MysticDashboardAction extends Component {
 
                 if (userConfig) {
                     // User has a saved preference - use it
+                    let needsCleanup = false;
                     try {
                         const config = JSON.parse(userConfig);
                         this.dashboardConfig.period = config.period || 'this_month';
-                        this.dashboardConfig.customStart = config.customStart || null;
-                        this.dashboardConfig.customEnd = config.customEnd || null;
+
+                        // Deserialize DateTime strings back to Luxon DateTime objects
+                        // Handle both new format (serialized strings) and gracefully ignore old format
+                        try {
+                            this.dashboardConfig.customStart = config.customStart
+                                ? deserializeDateTime(config.customStart)
+                                : null;
+                            this.dashboardConfig.customEnd = config.customEnd
+                                ? deserializeDateTime(config.customEnd)
+                                : null;
+
+                            // Validate that deserialized DateTimes are actually valid
+                            if (this.dashboardConfig.customStart && !this.dashboardConfig.customStart.isValid) {
+                                console.warn('Invalid customStart DateTime detected, clearing');
+                                this.dashboardConfig.customStart = null;
+                                needsCleanup = true;
+                            }
+                            if (this.dashboardConfig.customEnd && !this.dashboardConfig.customEnd.isValid) {
+                                console.warn('Invalid customEnd DateTime detected, clearing');
+                                this.dashboardConfig.customEnd = null;
+                                needsCleanup = true;
+                            }
+
+                            // If either date is invalid and we're in custom mode, reset period
+                            if (needsCleanup && this.dashboardConfig.period === 'custom') {
+                                this.dashboardConfig.period = 'this_month';
+                            }
+                        } catch (deserializeError) {
+                            // Old format or invalid DateTime strings - ignore and set to null
+                            console.warn('Failed to deserialize DateTime values, resetting custom dates:', deserializeError);
+                            this.dashboardConfig.customStart = null;
+                            this.dashboardConfig.customEnd = null;
+                            needsCleanup = true;
+                            // If custom period was set, reset to default period
+                            if (this.dashboardConfig.period === 'custom') {
+                                this.dashboardConfig.period = 'this_month';
+                            }
+                        }
+
                         this.dashboardConfig.filterType = config.filterType || 'datetime';
+
+                        // Clean up localStorage if we detected invalid data
+                        if (needsCleanup) {
+                            console.warn('Cleaning up invalid localStorage entry for dashboard config');
+                            localStorage.removeItem(localStorageKey);
+                        }
                     } catch (e) {
                         // Invalid JSON in localStorage, fall back to default_config
+                        console.warn('Failed to parse dashboard config from localStorage:', e);
+                        localStorage.removeItem(localStorageKey);
                         this._loadDefaultConfig(data.dashboard.default_config);
                     }
                 } else {
@@ -141,8 +188,22 @@ export class MysticDashboardAction extends Component {
     _loadDefaultConfig(defaultConfig) {
         if (defaultConfig) {
             this.dashboardConfig.period = defaultConfig.period || 'this_month';
-            this.dashboardConfig.customStart = defaultConfig.customStart || null;
-            this.dashboardConfig.customEnd = defaultConfig.customEnd || null;
+
+            // Deserialize DateTime strings if present
+            try {
+                this.dashboardConfig.customStart = defaultConfig.customStart
+                    ? deserializeDateTime(defaultConfig.customStart)
+                    : null;
+                this.dashboardConfig.customEnd = defaultConfig.customEnd
+                    ? deserializeDateTime(defaultConfig.customEnd)
+                    : null;
+            } catch (e) {
+                // Invalid DateTime strings from server - ignore
+                console.warn('Failed to deserialize DateTime values from server config:', e);
+                this.dashboardConfig.customStart = null;
+                this.dashboardConfig.customEnd = null;
+            }
+
             this.dashboardConfig.filterType = defaultConfig.filterType || 'datetime';
         }
     }
@@ -153,15 +214,31 @@ export class MysticDashboardAction extends Component {
      * This is per-user preference, separate from dashboard default_config (set in form view).
      */
     onConfigSave(config) {
+        // Validate DateTime objects before saving
+        const validCustomStart = config.customStart && config.customStart.isValid ? config.customStart : null;
+        const validCustomEnd = config.customEnd && config.customEnd.isValid ? config.customEnd : null;
+
         // Update state immediately
         this.dashboardConfig.period = config.period;
-        this.dashboardConfig.customStart = config.customStart;
-        this.dashboardConfig.customEnd = config.customEnd;
+        this.dashboardConfig.customStart = validCustomStart;
+        this.dashboardConfig.customEnd = validCustomEnd;
         this.dashboardConfig.filterType = config.filterType;
 
         // Persist to localStorage (per-user preference)
-        const localStorageKey = `dashboard_config_${this.dashboardId}`;
-        localStorage.setItem(localStorageKey, JSON.stringify(config));
+        // Serialize DateTime objects to strings for localStorage
+        try {
+            const configToStore = {
+                period: config.period,
+                customStart: validCustomStart ? serializeDateTime(validCustomStart) : null,
+                customEnd: validCustomEnd ? serializeDateTime(validCustomEnd) : null,
+                filterType: config.filterType,
+            };
+            const localStorageKey = `dashboard_config_${this.dashboardId}`;
+            localStorage.setItem(localStorageKey, JSON.stringify(configToStore));
+        } catch (e) {
+            console.error('Failed to save dashboard config to localStorage:', e);
+            // Continue anyway - state is already updated, just localStorage failed
+        }
     }
 
     /**
