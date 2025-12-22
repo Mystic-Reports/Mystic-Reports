@@ -131,3 +131,20 @@ class MysticDashboardMultiWidget(models.Model):
                     )
 
         return records
+
+    def copy(self, default=None):
+        """Override copy to ensure system flag is not propagated.
+
+        :param dict default: Optional default values
+        :return: Copied widget
+        :rtype: mystic.dashboard.multi.widget
+        """
+        if default is None:
+            default = {}
+
+        # Ensure copied widget is not marked as system
+        if "system" not in default:
+            default["system"] = False
+
+        # O2M copying handled by copy_data() in multi.widget.mixin
+        return super().copy(default)

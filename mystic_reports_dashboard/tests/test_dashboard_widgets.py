@@ -41,6 +41,132 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
+        # Field reference for date testing
+        cls.field_create_date = cls.env["ir.model.fields"]._get(
+            "res.partner", "create_date"
+        )
+
+    # =========================================================================
+    # HELPER METHODS
+    #
+    # These helpers reduce boilerplate in tests by providing sensible defaults
+    # for common widget/dashboard creation patterns. Use **kwargs to override
+    # any default values when needed.
+    # =========================================================================
+
+    def _create_chart_widget(self, name="Test Chart", chart_type="bar", **kwargs):
+        """Create a chart widget with sensible defaults."""
+        values = {
+            "name": name,
+            "widget_type": "chart",
+            "chart_type": chart_type,
+            "model_id": self.partner_model.id,
+            "x_axis_field_id": self.field_name.id,
+        }
+        values.update(kwargs)
+        return self.Widget.create(values)
+
+    def _create_table_widget(self, name="Test Table", fields=None, **kwargs):
+        """Create a simple table widget with field configuration."""
+        if fields is None:
+            fields = [self.field_name, self.field_email]
+
+        field_ids = [
+            (0, 0, {"field_id": field.id, "sequence": idx * 10})
+            for idx, field in enumerate(fields, start=1)
+        ]
+
+        values = {
+            "name": name,
+            "widget_type": "table",
+            "table_mode": "simple",
+            "model_id": self.partner_model.id,
+            "table_field_ids": field_ids,
+        }
+        values.update(kwargs)
+        return self.Widget.create(values)
+
+    def _create_pivot_widget(
+        self, name="Test Pivot", dimensions=None, measures=None, **kwargs
+    ):
+        """Create a pivot table widget with dimensions and measures."""
+        if dimensions is None:
+            dimensions = [(self.field_country, None)]  # (field, granularity)
+        if measures is None:
+            measures = [("count", None)]  # (aggregation, field)
+
+        dimension_ids = [
+            (
+                0,
+                0,
+                {
+                    "field_id": field.id,
+                    "date_granularity": granularity,
+                    "sequence": idx * 10,
+                },
+            )
+            for idx, (field, granularity) in enumerate(dimensions, start=1)
+        ]
+
+        measure_ids = [
+            (
+                0,
+                0,
+                {
+                    "aggregation": aggregation,
+                    "field_id": field.id if field else False,
+                    "sequence": idx * 10,
+                },
+            )
+            for idx, (aggregation, field) in enumerate(measures, start=1)
+        ]
+
+        values = {
+            "name": name,
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "model_id": self.partner_model.id,
+            "pivot_dimension_ids": dimension_ids,
+            "pivot_measure_ids": measure_ids,
+        }
+        values.update(kwargs)
+        return self.Widget.create(values)
+
+    def _create_static_widget(self, name="Test Text", static_type="text", **kwargs):
+        """Create a static widget (text or page break)."""
+        values = {
+            "name": name,
+            "static_type": static_type,
+        }
+        if static_type == "text":
+            values.update(
+                {
+                    "text_content": "<p>Test content</p>",
+                    "text_style": "paragraph",
+                }
+            )
+        values.update(kwargs)
+        return self.StaticWidget.create(values)
+
+    def _create_dashboard(self, name="Test Dashboard", **kwargs):
+        """Create a dashboard with sensible defaults."""
+        values = {"name": name, "visibility": "private"}
+        values.update(kwargs)
+        return self.Dashboard.create(values)
+
+    def _add_widget_to_dashboard(self, dashboard, widget, sequence=10, size="4"):
+        """Create a dashboard item linking a widget to a dashboard."""
+        widget_model = widget._name
+        return self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": widget_model,
+                "item_id": widget.id,
+                "sequence": sequence,
+                "size": size,
+            }
+        )
+
     # =========================================================================
     # BAREBONES TESTS (1-4): Core dashboard and widget functionality
     # =========================================================================
@@ -874,3 +1000,154 @@ class TestDashboardWidgets(TransactionCase):
         # Call get_widget_data and verify structure
         data = page_break.get_widget_data()
         self.assertEqual(data["widget_type"], "page_break")
+
+    def test_dashboard_copy_with_all_widgets(self):
+        """Test dashboard.copy() creates complete deep copy with all widget types."""
+        dashboard = self._create_dashboard("Original Dashboard")
+
+        # Create widgets using helpers
+        chart_widget = self._create_chart_widget("Chart Widget", show_legend=True)
+        table_widget = self._create_table_widget("Table Widget")
+        static_widget = self._create_static_widget(
+            "Text Widget", text_content="<h2>Section</h2>", text_style="heading_2"
+        )
+
+        # Add to dashboard
+        self._add_widget_to_dashboard(dashboard, chart_widget, sequence=10)
+        self._add_widget_to_dashboard(dashboard, table_widget, sequence=20, size="2")
+        self._add_widget_to_dashboard(dashboard, static_widget, sequence=30)
+
+        # Copy dashboard
+        copied_dashboard = dashboard.copy()
+
+        # Verify dashboard copy
+        self.assertEqual(copied_dashboard.name, "Original Dashboard (copy)")
+        self.assertFalse(copied_dashboard.system)
+        self.assertEqual(copied_dashboard.visibility, dashboard.visibility)
+        self.assertNotEqual(copied_dashboard.id, dashboard.id)
+
+        # Verify items were copied
+        self.assertEqual(len(copied_dashboard.item_ids), 3)
+        self.assertNotEqual(
+            copied_dashboard.item_ids.ids, dashboard.item_ids.ids, "Items should be new"
+        )
+
+        # Verify widgets were copied (not shared)
+        copied_items = copied_dashboard.item_ids.sorted("sequence")
+        dashboard.item_ids.sorted("sequence")
+
+        # Chart widget
+        copied_chart_id = copied_items[0].item_id
+        self.assertNotEqual(copied_chart_id, chart_widget.id, "Widget should be copied")
+        copied_chart = self.Widget.browse(copied_chart_id)
+        self.assertEqual(copied_chart.name, "Chart Widget copy")
+        self.assertEqual(copied_chart.widget_type, chart_widget.widget_type)
+        self.assertEqual(copied_chart.chart_type, chart_widget.chart_type)
+        self.assertEqual(copied_chart.show_legend, chart_widget.show_legend)
+
+        # Table widget with fields
+        copied_table_id = copied_items[1].item_id
+        self.assertNotEqual(copied_table_id, table_widget.id, "Widget should be copied")
+        copied_table = self.Widget.browse(copied_table_id)
+        self.assertEqual(copied_table.name, "Table Widget copy")
+        self.assertEqual(len(copied_table.table_field_ids), 2)
+        self.assertEqual(
+            copied_table.table_field_ids[0].field_id,
+            table_widget.table_field_ids[0].field_id,
+        )
+
+        # Static widget
+        copied_static_id = copied_items[2].item_id
+        self.assertNotEqual(
+            copied_static_id, static_widget.id, "Widget should be copied"
+        )
+        copied_static = self.StaticWidget.browse(copied_static_id)
+        self.assertEqual(copied_static.name, "Text Widget copy")
+        self.assertEqual(copied_static.text_content, static_widget.text_content)
+
+    def test_pivot_widget_copy_with_date_granularity(self):
+        """Test pivot widget copying preserves date granularity on dimensions and columns."""
+        # Realistic pivot: Country × Creation Month, with quarterly row breakdown
+        pivot_widget = self._create_pivot_widget(
+            "Pivot with Date Granularity",
+            dimensions=[
+                (self.field_country, None),
+                (self.field_create_date, "quarter"),
+            ],
+            pivot_col_field_id=self.field_create_date.id,
+            pivot_col_date_granularity="month",
+        )
+
+        copied = pivot_widget.copy()
+
+        # Verify column date granularity
+        self.assertEqual(copied.pivot_col_date_granularity, "month")
+
+        # Verify dimension configurations
+        copied_dims = copied.pivot_dimension_ids.sorted("sequence")
+        self.assertEqual(len(copied_dims), 2)
+        self.assertFalse(copied_dims[0].date_granularity)  # Country has no granularity
+        self.assertEqual(copied_dims[1].date_granularity, "quarter")  # Date has quarter
+
+    def test_dashboard_copy_preserves_pivot_date_granularity(self):
+        """Test dashboard copy preserves date granularity
+        through dashboard→item→widget chain."""
+        dashboard = self._create_dashboard("Dashboard with Pivot")
+
+        pivot_widget = self._create_pivot_widget(
+            "Pivot Widget",
+            dimensions=[
+                (self.field_country, None),
+                (self.field_create_date, "year"),
+            ],
+            pivot_col_field_id=self.field_create_date.id,
+            pivot_col_date_granularity="week",
+        )
+
+        self._add_widget_to_dashboard(dashboard, pivot_widget)
+
+        copied_dashboard = dashboard.copy()
+        copied_widget = self.Widget.browse(copied_dashboard.item_ids[0].item_id)
+
+        # Verify granularity preserved through full copy chain
+        self.assertEqual(copied_widget.pivot_col_date_granularity, "week")
+        self.assertEqual(copied_widget.pivot_dimension_ids[1].date_granularity, "year")
+
+    def test_system_widget_copy_not_marked_system(self):
+        """Test that copying system widget creates non-system copy."""
+        # Create system widget
+        system_widget = self.Widget.with_context({"from_install": True}).create(
+            {
+                "name": "System Widget",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+                "system": True,
+            }
+        )
+
+        # Copy widget
+        copied = system_widget.copy()
+
+        # Verify copy is not system
+        self.assertFalse(copied.system)
+        self.assertEqual(copied.name, "System Widget copy")
+
+    def test_system_dashboard_copy_not_marked_system(self):
+        """Test that copying system dashboard creates non-system copy."""
+        # Create system dashboard
+        system_dashboard = self.Dashboard.with_context({"from_install": True}).create(
+            {
+                "name": "System Dashboard",
+                "visibility": "private",
+                "system": True,
+            }
+        )
+
+        # Copy dashboard
+        copied = system_dashboard.copy()
+
+        # Verify copy is not system
+        self.assertFalse(copied.system)
+        self.assertEqual(copied.name, "System Dashboard (copy)")
