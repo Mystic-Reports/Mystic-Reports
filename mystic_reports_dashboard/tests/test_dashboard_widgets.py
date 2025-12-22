@@ -18,6 +18,7 @@ class TestDashboardWidgets(TransactionCase):
         cls.DashboardItem = cls.env["mystic.dashboard.item"]
         cls.Widget = cls.env["mystic.dashboard.widget"]
         cls.StaticWidget = cls.env["mystic.dashboard.static.widget"]
+        cls.MultiWidget = cls.env["mystic.dashboard.multi.widget"]
 
         # Test data: partners for widget data source
         cls.partner_model = cls.env["ir.model"]._get("res.partner")
@@ -1040,7 +1041,7 @@ class TestDashboardWidgets(TransactionCase):
         copied_chart_id = copied_items[0].item_id
         self.assertNotEqual(copied_chart_id, chart_widget.id, "Widget should be copied")
         copied_chart = self.Widget.browse(copied_chart_id)
-        self.assertEqual(copied_chart.name, "Chart Widget copy")
+        self.assertEqual(copied_chart.name, "Chart Widget")
         self.assertEqual(copied_chart.widget_type, chart_widget.widget_type)
         self.assertEqual(copied_chart.chart_type, chart_widget.chart_type)
         self.assertEqual(copied_chart.show_legend, chart_widget.show_legend)
@@ -1049,7 +1050,7 @@ class TestDashboardWidgets(TransactionCase):
         copied_table_id = copied_items[1].item_id
         self.assertNotEqual(copied_table_id, table_widget.id, "Widget should be copied")
         copied_table = self.Widget.browse(copied_table_id)
-        self.assertEqual(copied_table.name, "Table Widget copy")
+        self.assertEqual(copied_table.name, "Table Widget")
         self.assertEqual(len(copied_table.table_field_ids), 2)
         self.assertEqual(
             copied_table.table_field_ids[0].field_id,
@@ -1062,7 +1063,7 @@ class TestDashboardWidgets(TransactionCase):
             copied_static_id, static_widget.id, "Widget should be copied"
         )
         copied_static = self.StaticWidget.browse(copied_static_id)
-        self.assertEqual(copied_static.name, "Text Widget copy")
+        self.assertEqual(copied_static.name, "Text Widget")
         self.assertEqual(copied_static.text_content, static_widget.text_content)
 
     def test_pivot_widget_copy_with_date_granularity(self):
@@ -1151,3 +1152,51 @@ class TestDashboardWidgets(TransactionCase):
         # Verify copy is not system
         self.assertFalse(copied.system)
         self.assertEqual(copied.name, "System Dashboard (copy)")
+
+    def test_widget_copy_name_behavior_differs_by_context(self):
+        """Test widgets get copy suffix only when copied directly, not via dashboard copy."""
+        # Create dashboard with multiple widget types
+        dashboard = self._create_dashboard("Original Dashboard")
+
+        chart_widget = self._create_chart_widget("Sales Chart", "bar")
+        static_widget = self._create_static_widget("Header", "text")
+        multi_widget = self.MultiWidget.create(
+            {
+                "name": "Multi Chart",
+                "chart_type": "mixed",
+                "x_axis_interval": "month",
+            }
+        )
+
+        self._add_widget_to_dashboard(dashboard, chart_widget)
+        self._add_widget_to_dashboard(dashboard, static_widget)
+        self.DashboardItem.create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": "mystic.dashboard.multi.widget",
+                "item_id": multi_widget.id,
+                "sequence": 30,
+                "size": "4",
+            }
+        )
+
+        # Test 1: Direct widget copy adds "(copy)" suffix
+        direct_copy = chart_widget.copy()
+        self.assertEqual(direct_copy.name, "Sales Chart copy")
+
+        # Test 2: Dashboard copy preserves widget names (no suffix)
+        copied_dashboard = dashboard.copy()
+        self.assertEqual(copied_dashboard.name, "Original Dashboard (copy)")
+
+        # Get copied widgets
+        copied_items = copied_dashboard.item_ids.sorted("sequence")
+        self.assertEqual(len(copied_items), 3)
+
+        copied_chart = self.Widget.browse(copied_items[0].item_id)
+        copied_static = self.StaticWidget.browse(copied_items[1].item_id)
+        copied_multi = self.MultiWidget.browse(copied_items[2].item_id)
+
+        # Verify widget names preserved (no copy suffix)
+        self.assertEqual(copied_chart.name, "Sales Chart")
+        self.assertEqual(copied_static.name, "Header")
+        self.assertEqual(copied_multi.name, "Multi Chart")

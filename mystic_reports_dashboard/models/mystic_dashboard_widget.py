@@ -144,6 +144,7 @@ class MysticDashboardWidget(models.Model):
 
         Implements smart cloning:
         - Generates unique name with (copy) or (copy N) suffix
+          (skipped when copied as part of dashboard copy)
         - Explicitly copies all O2M records (required for validation)
         - Handles legacy period_type values (day/week/month/year -> new format)
         - System widgets are copied as regular (non-system) widgets
@@ -157,8 +158,12 @@ class MysticDashboardWidget(models.Model):
             default = {}
 
         # Generate smart copy name if not provided
+        # Skip copy suffix when copying as part of dashboard copy
         if "name" not in default:
-            default["name"] = self._generate_copy_name(self.name)
+            if self.env.context.get("from_dashboard_copy"):
+                default["name"] = self.name
+            else:
+                default["name"] = self._generate_copy_name(self.name)
 
         # Ensure copied widget is not marked as system
         if "system" not in default:

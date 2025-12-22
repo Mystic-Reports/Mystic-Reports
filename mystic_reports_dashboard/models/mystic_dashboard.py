@@ -446,12 +446,12 @@ class MysticDashboard(models.Model):
             if not item.item_model or not item.item_id:
                 continue
 
-            # Copy the underlying widget
+            # Copy the underlying widget (skip copy suffix in context of dashboard copy)
             widget = self.env[item.item_model].browse(item.item_id)
             if not widget.exists():
                 continue
 
-            new_widget = widget.copy()
+            new_widget = widget.with_context(from_dashboard_copy=True).copy()
 
             # Create new item linking to the new widget
             self.env["mystic.dashboard.item"].create(
