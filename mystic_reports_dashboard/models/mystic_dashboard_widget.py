@@ -175,10 +175,7 @@ class MysticDashboardWidget(models.Model):
             if self.period_type in legacy_mapping:
                 default["period_type"] = legacy_mapping[self.period_type]
 
-        # Explicitly copy O2M records to pass validation on create()
-        # This is critical because pivot tables require at least one dimension
-        self._copy_o2m_records_to_default(default)
-
+        # O2M copying handled by copy_data() in dataviz.widget.mixin
         return super().copy(default)
 
     # -------------------------------------------------------------------------
@@ -205,59 +202,3 @@ class MysticDashboardWidget(models.Model):
             }
 
         return super().get_widget_data()
-
-    def _copy_o2m_records_to_default(self, default):
-        """Explicitly copy O2M records into default dict for create().
-
-        Critical for widgets with required O2M records (e.g., pivot tables).
-        Ensures O2M records are present during validation in create().
-
-        :param dict default: Default values dict to update (modified in place)
-        """
-        # Copy simple table columns
-        if "table_field_ids" not in default and self.table_field_ids:
-            default["table_field_ids"] = [
-                (
-                    0,
-                    0,
-                    {
-                        "field_id": field.field_id.id,
-                        "sequence": field.sequence,
-                    },
-                )
-                for field in self.table_field_ids
-            ]
-
-        # Copy pivot dimensions (required for pivot table validation)
-        if "pivot_dimension_ids" not in default and self.pivot_dimension_ids:
-            default["pivot_dimension_ids"] = [
-                (
-                    0,
-                    0,
-                    {
-                        "field_id": dimension.field_id.id,
-                        "display_field_id": (
-                            dimension.display_field_id.id
-                            if dimension.display_field_id
-                            else False
-                        ),
-                        "sequence": dimension.sequence,
-                    },
-                )
-                for dimension in self.pivot_dimension_ids
-            ]
-
-        # Copy pivot measures
-        if "pivot_measure_ids" not in default and self.pivot_measure_ids:
-            default["pivot_measure_ids"] = [
-                (
-                    0,
-                    0,
-                    {
-                        "field_id": measure.field_id.id,
-                        "aggregation": measure.aggregation,
-                        "sequence": measure.sequence,
-                    },
-                )
-                for measure in self.pivot_measure_ids
-            ]

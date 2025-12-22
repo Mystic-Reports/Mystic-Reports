@@ -543,3 +543,112 @@ class DatavizWidgetMixin(models.AbstractModel):
             return self._pivot_to_list_data()
 
         return self._simple_to_table_data()
+
+    def copy_data(self, default=None):
+        """Override copy_data to handle O2M records for pivot/table features.
+
+        This method ensures that when a widget is copied, all pivot dimensions,
+        measures, and table fields are properly duplicated with their full configuration
+        including date granularity settings.
+
+        :param dict default: Optional default values
+        :return: List of value dicts for creating copies
+        :rtype: list
+        """
+        if default is None:
+            default = {}
+
+        # Get base copy data from parent
+        copy_data_list = super().copy_data(default)
+
+        # Process each set of copy values
+        for values in copy_data_list:
+            # Copy table field configuration (for simple tables)
+            if hasattr(self, "table_field_ids") and "table_field_ids" not in values:
+                values["table_field_ids"] = self._prepare_table_fields_copy()
+
+            # Copy pivot dimension configuration (includes date_granularity)
+            if (
+                hasattr(self, "pivot_dimension_ids")
+                and "pivot_dimension_ids" not in values
+            ):
+                values["pivot_dimension_ids"] = self._prepare_pivot_dimensions_copy()
+
+            # Copy pivot measure configuration
+            if hasattr(self, "pivot_measure_ids") and "pivot_measure_ids" not in values:
+                values["pivot_measure_ids"] = self._prepare_pivot_measures_copy()
+
+        return copy_data_list
+
+    def _prepare_table_fields_copy(self):
+        """Prepare table field O2M values for copying.
+
+        :return: List of (0, 0, values) tuples for O2M field
+        :rtype: list
+        """
+        if not self.table_field_ids:
+            return []
+
+        return [
+            (
+                0,
+                0,
+                {
+                    "field_id": field.field_id.id,
+                    "sequence": field.sequence,
+                },
+            )
+            for field in self.table_field_ids
+        ]
+
+    def _prepare_pivot_dimensions_copy(self):
+        """Prepare pivot dimension O2M values for copying.
+
+        Includes all dimension configuration: field, display field,
+        date granularity, and sequence.
+
+        :return: List of (0, 0, values) tuples for O2M field
+        :rtype: list
+        """
+        if not self.pivot_dimension_ids:
+            return []
+
+        return [
+            (
+                0,
+                0,
+                {
+                    "field_id": dimension.field_id.id,
+                    "display_field_id": (
+                        dimension.display_field_id.id
+                        if dimension.display_field_id
+                        else False
+                    ),
+                    "date_granularity": dimension.date_granularity,
+                    "sequence": dimension.sequence,
+                },
+            )
+            for dimension in self.pivot_dimension_ids
+        ]
+
+    def _prepare_pivot_measures_copy(self):
+        """Prepare pivot measure O2M values for copying.
+
+        :return: List of (0, 0, values) tuples for O2M field
+        :rtype: list
+        """
+        if not self.pivot_measure_ids:
+            return []
+
+        return [
+            (
+                0,
+                0,
+                {
+                    "field_id": measure.field_id.id,
+                    "aggregation": measure.aggregation,
+                    "sequence": measure.sequence,
+                },
+            )
+            for measure in self.pivot_measure_ids
+        ]
