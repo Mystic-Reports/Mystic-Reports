@@ -40,6 +40,12 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         help="How to aggregate values",
     )
 
+    field_type = fields.Selection(
+        related="field_id.ttype",
+        string="Field Type",
+        readonly=True,
+    )
+
     format_as_time = fields.Boolean(
         string="Format as Time (HH:mm)",
         default=False,
