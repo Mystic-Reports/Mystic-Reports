@@ -93,11 +93,27 @@ export class WidgetPreviewField extends Component {
             records = value;
         }
 
-        return records.map(rec => ({
-            field_id: this._extractId(rec.field_id || rec.data?.field_id),
-            aggregation: rec.aggregation || rec.data?.aggregation,
-            sequence: rec.sequence || rec.data?.sequence || 10,
-        }));
+        return records.map(rec => {
+            const data = rec.data || rec;
+
+            // Copy all fields except internal Odoo metadata
+            const result = {};
+            for (const [key, val] of Object.entries(data)) {
+                // Skip Odoo internal fields and relational metadata
+                if (!key.startsWith('_') && key !== 'id' && key !== 'display_name') {
+                    result[key] = val;
+                }
+            }
+
+            // Apply special handling for field_id (might be many2one tuple)
+            result.field_id = this._extractId(result.field_id);
+
+            // Ensure defaults for required fields
+            result.sequence = result.sequence || 10;
+            result.aggregation = result.aggregation || 'sum';
+
+            return result;
+        });
     }
 }
 
