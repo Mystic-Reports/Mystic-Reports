@@ -44,6 +44,12 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
     )
 
     # Date/datetime field detection and granularity
+    field_type = fields.Selection(
+        related="field_id.ttype",
+        string="Field Type",
+        readonly=True,
+    )
+
     is_date_field = fields.Boolean(
         string="Is Date Field",
         compute="_compute_is_date_field",

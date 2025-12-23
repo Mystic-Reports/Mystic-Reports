@@ -204,6 +204,24 @@
 
                                     <group string="Row Dimensions (Hierarchical)" colspan="4">
                                         <field name="pivot_dimension_ids" nolabel="1">
+                                            <form>
+                                                <group>
+                                                    <field name="sequence"/>
+                                                    <field name="field_id"
+                                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                                           options="{'no_create': True, 'no_quick_create': True}"
+                                                           required="True"/>
+                                                    <field name="relation_model_id" invisible="1"/>
+                                                    <field name="display_field_id"
+                                                           domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
+                                                           options="{'no_create': True, 'no_quick_create': True}"/>
+                                                    <field name="field_type" invisible="1"/>
+                                                    <field name="is_date_field" invisible="1"/>
+                                                    <field name="date_granularity"
+                                                           invisible="field_type not in ['date', 'datetime']"
+                                                           placeholder="Month (default)"/>
+                                                </group>
+                                            </form>
                                             <list editable="bottom">
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="field_id"
@@ -215,10 +233,12 @@
                                                        domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
                                                        optional="hide"
                                                        options="{'no_create': True, 'no_quick_create': True}"/>
+                                                <field name="field_type" column_invisible="1"/>
                                                 <field name="is_date_field" column_invisible="1"/>
                                                 <field name="date_granularity"
-                                                       placeholder="Month"
-                                                       help="For date/datetime fields only"/>
+                                                       optional="show"
+                                                       invisible="field_type not in ['date', 'datetime']"
+                                                       placeholder="Month"/>
                                             </list>
                                         </field>
                                     </group>
