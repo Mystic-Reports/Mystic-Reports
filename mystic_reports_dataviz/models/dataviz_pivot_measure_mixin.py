@@ -40,6 +40,18 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         help="How to aggregate values",
     )
 
+    field_type = fields.Selection(
+        related="field_id.ttype",
+        string="Field Type",
+        readonly=True,
+    )
+
+    format_as_time = fields.Boolean(
+        string="Format as Time (HH:mm)",
+        default=False,
+        help="Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)",
+    )
+
     @api.constrains("aggregation", "field_id")
     def _check_measure_config(self):
         """Validate measure configuration"""

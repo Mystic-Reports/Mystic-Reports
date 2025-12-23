@@ -225,6 +225,20 @@
 
                                     <group string="Measures" colspan="4">
                                         <field name="pivot_measure_ids" nolabel="1">
+                                            <form>
+                                                <group>
+                                                    <field name="sequence"/>
+                                                    <field name="aggregation"/>
+                                                    <field name="field_id"
+                                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                                           options="{'no_create': True, 'no_quick_create': True}"
+                                                           invisible="aggregation == 'count'"
+                                                           required="aggregation != 'count'"/>
+                                                    <field name="field_type" invisible="1"/>
+                                                    <field name="format_as_time"
+                                                           invisible="field_type != 'float'"/>
+                                                </group>
+                                            </form>
                                             <list editable="bottom">
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="aggregation" required="True"/>
@@ -233,6 +247,11 @@
                                                        options="{'no_create': True, 'no_quick_create': True}"
                                                        invisible="aggregation == 'count'"
                                                        required="aggregation != 'count'"/>
+                                                <field name="field_type" column_invisible="1"/>
+                                                <field name="format_as_time"
+                                                       widget="boolean_toggle"
+                                                       optional="show"
+                                                       invisible="field_type != 'float'"/>
                                             </list>
                                         </field>
                                     </group>

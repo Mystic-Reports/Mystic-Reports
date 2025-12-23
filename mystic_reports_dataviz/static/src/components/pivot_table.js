@@ -2,6 +2,7 @@
 
 import {Component} from "@odoo/owl";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
+import {formatFloatTime} from "@web/views/fields/formatters";
 
 export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";
@@ -16,6 +17,32 @@ export class PivotTable extends Component {
             this.props.widgetId,
             this.props.dashboardConfig
         );
+    }
+
+    _formatValue(value, measureIdx) {
+        const measureConfigs = this.props.tableData.measure_configs || [];
+        if (measureIdx >= 0 && measureIdx < measureConfigs.length) {
+            const measureConfig = measureConfigs[measureIdx];
+            if (measureConfig.format_as_time && typeof value === "number") {
+                return formatFloatTime(value);
+            }
+        }
+        return value;
+    }
+
+    formatCellValue(value, colIndex) {
+        const measureCount = this.props.tableData.measure_count || 1;
+        const measureIdx = colIndex % measureCount;
+        return this._formatValue(value, measureIdx);
+    }
+
+    formatTotal(value) {
+        // Totals (row/grand): only format if single time measure
+        const measureConfigs = this.props.tableData.measure_configs || [];
+        if (measureConfigs.length === 1) {
+            return this._formatValue(value, 0);
+        }
+        return value;
     }
 
     async onCellClick(rowIndex, colIndex) {
