@@ -73,12 +73,12 @@
                             t-att-class="'text-end font-monospace table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (!row.hierarchy_meta?.is_subtotal ? ' pivot-cell-clickable' : '')"
                             t-on-click="() => this.onCellClick(row_index, cell_index)"
                             t-att-style="!row.hierarchy_meta?.is_subtotal ? 'cursor: pointer;' : ''"
-                            t-esc="cell"
-                            t-att-title="cell"/>
+                            t-esc="this.formatCellValue(cell, cell_index)"
+                            t-att-title="this.formatCellValue(cell, cell_index)"/>
                         <td t-if="props.tableData.show_row_totals"
                             t-att-class="'text-end font-monospace fw-bold bg-secondary text-dark table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' bg-opacity-50' : ' bg-opacity-25')"
-                            t-esc="props.tableData.row_totals[row_index]"
-                            t-att-title="props.tableData.row_totals[row_index]"/>
+                            t-esc="this.formatTotal(props.tableData.row_totals[row_index])"
+                            t-att-title="this.formatTotal(props.tableData.row_totals[row_index])"/>
                     </tr>
                 </tbody>
                 <tfoot t-if="props.tableData.show_col_totals">
@@ -88,12 +88,12 @@
                             title="Total">Total</td>
                         <td t-foreach="props.tableData.col_totals" t-as="total" t-key="total_index"
                             class="text-end fw-bold font-monospace bg-secondary bg-opacity-25 text-dark border table-col-number"
-                            t-esc="total"
-                            t-att-title="total"/>
+                            t-esc="this.formatCellValue(total, total_index)"
+                            t-att-title="this.formatCellValue(total, total_index)"/>
                         <td t-if="props.tableData.show_row_totals"
                             class="text-end fw-bold fs-5 font-monospace bg-secondary bg-opacity-50 text-dark border table-col-number"
-                            t-esc="props.tableData.grand_total"
-                            t-att-title="props.tableData.grand_total"/>
+                            t-esc="this.formatTotal(props.tableData.grand_total)"
+                            t-att-title="this.formatTotal(props.tableData.grand_total)"/>
                     </tr>
                 </tfoot>
             </table>

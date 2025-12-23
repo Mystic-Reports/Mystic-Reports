@@ -259,13 +259,17 @@ class PivotToListAdapter(models.AbstractModel):
                         }
                     )
                 else:
-                    field_name = measure.sudo().field_id.name
+                    field_obj = measure.sudo().field_id
+                    field_name = field_obj.name
                     agg = measure.aggregation
                     measure_specs.append(f"{field_name}:{agg}")
                     measure_configs.append(
                         {
                             "field_name": field_name,
                             "aggregation": agg,
+                            "field_type": field_obj.ttype,
+                            "field_description": field_obj.field_description,
+                            "format_as_time": measure.format_as_time,
                         }
                     )
         else:
@@ -564,6 +568,7 @@ class PivotToListAdapter(models.AbstractModel):
             "col_keys": list(col_keys) if col_keys else [],
             "col_raw_values": col_raw_values,  # Raw values parallel to col_keys
             "measure_count": len(measure_configs),
+            "measure_configs": measure_configs,  # Pass measure metadata to frontend
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):

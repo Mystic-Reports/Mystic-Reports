@@ -233,6 +233,7 @@
                                                        options="{'no_create': True, 'no_quick_create': True}"
                                                        invisible="aggregation == 'count'"
                                                        required="aggregation != 'count'"/>
+                                                <field name="format_as_time" widget="boolean_toggle"/>
                                             </list>
                                         </field>
                                     </group>
