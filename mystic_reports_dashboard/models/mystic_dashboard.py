@@ -409,3 +409,60 @@ class MysticDashboard(models.Model):
             "target": "current",
             "name": self.name,
         }
+
+    def copy(self, default=None):
+        """Override copy to handle dashboard cloning with full item and widget preservation.
+
+        Implements smart cloning:
+        - Copies all dashboard items
+        - Copies underlying widgets for each item
+        - Links new items to new widgets
+        - System dashboards are copied as regular (non-system) dashboards
+
+        :param dict default: Optional default values for copied record
+        :return: Newly created dashboard copy
+        :rtype: mystic.dashboard
+        """
+        self.ensure_one()
+        if default is None:
+            default = {}
+
+        # Generate copy name if not provided
+        if "name" not in default:
+            default["name"] = f"{self.name} (copy)"
+
+        # Ensure copied dashboard is not marked as system
+        if "system" not in default:
+            default["system"] = False
+
+        # Don't copy items in default - we'll handle them manually
+        default["item_ids"] = False
+
+        # Create the new dashboard
+        new_dashboard = super().copy(default)
+
+        # Copy items and their underlying widgets
+        for item in self.item_ids:
+            if not item.item_model or not item.item_id:
+                continue
+
+            # Copy the underlying widget (skip copy suffix in context of dashboard copy)
+            widget = self.env[item.item_model].browse(item.item_id)
+            if not widget.exists():
+                continue
+
+            new_widget = widget.with_context(from_dashboard_copy=True).copy()
+
+            # Create new item linking to the new widget
+            self.env["mystic.dashboard.item"].create(
+                {
+                    "dashboard_id": new_dashboard.id,
+                    "sequence": item.sequence,
+                    "item_model": item.item_model,
+                    "item_id": new_widget.id,
+                    "size": item.size,
+                    "active": item.active,
+                }
+            )
+
+        return new_dashboard

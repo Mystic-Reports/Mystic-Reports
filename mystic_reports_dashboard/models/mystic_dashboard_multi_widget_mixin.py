@@ -15,6 +15,61 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
     _name = "mystic.dashboard.multi.widget.mixin"
     _description = "Multi-Widget Data Formatter Mixin"
 
+    def copy_data(self, default=None):
+        """Override copy_data to handle data sources for multi-widgets.
+
+        Ensures all data source configurations are properly copied.
+
+        :param dict default: Optional default values
+        :return: List of value dicts for creating copies
+        :rtype: list
+        """
+        if default is None:
+            default = {}
+
+        # Get base copy data from parent
+        copy_data_list = super().copy_data(default)
+
+        # Process each set of copy values
+        for values in copy_data_list:
+            # Copy data source configuration
+            if hasattr(self, "data_source_ids") and "data_source_ids" not in values:
+                values["data_source_ids"] = self._prepare_data_sources_copy()
+
+        return copy_data_list
+
+    def _prepare_data_sources_copy(self):
+        """Prepare data source O2M values for copying.
+
+        Includes all data source configuration: model, fields, aggregation,
+        chart type, domain, and sequence.
+
+        :return: List of (0, 0, values) tuples for O2M field
+        :rtype: list
+        """
+        if not self.data_source_ids:
+            return []
+
+        return [
+            (
+                0,
+                0,
+                {
+                    "sequence": source.sequence,
+                    "label": source.label,
+                    "model_id": source.model_id.id,
+                    "date_field_id": source.date_field_id.id,
+                    "measure_field_id": (
+                        source.measure_field_id.id if source.measure_field_id else False
+                    ),
+                    "aggregation": source.aggregation,
+                    "chart_type": source.chart_type,
+                    "domain": source.domain,
+                },
+            )
+            for source in self.data_source_ids
+        ]
+
     def get_widget_data(self):
         """Fetch and format data from all sources into Chart.js format.
 

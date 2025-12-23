@@ -131,3 +131,27 @@ class MysticDashboardMultiWidget(models.Model):
                     )
 
         return records
+
+    def copy(self, default=None):
+        """Override copy to ensure system flag is not propagated.
+
+        When copied as part of dashboard copy, preserves original name.
+        Otherwise follows default Odoo copy behavior (adds "(copy)" suffix).
+
+        :param dict default: Optional default values
+        :return: Copied widget
+        :rtype: mystic.dashboard.multi.widget
+        """
+        if default is None:
+            default = {}
+
+        # Preserve original name when copying as part of dashboard copy
+        if "name" not in default and self.env.context.get("from_dashboard_copy"):
+            default["name"] = self.name
+
+        # Ensure copied widget is not marked as system
+        if "system" not in default:
+            default["system"] = False
+
+        # O2M copying handled by copy_data() in multi.widget.mixin
+        return super().copy(default)
