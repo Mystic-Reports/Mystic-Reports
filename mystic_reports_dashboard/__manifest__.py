@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.2.3.24",
+    "version": "18.0.2.3.25",
     "depends": [
         "web",
         "mystic_reports_utils",
@@ -36,6 +36,9 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.js",
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
+        ],
+        "web.assets_tests": [
+            "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
         ],
     },
     "installable": True,
