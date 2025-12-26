@@ -37,6 +37,9 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
         ],
+        "web.assets_tests": [
+            "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
+        ],
     },
     "installable": True,
     "application": False,
