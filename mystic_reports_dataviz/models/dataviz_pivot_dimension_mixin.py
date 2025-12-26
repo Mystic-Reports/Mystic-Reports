@@ -66,7 +66,7 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
             ("year", "Year"),
         ],
         string="Date Granularity",
-        help="Grouping interval for date/datetime fields. Leave empty for default (month).",
+        help="Grouping interval for date/datetime fields. Leave empty for default.",
     )
 
     @api.depends("field_id", "field_id.relation")

@@ -217,7 +217,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         ],
         string="Column Date Granularity",
         help="Grouping interval for date/datetime column field. "
-        "Leave empty for default (month).",
+        "Leave empty for default.",
     )
 
     # NEW: Multi-dimensional pivot configuration
