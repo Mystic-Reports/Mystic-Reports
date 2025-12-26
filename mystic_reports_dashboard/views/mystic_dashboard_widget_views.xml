@@ -218,8 +218,7 @@
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="is_date_field" invisible="1"/>
                                                     <field name="date_granularity"
-                                                           invisible="field_type not in ['date', 'datetime']"
-                                                           placeholder="Month (default)"/>
+                                                           invisible="field_type not in ['date', 'datetime']"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -237,8 +236,7 @@
                                                 <field name="is_date_field" column_invisible="1"/>
                                                 <field name="date_granularity"
                                                        optional="show"
-                                                       invisible="field_type not in ['date', 'datetime']"
-                                                       placeholder="Month"/>
+                                                       invisible="field_type not in ['date', 'datetime']"/>
                                             </list>
                                         </field>
                                     </group>
@@ -290,8 +288,7 @@
                                                help="Field from related model to use as display name (leave empty for default)"/>
                                         <field name="pivot_col_is_date_field" invisible="1"/>
                                         <field name="pivot_col_date_granularity"
-                                               invisible="not pivot_col_is_date_field"
-                                               placeholder="Month (default)"/>
+                                               invisible="not pivot_col_is_date_field"/>
                                     </group>
 
                                     <group string="Display Options">
