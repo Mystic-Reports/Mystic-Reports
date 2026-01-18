@@ -30,6 +30,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         "dataviz.widget.data.formatter.mixin",
         "dataviz.widget.table.adapter.mixin",
         "dataviz.widget.chart.adapter.mixin",
+        "dataviz.widget.map.adapter.mixin",
     ]
 
     name = fields.Char(required=True, index=True)
@@ -40,6 +41,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         [
             ("chart", "Chart"),
             ("table", "Data Table"),
+            ("map", "Map"),
         ],
         string="Widget Type",
         default="chart",
@@ -156,6 +158,16 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     # Note: table_field_ids must be defined in concrete model with correct relation
 
+    # Map widget configuration
+    map_coordinate_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Coordinate Field",
+        domain="[('model_id', '=', model_id), ('store', '=', True), "
+        "('ttype', '=', 'char')]",
+        help="Char field containing MGRS coordinates (e.g., '37U DQ 20108 75163')",
+        ondelete="cascade",
+    )
+
     simple_sort_field_id = fields.Many2one(
         "ir.model.fields",
         string="Sort By",
@@ -259,6 +271,8 @@ class DatavizWidgetMixin(models.AbstractModel):
                 record.widget_display_name = dict(
                     record._fields["table_mode"].selection
                 ).get(record.table_mode, "")
+            elif record.widget_type == "map":
+                record.widget_display_name = "Map"
             else:
                 record.widget_display_name = dict(
                     record._fields["widget_type"].selection
@@ -325,6 +339,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
+        self.map_coordinate_field_id = False
 
     @api.onchange("widget_type")
     def _onchange_widget_type(self):
@@ -343,7 +358,34 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.show_stacked = False
             self.x_axis_label = False
             self.y_axis_label = False
+            self.map_coordinate_field_id = False
         elif self.widget_type == "chart":
+            self.table_mode = False
+            self.table_field_ids = [Command.clear()]
+            self.simple_sort_field_id = False
+            self.simple_sort_order = False
+            self.pivot_col_field_id = False
+            self.pivot_col_display_field_id = False
+            self.pivot_col_date_granularity = False
+            self.pivot_show_row_totals = False
+            self.pivot_show_col_totals = False
+            self.map_coordinate_field_id = False
+        elif self.widget_type == "map":
+            # Clear chart fields
+            self.chart_type = False
+            self.x_axis_field_id = False
+            self.x_axis_type = False
+            self.x_axis_interval = False
+            self.y_axis_measure_id = False
+            self.y_axis_aggregation = False
+            self.series_field_id = False
+            self.show_legend = False
+            self.legend_position = False
+            self.show_grid = False
+            self.show_stacked = False
+            self.x_axis_label = False
+            self.y_axis_label = False
+            # Clear table fields
             self.table_mode = False
             self.table_field_ids = [Command.clear()]
             self.simple_sort_field_id = False
@@ -429,6 +471,18 @@ class DatavizWidgetMixin(models.AbstractModel):
         if self.chart_type == "pie" and self.sudo().series_field_id:
             raise exceptions.ValidationError(
                 self.env._("Pie charts do not support Series/Group fields.")
+            )
+
+    def _validate_map_config(self):
+        """Validate map configuration - called explicitly on write/create"""
+        self.ensure_one()
+
+        if self.widget_type != "map":
+            return
+
+        if not self.sudo().map_coordinate_field_id:
+            raise exceptions.ValidationError(
+                self.env._("Coordinate Field is required for map widgets.")
             )
 
     def _validate_table_config(self):
@@ -532,6 +586,9 @@ class DatavizWidgetMixin(models.AbstractModel):
 
         elif self.widget_type == "table":
             return self._get_table_config()
+
+        elif self.widget_type == "map":
+            return self._get_map_data()
 
         return {"error": "Unsupported widget type"}
 

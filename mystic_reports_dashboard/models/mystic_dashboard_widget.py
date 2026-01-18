@@ -71,6 +71,7 @@ class MysticDashboardWidget(models.Model):
         for record in records:
             record._validate_chart_config()
             record._validate_table_config()
+            record._validate_map_config()
 
         # TRANSITION: direct_widget_configuration
         # Auto-create dashboard items when widget is created directly
@@ -128,6 +129,12 @@ class MysticDashboardWidget(models.Model):
             "pivot_measure_ids",
         }
 
+        # Fields that require map validation
+        map_fields = {
+            "widget_type",
+            "map_coordinate_field_id",
+        }
+
         # Only validate if relevant fields were changed
         if chart_fields & set(vals.keys()):
             for record in self:
@@ -136,6 +143,10 @@ class MysticDashboardWidget(models.Model):
         if table_fields & set(vals.keys()):
             for record in self:
                 record._validate_table_config()
+
+        if map_fields & set(vals.keys()):
+            for record in self:
+                record._validate_map_config()
 
         return result
 

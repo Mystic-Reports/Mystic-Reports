@@ -262,6 +262,7 @@ class MysticDashboardController(http.Controller):
             "pivot_col_field_id",
             "pivot_col_display_field_id",
             "date_field_id",
+            "map_coordinate_field_id",
         ]
 
         for field in m2o_fields:

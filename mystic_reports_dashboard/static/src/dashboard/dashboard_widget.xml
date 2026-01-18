@@ -43,6 +43,10 @@
                 <t t-elif="props.widget.widget_type === 'table'">
                     <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
                 </t>
+
+                <t t-elif="props.widget.widget_type === 'map'">
+                    <MapWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+                </t>
             </div>
         </div>
     </t>

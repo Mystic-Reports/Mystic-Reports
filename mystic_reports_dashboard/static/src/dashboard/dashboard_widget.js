@@ -5,12 +5,13 @@ import {useService} from "@web/core/utils/hooks";
 import {_t} from "@web/core/l10n/translation";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {ChartWidgetView} from "./components/chart_widget_view";
+import {MapWidgetView} from "./components/map/map_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
 
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";
-    static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
+    static components = {ToggleFullscreenButton, ChartWidgetView, MapWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {
         widget: Object,
         dashboardConfig: Object,

@@ -170,6 +170,21 @@
                                 </group>
                             </group>
 
+                            <group string="Map Configuration" invisible="widget_type != 'map'">
+                                <div class="alert alert-info" role="alert" colspan="2">
+                                    Map displays records with MGRS coordinates as markers on an interactive map.
+                                </div>
+
+                                <group string="Coordinate Field">
+                                    <field name="map_coordinate_field_id"
+                                           string="Coordinate Field"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           placeholder="Select field containing MGRS coordinates..."
+                                           required="widget_type == 'map'"
+                                           help="Char field with MGRS coordinates (e.g., '37U DQ 20108 75163')"/>
+                                </group>
+                            </group>
+
                             <group string="Table Configuration" invisible="widget_type != 'table'">
                                 <div class="alert alert-info" role="alert" colspan="2">
                                     Table shows raw records. Pivot table shows aggregated cross-tabulation.

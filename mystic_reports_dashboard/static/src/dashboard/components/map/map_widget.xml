@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mystic_reports_dashboard.MapWidget">
+        <div class="o_map_widget h-100 w-100" style="min-height: 300px;">
+            <div t-ref="mapContainer" class="h-100 w-100" style="min-height: 300px;"/>
+        </div>
+    </t>
+</templates>
