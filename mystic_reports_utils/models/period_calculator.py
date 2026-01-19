@@ -169,3 +169,59 @@ class PeriodCalculator:
         else:
             _logger.warning("Unknown period type: %s", period_type)
             return None
+
+    @staticmethod
+    def get_last_current_period_dates(
+        custom_last_period=None,
+        last_from_current_days=None,
+        reference_date=None,
+    ):
+        """
+        Calculate relative period dates (day-based only).
+
+        Priority:
+        1) custom_last_period (selection)
+        2) last_from_current_days (manual number)
+
+        Entry point:
+            start of current day (00:00:00)
+
+        Returns:
+            (date_from, date_to) or None
+        """
+
+        # Entry point — start of today
+        base_dt = reference_date or datetime.now()
+        base_dt = base_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        # End of today (inclusive)
+        date_to = base_dt + timedelta(days=1) - timedelta(seconds=1)
+
+        # Selector-based periods (HIGHER PRIORITY)
+        PERIOD_DAYS_MAP = {
+            "rel_7_days": 7,
+            "rel_14_days": 14,
+            "rel_30_days": 30,
+            "rel_90_days": 90,
+            "rel_180_days": 180,
+            "rel_365_days": 365,
+        }
+
+        # Case 1: period selected in selector
+        if custom_last_period in PERIOD_DAYS_MAP:
+            days = PERIOD_DAYS_MAP[custom_last_period]
+            date_from = base_dt - timedelta(days=days)
+            return (date_from, date_to)
+
+        # Case 2: manual number of days entered
+        if last_from_current_days > 0:
+            date_from = base_dt - timedelta(days=last_from_current_days)
+            return (date_from, date_to)
+
+        # Nothing provided
+        _logger.warning(
+            "No valid period provided: custom_last_period=%s, last_from_current_days=%s",
+            custom_last_period,
+            last_from_current_days,
+        )
+        return None

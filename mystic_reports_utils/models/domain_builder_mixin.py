@@ -55,6 +55,7 @@ class DomainBuilderMixin(models.AbstractModel):
             ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
+            ("custom_last_from", "Last from..."),
         ],
         string="Period Type",
         default="this_month",
@@ -63,6 +64,32 @@ class DomainBuilderMixin(models.AbstractModel):
     fixed_start_date = fields.Date(string="Start Date")
     custom_start_date = fields.Datetime(string="Custom Start Date")
     custom_end_date = fields.Datetime(string="Custom End Date")
+    ## TODO: add here two new fields + add custom or current prefix
+    ## custom_relative_period
+    custom_last_period = fields.Selection(
+        [
+            ("rel_7_days", "Last 7 Days"),
+            ("rel_14_days", "Last 14 Days"),
+            ("rel_30_days", "Last 30 Days"),
+
+            ("rel_4_weeks", "Last 4 Weeks"),
+            ("rel_8_weeks", "Last 8 Weeks"),
+
+            ("rel_3_months", "Last 3 Months"),
+            ("rel_6_months", "Last 6 Months"),
+
+            ("rel_1_year", "Last Year"),
+        ],
+        string="Relative Period",
+        default="rel_7_days",
+        index=True,
+    )
+
+# TODO: delete this field from module DB
+    #custom_last_from_days = fields.Integer(string="Last From Current Date")
+    last_from_current_days = fields.Integer(string="Last From Current Date")
+
+
     date_field_id = fields.Many2one(
         "ir.model.fields",
         string="Date Field",
@@ -112,7 +139,7 @@ class DomainBuilderMixin(models.AbstractModel):
         """Return domain for models accessible by current user (excludes transient)"""
         allowed_model_names = self.env["ir.model.access"]._get_allowed_models("read")
         return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
-
+# TODO: check here how it works
     def _build_period_domain(self, dashboard_period_config=None):
         """Build domain for period filtering with graceful date/datetime mismatch handling.
 
@@ -142,6 +169,42 @@ class DomainBuilderMixin(models.AbstractModel):
             custom_start = self.custom_start_date
             custom_end = self.custom_end_date
             filter_type = "datetime"  # Widget-level always uses datetime
+        ## TODO: check here to know with data is returning and validate ?
+        if self.override_dashboard_period and period_type == "custom_last_from":
+            ## TODO: clean here + check here
+            custom_last_period = self.custom_last_period
+            last_from_current_days = self.last_from_current_days
+
+            _logger.info("Calculating last/current period dates")
+            _logger.debug(
+                "Input params: custom_last_period=%s, last_from_current_days=%s",
+                custom_last_period,
+                last_from_current_days,
+            )
+
+            dates = PeriodCalculator.get_last_current_period_dates(
+                custom_last_period=custom_last_period, last_from_current_days=last_from_current_days)
+            ## TODO: duplicated code
+            _logger.info("Period dates calculated successfully: %s", dates)
+
+            print('it works !!!')
+
+            if dates:
+                start_date, end_date = dates
+                # Handle date/datetime mismatch gracefully
+                widget_field_type = self.sudo().date_field_id.ttype
+                start_date, end_date = self._normalize_period_bounds(
+                    start_date, end_date, filter_type, widget_field_type
+                )
+                return [
+                    (self.date_field_name, ">=", start_date),
+                    (self.date_field_name, "<=", end_date),
+                ]
+            return []
+            ## ______________________________
+
+
+
 
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
