@@ -14,6 +14,8 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "mystic_reports_dataviz/static/lib/tabulator/tabulator.min.js",
+            "mystic_reports_dataviz/static/lib/tabulator/tabulator_bootstrap5.min.css",
             "mystic_reports_dataviz/static/src/components/**/*.js",
             "mystic_reports_dataviz/static/src/components/**/*.xml",
             "mystic_reports_dataviz/static/src/components/**/*.scss",

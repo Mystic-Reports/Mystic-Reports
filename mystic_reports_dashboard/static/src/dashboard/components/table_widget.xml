@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.TableWidget">
-        <div class="o_dashboard_widget_table h-100 overflow-auto">
-            <t t-if="this.tableData?.type === 'simple_table'"
-               t-call="mystic_reports_dataviz.SimpleTable"
-               t-set="tableData"
-               t-value="this.tableData"/>
-            <PivotTable t-elif="this.tableData?.type === 'pivot_table'"
-                        tableData="this.tableData"
-                        widgetId="props.widget.id"
-                        dashboardConfig="props.dashboardConfig"/>
+        <div class="o_dashboard_widget_table h-100 w-100 overflow-auto">
+            <TabulatorTable t-if="this.tableData"
+                            tableData="this.tableData"
+                            widgetId="props.widget.id"
+                            dashboardConfig="props.dashboardConfig"/>
         </div>
     </t>
 </templates>
