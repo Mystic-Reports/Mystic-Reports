@@ -38,6 +38,16 @@ export class DashboardConfigPanel extends Component {
         return this.state.customStart && this.state.customEnd;
     }
 
+    /**
+     * Check if last from current date can be saved (one of must be set).
+     */
+    get canSaveLastFromPeriod() {
+        return Boolean(
+            this.state.custom_last_period ||
+            (Number(this.state.last_from_current_days) > 0)
+        );
+}
+
     setup() {
         this.dropdownState = useDropdownState();
         this.state = useState({
@@ -46,6 +56,9 @@ export class DashboardConfigPanel extends Component {
             customStart: this.props.initialConfig?.customStart || null,
             customEnd: this.props.initialConfig?.customEnd || null,
             filterType: this.props.initialConfig?.filterType || 'datetime',
+
+            custom_last_period: this.props.initialConfig?.custom_last_period || null,
+            last_from_current_days: this.props.initialConfig?.last_from_current_days || 0,
         });
 
         // Period options - common BI/analytics periods
@@ -60,21 +73,44 @@ export class DashboardConfigPanel extends Component {
             {id: 'this_quarter', label: _t('This Quarter')},
             {id: 'last_quarter', label: _t('Last Quarter')},
             {id: 'this_year', label: _t('This Year')},
+            {id: 'custom_last_from', label: _t('Last from...')},
+        ];
+
+        // last from current date
+        this.lastFromPeriodOptions = [
+            { id: 'rel_7_days', label: _t('Last 7 Days') },
+            { id: 'rel_14_days', label: _t('Last 14 Days') },
+            { id: 'rel_30_days', label: _t('Last 30 Days') },
+            { id: 'rel_4_weeks', label: _t('Last 4 Weeks') },
+            { id: 'rel_8_weeks', label: _t('Last 8 Weeks') },
+            { id: 'rel_3_months', label: _t('Last 3 Months') },
+            { id: 'rel_6_months', label: _t('Last 6 Months') },
+            { id: 'rel_1_year', label: _t('Last Year') },
         ];
     }
 
     /**
      * Apply preset period immediately and close dropdown.
      */
+    // TODO: check here
     applyPresetPeriod(period) {
         const config = {
             period: period,
             customStart: null,
             customEnd: null,
+            // TODO: filter type?
             filterType: 'date', // Preset periods are always date-based
         };
         this.props.onSave(config);
         this.dropdownState.close();
+    }
+
+    /**
+     * Handle last from period dropdown change.
+     */
+    onLastFromPeriodChange(ev) {
+        console.log('onLastFromPeriodChange', ev)
+        this.state.custom_last_period = ev.target.value;
     }
 
     /**
@@ -83,7 +119,7 @@ export class DashboardConfigPanel extends Component {
     onPeriodChange(ev) {
         this.state.selectedPeriod = ev.target.value;
         // Immediate apply for preset periods
-        if (!this.state.useCustomPeriod) {
+        if (!this.state.useCustomPeriod || ev.target.value !== 'custom_last_from') {
             this.applyPresetPeriod(ev.target.value);
         }
     }
@@ -96,6 +132,13 @@ export class DashboardConfigPanel extends Component {
         if (ev.target.checked) {
             this.state.selectedPeriod = 'custom';
         }
+    }
+
+    /**
+     * Handle last_from_current_days change.
+     */
+    onLastFromCurrentDaysChange(v) {
+        this.state.last_from_current_days = v.target.value;
     }
 
     /**
@@ -128,6 +171,22 @@ export class DashboardConfigPanel extends Component {
             period: 'custom',
             customStart: this.state.customStart,
             customEnd: this.state.customEnd,
+            custom_last_period: null,
+            last_from_current_days: null,
+            filterType: this.state.filterType,
+        };
+        this.props.onSave(config);
+        this.dropdownState.close();
+    }
+
+    saveLastFromCurrentDate() {
+        // TODO: check here config and provided values
+        const config = {
+            period: 'custom_last_from',
+            customStart: null,
+            customEnd: null,
+            custom_last_period: this.state.custom_last_period,
+            last_from_current_days: this.state.last_from_current_days,
             filterType: this.state.filterType,
         };
         this.props.onSave(config);

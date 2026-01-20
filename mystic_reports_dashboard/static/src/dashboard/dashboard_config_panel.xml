@@ -36,7 +36,7 @@
                     <hr class="my-2"/>
 
                     <!-- Custom Period Checkbox -->
-                    <div class="form-check mb-3">
+                    <div t-if="state.selectedPeriod !== 'custom_last_from'" class="form-check mb-3">
                         <input type="checkbox"
                                class="form-check-input"
                                id="customPeriodCheck"
@@ -48,6 +48,43 @@
                         </label>
                     </div>
 
+                    <t t-if="state.selectedPeriod === 'custom_last_from'">
+                           <div class="mb-3">
+                                    <!-- Last from current date -->
+                                    <div class="mb-3">
+                                        <label class="form-label small text-muted fw-bold">Relative Period</label>
+                                        <select class="form-select form-select-sm"
+                                                t-model="state.custom_last_period"
+                                                t-on-change="onLastFromPeriodChange">
+                                            <t t-foreach="lastFromPeriodOptions" t-as="opt" t-key="opt.id">
+                                                <option t-att-value="opt.id"
+                                                        t-att-selected="opt.id === state.custom_last_period"
+                                                        t-esc="opt.label"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <label class="form-label small text-muted fw-bold" for="last_from_current_days">
+                                        Last From Current Date
+                                    </label>
+                                    <input type="number"
+                                           class="outline-none w-full border-b border-primary px-1"
+                                           name="last_from_current_days"
+                                           id="last_from_current_days"
+                                           value="state.last_from_current_days"
+                                           min="0"
+                                           t-on-change="onLastFromCurrentDaysChange" />
+
+                                    <hr class="my-2"/>
+
+                                       <!-- Apply Last From Period Button (Last From... Only) -->
+                                        <button class="btn btn-primary btn-sm w-100 "
+                                                t-on-click="saveLastFromCurrentDate"
+                                                t-att-disabled="canSaveLastFromPeriod">
+                                            <i class="fa fa-check me-1"/>
+                                            Apply Last From Period
+                                        </button>
+                           </div>
+                    </t>
                     <!-- Custom Date Range (Conditional) -->
                     <t t-if="state.useCustomPeriod">
                         <div class="o_custom_period_section">

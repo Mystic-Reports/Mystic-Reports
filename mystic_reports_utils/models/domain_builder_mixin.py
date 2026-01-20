@@ -71,13 +71,10 @@ class DomainBuilderMixin(models.AbstractModel):
             ("rel_7_days", "Last 7 Days"),
             ("rel_14_days", "Last 14 Days"),
             ("rel_30_days", "Last 30 Days"),
-
             ("rel_4_weeks", "Last 4 Weeks"),
             ("rel_8_weeks", "Last 8 Weeks"),
-
             ("rel_3_months", "Last 3 Months"),
             ("rel_6_months", "Last 6 Months"),
-
             ("rel_1_year", "Last Year"),
         ],
         string="Relative Period",
