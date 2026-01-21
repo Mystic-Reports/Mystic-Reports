@@ -2,11 +2,11 @@
 
 from odoo.tests import tagged
 
-from .common import DatavizTestCase
+from .common import DashboardTestCase
 
 
 @tagged("post_install", "-at_install")
-class TestWidgetCopy(DatavizTestCase):
+class TestWidgetCopy(DashboardTestCase):
     """Test copy_data() implementation in dataviz.widget.mixin."""
 
     @classmethod
