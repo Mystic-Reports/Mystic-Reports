@@ -305,10 +305,6 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
             PeriodCalculator,
         )
 
-        print('call _build_period_domain_for_source 1')
-        print(f'call _build_period_domain_for_source source: {source}')
-        print(f'call _build_period_domain_for_source dashboard_period_config: {dashboard_period_config}')
-
         date_field_name = source.date_field_id.name
         date_field_type = source.date_field_id.ttype
         period_type = dashboard_period_config["period"]
