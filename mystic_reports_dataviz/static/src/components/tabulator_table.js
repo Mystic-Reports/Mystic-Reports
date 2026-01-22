@@ -55,6 +55,10 @@ export class TabulatorTable extends Component {
             headerSort: allowSort,
             placeholder: "No data available",
             responsiveLayout: false,
+            // Print as semantic HTML table - browser handles page breaks properly
+            printAsHtml: true,
+            printStyled: false,
+            printRowRange: "active",
         };
 
         if (isPivot && data.rows?.some(r => r.hierarchy_meta?.is_subtotal)) {
@@ -89,6 +93,8 @@ export class TabulatorTable extends Component {
             headerSort: true,
             resizable: true,
             minWidth: 80,
+            tooltip: true,
+            headerTooltip: true,
         }));
     }
 
@@ -106,6 +112,8 @@ export class TabulatorTable extends Component {
                 resizable: true,
                 minWidth: 100,
                 cssClass: "tabulator-col-label",
+                tooltip: true,
+                headerTooltip: true,
                 formatter: (cell) => {
                     const rowData = cell.getRow().getData();
                     const highlightCol = rowData._highlightColumn;
@@ -132,6 +140,8 @@ export class TabulatorTable extends Component {
                 minWidth: 70,
                 hozAlign: "right",
                 cssClass: "tabulator-col-data",
+                tooltip: true,
+                headerTooltip: true,
                 formatter: (cell) => {
                     const value = cell.getValue();
                     if (measureConfig.format_as_time && typeof value === "number") {
@@ -154,6 +164,8 @@ export class TabulatorTable extends Component {
                 minWidth: 80,
                 hozAlign: "right",
                 cssClass: "tabulator-col-total",
+                tooltip: true,
+                headerTooltip: true,
                 formatter: (cell) => {
                     const value = cell.getValue();
                     if (measureConfigs.length === 1 && measureConfigs[0]?.format_as_time) {

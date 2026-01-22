@@ -15,8 +15,10 @@
   }
 
   // Print mode: invisible but force page break
+  // Note: Last page break exception handled in dashboard.scss (nth-last-child selector)
   @media print {
     page-break-after: always;
+    break-after: page;
 
     // Hide visual elements in print
     .o_page_break_line,

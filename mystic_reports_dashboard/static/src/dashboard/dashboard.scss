@@ -584,6 +584,23 @@
         padding: 0;
         margin: 0;
       }
+
+      // Hide the trailing spacer div (prevents empty pages)
+      > .row > .col-12:last-child:empty,
+      > .row > .col-12[style*="height"]:last-child {
+        display: none !important;
+      }
+
+      // Disable page break on last page break widget (before spacer div)
+      > .row > [class*="col-"]:nth-last-child(2) > .o_page_break_widget {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      // First widget needs no top margin
+      > .row > [class*="col-"]:first-child > .o_dashboard_widget {
+        margin-top: 0;
+      }
     }
   }
 
@@ -593,7 +610,7 @@
     box-shadow: none;
     page-break-inside: avoid;
     // NOTE: Removed automatic page breaks - now controlled by explicit page break widgets
-    margin-bottom: 0;
+    margin: 1.5rem 0 0 0;
     border: none;
 
     // Remove hover effects
@@ -619,7 +636,6 @@
       }
     }
 
-    // Tables should flow naturally without constraints
     .o_dashboard_widget_table {
       width: 100%;
       overflow: visible;
