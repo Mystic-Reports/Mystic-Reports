@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dataviz.TabulatorTable">
+        <div class="mystic-tabulator-container h-100 w-100">
+            <div t-ref="tableContainer" class="mystic-tabulator-table w-100"/>
+        </div>
+    </t>
+
+</templates>
