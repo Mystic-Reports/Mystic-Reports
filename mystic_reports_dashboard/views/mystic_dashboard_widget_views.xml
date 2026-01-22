@@ -308,6 +308,7 @@
                                     <field name="override_dashboard_period"
                                            invisible="date_field_id == False"
                                            help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
+                                     <!-- TODO: check here logic -->
                                     <field name="period_type"
                                            invisible="date_field_id == False or override_dashboard_period == False" />
 
@@ -323,14 +324,12 @@
                                            required="period_type == 'custom' and override_dashboard_period == True"/>
 
                                     <field name="custom_last_period"
-                                           invisible="period_type != 'custom_last_from' or override_dashboard_period == False"
-                                           required="period_type == 'custom_last_from' and override_dashboard_period == True"/>
+                                           invisible="period_type != 'last_from_period' or override_dashboard_period == False"
+                                           required="period_type == 'last_from_period' and override_dashboard_period == True"/>
                                     <field name="last_from_current_days"
-                                           invisible="period_type != 'custom_last_from' or not override_dashboard_period"
-                                           required="period_type == 'custom_last_from' and override_dashboard_period"
+                                           invisible="period_type != 'last_from_days' or not override_dashboard_period"
+                                           required="period_type == 'last_from_days' and override_dashboard_period"
                                            options="{'min': 1}"/>
-
-
                                 </group>
 
                             </group>

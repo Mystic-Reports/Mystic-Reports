@@ -60,11 +60,11 @@
                             <field name="cron_enabled" widget="boolean_toggle"/>
                             <field name="period_type" required="cron_enabled"/>
                             <field name="custom_last_period"
-                                   invisible="period_type != 'custom_last_from'"
-                                   required="period_type == 'custom_last_from'"/>
+                                   invisible="period_type != 'last_from_period'"
+                                   required="period_type == 'last_from_period'"/>
                             <field name="last_from_current_days"
-                                   invisible="period_type != 'custom_last_from'"
-                                   required="period_type == 'custom_last_from'"
+                                   invisible="period_type != 'last_from_days'"
+                                   required="period_type == 'last_from_days'"
                                    options="{'min': 1}"/>
                             <field name="fixed_start_date"
                                    invisible="period_type != 'fixed_start'"

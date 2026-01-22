@@ -55,7 +55,8 @@ class DomainBuilderMixin(models.AbstractModel):
             ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
-            ("custom_last_from", "Last from..."),
+            ("last_from_period", "Last From Period"),
+            ("last_from_days", "Last From Day"),
         ],
         string="Period Type",
         default="this_month",
@@ -149,6 +150,11 @@ class DomainBuilderMixin(models.AbstractModel):
         Returns:
             List: Domain for date filtering
         """
+
+        print('call _build_period_domain 0________ here data is empty by some reason')
+        print(dashboard_period_config)
+        print('______________________________')
+
         self.ensure_one()
         if not self.sudo().date_field_id:
             return []
@@ -156,35 +162,33 @@ class DomainBuilderMixin(models.AbstractModel):
         # Determine which period config to use
         if dashboard_period_config and not self.override_dashboard_period:
             # Use dashboard period
+            print('_____________not self.override_dashboard_period_________________')
             period_type = dashboard_period_config.get("period")
             custom_start = dashboard_period_config.get("custom_start")
             custom_end = dashboard_period_config.get("custom_end")
             filter_type = dashboard_period_config.get("filter_type", "datetime")
         else:
             # Use widget's own period configuration
+            print('_____________yes self.override_dashboard_period_________________')
+
             period_type = self.period_type
             custom_start = self.custom_start_date
             custom_end = self.custom_end_date
             filter_type = "datetime"  # Widget-level always uses datetime
         ## TODO: check here to know with data is returning and validate ?
-        if self.override_dashboard_period and period_type == "custom_last_from":
+            print(f'_____________yes self.override_dashboard_period_________________: {self.override_dashboard_period}')
+
+        if self.override_dashboard_period and (period_type == "last_from_period" or period_type == "last_from_days"):
             ## TODO: clean here + check here
+            print('call _build_period_domain === last_from_period ')
             custom_last_period = self.custom_last_period
             last_from_current_days = self.last_from_current_days
 
-            _logger.info("Calculating last/current period dates")
-            _logger.debug(
-                "Input params: custom_last_period=%s, last_from_current_days=%s",
-                custom_last_period,
-                last_from_current_days,
-            )
 
             dates = PeriodCalculator.get_last_current_period_dates(
                 custom_last_period=custom_last_period, last_from_current_days=last_from_current_days)
             ## TODO: duplicated code
             _logger.info("Period dates calculated successfully: %s", dates)
-
-            print('it works !!!')
 
             if dates:
                 start_date, end_date = dates
@@ -200,9 +204,7 @@ class DomainBuilderMixin(models.AbstractModel):
             return []
             ## ______________________________
 
-
-
-
+        print('call _build_period_domain === fixed_start pre ')
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
             from datetime import datetime
@@ -293,6 +295,13 @@ class DomainBuilderMixin(models.AbstractModel):
         """
         self.ensure_one()
 
+        print("""
+        
+        _____ _build_domain _______ 01
+        
+        
+        """)
+
         # Extract dashboard period config from context (unless widget overrides)
         dashboard_period_config = None
         if not self.override_dashboard_period:
@@ -306,6 +315,13 @@ class DomainBuilderMixin(models.AbstractModel):
                         "dashboard_filter_type", "datetime"
                     ),
                 }
+        print(f"""
+        
+        _____ _build_domain _______ 02
+        
+        {dashboard_period_config}
+        
+        """)
 
         period_domain = self._build_period_domain(dashboard_period_config)
         custom_domain = self._build_custom_domain()

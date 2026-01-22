@@ -36,7 +36,7 @@
                     <hr class="my-2"/>
 
                     <!-- Custom Period Checkbox -->
-                    <div t-if="state.selectedPeriod !== 'custom_last_from'" class="form-check mb-3">
+                    <div t-if="!['last_from_period', 'last_from_days'].includes(state.selectedPeriod)" class="form-check mb-3">
                         <input type="checkbox"
                                class="form-check-input"
                                id="customPeriodCheck"
@@ -48,10 +48,10 @@
                         </label>
                     </div>
 
-                    <t t-if="state.selectedPeriod === 'custom_last_from'">
+                    <t t-if="state.selectedPeriod === 'last_from_period' || state.selectedPeriod === 'last_from_days'">
                            <div class="mb-3">
                                     <!-- Last from current date -->
-                                    <div class="mb-3">
+                                    <div class="mb-3" t-if="state.selectedPeriod === 'last_from_period'">
                                         <label class="form-label small text-muted fw-bold">Relative Period</label>
                                         <select class="form-select form-select-sm"
                                                 t-model="state.custom_last_period"
@@ -63,16 +63,18 @@
                                             </t>
                                         </select>
                                     </div>
-                                    <label class="form-label small text-muted fw-bold" for="last_from_current_days">
+                                   <div class="mb-3" t-if="state.selectedPeriod === 'last_from_days'">
+                                       <label class="form-label small text-muted fw-bold" for="last_from_current_days">
                                         Last From Current Date
-                                    </label>
-                                    <input type="number"
+                                        </label>
+                                        <input type="number"
                                            class="outline-none w-full border-b border-primary px-1"
                                            name="last_from_current_days"
                                            id="last_from_current_days"
                                            value="state.last_from_current_days"
-                                           min="0"
+                                           min="1"
                                            t-on-change="onLastFromCurrentDaysChange" />
+                                   </div>
 
                                     <hr class="my-2"/>
 
@@ -81,7 +83,8 @@
                                                 t-on-click="saveLastFromCurrentDate"
                                                 t-att-disabled="canSaveLastFromPeriod">
                                             <i class="fa fa-check me-1"/>
-                                            Apply Last From Period
+<!--                                            Apply Last From Period-->
+                                            <t t-esc="buttonLabel"/>
                                         </button>
                            </div>
                     </t>
