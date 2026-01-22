@@ -73,6 +73,7 @@
                                            id="last_from_current_days"
                                            value="state.last_from_current_days"
                                            min="1"
+                                           step="1"
                                            t-on-change="onLastFromCurrentDaysChange" />
                                    </div>
 

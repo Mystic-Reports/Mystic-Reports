@@ -18,10 +18,6 @@ class PeriodCalculator:
     def get_period_dates(
         period_type, custom_start=None, custom_end=None, reference_date=None
     ):
-        print("trigger this function 2")
-        print(f"period_type: {period_type}")
-        print(f"custom_start: {custom_start}")
-        print(f"custom_end: {custom_end}")
         """Calculate start and end datetimes for a period type.
 
         Args:
@@ -44,7 +40,6 @@ class PeriodCalculator:
         now = reference_date or fields.Datetime.now()
 
         if period_type == "custom":
-            print("trigger this function 22")
             if not custom_start or not custom_end:
                 _logger.warning("Custom period requires custom_start and custom_end")
                 return None

@@ -111,28 +111,21 @@ export class MysticDashboardAction extends Component {
                 // 3. Hardcoded fallback
                 const localStorageKey = `dashboard_config_${this.dashboardId}`;
                 const userConfig = localStorage.getItem(localStorageKey);
-
                 if (userConfig) {
                     // User has a saved preference - use it
                     let needsCleanup = false;
                     try {
                         const config = JSON.parse(userConfig);
                         this.dashboardConfig.period = config.period || 'this_month';
-console.log('config  >>>>>>.', config)
                         // Deserialize DateTime strings back to Luxon DateTime objects
                         // Handle both new format (serialized strings) and gracefully ignore old format
                         try {
-                            if (config.period === 'last_from_period' && config.lastFromCurrentDays > 0) {
-                                const range = this.buildSerializeDateTimeLastFromPeriodRange(config.lastFromCurrentDays)
- console.log('buildLastFromPeriodRange', { ...range });
- console.log('config >> 2', { ...config });
+                            if ((config.period === 'last_from_period' || config.period === 'last_from_days') && config.lastFromCurrentDays > 0) {
+                                const range = this.buildLastFromPeriodRange(config.lastFromCurrentDays)
                                 this.dashboardConfig.customStart = range.customStart;
                                 this.dashboardConfig.customEnd = range.customEnd;
-                                // this.dashboardConfig.customStart = config.customStart;
-                                // this.dashboardConfig.customEnd = config.customEnd;
                                 this.dashboardConfig.filterType = config.filterType || 'datetime';
 
-                                // this.dashboardConfig.period = 'custom';
                                 this.dashboardConfig.period = config.period;
                                 return;
                             } else {
@@ -201,28 +194,31 @@ console.log('config  >>>>>>.', config)
     }
 
     buildLastFromPeriodRange(days) {
-        const dateFrom = new Date();
-        dateFrom.setHours(0, 0, 0, 0);
+        // base_dt = today at 00:00:00
+        const baseDate = new Date();
+        baseDate.setHours(0, 0, 0, 0);
 
-        const dateTo = new Date(dateFrom);
-        dateTo.setDate(dateFrom.getDate() - days);
+        // date_to = end of today (23:59:59)
+        const dateEnd = new Date(baseDate);
+        dateEnd.setDate(dateEnd.getDate() + 1);
+        dateEnd.setSeconds(dateEnd.getSeconds() - 1);
 
-        return ({
-            // customStart: dateFrom,
-            // customEnd: dateTo,
-            // TODO: check here
-            customStart: dateTo.toISOString().slice(0, 19).replace("T", " "),
-            customEnd: dateFrom.toISOString().slice(0, 19).replace("T", " "),
-        });
+        // date_from = start date (days back, inclusive)
+        const dateStart = new Date(baseDate);
+        dateStart.setDate(baseDate.getDate() - (days - 1));
+
+        return {
+            customStart: this.toOdooUTCDateTime(dateStart),
+            customEnd: this.toOdooUTCDateTime(dateEnd),
+        };
     }
 
-    buildSerializeDateTimeLastFromPeriodRange(days) {
-        const range = this.buildLastFromPeriodRange(days);
-
-        return ({
-            customStart: serializeDateTime(range.customStart),
-            customEnd: serializeDateTime(range .customEnd),
-        });
+    /**
+     * Convert Date → Odoo ORM UTC datetime string
+     * Format: YYYY-MM-DD HH:mm:ss
+     */
+    toOdooUTCDateTime(date) {
+        return date.toISOString().slice(0, 19).replace("T", " ");
     }
 
     /**
@@ -233,7 +229,6 @@ console.log('config  >>>>>>.', config)
             this.dashboardConfig.period = defaultConfig.period || 'this_month';
 
             // Deserialize DateTime strings if present
-            // TODO: check here too
             try {
                 this.dashboardConfig.customStart = defaultConfig.customStart
                     ? deserializeDateTime(defaultConfig.customStart)
@@ -272,32 +267,18 @@ console.log('config  >>>>>>.', config)
         // Serialize DateTime objects to strings for localStorage
         try {
             let configToStore = {};
-            if (config.period === 'last_from_period' && config.lastFromCurrentDays > 0) {
+            if ((config.period === 'last_from_period' || config.period === 'last_from_days') && config.lastFromCurrentDays > 0) {
                 const range = this.buildLastFromPeriodRange(config.lastFromCurrentDays)
-                console.log('range.....', range)
-                // this.dashboardConfig.customStart = null;
                 const customStart = range.customStart;
                 const customEnd = range.customEnd;
-                // this.dashboardConfig.customEnd = null;
-                // const date_1 = customStart && customStart.isValid ? customStart : null;
-                // const date_2 = customEnd && customEnd.isValid ? customEnd : null
                 this.dashboardConfig.customStart = customStart;
                 this.dashboardConfig.customEnd = customEnd;
                 configToStore= {
                     customStart: customStart,
                     customEnd: customEnd,
                     period: config.period,
-                    // period: 'custom',
                     filterType: 'date' || config.filterType,
                     lastFromCurrentDays: config.lastFromCurrentDays,
-
-
-
-                   // customStart: "2025-12-31 22:00:00",
-                   //  customEnd: "2026-01-21 22:00:00",
-                   //  period: 'custom',
-                   //  filterType: 'date' || config.filterType,
-                   //  lastFromCurrentDays: config.lastFromCurrentDays,
                 }
             } else {
                 configToStore = {
@@ -307,7 +288,6 @@ console.log('config  >>>>>>.', config)
                     filterType: config.filterType,
                 };
             }
-            debugger;
             const localStorageKey = `dashboard_config_${this.dashboardId}`;
             localStorage.setItem(localStorageKey, JSON.stringify(configToStore));
         } catch (e) {

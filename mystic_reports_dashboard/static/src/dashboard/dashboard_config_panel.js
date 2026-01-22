@@ -62,7 +62,6 @@ export class DashboardConfigPanel extends Component {
             customStart: this.props.initialConfig?.customStart || null,
             customEnd: this.props.initialConfig?.customEnd || null,
             filterType: this.props.initialConfig?.filterType || 'datetime',
-
             custom_last_period: this.props.initialConfig?.custom_last_period || null,
             last_from_current_days: this.props.initialConfig?.last_from_current_days || 0,
         });
@@ -83,7 +82,6 @@ export class DashboardConfigPanel extends Component {
             {id: 'last_from_days', label: _t('Last From Day')},
         ];
 
-        // last from current date
         this.lastFromPeriodOptions = [
             { id: 'rel_7_days', label: _t('Last 7 Days') },
             { id: 'rel_14_days', label: _t('Last 14 Days') },
@@ -99,13 +97,11 @@ export class DashboardConfigPanel extends Component {
     /**
      * Apply preset period immediately and close dropdown.
      */
-    // TODO: check here
     applyPresetPeriod(period) {
         const config = {
             period: period,
             customStart: null,
             customEnd: null,
-            // TODO: filter type?
             filterType: 'date', // Preset periods are always date-based
         };
         this.props.onSave(config);
@@ -123,13 +119,15 @@ export class DashboardConfigPanel extends Component {
      * Handle period dropdown change.
      */
     onPeriodChange(ev) {
-        this.state.selectedPeriod = ev.target.value;
-        // Immediate apply for preset periods
-        const isNotApplyPresetPeriod = !this.state.useCustomPeriod
-         || ev.target.value !== 'last_from_period'
-         || ev.target.value !== 'last_from_days';
-        if (isNotApplyPresetPeriod) {
-            this.applyPresetPeriod(ev.target.value);
+        const period = ev.target.value;
+        this.state.selectedPeriod = period;
+
+        const isCustomLikePeriod =
+            period === 'last_from_period' ||
+            period === 'last_from_days';
+
+        if (!this.state.useCustomPeriod && !isCustomLikePeriod) {
+            this.applyPresetPeriod(period);
         }
     }
 
@@ -147,14 +145,13 @@ export class DashboardConfigPanel extends Component {
      * Handle last_from_current_days change.
      */
     onLastFromCurrentDaysChange(v) {
-        this.state.last_from_current_days = v.target.value; // TODO: add positive number validation
+        this.state.last_from_current_days = v.target.value;
     }
 
     /**
      * Handle custom start date change.
      */
     onStartDateChange(dateTime) {
-        console.log('customStart', dateTime)
         this.state.customStart = dateTime;
     }
 
@@ -162,7 +159,6 @@ export class DashboardConfigPanel extends Component {
      * Handle custom end date change.
      */
     onEndDateChange(dateTime) {
-          console.log('customEnd', dateTime)
         this.state.customEnd = dateTime;
     }
 
@@ -199,7 +195,7 @@ export class DashboardConfigPanel extends Component {
         }
 
         const config = {
-            period: 'last_from_period',
+            period: this.state.selectedPeriod || 'last_from_period',
             customStart: null,
             customEnd: null,
             lastFromCurrentDays: resultInDays,
@@ -216,17 +212,13 @@ export class DashboardConfigPanel extends Component {
         referenceDate = null,
     }) {
         const PERIOD_DAYS_MAP = {
-            // Days
             rel_7_days: 7,
             rel_14_days: 14,
             rel_30_days: 30,
-            // Weeks
             rel_4_weeks: 4 * 7,   // 28
             rel_8_weeks: 8 * 7,   // 56
-            // Months (approximation: 30 days per month)
             rel_3_months: 3 * 30, // 90
             rel_6_months: 6 * 30, // 180
-            // Year
             rel_1_year: 365,
         };
 
@@ -235,15 +227,16 @@ export class DashboardConfigPanel extends Component {
             return PERIOD_DAYS_MAP[customLastPeriod];
         }
 
+        const lastFromCurrentDaysN = Number(lastFromCurrentDays)
         // Case 2: manual number of days
-        if (lastFromCurrentDays && lastFromCurrentDays > 0) {
-            return lastFromCurrentDays;
+        if (lastFromCurrentDaysN && lastFromCurrentDaysN > 0) {
+            return lastFromCurrentDaysN;
         }
 
         // Nothing provided
         console.warn(
             "No valid period provided",
-            { customLastPeriod, lastFromCurrentDays }
+            { customLastPeriod, lastFromCurrentDaysN }
         );
         return null;
     }

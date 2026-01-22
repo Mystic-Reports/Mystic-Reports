@@ -33,6 +33,13 @@ export function useMultiWidgetData(widgetId) {
                     params.dashboard_custom_start = config.customStart ? serializeDateTime(config.customStart) : null;
                     params.dashboard_custom_end = config.customEnd ? serializeDateTime(config.customEnd) : null;
                 }
+
+                if (config.period === 'last_from_period' || config.period === 'last_from_days') {
+                    params.dashboard_custom_start = config.customStart  || null;
+                    params.dashboard_custom_end = config.customEnd || null;
+                    params.dashboard_filter_type = 'date';
+                    params.dashboard_period = 'custom';
+                }
             }
 
             const data = await rpc('/mystic_dashboard/multi_widget_data', params);
