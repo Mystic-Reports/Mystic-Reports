@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import {serializeDateTime} from "@web/core/l10n/dates";
 
 const PIE_LABEL_CONFIG = {
     BASE_STRETCH: 20,
@@ -261,4 +262,10 @@ export function registerPieOutlabelsPlugin() {
         // eslint-disable-next-line no-undef
         Chart.register(createPieOutlabelsPlugin());
     }
+}
+
+export function getDateFromValue(dateValue) {
+    return typeof dateValue === 'object'
+                        ? dateValue && serializeDateTime(dateValue)
+                        : dateValue || null;
 }

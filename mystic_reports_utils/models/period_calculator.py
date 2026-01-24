@@ -202,9 +202,11 @@ class PeriodCalculator:
             "rel_7_days": 7,
             "rel_14_days": 14,
             "rel_30_days": 30,
-            "rel_90_days": 90,
-            "rel_180_days": 180,
-            "rel_365_days": 365,
+            "rel_4_weeks": 28,
+            "rel_8_weeks": 56,
+            "rel_3_months": 90,
+            "rel_6_months": 180,
+            "rel_1_year": 365,
         }
 
         # Case 1: period selected in selector
@@ -214,7 +216,7 @@ class PeriodCalculator:
             return (date_from, date_to)
 
         # Case 2: manual number of days entered
-        if last_from_current_days > 0:
+        if last_from_current_days is not None and last_from_current_days > 0:
             date_from = base_dt - timedelta(days=last_from_current_days)
             return (date_from, date_to)
 

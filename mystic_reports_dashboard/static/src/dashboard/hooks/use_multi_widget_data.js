@@ -3,6 +3,7 @@
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
+import { getDateFromValue } from '../../utils/pie_outlabels';
 
 export function useMultiWidgetData(widgetId) {
     const component = useComponent();
@@ -35,8 +36,8 @@ export function useMultiWidgetData(widgetId) {
                 }
 
                 if (config.period === 'last_from_period' || config.period === 'last_from_days') {
-                    params.dashboard_custom_start = config.customStart  || null;
-                    params.dashboard_custom_end = config.customEnd || null;
+                    params.dashboard_custom_start = getDateFromValue(config.customStart);
+                    params.dashboard_custom_end = getDateFromValue(config.customEnd);
                     params.dashboard_filter_type = 'date';
                     params.dashboard_period = 'custom';
                 }

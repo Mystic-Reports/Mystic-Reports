@@ -31,7 +31,7 @@ import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {useService} from "@web/core/utils/hooks";
 import {_t} from "@web/core/l10n/translation";
 import {rpc} from "@web/core/network/rpc";
-import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
+import {deserializeDateTime, serializeDateTime, today } from "@web/core/l10n/dates";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
@@ -120,25 +120,29 @@ export class MysticDashboardAction extends Component {
                         // Deserialize DateTime strings back to Luxon DateTime objects
                         // Handle both new format (serialized strings) and gracefully ignore old format
                         try {
-                            if ((config.period === 'last_from_period' || config.period === 'last_from_days') && config.lastFromCurrentDays > 0) {
-                                const range = this.buildLastFromPeriodRange(config.lastFromCurrentDays)
-                                this.dashboardConfig.customStart = range.customStart;
-                                this.dashboardConfig.customEnd = range.customEnd;
-                                this.dashboardConfig.filterType = config.filterType || 'datetime';
+                            const isLastFromPeriod =  (config.period === 'last_from_period' || config.period === 'last_from_days');
+                            if (isLastFromPeriod) {
+                                if (config.lastFromCurrentDays != null && config.lastFromCurrentDays > 0) {
+                                        const range = this.buildLastFromPeriodRange(config.lastFromCurrentDays);
 
-                                this.dashboardConfig.period = config.period;
-                                return;
+                                        this.dashboardConfig.customStart = range.customStart;
+                                        this.dashboardConfig.customEnd = range.customEnd;
+                                        this.dashboardConfig.filterType = config.filterType || 'datetime';
+                                        this.dashboardConfig.custom_last_period = config?.customLastPeriod ?? null;
+                                        this.dashboardConfig.last_from_current_days = config.lastFromCurrentDays;
+                                        this.dashboardConfig.period = config.period;
+                                } else {
+                                    console.warn('Invalid lastFromCurrentDays');
+                                    needsCleanup = true;
+                                }
                             } else {
-                                console.warn('Invalid lastFromCurrentDays or not exist');
-                                needsCleanup = true;
-                                return null;
+                                this.dashboardConfig.customStart = config.customStart
+                                    ? deserializeDateTime(config.customStart)
+                                    : null;
+                                this.dashboardConfig.customEnd = config.customEnd
+                                    ? deserializeDateTime(config.customEnd)
+                                    : null;
                             }
-                            this.dashboardConfig.customStart = config.customStart
-                                ? deserializeDateTime(config.customStart)
-                                : null;
-                            this.dashboardConfig.customEnd = config.customEnd
-                                ? deserializeDateTime(config.customEnd)
-                                : null;
 
                             // Validate that deserialized DateTimes are actually valid
                             if (this.dashboardConfig.customStart && !this.dashboardConfig.customStart.isValid) {
@@ -151,7 +155,6 @@ export class MysticDashboardAction extends Component {
                                 this.dashboardConfig.customEnd = null;
                                 needsCleanup = true;
                             }
-
                             // If either date is invalid and we're in custom mode, reset period
                             if (needsCleanup && this.dashboardConfig.period === 'custom') {
                                 this.dashboardConfig.period = 'this_month';
@@ -194,31 +197,19 @@ export class MysticDashboardAction extends Component {
     }
 
     buildLastFromPeriodRange(days) {
-        // base_dt = today at 00:00:00
-        const baseDate = new Date();
-        baseDate.setHours(0, 0, 0, 0);
-
+        // base_dt = today at 00:00:00 (Luxon)
+        const baseDate = today();
         // date_to = end of today (23:59:59)
-        const dateEnd = new Date(baseDate);
-        dateEnd.setDate(dateEnd.getDate() + 1);
-        dateEnd.setSeconds(dateEnd.getSeconds() - 1);
-
+        const customEnd = baseDate
+            .plus({ days: 1 })
+            .minus({ seconds: 1 });
         // date_from = start date (days back, inclusive)
-        const dateStart = new Date(baseDate);
-        dateStart.setDate(baseDate.getDate() - (days - 1));
+        const customStart = baseDate.minus({ days: days - 1 });
 
         return {
-            customStart: this.toOdooUTCDateTime(dateStart),
-            customEnd: this.toOdooUTCDateTime(dateEnd),
+            customStart,
+            customEnd,
         };
-    }
-
-    /**
-     * Convert Date → Odoo ORM UTC datetime string
-     * Format: YYYY-MM-DD HH:mm:ss
-     */
-    toOdooUTCDateTime(date) {
-        return date.toISOString().slice(0, 19).replace("T", " ");
     }
 
     /**
@@ -266,19 +257,30 @@ export class MysticDashboardAction extends Component {
         // Persist to localStorage (per-user preference)
         // Serialize DateTime objects to strings for localStorage
         try {
-            let configToStore = {};
+            let configToStore = {}
             if ((config.period === 'last_from_period' || config.period === 'last_from_days') && config.lastFromCurrentDays > 0) {
                 const range = this.buildLastFromPeriodRange(config.lastFromCurrentDays)
-                const customStart = range.customStart;
-                const customEnd = range.customEnd;
+                const customStart = serializeDateTime(range.customStart);
+                const customEnd = serializeDateTime(range.customEnd);
                 this.dashboardConfig.customStart = customStart;
                 this.dashboardConfig.customEnd = customEnd;
                 configToStore= {
                     customStart: customStart,
                     customEnd: customEnd,
                     period: config.period,
-                    filterType: 'date' || config.filterType,
+                    filterType: config.filterType || 'date',
                     lastFromCurrentDays: config.lastFromCurrentDays,
+                }
+                if (config.period === 'last_from_period' && config.customLastPeriod) {
+                    configToStore = {
+                        ...configToStore,
+                        customLastPeriod: config.customLastPeriod,
+                    }
+                } else if (config.period === 'last_from_days') {
+                    configToStore = {
+                        ...configToStore,
+                        lastFromCurrentDays: config.lastFromCurrentDays,
+                    }
                 }
             } else {
                 configToStore = {

@@ -113,6 +113,7 @@ export class DashboardConfigPanel extends Component {
      */
     onLastFromPeriodChange(ev) {
         this.state.custom_last_period = ev.target.value;
+        this.state.last_from_current_days = 0;
     }
 
     /**
@@ -145,7 +146,8 @@ export class DashboardConfigPanel extends Component {
      * Handle last_from_current_days change.
      */
     onLastFromCurrentDaysChange(v) {
-        this.state.last_from_current_days = v.target.value;
+        this.state.last_from_current_days = Number(v.target.value);
+        this.state.custom_last_period = null;
     }
 
     /**
@@ -198,6 +200,7 @@ export class DashboardConfigPanel extends Component {
             period: this.state.selectedPeriod || 'last_from_period',
             customStart: null,
             customEnd: null,
+            customLastPeriod: this.state.custom_last_period,
             lastFromCurrentDays: resultInDays,
             filterType: this.state.filterType,
         };
@@ -206,7 +209,7 @@ export class DashboardConfigPanel extends Component {
         this.dropdownState.close();
      }
 
-      getLastCurrentPeriodDates({
+    getLastCurrentPeriodDates({
         customLastPeriod = null,
         lastFromCurrentDays = null,
         referenceDate = null,
