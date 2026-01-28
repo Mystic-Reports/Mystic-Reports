@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.PreviewMap">
+        <div class="preview-map h-100 position-relative">
+            <!-- Map Container -->
+            <div t-ref="mapContainer" class="map-container h-100 w-100"/>
+
+            <!-- Map Overlay Info -->
+            <div class="map-overlay position-absolute top-0 end-0 m-2 p-2 bg-white rounded shadow-sm"
+                 style="z-index: 1000; max-width: 200px;">
+                <div class="small">
+                    <strong>Active Layer:</strong>
+                    <div class="text-muted" t-esc="configStore.getActiveLayer()?.name || 'None'"/>
+                </div>
+            </div>
+
+            <!-- Coordinates Display (bottom-left, above scale line) -->
+            <div class="coordinates-display position-absolute bg-white rounded shadow-sm"
+                 style="z-index: 1000; bottom: 30px; left: 10px; padding: 4px 8px;">
+                <i class="fa fa-crosshairs text-muted me-1"/>
+                <span t-ref="coordsDisplay" class="font-monospace small">
+                    Move cursor over map
+                </span>
+            </div>
+        </div>
+    </t>
+
+</templates>

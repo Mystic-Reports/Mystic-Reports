@@ -25,6 +25,9 @@
                         <t t-elif="widget._widget_model === 'page_break'">
                             <DashboardPageBreakWidget widget="widget"/>
                         </t>
+                        <t t-elif="widget._widget_model === 'map'">
+                            <DashboardMapWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
+                        </t>
                         <t t-else="">
                             <DashboardWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
                         </t>

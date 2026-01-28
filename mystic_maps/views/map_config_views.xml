@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Map Config List View -->
+    <record id="mystic_map_config_view_list" model="ir.ui.view">
+        <field name="name">mystic.map.config.view.list</field>
+        <field name="model">mystic.map.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="default_zoom"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Map Config Form View -->
+    <record id="mystic_map_config_view_form" model="ir.ui.view">
+        <field name="name">mystic.map.config.view.form</field>
+        <field name="model">mystic.map.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_sandbox"
+                            string="Open Sandbox"
+                            type="object"
+                            class="oe_highlight"
+                            icon="fa-map"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_sandbox"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-globe">
+                            <span>Preview</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Configuration Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Default View">
+                            <field name="default_center_lon"/>
+                            <field name="default_center_lat"/>
+                            <field name="default_zoom"/>
+                        </group>
+                        <group string="Settings">
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Layers" name="layers">
+                            <field name="layer_config_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="layer_type"/>
+                                    <field name="name"/>
+                                    <field name="url" optional="hide"/>
+                                    <field name="is_base_layer"/>
+                                    <field name="is_visible"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Icon Mappings" name="icons">
+                            <field name="icon_mapping_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="target_type_id"/>
+                                    <field name="name"/>
+                                    <field name="sidc_identity"/>
+                                    <field name="sidc_symbol_set"/>
+                                    <field name="sidc_entity"/>
+                                    <field name="sidc" readonly="1"/>
+                                    <field name="icon_size" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Map Config Layer Form (for popup editing) -->
+    <record id="mystic_map_config_layer_view_form" model="ir.ui.view">
+        <field name="name">mystic.map.config.layer.view.form</field>
+        <field name="model">mystic.map.config.layer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Layer Type">
+                            <field name="layer_type"/>
+                            <field name="name"/>
+                        </group>
+                        <group string="Display">
+                            <field name="is_base_layer"/>
+                            <field name="is_visible"/>
+                            <field name="opacity"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group string="Custom Layer Settings"
+                           invisible="layer_type not in ('custom_wms', 'custom_wmts')">
+                        <field name="url"/>
+                        <field name="layer_name"/>
+                        <field name="projection"/>
+                    </group>
+                    <group string="WMTS Settings"
+                           invisible="layer_type != 'custom_wmts'">
+                        <field name="matrix_set"/>
+                        <field name="format_suffix"/>
+                    </group>
+                    <group string="WMS Settings"
+                           invisible="layer_type != 'custom_wms'">
+                        <field name="wms_params"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Icon Mapping Form (for popup editing) -->
+    <record id="mystic_map_icon_mapping_view_form" model="ir.ui.view">
+        <field name="name">mystic.map.icon.mapping.view.form</field>
+        <field name="model">mystic.map.icon.mapping</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Target">
+                            <field name="target_type_id"/>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="SIDC Components">
+                            <field name="sidc_identity"/>
+                            <field name="sidc_symbol_set"/>
+                            <field name="sidc_entity"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Generated">
+                            <field name="sidc" readonly="1"/>
+                            <field name="icon_size"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

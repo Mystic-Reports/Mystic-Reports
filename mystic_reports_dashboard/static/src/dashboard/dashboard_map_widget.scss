@@ -1,0 +1,31 @@
+.o_dashboard_map_widget {
+    .card-body {
+        min-height: 400px;
+        overflow: hidden;
+    }
+
+    .map-container {
+        width: 100%;
+        height: 400px;
+        min-height: 400px;
+
+        // OpenLayers canvas should fill the container
+        .ol-viewport {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    }
+
+    // Fullscreen mode - expand map
+    &.fullscreen {
+        .card-body {
+            height: calc(100vh - 60px);
+            min-height: calc(100vh - 60px);
+        }
+
+        .map-container {
+            height: 100%;
+            min-height: 100%;
+        }
+    }
+}

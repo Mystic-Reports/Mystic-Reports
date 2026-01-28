@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
+import {DashboardMapWidget} from "./dashboard_map_widget";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
@@ -14,7 +15,7 @@ import {DashboardWidget} from "./dashboard_widget";
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
-    static components = {DashboardWidget, DashboardMultiWidget, DashboardTextWidget, DashboardPageBreakWidget};
+    static components = {DashboardWidget, DashboardMultiWidget, DashboardTextWidget, DashboardPageBreakWidget, DashboardMapWidget};
     static props = {
         dashboard: Object,
         widgets: Array,

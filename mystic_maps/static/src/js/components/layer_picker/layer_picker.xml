@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.LayerPicker">
+        <div class="layer-picker">
+            <h6 class="text-muted mb-3">
+                <i class="fa fa-layer-group me-2"/>
+                Base Layers
+            </h6>
+
+            <div class="list-group">
+                <t t-foreach="baseLayers" t-as="layer" t-key="layer.id">
+                    <t t-set="layerIndex" t-value="configStore.layers.indexOf(layer)"/>
+                    <t t-set="isActive" t-value="layerIndex === activeLayerIndex"/>
+
+                    <div t-attf-class="list-group-item list-group-item-action {{ isActive ? 'active' : '' }} p-0">
+                        <!-- Layer Header (clickable) -->
+                        <div class="d-flex align-items-center p-2"
+                             t-on-click="() => this.selectLayer(layerIndex)"
+                             style="cursor: pointer;">
+                            <!-- Radio indicator -->
+                            <div class="me-2">
+                                <i t-attf-class="fa {{ isActive ? 'fa-dot-circle-o' : 'fa-circle-o' }}"/>
+                            </div>
+
+                            <!-- Layer icon -->
+                            <div class="me-2">
+                                <i t-attf-class="fa {{ getLayerIcon(layer.layerType) }}"/>
+                            </div>
+
+                            <!-- Layer name -->
+                            <div class="flex-grow-1">
+                                <span t-esc="layer.name"/>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </div>
+
+            <!-- Empty State -->
+            <t t-if="baseLayers.length === 0">
+                <div class="text-center text-muted py-4">
+                    <i class="fa fa-layer-group fa-2x mb-2"/>
+                    <p>No layers configured</p>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

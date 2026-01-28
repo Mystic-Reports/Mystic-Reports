@@ -99,6 +99,12 @@
                             class="btn-primary"
                             icon="fa-code"
                             invisible="system == True"/>
+                    <button name="action_add_map_widget"
+                            string="Add Map Widget"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-map-marker"
+                            invisible="system == True"/>
                     <button name="action_add_existing_widget"
                             string="Add Existing Widget"
                             type="object"

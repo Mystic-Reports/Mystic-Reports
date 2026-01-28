@@ -1,0 +1,102 @@
+import json
+
+from odoo import api, fields, models
+
+
+class MysticMapConfig(models.Model):
+    _name = "mystic.map.config"
+    _description = "Map Configuration"
+    _order = "sequence, name"
+
+    name = fields.Char(required=True)
+    sequence = fields.Integer(default=10)
+    active = fields.Boolean(default=True)
+
+    # Computed display title: "Layer + N icons"
+    display_title = fields.Char(
+        compute="_compute_display_title",
+        string="Display Title",
+    )
+
+    # Layer configurations
+    layer_config_ids = fields.One2many(
+        "mystic.map.config.layer",
+        "config_id",
+        string="Layer Configurations",
+    )
+
+    # Icon mappings
+    icon_mapping_ids = fields.One2many(
+        "mystic.map.icon.mapping",
+        "config_id",
+        string="Icon Mappings",
+    )
+
+    @api.depends(
+        "layer_config_ids.is_visible", "layer_config_ids.name", "icon_mapping_ids"
+    )
+    def _compute_display_title(self):
+        for rec in self:
+            # Get active (visible) layer name
+            active_layer = rec.layer_config_ids.filtered(
+                lambda layer: layer.is_visible
+            )[:1]
+            layer_name = active_layer.name if active_layer else "No layer"
+
+            # Count icons
+            icon_count = len(rec.icon_mapping_ids)
+            icon_text = (
+                f"{icon_count} icon{'s' if icon_count != 1 else ''}"
+                if icon_count
+                else "default icons"
+            )
+
+            rec.display_title = f"{layer_name} · {icon_text}"
+
+    # Default view settings
+    default_center_lon = fields.Float(default=35.0, string="Default Longitude")
+    default_center_lat = fields.Float(default=49.0, string="Default Latitude")
+    default_zoom = fields.Integer(default=6, string="Default Zoom Level")
+
+    # Serialized config for JS
+    config_json = fields.Text(
+        compute="_compute_config_json",
+        string="Configuration JSON",
+    )
+
+    @api.depends(
+        "name",
+        "display_title",
+        "layer_config_ids",
+        "icon_mapping_ids",
+        "default_center_lon",
+        "default_center_lat",
+        "default_zoom",
+    )
+    def _compute_config_json(self):
+        for rec in self:
+            rec.config_json = json.dumps(rec._serialize_config())
+
+    def _serialize_config(self):
+        """Serialize full configuration for JavaScript consumption."""
+        return {
+            "id": self.id,
+            "name": self.name,
+            "displayTitle": self.display_title,
+            "layers": [layer._to_dict() for layer in self.layer_config_ids],
+            "iconMappings": [m._to_dict() for m in self.icon_mapping_ids],
+            "useDefaultIcons": not self.icon_mapping_ids,
+            "defaultCenter": [self.default_center_lon, self.default_center_lat],
+            "defaultZoom": self.default_zoom,
+        }
+
+    def action_open_sandbox(self):
+        """Open the map sandbox for this configuration."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "mystic_maps.sandbox_action",
+            "name": f"Map Sandbox: {self.name}",
+            "params": {"config_id": self.id},
+            "target": "current",
+        }

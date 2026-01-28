@@ -85,6 +85,7 @@ class MysticDashboardItem(models.Model):
             ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
             ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
             ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
+            ("mystic.dashboard.widget.map", "Map Widget"),
         ],
         string="Item Type",
         required=True,
@@ -156,6 +157,7 @@ class MysticDashboardItem(models.Model):
             ("mystic.dashboard.widget", "Data Widget"),
             ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
             ("mystic.dashboard.static.widget", "Static Widget"),
+            ("mystic.dashboard.widget.map", "Map Widget"),
         ]
 
     @api.depends("item_model", "item_id")
@@ -439,6 +441,8 @@ class MysticDashboardItem(models.Model):
             return "Widget"
         elif self.item_model == "mystic.dashboard.multi.widget":
             return MULTI_CHART_TYPE_DISPLAY.get(widget.chart_type, "Multi-Source Chart")
+        elif self.item_model == "mystic.dashboard.widget.map":
+            return "Map"
         return "Unknown"
 
     def _notification_action(self, title, message, notification_type):

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root Menu -->
+    <menuitem id="menu_mystic_maps_root"
+              name="Mystic Maps"
+              web_icon="mystic_maps,static/description/icon.png"
+              sequence="100"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_mystic_maps_config"
+              name="Configuration"
+              parent="menu_mystic_maps_root"
+              sequence="10"/>
+
+    <menuitem id="menu_map_configurations"
+              name="Map Configurations"
+              parent="menu_mystic_maps_config"
+              action="action_map_config"
+              sequence="10"/>
+
+    <!-- Quick Access: Open Sandbox directly -->
+    <menuitem id="menu_map_sandbox"
+              name="Map Sandbox"
+              parent="menu_mystic_maps_root"
+              action="action_map_sandbox"
+              sequence="1"/>
+
+</odoo>

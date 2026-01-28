@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.MapSandboxAction">
+        <div class="mystic-maps-sandbox h-100 d-flex flex-column">
+            <!-- Header -->
+            <div class="sandbox-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-white">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa fa-globe text-primary"/>
+                    <h4 class="mb-0">Map Sandbox</h4>
+                    <span t-if="configStore.config" class="badge bg-secondary">
+                        <t t-esc="configStore.config.name"/>
+                    </span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm"
+                            t-on-click="openConfigForm"
+                            t-att-disabled="!state.configId">
+                        <i class="fa fa-cog me-1"/>
+                        Settings
+                    </button>
+                    <button class="btn btn-primary btn-sm"
+                            t-on-click="saveConfig"
+                            t-att-disabled="!state.configId">
+                        <i class="fa fa-save me-1"/>
+                        Save
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="sandbox-content flex-grow-1 d-flex overflow-hidden">
+                <!-- Loading State -->
+                <t t-if="state.loading">
+                    <div class="d-flex align-items-center justify-content-center w-100">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Error State -->
+                <t t-elif="state.error">
+                    <div class="d-flex align-items-center justify-content-center w-100">
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fa fa-exclamation-triangle me-2"/>
+                            <t t-esc="state.error"/>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Loaded State -->
+                <t t-else="">
+                    <!-- Config Panel (Left) -->
+                    <div class="config-panel-container">
+                        <ConfigPanel/>
+                    </div>
+
+                    <!-- Map Preview (Right) -->
+                    <div class="preview-map-container flex-grow-1">
+                        <PreviewMap/>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>
