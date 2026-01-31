@@ -242,32 +242,49 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * PHASE 1: Quick Print
-     * Opens browser's native print dialog.
-     * Print layout is handled by @media print CSS.
+     * Opens browser print dialog with auto-detected orientation.
+     * Wide tables (8+ columns marked with .print-landscape) trigger landscape mode.
      */
     async printDashboard() {
         if (!this.dashboardId) {
-            this.notification.add(_t("No dashboard loaded"), {
-                type: "danger",
-            });
+            this.notification.add(_t("No dashboard loaded"), {type: "danger"});
             return;
         }
 
-        try {
-            // Give Chart.js charts time to fully render before printing
-            // This ensures Chart.js canvas elements are properly rendered
-            const CHART_RENDER_DELAY = 500; // Ms
-            await new Promise(resolve => setTimeout(resolve, CHART_RENDER_DELAY));
+        // Allow Chart.js canvases to fully render
+        await new Promise(resolve => setTimeout(resolve, 500));
 
-            // Open native browser print dialog
-            // Print layout is controlled by @media print CSS
-            window.print();
-        } catch (error) {
-            this.notification.add(_t("Failed to open print dialog: %s", error.message), {
-                type: "danger",
-            });
+        const landscape = this._hasWideTable();
+        this._setPrintOrientation(landscape);
+        window.print();
+    }
+
+    /**
+     * Check if any table has 8+ columns (landscape threshold).
+     */
+    _hasWideTable() {
+        const tables = document.querySelectorAll('.o_dashboard_widget_table table');
+        for (const table of tables) {
+            const headerCells = table.querySelectorAll('thead tr:last-child th');
+            if (headerCells.length >= 8) return true;
         }
+        return false;
+    }
+
+    /**
+     * Inject @page rule for print orientation.
+     * Appended to body to cascade after Odoo's default @page rules.
+     */
+    _setPrintOrientation(landscape) {
+        const STYLE_ID = 'mystic-print-orientation';
+        document.getElementById(STYLE_ID)?.remove();
+
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = landscape
+            ? '@page { size: A4 landscape; margin: 12mm 15mm; }'
+            : '@page { size: A4 portrait; margin: 15mm 12mm; }';
+        document.body.appendChild(style);
     }
 }
 

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.0
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.3
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.0
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.3
     # Service containers to run with `container-job`
     services:
       # Label used to access the service container
@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.0
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.5.3
     # Service containers to run with `container-job`
     services:
       # Label used to access the service container
