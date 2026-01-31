@@ -266,14 +266,10 @@
 // PRINT STYLES
 // =============================================================================
 // A4-optimized table printing with maximum content density
+// NOTE: @page rules are managed in dashboard.scss to avoid conflicts with Odoo core.
+// Landscape orientation is handled dynamically via JS injection in printDashboard().
 
 @media print {
-  // A4 page setup with optimized margins
-  @page {
-    size: A4;
-    margin: 15mm 12mm;
-  }
-
   // Bootstrap tables - ensure colors and backgrounds print
   .table {
     -webkit-print-color-adjust: exact;
