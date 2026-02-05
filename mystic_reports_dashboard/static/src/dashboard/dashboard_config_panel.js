@@ -3,8 +3,8 @@
 import {Component, useState} from "@odoo/owl";
 import {DateTimeInput} from "@web/core/datetime/datetime_input";
 import {Dropdown} from "@web/core/dropdown/dropdown";
-import {useDropdownState} from "@web/core/dropdown/dropdown_hooks";
 import {_t} from "@web/core/l10n/translation";
+import {useDropdownState} from "@web/core/dropdown/dropdown_hooks";
 
 /**
  * Dashboard configuration panel with dropdown time period selection.
@@ -65,13 +65,15 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Apply preset period immediately and close dropdown.
+     * @param {String} period - Period identifier
      */
     applyPresetPeriod(period) {
         const config = {
             period: period,
             customStart: null,
             customEnd: null,
-            filterType: 'date', // Preset periods are always date-based
+            // Preset periods are always date-based
+            filterType: 'date',
         };
         this.props.onSave(config);
         this.dropdownState.close();
@@ -79,6 +81,7 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Handle period dropdown change.
+     * @param {Event} ev - Change event
      */
     onPeriodChange(ev) {
         this.state.selectedPeriod = ev.target.value;
@@ -90,6 +93,7 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Handle custom period checkbox toggle.
+     * @param {Event} ev - Change event
      */
     onCustomPeriodToggle(ev) {
         this.state.useCustomPeriod = ev.target.checked;
@@ -100,6 +104,7 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Handle custom start date change.
+     * @param {DateTime} dateTime - Selected date/time
      */
     onStartDateChange(dateTime) {
         this.state.customStart = dateTime;
@@ -107,6 +112,7 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Handle custom end date change.
+     * @param {DateTime} dateTime - Selected date/time
      */
     onEndDateChange(dateTime) {
         this.state.customEnd = dateTime;
@@ -114,6 +120,7 @@ export class DashboardConfigPanel extends Component {
 
     /**
      * Handle filter type toggle (only for custom periods).
+     * @param {Event} ev - Change event
      */
     onFilterTypeChange(ev) {
         this.state.filterType = ev.target.value;

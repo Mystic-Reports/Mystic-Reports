@@ -1,9 +1,10 @@
 /** @odoo-module **/
 
 import {Component, useEffect} from "@odoo/owl";
+
 import {useWidgetData} from "../hooks/use_widget_data";
-import {StatCardWidget} from "./stat_card_widget";
 import {DataStateWrapper} from "./data_state_wrapper";
+import {StatCardWidget} from "./stat_card_widget";
 
 export class StatCardWidgetView extends Component {
     static template = "mystic_reports_dashboard.StatCardWidgetView";

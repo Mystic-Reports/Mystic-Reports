@@ -6,8 +6,8 @@ import {loadJS} from "@web/core/assets";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
 
-import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {useMapWidgetData} from "./hooks/use_map_widget_data";
+import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 
 /**
  * Dashboard Map Widget component.
