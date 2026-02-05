@@ -1,14 +1,13 @@
 /** @odoo-module */
 
 import { Component, onWillStart, reactive, useState } from "@odoo/owl";
-import { loadJS } from "@web/core/assets";
-import { rpc } from "@web/core/network/rpc";
-import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
-
 import { ConfigPanel } from "../components/config_panel/config_panel.esm";
 import { PreviewMap } from "../components/preview_map/preview_map.esm";
+import { loadJS } from "@web/core/assets";
+import { registry } from "@web/core/registry";
+import { rpc } from "@web/core/network/rpc";
 import { sandboxConfigStore } from "../stores/sandbox_config_store.esm";
+import { useService } from "@web/core/utils/hooks";
 
 /**
  * Main client action component for the Map Sandbox.

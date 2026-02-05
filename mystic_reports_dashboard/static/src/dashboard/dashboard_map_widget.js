@@ -2,12 +2,11 @@
 /* global ol ms */
 
 import {Component, onMounted, onPatched, onWillStart, useRef, useState} from "@odoo/owl";
-import {loadJS} from "@web/core/assets";
-import {_t} from "@web/core/l10n/translation";
-import {useService} from "@web/core/utils/hooks";
-
-import {useMapWidgetData} from "./hooks/use_map_widget_data";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
+import {_t} from "@web/core/l10n/translation";
+import {loadJS} from "@web/core/assets";
+import {useMapWidgetData} from "./hooks/use_map_widget_data";
+import {useService} from "@web/core/utils/hooks";
 
 /**
  * Dashboard Map Widget component.

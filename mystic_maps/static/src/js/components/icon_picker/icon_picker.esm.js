@@ -1,10 +1,9 @@
 /** @odoo-module */
 
 import { Component, onWillStart, reactive, useState } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
-
 import { MilsymbolHelper } from "../../utils/milsymbol_helper.esm";
 import { sandboxConfigStore } from "../../stores/sandbox_config_store.esm";
+import { useService } from "@web/core/utils/hooks";
 
 // SIDC options for the UI - 2-digit codes per MIL-STD-2525D
 const SIDC_IDENTITY_OPTIONS = [

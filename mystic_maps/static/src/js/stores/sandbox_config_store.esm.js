@@ -11,7 +11,8 @@ class SandboxConfigStore {
         this.config = null;
         this.layers = [];
         this.activeLayerIndex = 0;
-        this.coordFormat = "latlon"; // "latlon" or "mgrs"
+        // "latlon" or "mgrs"
+        this.coordFormat = "latlon";
     }
 
     /**

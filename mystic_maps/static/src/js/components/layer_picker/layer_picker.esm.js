@@ -39,6 +39,7 @@ export class LayerPicker extends Component {
     /**
      * Get layer icon based on type.
      * @param {String} layerType - Layer type
+     * @returns {String} Font Awesome icon class
      */
     getLayerIcon(layerType) {
         const icons = {

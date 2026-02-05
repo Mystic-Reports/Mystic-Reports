@@ -80,7 +80,8 @@ export function useMultiWidgetData(widgetId) {
 
     // Cancel in-flight requests when component unmounts
     onWillUnmount(() => {
-        currentRequestId++; // Increment to invalidate any pending requests
+        // Increment to invalidate any pending requests
+        currentRequestId++;
     });
 
     return state;

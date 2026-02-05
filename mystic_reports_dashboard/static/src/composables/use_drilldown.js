@@ -1,9 +1,9 @@
 /** @odoo-module **/
 
-import {useService} from "@web/core/utils/hooks";
+import {_t} from "@web/core/l10n/translation";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
-import {_t} from "@web/core/l10n/translation";
+import {useService} from "@web/core/utils/hooks";
 
 /**
  * Composable for drill-down functionality.

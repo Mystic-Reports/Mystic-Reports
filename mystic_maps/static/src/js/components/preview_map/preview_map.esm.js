@@ -2,10 +2,9 @@
 /* global ol ms */
 
 import { Component, onMounted, onPatched, reactive, useRef } from "@odoo/owl";
-
+import { toDecimal, toMGRS } from "../../utils/mgrs.esm";
 import { MilsymbolHelper } from "../../utils/milsymbol_helper.esm";
 import { sandboxConfigStore } from "../../stores/sandbox_config_store.esm";
-import { toDecimal, toMGRS } from "../../utils/mgrs.esm";
 
 /**
  * Preview map component using OpenLayers.

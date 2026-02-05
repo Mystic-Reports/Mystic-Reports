@@ -11,6 +11,7 @@ export class MilsymbolHelper {
 
     /**
      * Check if Milsymbol library is available.
+     * @returns {Boolean} True if Milsymbol is available
      */
     static isAvailable() {
         return typeof window.ms !== "undefined";
