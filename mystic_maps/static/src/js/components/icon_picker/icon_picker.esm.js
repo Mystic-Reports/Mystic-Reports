@@ -71,8 +71,10 @@ export class IconPicker extends Component {
             // Default: Hostile Land Equipment Tank
             previewSidc: "10061500001202000000",
             milsymbolAvailable: false,
-            // Available target types to map
-            targetTypes: [],
+            // Available categories to map (from configured model)
+            categories: [],
+            // Category model from config
+            categoryModel: null,
         });
 
         this.identityOptions = SIDC_IDENTITY_OPTIONS;
@@ -81,8 +83,9 @@ export class IconPicker extends Component {
 
         onWillStart(async () => {
             this.state.milsymbolAvailable = MilsymbolHelper.isAvailable();
+            this.state.categoryModel = this.configStore.config?.categoryModel || null;
             this.loadMappings();
-            await this.loadTargetTypes();
+            await this.loadCategories();
         });
     }
 
@@ -116,8 +119,8 @@ export class IconPicker extends Component {
         this.state.editingMapping = {
             id: null,
             name: "",
-            targetTypeId: null,
-            targetTypeName: null,
+            categoryId: null,
+            categoryName: null,
             sidcIdentity: "06",
             sidcSymbolSet: "15",
             // Tank by default
@@ -269,34 +272,60 @@ export class IconPicker extends Component {
     }
 
     /**
-     * Load available target types for mapping.
+     * Check if category selection is available.
+     * @returns {Boolean} True if a category model is configured
      */
-    async loadTargetTypes() {
+    get hasCategoryModel() {
+        return Boolean(this.state.categoryModel);
+    }
+
+    /**
+     * Load available categories from the configured model.
+     */
+    async loadCategories() {
+        const model = this.state.categoryModel;
+        if (!model) {
+            this.state.categories = [];
+            return;
+        }
+
         try {
-            const types = await this.orm.searchRead(
-                "bbps.target.type",
-                [["active", "=", true]],
+            // Try to load with active filter first, fall back to no filter
+            let domain = [];
+            try {
+                // Check if model has 'active' field
+                const fields = await this.orm.call(model, "fields_get", [["active"]]);
+                if (fields.active) {
+                    domain = [["active", "=", true]];
+                }
+            } catch (e) {
+                // Model might not have active field, use empty domain
+            }
+
+            const records = await this.orm.searchRead(
+                model,
+                domain,
                 ["id", "name"],
-                { order: "name" }
+                { order: "name", limit: 500 }
             );
-            this.state.targetTypes = types;
+            this.state.categories = records;
         } catch (e) {
-            // Model might not exist, ignore
-            console.warn("Could not load target types:", e);
-            this.state.targetTypes = [];
+            // Model might not exist or be inaccessible
+            console.warn(`Could not load categories from ${model}:`, e);
+            this.state.categories = [];
         }
     }
 
     /**
-     * Handle target type selection change.
+     * Handle category selection change.
      * @param {Event} ev - Change event
      */
-    onTargetTypeChange(ev) {
+    onCategoryChange(ev) {
         if (this.state.editingMapping) {
             const id = ev.target.value ? parseInt(ev.target.value, 10) : null;
-            const selected = this.state.targetTypes.find(t => t.id === id);
-            this.state.editingMapping.targetTypeId = id;
-            this.state.editingMapping.targetTypeName = selected?.name || null;
+            const selected = this.state.categories.find(c => c.id === id);
+            this.state.editingMapping.categoryId = id;
+            this.state.editingMapping.categoryName = selected?.name || null;
             // Auto-fill name if empty
             if (!this.state.editingMapping.name && selected) {
                 this.state.editingMapping.name = selected.name;

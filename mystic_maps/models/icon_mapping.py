@@ -37,16 +37,18 @@ class MysticMapIconMapping(models.Model):
     )
     sequence = fields.Integer(default=10)
 
-    name = fields.Char(
-        string="Label", compute="_compute_name", store=True, readonly=False
-    )
+    name = fields.Char(string="Label")
 
-    # Direct reference to target type
-    target_type_id = fields.Many2one(
-        "bbps.target.type",
-        string="Target Type",
-        ondelete="cascade",
-        help="Map this target type to an icon",
+    # Generic reference to any categorization model (res_model + res_id pattern)
+    # This allows mapping icons to any model: target types, asset categories, etc.
+    category_id = fields.Many2oneReference(
+        string="Category",
+        model_field="category_model",
+        help="Record from the category model to map to this icon",
+    )
+    category_model = fields.Char(
+        related="config_id.category_model",
+        string="Category Model",
     )
 
     # SIDC components (APP-6D / MIL-STD-2525D format - 20 chars)
@@ -104,19 +106,27 @@ class MysticMapIconMapping(models.Model):
                 f"{hq_tf}{amplifier}{entity}{mod1}{mod2}"
             )
 
-    @api.depends("target_type_id")
-    def _compute_name(self):
-        for rec in self:
-            if not rec.name and rec.target_type_id:
-                rec.name = rec.target_type_id.name
+    def _get_category_name(self):
+        """Get the name of the linked category record."""
+        self.ensure_one()
+        if not self.category_id or not self.category_model:
+            return None
+        try:
+            record = self.env[self.category_model].browse(self.category_id)
+            if record.exists():
+                return record.name
+        except (KeyError, AttributeError):
+            pass
+        return None
 
     def _to_dict(self):
         """Serialize for JavaScript."""
+        category_name = self._get_category_name()
         return {
             "id": self.id,
-            "name": self.name,
-            "targetTypeId": self.target_type_id.id if self.target_type_id else None,
-            "targetTypeName": self.target_type_id.name if self.target_type_id else None,
+            "name": self.name or category_name,
+            "categoryId": self.category_id,
+            "categoryName": category_name,
             "sidc": self.sidc,
             "sidcIdentity": self.sidc_identity,
             "sidcSymbolSet": self.sidc_symbol_set,

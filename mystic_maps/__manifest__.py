@@ -7,7 +7,6 @@
     "license": "LGPL-3",
     "depends": [
         "base_geoengine",
-        "flights_analysis",
     ],
     "external_dependencies": {
         "python": [],

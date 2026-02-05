@@ -32,6 +32,20 @@ class MysticMapConfig(models.Model):
         string="Icon Mappings",
     )
 
+    # Configurable category model for icon mappings
+    category_model_id = fields.Many2one(
+        "ir.model",
+        string="Category Model",
+        domain=[("transient", "=", False)],
+        help="Model to use for categorizing map markers "
+        "(e.g., target types, asset categories). "
+        "The model should have 'name' and 'active' fields.",
+    )
+    category_model = fields.Char(
+        related="category_model_id.model",
+        string="Category Model Name",
+    )
+
     @api.depends(
         "layer_config_ids.is_visible", "layer_config_ids.name", "icon_mapping_ids"
     )
@@ -72,6 +86,7 @@ class MysticMapConfig(models.Model):
         "default_center_lon",
         "default_center_lat",
         "default_zoom",
+        "category_model",
     )
     def _compute_config_json(self):
         for rec in self:
@@ -88,6 +103,7 @@ class MysticMapConfig(models.Model):
             "useDefaultIcons": not self.icon_mapping_ids,
             "defaultCenter": [self.default_center_lon, self.default_center_lat],
             "defaultZoom": self.default_zoom,
+            "categoryModel": self.category_model,
         }
 
     def action_open_sandbox(self):

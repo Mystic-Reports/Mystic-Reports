@@ -37,29 +37,31 @@
                         </div>
                     </div>
 
-                    <!-- Target Type -->
-                    <div class="mb-3">
-                        <label class="form-label small">Target Type</label>
-                        <select class="form-select form-select-sm"
-                                t-on-change="onTargetTypeChange">
-                            <option value="">-- Select Target Type --</option>
-                            <t t-foreach="state.targetTypes" t-as="tt" t-key="tt.id">
-                                <option t-att-value="tt.id"
-                                        t-att-selected="tt.id === state.editingMapping.targetTypeId">
-                                    <t t-esc="tt.name"/>
-                                </option>
-                            </t>
-                        </select>
-                    </div>
+                    <!-- Category (from configured model) -->
+                    <t t-if="hasCategoryModel">
+                        <div class="mb-3">
+                            <label class="form-label small">Category</label>
+                            <select class="form-select form-select-sm"
+                                    t-on-change="onCategoryChange">
+                                <option value="">-- Select Category --</option>
+                                <t t-foreach="state.categories" t-as="cat" t-key="cat.id">
+                                    <option t-att-value="cat.id"
+                                            t-att-selected="cat.id === state.editingMapping.categoryId">
+                                        <t t-esc="cat.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </t>
 
                     <!-- Name/Label -->
                     <div class="mb-3">
-                        <label class="form-label small">Label (optional override)</label>
+                        <label class="form-label small">Label</label>
                         <input type="text"
                                class="form-control form-control-sm"
                                t-att-value="state.editingMapping.name"
                                t-on-input="onNameChange"
-                               placeholder="Auto-filled from target type"/>
+                               t-att-placeholder="hasCategoryModel ? 'Auto-filled from category' : 'Enter label'"/>
                     </div>
 
                     <!-- Identity (Affiliation) -->
@@ -161,11 +163,11 @@
 
                             <!-- Info -->
                             <div class="flex-grow-1">
-                                <div class="fw-medium" t-esc="mapping.name || mapping.targetTypeName"/>
-                                <t t-if="mapping.targetTypeName">
+                                <div class="fw-medium" t-esc="mapping.name || mapping.categoryName"/>
+                                <t t-if="mapping.categoryName">
                                     <div class="small text-primary">
-                                        <i class="fa fa-crosshairs me-1"/>
-                                        <t t-esc="mapping.targetTypeName"/>
+                                        <i class="fa fa-tag me-1"/>
+                                        <t t-esc="mapping.categoryName"/>
                                     </div>
                                 </t>
                                 <div class="small text-muted">

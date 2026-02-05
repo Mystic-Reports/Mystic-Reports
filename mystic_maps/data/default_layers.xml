@@ -61,12 +61,12 @@
         <field name="sequence">5</field>
     </record>
 
-    <!-- Default Icon Mappings (using real target types from flights_analysis) -->
+    <!-- Example Icon Mappings (label-based, no external dependencies) -->
 
     <!-- Tank: 10061500001202000000 -->
     <record id="icon_mapping_tank" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_tank"/>
+        <field name="name">Tank</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">15</field>
         <field name="sidc_entity">120200</field>
@@ -76,7 +76,7 @@
     <!-- Armored Vehicle: 10061500001201000000 -->
     <record id="icon_mapping_armored_vehicle" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_armored_vehicle"/>
+        <field name="name">Armored Vehicle</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">15</field>
         <field name="sidc_entity">120100</field>
@@ -86,7 +86,7 @@
     <!-- Automobile/Transport: 10061500001401000000 -->
     <record id="icon_mapping_automobile" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_automibile"/>
+        <field name="name">Transport Vehicle</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">15</field>
         <field name="sidc_entity">140100</field>
@@ -96,111 +96,31 @@
     <!-- Air Defence: 10061000001301000000 -->
     <record id="icon_mapping_air_defence" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_air_defence"/>
+        <field name="name">Air Defense</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">10</field>
         <field name="sidc_entity">130100</field>
         <field name="sequence">4</field>
     </record>
 
-    <!-- MLRS: 10061500001116000000 -->
-    <record id="icon_mapping_mlrs" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_multiple_rocket_launcher"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">15</field>
-        <field name="sidc_entity">111600</field>
-        <field name="sequence">5</field>
-    </record>
-
     <!-- Artillery: 10061000001303000000 -->
     <record id="icon_mapping_artillery" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_artilery"/>
+        <field name="name">Artillery</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">10</field>
         <field name="sidc_entity">130300</field>
-        <field name="sequence">6</field>
+        <field name="sequence">5</field>
     </record>
 
-    <!-- Radio/Antenna: 10061000001107000000 -->
-    <record id="icon_mapping_radio" model="mystic.map.icon.mapping">
+    <!-- Infantry: 10061000001211000000 -->
+    <record id="icon_mapping_infantry" model="mystic.map.icon.mapping">
         <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_radio_equipment"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">10</field>
-        <field name="sidc_entity">110700</field>
-        <field name="sequence">7</field>
-    </record>
-
-    <!-- Watercraft: 10013000001100000000 (Unknown affiliation) -->
-    <record id="icon_mapping_watercraft" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_watercraft"/>
-        <field name="sidc_identity">01</field>
-        <field name="sidc_symbol_set">30</field>
-        <field name="sidc_entity">110000</field>
-        <field name="sequence">8</field>
-    </record>
-
-    <!-- Bridge: 10061500001301000000 -->
-    <record id="icon_mapping_bridge" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_river_crossing"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">15</field>
-        <field name="sidc_entity">130100</field>
-        <field name="sequence">9</field>
-    </record>
-
-    <!-- Ammo Warehouse: 10062500003202000000 (Land Installation) -->
-    <record id="icon_mapping_warehouse" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_warehouse_ammo"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">25</field>
-        <field name="sidc_entity">320200</field>
-        <field name="sequence">10</field>
-    </record>
-
-    <!-- Shelter/Fortification: 10062500002809000000 -->
-    <record id="icon_mapping_shelter" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_engineering_and_fortification_structs"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">25</field>
-        <field name="sidc_entity">280900</field>
-        <field name="sequence">11</field>
-    </record>
-
-    <!-- Personnel/Infantry: 10061000001211000000 -->
-    <record id="icon_mapping_personnel" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_personnel"/>
+        <field name="name">Infantry</field>
         <field name="sidc_identity">06</field>
         <field name="sidc_symbol_set">10</field>
         <field name="sidc_entity">121100</field>
-        <field name="sequence">12</field>
-    </record>
-
-    <!-- Mine Layering: 10031500002101000000 (Friend affiliation) -->
-    <record id="icon_mapping_mine" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_mine_layering"/>
-        <field name="sidc_identity">03</field>
-        <field name="sidc_symbol_set">15</field>
-        <field name="sidc_entity">210100</field>
-        <field name="sequence">13</field>
-    </record>
-
-    <!-- UAV: 10060100001104000000 -->
-    <record id="icon_mapping_uav" model="mystic.map.icon.mapping">
-        <field name="config_id" ref="default_map_config"/>
-        <field name="target_type_id" ref="flights_analysis.target_type_take_off_point"/>
-        <field name="sidc_identity">06</field>
-        <field name="sidc_symbol_set">01</field>
-        <field name="sidc_entity">110400</field>
-        <field name="sequence">14</field>
+        <field name="sequence">6</field>
     </record>
 
 </odoo>

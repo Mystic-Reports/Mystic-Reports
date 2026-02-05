@@ -49,6 +49,7 @@
                             <field name="default_zoom"/>
                         </group>
                         <group string="Settings">
+                            <field name="category_model_id"/>
                             <field name="sequence"/>
                             <field name="active"/>
                         </group>
@@ -70,7 +71,9 @@
                             <field name="icon_mapping_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
-                                    <field name="target_type_id"/>
+                                    <field name="category_model" column_invisible="1"/>
+                                    <field name="category_id"
+                                           invisible="not parent.category_model_id"/>
                                     <field name="name"/>
                                     <field name="sidc_identity"/>
                                     <field name="sidc_symbol_set"/>
@@ -133,8 +136,10 @@
             <form>
                 <sheet>
                     <group>
-                        <group string="Target">
-                            <field name="target_type_id"/>
+                        <group string="Category">
+                            <field name="category_model" invisible="1"/>
+                            <field name="category_id"
+                                   invisible="not category_model"/>
                             <field name="name"/>
                             <field name="sequence"/>
                         </group>
