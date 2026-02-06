@@ -1,7 +1,7 @@
 /** @odoo-module **/
 /* global ol ms */
 
-import {Component, onMounted, onPatched, onWillStart, useRef, useState} from "@odoo/owl";
+import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {loadJS} from "@web/core/assets";
@@ -26,47 +26,38 @@ export class DashboardMapWidget extends Component {
         this.mapRef = useRef("mapContainer");
         this.actionService = useService("action");
 
-        // Map state
         this.map = null;
         this.layerCache = new Map();
         this.markersLayer = null;
 
-        // Fetch data using hook
         const {state, reload} = useMapWidgetData(this.props.widget.id);
         this.dataState = state;
         this.reloadData = reload;
-
-        // Local UI state
-        this.state = useState({
-            mapReady: false,
-        });
 
         // Load OpenLayers before component starts
         onWillStart(async () => {
             await loadJS("/base_geoengine/static/lib/ol-10.5.0/ol.js");
         });
 
-        onMounted(() => {
-            // If data is already loaded, init map
-            if (this.dataState.mapConfig && !this.dataState.loading && window.ol) {
-                this.initMap();
-            }
-        });
+        // Init map once config arrives
+        useEffect(
+            (mapConfig, loading) => {
+                if (mapConfig && !loading && !this.map && this.mapRef.el && window.ol) {
+                    this.initMap();
+                }
+            },
+            () => [this.dataState.mapConfig, this.dataState.loading],
+        );
 
-        onPatched(() => {
-            // Initialize map if data just loaded and map not ready
-            if (!this.state.mapReady && this.dataState.mapConfig && !this.dataState.loading && window.ol) {
-                this.initMap();
-            }
-            // Update markers if map is ready and data changed
-            else if (this.state.mapReady && !this.dataState.loading) {
-                this.updateMarkers();
-            }
-            // Update map size after DOM changes
-            if (this.map) {
-                setTimeout(() => this.map.updateSize(), 0);
-            }
-        });
+        // Update markers when data changes (period filter, etc.)
+        useEffect(
+            (markers) => {
+                if (this.map && markers) {
+                    this.updateMarkers();
+                }
+            },
+            () => [this.dataState.markers],
+        );
     }
 
     get widgetTitle() {
@@ -76,7 +67,6 @@ export class DashboardMapWidget extends Component {
     get markerCount() {
         return this.dataState.totalCount || 0;
     }
-
 
     /**
      * Initialize the OpenLayers map.
@@ -109,8 +99,6 @@ export class DashboardMapWidget extends Component {
 
         // Add markers
         this.addMarkers();
-
-        this.state.mapReady = true;
 
         // Force size recalculation after brief delay (in case container was hidden)
         setTimeout(() => {
@@ -272,7 +260,7 @@ export class DashboardMapWidget extends Component {
     }
 
     /**
-     * Update markers when data changes.
+     * Update markers when data changes (e.g. dashboard period filter).
      */
     updateMarkers() {
         if (!this.map) return;

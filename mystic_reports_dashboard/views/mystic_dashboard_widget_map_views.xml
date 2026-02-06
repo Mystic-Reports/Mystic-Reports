@@ -43,12 +43,19 @@
 
                     <group>
                         <group string="Coordinate Configuration">
+                            <field name="geo_field_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Select GeoPoint field (preferred)..."
+                                   invisible="not model_id"/>
+                            <field name="geo_field_name" invisible="1"/>
+                            <separator string="Text Fallback"
+                                       invisible="not model_id or geo_field_id"/>
                             <field name="coordinate_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    placeholder="Select coordinate field..."
-                                   invisible="not model_id"/>
+                                   invisible="not model_id or geo_field_id"/>
                             <field name="coordinate_format"
-                                   invisible="not coordinate_field_id"/>
+                                   invisible="not coordinate_field_id or geo_field_id"/>
                         </group>
 
                         <group string="Icon Mapping">

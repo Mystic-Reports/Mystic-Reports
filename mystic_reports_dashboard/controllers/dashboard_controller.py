@@ -117,6 +117,7 @@ class MysticDashboardController(http.Controller):
                                 "name",
                                 "map_config_id",
                                 "model_name",
+                                "geo_field_name",
                                 "coordinate_field_name",
                                 "coordinate_format",
                                 "target_type_field_name",
@@ -223,6 +224,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        viewport_bbox=None,
     ):
         """Fetch data for map widget with optional dashboard period config.
 
@@ -232,9 +234,10 @@ class MysticDashboardController(http.Controller):
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
+            viewport_bbox: [minLon, minLat, maxLon, maxLat] for spatial filtering
 
         Returns:
-            dict: {mapConfig, markers, totalCount}
+            dict: {mapConfig, markers, totalCount, useGeoField}
         """
         widget = request.env["mystic.dashboard.widget.map"].browse(widget_id)
 
@@ -250,7 +253,9 @@ class MysticDashboardController(http.Controller):
                 dashboard_filter_type,
             )
 
-            return widget.with_context(**context).get_widget_data()
+            return widget.with_context(**context).get_widget_data(
+                viewport_bbox=viewport_bbox
+            )
         except Exception as e:
             _logger.error("Failed to load map widget data", exc_info=True)
             return {"error": f"Failed to load map widget data: {str(e)}"}
