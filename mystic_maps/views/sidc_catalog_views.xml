@@ -11,7 +11,8 @@
                        optional="show" width="50px"/>
                 <field name="name"/>
                 <field name="name_ua"/>
-                <field name="sidc" string="SIDC"/>
+                <field name="sidc" string="SIDC"
+                       widget="CopyClipboardChar"/>
                 <field name="symbol_set_code" optional="hide"/>
                 <field name="entity_code" optional="hide"/>
                 <field name="geometry_type" optional="hide"/>
@@ -36,7 +37,8 @@
                     </div>
                     <group>
                         <group string="Identification">
-                            <field name="sidc"/>
+                            <field name="sidc"
+                                   widget="CopyClipboardChar"/>
                             <field name="sidc" widget="sidc_icon"
                                    string="Preview" nolabel="0"/>
                             <field name="symbol_set_code"/>
@@ -54,7 +56,8 @@
                                    string="Icon" width="50px"/>
                             <field name="name"/>
                             <field name="name_ua"/>
-                            <field name="sidc" string="SIDC"/>
+                            <field name="sidc" string="SIDC"
+                                   widget="CopyClipboardChar"/>
                         </list>
                     </field>
                 </sheet>

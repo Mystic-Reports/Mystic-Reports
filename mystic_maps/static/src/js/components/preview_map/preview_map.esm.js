@@ -118,25 +118,23 @@ export class PreviewMap extends Component {
     }
 
     /**
-     * Pre-create all base layers and add them to the map (hidden).
-     * This allows for instant switching without tile loading delays.
+     * Pre-create all layers and add them to the map.
+     * Base layers are hidden by default (only the active one visible).
+     * Overlay layers respect their isVisible flag.
      */
     initBaseLayers() {
         const layers = this.configStore.layers || [];
 
         layers.forEach((layerConfig) => {
-            if (layerConfig.isBaseLayer) {
-                const olLayer = this.createLayer(layerConfig);
-                olLayer.setVisible(layerConfig.isVisible);
-                // Base layers at bottom
-                olLayer.setZIndex(0);
+            const olLayer = this.createLayer(layerConfig);
+            olLayer.setVisible(layerConfig.isVisible);
+            olLayer.setZIndex(layerConfig.isBaseLayer ? 0 : 1);
 
-                this.layerCache.set(layerConfig.id, olLayer);
-                this.map.addLayer(olLayer);
+            this.layerCache.set(layerConfig.id, olLayer);
+            this.map.addLayer(olLayer);
 
-                if (layerConfig.isVisible) {
-                    this.activeLayerId = layerConfig.id;
-                }
+            if (layerConfig.isBaseLayer && layerConfig.isVisible) {
+                this.activeLayerId = layerConfig.id;
             }
         });
     }
@@ -202,17 +200,26 @@ export class PreviewMap extends Component {
 
         const layers = this.configStore.layers || [];
 
-        layers.forEach((layerConfig) => {
-            if (!layerConfig.isBaseLayer) return;
+        // Track which cached IDs are still present in config
+        const currentIds = new Set(layers.map((l) => l.id));
 
+        // Remove cached layers that no longer exist in config
+        for (const [cachedId, olLayer] of this.layerCache) {
+            if (!currentIds.has(cachedId)) {
+                this.map.removeLayer(olLayer);
+                this.layerCache.delete(cachedId);
+            }
+        }
+
+        layers.forEach((layerConfig) => {
             let olLayer = this.layerCache.get(layerConfig.id);
 
             // If layer doesn't exist in cache, create it
             if (!olLayer) {
                 olLayer = this.createLayer(layerConfig);
-                olLayer.setZIndex(0);
+                olLayer.setZIndex(layerConfig.isBaseLayer ? 0 : 1);
                 this.layerCache.set(layerConfig.id, olLayer);
-                this.map.getLayers().insertAt(0, olLayer);
+                this.map.addLayer(olLayer);
             }
 
             // Toggle visibility
@@ -221,7 +228,7 @@ export class PreviewMap extends Component {
             // Update opacity
             olLayer.setOpacity(layerConfig.opacity);
 
-            if (layerConfig.isVisible) {
+            if (layerConfig.isBaseLayer && layerConfig.isVisible) {
                 this.activeLayerId = layerConfig.id;
             }
         });

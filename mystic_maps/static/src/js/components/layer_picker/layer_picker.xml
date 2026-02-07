@@ -3,47 +3,91 @@
 
     <t t-name="mystic_maps.LayerPicker">
         <div class="layer-picker">
-            <h6 class="text-muted mb-3">
-                <i class="fa fa-layer-group me-2"/>
-                Base Layers
-            </h6>
 
-            <div class="list-group">
-                <t t-foreach="baseLayers" t-as="layer" t-key="layer.id">
-                    <t t-set="layerIndex" t-value="configStore.layers.indexOf(layer)"/>
-                    <t t-set="isActive" t-value="layerIndex === activeLayerIndex"/>
+            <!-- Layer Manager Dialog (inline overlay) -->
+            <t t-if="state.showManager">
+                <LayerManagerDialog configService="props.configService"
+                                    configId="props.configId"
+                                    close.bind="closeManager"/>
+            </t>
 
-                    <div t-attf-class="list-group-item list-group-item-action {{ isActive ? 'active' : '' }} p-0">
-                        <!-- Layer Header (clickable) -->
-                        <div class="d-flex align-items-center p-2"
-                             t-on-click="() => this.selectLayer(layerIndex)"
-                             style="cursor: pointer;">
-                            <!-- Radio indicator -->
-                            <div class="me-2">
-                                <i t-attf-class="fa {{ isActive ? 'fa-dot-circle-o' : 'fa-circle-o' }}"/>
-                            </div>
+            <!-- Normal compact view -->
+            <t t-else="">
+                <p class="small text-muted mb-3">Choose the base map and toggle overlay layers. Use "Manage" to add, remove, or reorder.</p>
 
-                            <!-- Layer icon -->
-                            <div class="me-2">
-                                <i t-attf-class="fa {{ getLayerIcon(layer.layerType) }}"/>
-                            </div>
+                <!-- Base Layers -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted mb-0">
+                        <i class="fa fa-layer-group me-2"/>
+                        Base Layers
+                    </h6>
+                    <button class="btn btn-outline-secondary btn-sm"
+                            t-on-click="openManager"
+                            title="Manage Layers">
+                        <i class="fa fa-cog me-1"/>
+                        Manage
+                    </button>
+                </div>
 
-                            <!-- Layer name -->
-                            <div class="flex-grow-1">
-                                <span t-esc="layer.name"/>
+                <div class="list-group mb-3">
+                    <t t-foreach="baseLayers" t-as="layer" t-key="layer.id">
+                        <t t-set="layerIndex" t-value="configStore.layers.indexOf(layer)"/>
+                        <t t-set="isActive" t-value="layerIndex === activeLayerIndex"/>
+
+                        <div t-attf-class="list-group-item list-group-item-action {{ isActive ? 'active' : '' }} p-0">
+                            <div class="d-flex align-items-center p-2"
+                                 t-on-click="() => this.selectLayer(layerIndex)"
+                                 style="cursor: pointer;">
+                                <div class="me-2">
+                                    <i t-attf-class="fa {{ isActive ? 'fa-dot-circle-o' : 'fa-circle-o' }}"/>
+                                </div>
+                                <div class="me-2">
+                                    <i t-attf-class="fa {{ getLayerIcon(layer.layerType) }}"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span t-esc="layer.name"/>
+                                </div>
                             </div>
                         </div>
+                    </t>
+                </div>
 
+                <!-- Overlay Layers -->
+                <t t-if="overlayLayers.length > 0">
+                    <h6 class="text-muted mb-2">
+                        <i class="fa fa-clone me-2"/>
+                        Overlays
+                    </h6>
+                    <div class="list-group">
+                        <t t-foreach="overlayLayers" t-as="overlay" t-key="overlay.id">
+                            <div class="list-group-item p-2 d-flex align-items-center">
+                                <div class="form-check me-2 mb-0">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           t-att-checked="overlay.isVisible"
+                                           t-on-change="() => this.toggleOverlay(overlay)"/>
+                                </div>
+                                <div class="me-2">
+                                    <i t-attf-class="fa {{ getLayerIcon(overlay.layerType) }}"/>
+                                </div>
+                                <span class="small" t-esc="overlay.name"/>
+                            </div>
+                        </t>
                     </div>
                 </t>
-            </div>
 
-            <!-- Empty State -->
-            <t t-if="baseLayers.length === 0">
-                <div class="text-center text-muted py-4">
-                    <i class="fa fa-layer-group fa-2x mb-2"/>
-                    <p>No layers configured</p>
-                </div>
+                <!-- Empty State -->
+                <t t-if="baseLayers.length === 0 and overlayLayers.length === 0">
+                    <div class="text-center text-muted py-4">
+                        <i class="fa fa-layer-group fa-2x mb-2"/>
+                        <p>No layers configured</p>
+                        <button class="btn btn-outline-primary btn-sm"
+                                t-on-click="openManager">
+                            <i class="fa fa-plus me-1"/>
+                            Add Layers
+                        </button>
+                    </div>
+                </t>
             </t>
         </div>
     </t>

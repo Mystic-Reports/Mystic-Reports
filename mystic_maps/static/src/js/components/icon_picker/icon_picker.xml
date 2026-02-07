@@ -14,11 +14,17 @@
             <!-- Editor Mode -->
             <t t-if="state.editingMapping">
                 <div class="icon-editor p-3 border rounded bg-white mb-3">
-                    <h6 class="mb-3">
-                        <i class="fa fa-edit me-2"/>
-                        <t t-if="state.editingMapping.id">Edit Icon</t>
-                        <t t-else="">New Icon</t>
-                    </h6>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">
+                            <i class="fa fa-edit me-2"/>
+                            <t t-if="state.editingMapping.id">Edit Icon Mapping</t>
+                            <t t-else="">New Icon Mapping</t>
+                        </h6>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                t-on-click="cancelEdit" title="Close">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
 
                     <!-- Preview -->
                     <div class="text-center mb-3 p-3 bg-light rounded">
@@ -35,6 +41,12 @@
                         <div class="small text-muted mt-2">
                             SIDC: <code t-esc="state.previewSidc"/>
                         </div>
+                    </div>
+
+                    <!-- SIDC Catalog Search -->
+                    <div class="mb-3">
+                        <SidcCatalogSearch configService="props.configService"
+                                          onSelect.bind="onCatalogSelect"/>
                     </div>
 
                     <!-- Category (from configured model) -->
@@ -119,8 +131,10 @@
 
                     <!-- Actions -->
                     <div class="d-flex gap-2">
-                        <button class="btn btn-primary btn-sm" t-on-click="saveMapping">
-                            <i class="fa fa-check me-1"/>
+                        <button class="btn btn-primary btn-sm"
+                                t-on-click="saveMapping"
+                                t-att-disabled="state.saving">
+                            <i t-attf-class="fa {{ state.saving ? 'fa-spinner fa-spin' : 'fa-check' }} me-1"/>
                             Save
                         </button>
                         <button class="btn btn-outline-secondary btn-sm" t-on-click="cancelEdit">
@@ -132,15 +146,25 @@
 
             <!-- List Mode -->
             <t t-else="">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="text-muted mb-0">
-                        <i class="fa fa-icons me-2"/>
-                        Icon Mappings
-                    </h6>
-                    <button class="btn btn-outline-primary btn-sm" t-on-click="newMapping">
-                        <i class="fa fa-plus me-1"/>
-                        Add
-                    </button>
+                <p class="small text-muted mb-3">Map categories to military symbols (MIL-STD-2525D). Import from a data model or add icons manually.</p>
+                <div class="mb-3">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary btn-sm"
+                                t-on-click="populateMappings">
+                            <i class="fa fa-download me-1"/>
+                            <t t-if="importModelName">Change Model...</t>
+                            <t t-else="">Select Model...</t>
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm ms-auto"
+                                t-on-click="newMapping">
+                            <i class="fa fa-plus me-1"/>
+                            Add Icon
+                        </button>
+                    </div>
+                    <div t-if="importModelName"
+                         class="small text-muted mt-1">
+                        Source model: <t t-esc="importModelName"/>
+                    </div>
                 </div>
 
                 <!-- Mapping List -->
@@ -196,7 +220,7 @@
                         <div class="text-center text-muted py-4">
                             <i class="fa fa-icons fa-2x mb-2"/>
                             <p class="mb-0">No icon mappings configured</p>
-                            <p class="small">Click "Add" to create your first icon</p>
+                            <p class="small">Click "Add" to create your first mapping</p>
                         </div>
                     </t>
                 </div>

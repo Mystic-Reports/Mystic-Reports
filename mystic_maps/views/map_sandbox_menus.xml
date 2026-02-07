@@ -7,29 +7,18 @@
               web_icon="mystic_maps,static/description/icon.png"
               sequence="100"/>
 
-    <!-- Configuration Menu -->
-    <menuitem id="menu_mystic_maps_config"
-              name="Configuration"
-              parent="menu_mystic_maps_root"
-              sequence="10"/>
-
-    <menuitem id="menu_map_configurations"
-              name="Map Configurations"
-              parent="menu_mystic_maps_config"
-              action="action_map_config"
-              sequence="10"/>
-
-    <menuitem id="menu_sidc_catalog"
-              name="SIDC Catalog"
-              parent="menu_mystic_maps_config"
-              action="action_mystic_map_sidc_catalog"
-              sequence="20"/>
-
-    <!-- Quick Access: Open Sandbox directly -->
+    <!-- Sandbox: primary entry point -->
     <menuitem id="menu_map_sandbox"
               name="Map Sandbox"
               parent="menu_mystic_maps_root"
               action="action_map_sandbox"
               sequence="1"/>
+
+    <!-- SIDC Catalog: top-level reference -->
+    <menuitem id="menu_sidc_catalog"
+              name="SIDC Catalog"
+              parent="menu_mystic_maps_root"
+              action="action_mystic_map_sidc_catalog"
+              sequence="5"/>
 
 </odoo>

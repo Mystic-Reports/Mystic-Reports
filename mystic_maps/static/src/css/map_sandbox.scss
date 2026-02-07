@@ -17,9 +17,9 @@
 
 // Config Panel
 .config-panel-container {
-    width: 320px;
-    min-width: 280px;
-    max-width: 400px;
+    width: 420px;
+    min-width: 360px;
+    max-width: 500px;
     flex-shrink: 0;
 }
 
@@ -161,6 +161,39 @@
     .icon-editor {
         .symbol-preview {
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+    }
+}
+
+// SIDC Catalog Search
+.sidc-catalog-search {
+    .dropdown-menu {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .dropdown-item {
+        padding: 0.35rem 0.75rem;
+
+        &:hover {
+            background-color: #f0f4ff;
+        }
+    }
+}
+
+// Layer Manager Dialog
+.layer-manager-dialog {
+    .dropdown-menu {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+}
+
+// Polygon Picker
+.polygon-picker {
+    .style-item {
+        transition: background-color 0.15s;
+
+        &:hover {
+            background-color: #f8f9fa !important;
         }
     }
 }

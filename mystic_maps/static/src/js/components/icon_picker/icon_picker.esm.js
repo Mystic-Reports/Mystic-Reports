@@ -1,9 +1,12 @@
 /** @odoo-module */
 
 import { Component, onWillStart, reactive, useState } from "@odoo/owl";
-import { MilsymbolHelper } from "../../utils/milsymbol_helper.esm";
-import { sandboxConfigStore } from "../../stores/sandbox_config_store.esm";
+
 import { useService } from "@web/core/utils/hooks";
+
+import { MilsymbolHelper } from "../../utils/milsymbol_helper.esm";
+import { SidcCatalogSearch } from "../sidc_catalog_search/sidc_catalog_search.esm";
+import { sandboxConfigStore } from "../../stores/sandbox_config_store.esm";
 
 // SIDC options for the UI - 2-digit codes per MIL-STD-2525D
 const SIDC_IDENTITY_OPTIONS = [
@@ -29,52 +32,55 @@ const SIDC_SYMBOL_SET_OPTIONS = [
 ];
 
 // Common entity presets based on MIL-STD-2525D / APP-6D
-// Entity code format: EE TT SS (entity + entity_type + entity_subtype)
 const ENTITY_PRESETS = [
-    // Land Unit (symbolset 10)
     { code: "121100", label: "Infantry", symbolSet: "10" },
     { code: "130100", label: "Air Defense", symbolSet: "10" },
     { code: "130300", label: "Artillery", symbolSet: "10" },
     { code: "110700", label: "Signal/Antenna", symbolSet: "10" },
-    // Land Equipment (symbolset 15)
     { code: "120200", label: "Tank", symbolSet: "15" },
     { code: "120100", label: "Armored Vehicle", symbolSet: "15" },
     { code: "140100", label: "Transport Vehicle", symbolSet: "15" },
     { code: "111600", label: "MLRS", symbolSet: "15" },
     { code: "130100", label: "Bridge", symbolSet: "15" },
     { code: "210100", label: "Mine", symbolSet: "15" },
-    // Air (symbolset 01)
     { code: "110400", label: "UAV/Drone", symbolSet: "01" },
     { code: "110100", label: "Fixed Wing", symbolSet: "01" },
     { code: "110200", label: "Rotary Wing", symbolSet: "01" },
-    // Sea Surface (symbolset 30)
     { code: "110000", label: "Watercraft", symbolSet: "30" },
-    // Land Installation Control (symbolset 25)
     { code: "320200", label: "Ammo Storage", symbolSet: "25" },
     { code: "280900", label: "Shelter", symbolSet: "25" },
 ];
 
 /**
- * Icon picker component for configuring military symbol mappings.
+ * Icon mapping tab component for configuring military symbol mappings.
+ * Persists via ConfigService ORM calls. Includes SIDC catalog search.
+ *
+ * Props:
+ *   configService {ConfigService}
+ *   configId      {Number}
  */
 export class IconPicker extends Component {
     static template = "mystic_maps.IconPicker";
+    static components = { SidcCatalogSearch };
+    static props = {
+        configService: Object,
+        configId: Number,
+    };
 
     setup() {
         this.orm = useService("orm");
+        this.actionService = useService("action");
         this.configStore = reactive(sandboxConfigStore, () => this.render());
         this.milsymbolHelper = new MilsymbolHelper();
 
         this.state = useState({
-            mappings: [],
             editingMapping: null,
             // Default: Hostile Land Equipment Tank
             previewSidc: "10061500001202000000",
             milsymbolAvailable: false,
-            // Available categories to map (from configured model)
             categories: [],
-            // Category model from config
             categoryModel: null,
+            saving: false,
         });
 
         this.identityOptions = SIDC_IDENTITY_OPTIONS;
@@ -83,24 +89,26 @@ export class IconPicker extends Component {
 
         onWillStart(async () => {
             this.state.milsymbolAvailable = MilsymbolHelper.isAvailable();
-            this.state.categoryModel = this.configStore.config?.categoryModel || null;
-            this.loadMappings();
+            this.state.categoryModel =
+                this.configStore.config?.categoryModel || null;
             await this.loadCategories();
         });
     }
 
     /**
-     * Load icon mappings from store.
-     */
-    loadMappings() {
-        this.state.mappings = this.configStore.config?.iconMappings || [];
-    }
-
-    /**
-     * Get icon mappings.
+     * Get icon mappings from store.
+     * @returns {Array}
      */
     get iconMappings() {
         return this.configStore.config?.iconMappings || [];
+    }
+
+    /**
+     * Display name of the configured category model, or null.
+     * @returns {String|null}
+     */
+    get importModelName() {
+        return this.configStore.config?.categoryModelName || null;
     }
 
     /**
@@ -123,7 +131,6 @@ export class IconPicker extends Component {
             categoryName: null,
             sidcIdentity: "06",
             sidcSymbolSet: "15",
-            // Tank by default
             sidcEntity: "120200",
             iconSize: 35,
         };
@@ -138,41 +145,79 @@ export class IconPicker extends Component {
     }
 
     /**
-     * Save the current mapping.
+     * Save the current mapping via ORM.
      */
     async saveMapping() {
         const mapping = this.state.editingMapping;
-        if (!mapping) return;
+        if (!mapping || this.state.saving) {
+            return;
+        }
 
-        // Build SIDC
-        const sidc = this.buildSidc(mapping);
-        mapping.sidc = sidc;
+        this.state.saving = true;
+        try {
+            const vals = {
+                name: mapping.name || null,
+                category_id: mapping.categoryId || false,
+                sidc_identity: mapping.sidcIdentity,
+                sidc_symbol_set: mapping.sidcSymbolSet,
+                sidc_entity: mapping.sidcEntity,
+                icon_size: mapping.iconSize || 35,
+            };
 
-        // Update store
-        sandboxConfigStore.updateIconMapping(mapping);
-
-        this.state.editingMapping = null;
+            if (mapping.id) {
+                await this.props.configService.writeIconMapping(
+                    mapping.id,
+                    vals,
+                    this.props.configId
+                );
+            } else {
+                await this.props.configService.createIconMapping(
+                    this.props.configId,
+                    vals
+                );
+            }
+            this.state.editingMapping = null;
+        } finally {
+            this.state.saving = false;
+        }
     }
 
     /**
-     * Delete a mapping.
-     * @param {String|Number} mappingId - ID of the mapping to delete
+     * Delete a mapping via ORM.
+     * @param {Number} mappingId - ID of the mapping to delete
      */
-    deleteMapping(mappingId) {
-        sandboxConfigStore.removeIconMapping(mappingId);
+    async deleteMapping(mappingId) {
+        await this.props.configService.unlinkIconMapping(
+            mappingId,
+            this.props.configId
+        );
+    }
+
+    /**
+     * Open the populate wizard dialog.
+     */
+    async populateMappings() {
+        const action = await this.orm.call(
+            "mystic.map.config",
+            "action_open_populate_wizard",
+            [this.props.configId]
+        );
+        await this.actionService.doAction(action, {
+            onClose: async () => {
+                await this.props.configService.reloadConfig(
+                    this.props.configId
+                );
+            },
+        });
     }
 
     /**
      * Build SIDC from mapping components.
-     * Format: VV II SS S H AA EEEEEE MM MM (20 chars)
-     * VV=version(10), II=identity(2-digit), SS=symbolset, S=status,
-     * H=hqtf, AA=amplifier, EEEEEE=entity, MM=mod1, MM=mod2
      * @param {Object} mapping - Mapping with SIDC components
      * @returns {String} 20-character SIDC string
      */
     buildSidc(mapping) {
         const version = "10";
-        // 2-digit identity code
         const identity = mapping.sidcIdentity || "00";
         const symbolSet = mapping.sidcSymbolSet || "00";
         const status = "0";
@@ -250,6 +295,26 @@ export class IconPicker extends Component {
     }
 
     /**
+     * Handle SIDC catalog selection.
+     * @param {Object} selection - {id, name, sidc, symbolSetCode, entityCode}
+     */
+    onCatalogSelect(selection) {
+        if (!this.state.editingMapping) {
+            return;
+        }
+        if (selection.symbolSetCode) {
+            this.state.editingMapping.sidcSymbolSet = selection.symbolSetCode;
+        }
+        if (selection.entityCode) {
+            this.state.editingMapping.sidcEntity = selection.entityCode;
+        }
+        if (!this.state.editingMapping.name && selection.name) {
+            this.state.editingMapping.name = selection.name;
+        }
+        this.updatePreview();
+    }
+
+    /**
      * Get preview image data URI.
      * @param {String} sidc - Symbol identification code
      * @returns {String|null} Data URI or null if unavailable
@@ -258,22 +323,15 @@ export class IconPicker extends Component {
         if (!this.state.milsymbolAvailable) {
             return null;
         }
-        return this.milsymbolHelper.getDataUri(sidc || this.state.previewSidc, { size: 50 });
-    }
-
-    /**
-     * Get identity color for display.
-     * @param {String} identityValue - 2-digit identity code
-     * @returns {String} CSS color value
-     */
-    getIdentityColor(identityValue) {
-        const option = this.identityOptions.find(o => o.value === identityValue);
-        return option?.color || "#CCCCCC";
+        return this.milsymbolHelper.getDataUri(
+            sidc || this.state.previewSidc,
+            { size: 50 }
+        );
     }
 
     /**
      * Check if category selection is available.
-     * @returns {Boolean} True if a category model is configured
+     * @returns {Boolean}
      */
     get hasCategoryModel() {
         return Boolean(this.state.categoryModel);
@@ -290,16 +348,16 @@ export class IconPicker extends Component {
         }
 
         try {
-            // Try to load with active filter first, fall back to no filter
             let domain = [];
             try {
-                // Check if model has 'active' field
-                const fields = await this.orm.call(model, "fields_get", [["active"]]);
+                const fields = await this.orm.call(model, "fields_get", [
+                    ["active"],
+                ]);
                 if (fields.active) {
                     domain = [["active", "=", true]];
                 }
             } catch (e) {
-                // Model might not have active field, use empty domain
+                // Model might not have active field
             }
 
             const records = await this.orm.searchRead(
@@ -310,7 +368,6 @@ export class IconPicker extends Component {
             );
             this.state.categories = records;
         } catch (e) {
-            // Model might not exist or be inaccessible
             console.warn(`Could not load categories from ${model}:`, e);
             this.state.categories = [];
         }
@@ -323,10 +380,9 @@ export class IconPicker extends Component {
     onCategoryChange(ev) {
         if (this.state.editingMapping) {
             const id = ev.target.value ? parseInt(ev.target.value, 10) : null;
-            const selected = this.state.categories.find(c => c.id === id);
+            const selected = this.state.categories.find((c) => c.id === id);
             this.state.editingMapping.categoryId = id;
             this.state.editingMapping.categoryName = selected?.name || null;
-            // Auto-fill name if empty
             if (!this.state.editingMapping.name && selected) {
                 this.state.editingMapping.name = selected.name;
             }

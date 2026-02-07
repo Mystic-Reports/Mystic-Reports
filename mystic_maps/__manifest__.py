@@ -14,6 +14,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/mystic.map.sidc.catalog.csv",
+        "wizard/populate_icon_mappings.xml",
         "views/map_sandbox_actions.xml",
         "views/map_config_views.xml",
         "views/sidc_catalog_views.xml",

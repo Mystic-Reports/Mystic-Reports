@@ -8,23 +8,11 @@
                 <div class="d-flex align-items-center gap-2">
                     <i class="fa fa-globe text-primary"/>
                     <h4 class="mb-0">Map Sandbox</h4>
-                    <span t-if="configStore.config" class="badge bg-secondary">
-                        <t t-esc="configStore.config.name"/>
-                    </span>
-                </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-outline-secondary btn-sm"
-                            t-on-click="openConfigForm"
-                            t-att-disabled="!state.configId">
-                        <i class="fa fa-cog me-1"/>
-                        Settings
-                    </button>
-                    <button class="btn btn-primary btn-sm"
-                            t-on-click="saveConfig"
-                            t-att-disabled="!state.configId">
-                        <i class="fa fa-save me-1"/>
-                        Save
-                    </button>
+                    <t t-if="!state.loading and state.configId">
+                        <ConfigSelector configService="configService"
+                                        configId="state.configId"
+                                        onConfigChange.bind="onConfigChange"/>
+                    </t>
                 </div>
             </div>
 
@@ -53,7 +41,8 @@
                 <t t-else="">
                     <!-- Config Panel (Left) -->
                     <div class="config-panel-container">
-                        <ConfigPanel/>
+                        <ConfigPanel configService="configService"
+                                     configId="state.configId"/>
                     </div>
 
                     <!-- Map Preview (Right) -->

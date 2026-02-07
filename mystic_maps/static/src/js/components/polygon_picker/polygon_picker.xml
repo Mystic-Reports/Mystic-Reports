@@ -124,8 +124,10 @@
 
                     <!-- Actions -->
                     <div class="d-flex gap-2">
-                        <button class="btn btn-primary btn-sm" t-on-click="saveStyle">
-                            <i class="fa fa-check me-1"/>
+                        <button class="btn btn-primary btn-sm"
+                                t-on-click="saveStyle"
+                                t-att-disabled="state.saving">
+                            <i t-attf-class="fa {{ state.saving ? 'fa-spinner fa-spin' : 'fa-check' }} me-1"/>
                             Save
                         </button>
                         <button class="btn btn-outline-secondary btn-sm" t-on-click="cancelEdit">
@@ -137,6 +139,7 @@
 
             <!-- List Mode -->
             <t t-else="">
+                <p class="small text-muted mb-3">Define styles for polygon and area features — fill color, stroke, and opacity.</p>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6 class="text-muted mb-0">
                         <i class="fa fa-vector-square me-2"/>

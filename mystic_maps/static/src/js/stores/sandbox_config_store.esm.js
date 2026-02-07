@@ -3,8 +3,9 @@
 import { reactive } from "@odoo/owl";
 
 /**
- * Reactive store for sandbox configuration state.
- * Changes trigger automatic UI updates in subscribed components.
+ * Reactive read-only cache for sandbox configuration state.
+ * All writes go through ConfigService ORM calls; this store is populated
+ * via setConfig() after each server round-trip.
  */
 class SandboxConfigStore {
     constructor() {
@@ -22,8 +23,10 @@ class SandboxConfigStore {
     setConfig(config) {
         this.config = config;
         this.layers = config.layers || [];
-        // Find first visible layer
-        const visibleIdx = this.layers.findIndex(l => l.isVisible);
+        // Find first visible *base* layer — overlays don't count
+        const visibleIdx = this.layers.findIndex(
+            (l) => l.isBaseLayer && l.isVisible
+        );
         this.activeLayerIndex = visibleIdx >= 0 ? visibleIdx : 0;
     }
 
@@ -67,7 +70,7 @@ class SandboxConfigStore {
      * @returns {Array}
      */
     getBaseLayers() {
-        return this.layers.filter(l => l.isBaseLayer);
+        return this.layers.filter((l) => l.isBaseLayer);
     }
 
     /**
@@ -91,85 +94,11 @@ class SandboxConfigStore {
     }
 
     /**
-     * Update or add an icon mapping.
-     * @param {Object} mapping - Mapping data
-     */
-    updateIconMapping(mapping) {
-        if (!this.config) return;
-
-        if (!this.config.iconMappings) {
-            this.config.iconMappings = [];
-        }
-
-        const idx = this.config.iconMappings.findIndex(m => m.id === mapping.id);
-        if (idx >= 0) {
-            this.config.iconMappings[idx] = mapping;
-        } else {
-            // New mapping - assign temp ID
-            mapping.id = mapping.id || `temp_${Date.now()}`;
-            this.config.iconMappings.push(mapping);
-        }
-
-        // Trigger reactive update
-        this.config = { ...this.config };
-    }
-
-    /**
-     * Remove an icon mapping.
-     * @param {String|Number} mappingId - Mapping ID to remove
-     */
-    removeIconMapping(mappingId) {
-        if (!this.config?.iconMappings) return;
-
-        this.config.iconMappings = this.config.iconMappings.filter(m => m.id !== mappingId);
-        this.config = { ...this.config };
-    }
-
-    /**
      * Get all polygon styles.
      * @returns {Array}
      */
     getPolygonStyles() {
         return this.config?.polygonStyles || [];
-    }
-
-    /**
-     * Update or add a polygon style.
-     * @param {Object} style - Style data
-     */
-    updatePolygonStyle(style) {
-        if (!this.config) {
-            return;
-        }
-
-        if (!this.config.polygonStyles) {
-            this.config.polygonStyles = [];
-        }
-
-        const idx = this.config.polygonStyles.findIndex((s) => s.id === style.id);
-        if (idx >= 0) {
-            this.config.polygonStyles[idx] = style;
-        } else {
-            style.id = style.id || `temp_${Date.now()}`;
-            this.config.polygonStyles.push(style);
-        }
-
-        this.config = { ...this.config };
-    }
-
-    /**
-     * Remove a polygon style.
-     * @param {String|Number} styleId - Style ID to remove
-     */
-    removePolygonStyle(styleId) {
-        if (!this.config?.polygonStyles) {
-            return;
-        }
-
-        this.config.polygonStyles = this.config.polygonStyles.filter(
-            (s) => s.id !== styleId
-        );
-        this.config = { ...this.config };
     }
 
     /**

@@ -10,19 +10,35 @@ import { sandboxConfigStore } from "../../stores/sandbox_config_store.esm";
 /**
  * Configuration panel component.
  * Contains tabs for different configuration sections.
+ *
+ * Props:
+ *   configService {ConfigService}
+ *   configId      {Number}
  */
 export class ConfigPanel extends Component {
     static template = "mystic_maps.ConfigPanel";
     static components = { LayerPicker, IconPicker, PolygonPicker };
+    static props = {
+        configService: Object,
+        configId: Number,
+    };
 
     setup() {
         this.configStore = reactive(sandboxConfigStore, () => this.render());
     }
 
+    /**
+     * Get current coordinate format.
+     * @returns {String}
+     */
     get coordFormat() {
         return this.configStore.coordFormat;
     }
 
+    /**
+     * Set coordinate display format.
+     * @param {String} format - "latlon" or "mgrs"
+     */
     setCoordFormat(format) {
         sandboxConfigStore.setCoordFormat(format);
     }

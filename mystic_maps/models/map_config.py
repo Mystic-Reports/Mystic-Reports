@@ -113,6 +113,9 @@ class MysticMapConfig(models.Model):
             "defaultCenter": [self.default_center_lon, self.default_center_lat],
             "defaultZoom": self.default_zoom,
             "categoryModel": self.category_model,
+            "categoryModelName": self.category_model_id.name
+            if self.category_model_id
+            else False,
         }
 
     def action_open_sandbox(self):
@@ -124,6 +127,23 @@ class MysticMapConfig(models.Model):
             "name": f"Map Sandbox: {self.name}",
             "params": {"config_id": self.id},
             "target": "current",
+        }
+
+    def action_open_populate_wizard(self):
+        """Open the populate icon mappings wizard for this config."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "mystic.map.populate.icon.wizard",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {
+                "default_config_id": self.id,
+                "default_category_model_id": self.category_model_id.id
+                if self.category_model_id
+                else False,
+            },
         }
 
     def action_populate_icon_mappings(self):

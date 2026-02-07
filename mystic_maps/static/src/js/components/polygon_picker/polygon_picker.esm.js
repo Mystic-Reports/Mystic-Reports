@@ -12,10 +12,19 @@ const STROKE_DASH_OPTIONS = [
 ];
 
 /**
- * Polygon style picker component for configuring polygon rendering styles.
+ * Polygon style tab component.
+ * Persists via ConfigService ORM calls.
+ *
+ * Props:
+ *   configService {ConfigService}
+ *   configId      {Number}
  */
 export class PolygonPicker extends Component {
     static template = "mystic_maps.PolygonPicker";
+    static props = {
+        configService: Object,
+        configId: Number,
+    };
 
     setup() {
         this.orm = useService("orm");
@@ -25,12 +34,14 @@ export class PolygonPicker extends Component {
             editingStyle: null,
             categories: [],
             categoryModel: null,
+            saving: false,
         });
 
         this.strokeDashOptions = STROKE_DASH_OPTIONS;
 
         onWillStart(async () => {
-            this.state.categoryModel = this.configStore.config?.categoryModel || null;
+            this.state.categoryModel =
+                this.configStore.config?.categoryModel || null;
             await this.loadCategories();
         });
     }
@@ -94,23 +105,54 @@ export class PolygonPicker extends Component {
     }
 
     /**
-     * Save the current style.
+     * Save the current style via ORM.
      */
-    saveStyle() {
+    async saveStyle() {
         const style = this.state.editingStyle;
-        if (!style) {
+        if (!style || this.state.saving) {
             return;
         }
-        sandboxConfigStore.updatePolygonStyle(style);
-        this.state.editingStyle = null;
+
+        this.state.saving = true;
+        try {
+            const vals = {
+                name: style.name || null,
+                category_id: style.categoryId || false,
+                fill_color: style.fillColor,
+                fill_opacity: style.fillOpacity,
+                stroke_color: style.strokeColor,
+                stroke_width: style.strokeWidth,
+                stroke_dash: style.strokeDash,
+                icon_mapping_id: style.iconMappingId || false,
+            };
+
+            if (style.id) {
+                await this.props.configService.writePolygonStyle(
+                    style.id,
+                    vals,
+                    this.props.configId
+                );
+            } else {
+                await this.props.configService.createPolygonStyle(
+                    this.props.configId,
+                    vals
+                );
+            }
+            this.state.editingStyle = null;
+        } finally {
+            this.state.saving = false;
+        }
     }
 
     /**
-     * Delete a style.
-     * @param {String|Number} styleId - ID of the style to delete
+     * Delete a style via ORM.
+     * @param {Number} styleId - ID of the style to delete
      */
-    deleteStyle(styleId) {
-        sandboxConfigStore.removePolygonStyle(styleId);
+    async deleteStyle(styleId) {
+        await this.props.configService.unlinkPolygonStyle(
+            styleId,
+            this.props.configId
+        );
     }
 
     /**
@@ -211,7 +253,8 @@ export class PolygonPicker extends Component {
      */
     getPreviewCss(style) {
         const fill = style.fillColor || "#3388ff";
-        const opacity = style.fillOpacity !== null ? style.fillOpacity : 0.3;
+        const opacity =
+            style.fillOpacity === null ? 0.3 : style.fillOpacity;
         const stroke = style.strokeColor || "#333333";
         const width = style.strokeWidth || 2;
         let borderStyle = "solid";
@@ -239,7 +282,9 @@ export class PolygonPicker extends Component {
         try {
             let domain = [];
             try {
-                const fields = await this.orm.call(model, "fields_get", [["active"]]);
+                const fields = await this.orm.call(model, "fields_get", [
+                    ["active"],
+                ]);
                 if (fields.active) {
                     domain = [["active", "=", true]];
                 }

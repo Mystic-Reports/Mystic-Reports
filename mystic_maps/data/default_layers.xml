@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
+<odoo>
 
-    <!-- Default Map Configuration -->
+    <!-- Config record always updates on upgrade (sequence, name, etc.) -->
     <record id="default_map_config" model="mystic.map.config">
         <field name="name">Default Configuration</field>
         <field name="default_center_lon">35.0</field>
         <field name="default_center_lat">49.0</field>
         <field name="default_zoom">6</field>
-        <field name="sequence">1</field>
+        <field name="sequence">50</field>
     </record>
 
     <!-- Default Layers -->
@@ -122,5 +122,6 @@
         <field name="sidc_entity">121100</field>
         <field name="sequence">6</field>
     </record>
+
 
 </odoo>
