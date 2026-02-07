@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.PolygonPicker">
+        <div class="polygon-picker">
+
+            <!-- Editor Mode -->
+            <t t-if="state.editingStyle">
+                <div class="polygon-editor p-3 border rounded bg-white mb-3">
+                    <h6 class="mb-3">
+                        <i class="fa fa-edit me-2"/>
+                        <t t-if="state.editingStyle.id">Edit Polygon Style</t>
+                        <t t-else="">New Polygon Style</t>
+                    </h6>
+
+                    <!-- Preview Swatch -->
+                    <div class="text-center mb-3 p-3 bg-light rounded">
+                        <div class="d-inline-block rounded"
+                             style="width: 80px; height: 50px;"
+                             t-att-style="getPreviewCss(state.editingStyle)"/>
+                    </div>
+
+                    <!-- Category (from configured model) -->
+                    <t t-if="hasCategoryModel">
+                        <div class="mb-3">
+                            <label class="form-label small">Category</label>
+                            <select class="form-select form-select-sm"
+                                    t-on-change="onCategoryChange">
+                                <option value="">-- Select Category --</option>
+                                <t t-foreach="state.categories" t-as="cat" t-key="cat.id">
+                                    <option t-att-value="cat.id"
+                                            t-att-selected="cat.id === state.editingStyle.categoryId">
+                                        <t t-esc="cat.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </t>
+
+                    <!-- Name/Label -->
+                    <div class="mb-3">
+                        <label class="form-label small">Label</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               t-att-value="state.editingStyle.name"
+                               t-on-input="onNameChange"
+                               placeholder="Style label"/>
+                    </div>
+
+                    <!-- Fill Color -->
+                    <div class="mb-3">
+                        <label class="form-label small">Fill Color</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input type="color"
+                                   class="form-control form-control-sm form-control-color"
+                                   t-att-value="state.editingStyle.fillColor"
+                                   t-on-input="onFillColorChange"/>
+                            <code class="small" t-esc="state.editingStyle.fillColor"/>
+                        </div>
+                    </div>
+
+                    <!-- Fill Opacity -->
+                    <div class="mb-3">
+                        <label class="form-label small">
+                            Fill Opacity: <span t-esc="state.editingStyle.fillOpacity"/>
+                        </label>
+                        <input type="range"
+                               class="form-range"
+                               min="0" max="1" step="0.05"
+                               t-att-value="state.editingStyle.fillOpacity"
+                               t-on-input="onFillOpacityChange"/>
+                    </div>
+
+                    <!-- Stroke Color -->
+                    <div class="mb-3">
+                        <label class="form-label small">Stroke Color</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input type="color"
+                                   class="form-control form-control-sm form-control-color"
+                                   t-att-value="state.editingStyle.strokeColor"
+                                   t-on-input="onStrokeColorChange"/>
+                            <code class="small" t-esc="state.editingStyle.strokeColor"/>
+                        </div>
+                    </div>
+
+                    <!-- Stroke Width -->
+                    <div class="mb-3">
+                        <label class="form-label small">Stroke Width (px)</label>
+                        <input type="number"
+                               class="form-control form-control-sm"
+                               min="0" max="10" step="0.5"
+                               t-att-value="state.editingStyle.strokeWidth"
+                               t-on-input="onStrokeWidthChange"/>
+                    </div>
+
+                    <!-- Stroke Dash -->
+                    <div class="mb-3">
+                        <label class="form-label small">Stroke Style</label>
+                        <select class="form-select form-select-sm"
+                                t-on-change="onStrokeDashChange">
+                            <t t-foreach="strokeDashOptions" t-as="opt" t-key="opt.value">
+                                <option t-att-value="opt.value"
+                                        t-att-selected="opt.value === state.editingStyle.strokeDash">
+                                    <t t-esc="opt.label"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Icon Overlay -->
+                    <div class="mb-3">
+                        <label class="form-label small">Icon Overlay (at centroid)</label>
+                        <select class="form-select form-select-sm"
+                                t-on-change="onIconMappingChange">
+                            <option value="">-- None --</option>
+                            <t t-foreach="iconMappings" t-as="m" t-key="m.id">
+                                <option t-att-value="m.id"
+                                        t-att-selected="m.id === state.editingStyle.iconMappingId">
+                                    <t t-esc="m.name || m.sidc"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm" t-on-click="saveStyle">
+                            <i class="fa fa-check me-1"/>
+                            Save
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" t-on-click="cancelEdit">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </t>
+
+            <!-- List Mode -->
+            <t t-else="">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted mb-0">
+                        <i class="fa fa-vector-square me-2"/>
+                        Polygon Styles
+                    </h6>
+                    <button class="btn btn-outline-primary btn-sm" t-on-click="newStyle">
+                        <i class="fa fa-plus me-1"/>
+                        Add
+                    </button>
+                </div>
+
+                <!-- Style List -->
+                <div class="style-list">
+                    <t t-foreach="polygonStyles" t-as="style" t-key="style.id">
+                        <div class="style-item d-flex align-items-center p-2 mb-2 border rounded bg-white">
+                            <!-- Color Swatch -->
+                            <div class="me-3">
+                                <div class="rounded"
+                                     style="width: 36px; height: 36px;"
+                                     t-att-style="getPreviewCss(style)"/>
+                            </div>
+
+                            <!-- Info -->
+                            <div class="flex-grow-1">
+                                <div class="fw-medium" t-esc="style.name || style.categoryName || 'Unnamed'"/>
+                                <t t-if="style.categoryName">
+                                    <div class="small text-primary">
+                                        <i class="fa fa-tag me-1"/>
+                                        <t t-esc="style.categoryName"/>
+                                    </div>
+                                </t>
+                                <div class="small text-muted">
+                                    <t t-esc="style.strokeDash"/> &#183;
+                                    <t t-esc="style.strokeWidth"/>px &#183;
+                                    opacity <t t-esc="style.fillOpacity"/>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary"
+                                        t-on-click="() => this.editStyle(style)"
+                                        title="Edit">
+                                    <i class="fa fa-edit"/>
+                                </button>
+                                <button class="btn btn-outline-danger"
+                                        t-on-click="() => this.deleteStyle(style.id)"
+                                        title="Delete">
+                                    <i class="fa fa-trash"/>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Empty State -->
+                    <t t-if="polygonStyles.length === 0">
+                        <div class="text-center text-muted py-4">
+                            <i class="fa fa-vector-square fa-2x mb-2"/>
+                            <p class="mb-0">No polygon styles configured</p>
+                            <p class="small">Click "Add" to create your first style</p>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

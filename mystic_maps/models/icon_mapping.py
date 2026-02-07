@@ -13,6 +13,7 @@ SIDC_IDENTITY = [
 
 # SIDC Symbol Set options (domain)
 SIDC_SYMBOL_SET = [
+    ("00", "Unspecified"),
     ("01", "Air"),
     ("05", "Air Missile"),
     ("10", "Land Unit"),
