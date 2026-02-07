@@ -25,16 +25,24 @@
 //
 // =============================================================================
 
-import {registry} from "@web/core/registry";
-import {Layout} from "@web/search/layout";
-import {Component, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
-import {useService} from "@web/core/utils/hooks";
-import {_t} from "@web/core/l10n/translation";
-import {rpc} from "@web/core/network/rpc";
+import {Component, markRaw, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
+import {Layout} from "@web/search/layout";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
+import {_t} from "@web/core/l10n/translation";
+import {registry} from "@web/core/registry";
+import {rpc} from "@web/core/network/rpc";
+import {useService} from "@web/core/utils/hooks";
+
+/**
+ * @param {DateTime|null} dt
+ * @returns {DateTime|null}
+ */
+function rawDT(dt) {
+    return dt ? markRaw(dt) : null;
+}
 
 export class MysticDashboardAction extends Component {
     static template = "mystic_reports_dashboard.DashboardAction";
@@ -122,12 +130,12 @@ export class MysticDashboardAction extends Component {
                         // Deserialize DateTime strings back to Luxon DateTime objects
                         // Handle both new format (serialized strings) and gracefully ignore old format
                         try {
-                            this.dashboardConfig.customStart = config.customStart
-                                ? deserializeDateTime(config.customStart)
-                                : null;
-                            this.dashboardConfig.customEnd = config.customEnd
-                                ? deserializeDateTime(config.customEnd)
-                                : null;
+                            this.dashboardConfig.customStart = rawDT(
+                                config.customStart ? deserializeDateTime(config.customStart) : null
+                            );
+                            this.dashboardConfig.customEnd = rawDT(
+                                config.customEnd ? deserializeDateTime(config.customEnd) : null
+                            );
 
                             // Validate that deserialized DateTimes are actually valid
                             if (this.dashboardConfig.customStart && !this.dashboardConfig.customStart.isValid) {
@@ -147,9 +155,10 @@ export class MysticDashboardAction extends Component {
                             }
                         } catch (deserializeError) {
                             // Old format or invalid DateTime strings - ignore and set to null
-                            console.warn('Failed to deserialize DateTime values, resetting custom dates:', deserializeError);
+                            console.warn('Failed to deserialize DateTime values, resetting:', deserializeError);
                             this.dashboardConfig.customStart = null;
                             this.dashboardConfig.customEnd = null;
+
                             needsCleanup = true;
                             // If custom period was set, reset to default period
                             if (this.dashboardConfig.period === 'custom') {
@@ -184,6 +193,7 @@ export class MysticDashboardAction extends Component {
 
     /**
      * Load dashboard default configuration from server data.
+     * @param {Object} defaultConfig - Default config from server
      */
     _loadDefaultConfig(defaultConfig) {
         if (defaultConfig) {
@@ -191,12 +201,12 @@ export class MysticDashboardAction extends Component {
 
             // Deserialize DateTime strings if present
             try {
-                this.dashboardConfig.customStart = defaultConfig.customStart
-                    ? deserializeDateTime(defaultConfig.customStart)
-                    : null;
-                this.dashboardConfig.customEnd = defaultConfig.customEnd
-                    ? deserializeDateTime(defaultConfig.customEnd)
-                    : null;
+                this.dashboardConfig.customStart = rawDT(
+                    defaultConfig.customStart ? deserializeDateTime(defaultConfig.customStart) : null
+                );
+                this.dashboardConfig.customEnd = rawDT(
+                    defaultConfig.customEnd ? deserializeDateTime(defaultConfig.customEnd) : null
+                );
             } catch (e) {
                 // Invalid DateTime strings from server - ignore
                 console.warn('Failed to deserialize DateTime values from server config:', e);
@@ -212,6 +222,7 @@ export class MysticDashboardAction extends Component {
      * Handle configuration panel save from dropdown.
      * Updates dashboard config (reactively updates widgets) and saves to localStorage.
      * This is per-user preference, separate from dashboard default_config (set in form view).
+     * @param {Object} config - Configuration object
      */
     onConfigSave(config) {
         // Validate DateTime objects before saving
@@ -220,8 +231,8 @@ export class MysticDashboardAction extends Component {
 
         // Update state immediately
         this.dashboardConfig.period = config.period;
-        this.dashboardConfig.customStart = validCustomStart;
-        this.dashboardConfig.customEnd = validCustomEnd;
+        this.dashboardConfig.customStart = rawDT(validCustomStart);
+        this.dashboardConfig.customEnd = rawDT(validCustomEnd);
         this.dashboardConfig.filterType = config.filterType;
 
         // Persist to localStorage (per-user preference)
@@ -261,6 +272,7 @@ export class MysticDashboardAction extends Component {
 
     /**
      * Check if any table has 8+ columns (landscape threshold).
+     * @returns {Boolean} True if wide table found
      */
     _hasWideTable() {
         const tables = document.querySelectorAll('.o_dashboard_widget_table table');
@@ -274,6 +286,7 @@ export class MysticDashboardAction extends Component {
     /**
      * Inject @page rule for print orientation.
      * Appended to body to cascade after Odoo's default @page rules.
+     * @param {Boolean} landscape - Use landscape orientation
      */
     _setPrintOrientation(landscape) {
         const STYLE_ID = 'mystic-print-orientation';

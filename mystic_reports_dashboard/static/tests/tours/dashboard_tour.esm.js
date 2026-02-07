@@ -7,13 +7,18 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
     url: "/web",
     steps: () => [
         {
-            content: "Open Mystic Dashboards menu",
-            trigger: 'a[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            content: "Open apps menu dropdown",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Click Mystic Dashboards app",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
             run: "click",
         },
         {
             content: "Click on Dashboards submenu",
-            trigger: 'a[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
             run: "click",
         },
         {
@@ -72,6 +77,62 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
         {
             content: "Verify fullscreen button exists",
             trigger: ".o_mystic_dashboard_header button:has(i.fa-expand)",
+        },
+
+        // =====================================================================
+        // Custom Period Config Panel — markRaw regression test
+        // Exercises the full custom date range flow to verify DateTimeInput
+        // components mount and accept Luxon DateTime values without the OWL
+        // reactive proxy "toFormat is not a function" error.
+        // Fix: markRaw() in dashboard_config_panel.js & dashboard_action.js
+        // =====================================================================
+        {
+            content: "Open config panel dropdown",
+            trigger: ".o_dashboard_period_button",
+            run: "click",
+        },
+        {
+            content: "Enable custom period mode",
+            trigger: ".o_dashboard_period_dropdown #customPeriodCheck",
+            run: "click",
+        },
+        {
+            content: "Verify custom period section rendered (DateTimeInputs mounted)",
+            trigger: ".o_dashboard_period_dropdown .o_custom_period_section",
+        },
+        {
+            content: "Switch to Date Only for simpler picker interaction",
+            trigger: '.o_dashboard_period_dropdown label[for="filterTypeDate"]',
+            run: "click",
+        },
+        {
+            content: "Click start date input to open picker",
+            trigger: ".o_custom_period_section > :nth-child(2) .o_datetime_input",
+            run: "click",
+        },
+        {
+            content: "Select day 10 as start date",
+            trigger: ".o_datetime_picker .o_date_item_cell:not(.o_out_of_range):contains('10')",
+            run: "click",
+        },
+        {
+            content: "Click end date input to open picker",
+            trigger: ".o_custom_period_section > :nth-child(3) .o_datetime_input",
+            run: "click",
+        },
+        {
+            content: "Select day 20 as end date",
+            trigger: ".o_datetime_picker .o_date_item_cell:not(.o_out_of_range):contains('20')",
+            run: "click",
+        },
+        {
+            content: "Apply the custom period",
+            trigger: ".o_custom_period_section button.btn-primary",
+            run: "click",
+        },
+        {
+            content: "Verify config panel shows Custom Period label after apply",
+            trigger: '.o_dashboard_period_button:contains("Custom Period")',
         },
     ],
 });
