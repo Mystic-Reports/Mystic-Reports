@@ -72,6 +72,9 @@ export class PreviewMap extends Component {
         // Add sample points for demonstration
         this.addSamplePoints();
 
+        // Add sample polygons for polygon style preview
+        this.addSamplePolygons();
+
         // Add coordinate tracking
         this.initCoordinateTracking();
     }
@@ -192,7 +195,7 @@ export class PreviewMap extends Component {
 
     /**
      * Handle config store changes.
-     * Toggle layer visibility instead of replacing layers.
+     * Toggle layer visibility and refresh markers/polygons.
      */
     onConfigChange() {
         if (!this.map) return;
@@ -222,6 +225,9 @@ export class PreviewMap extends Component {
                 this.activeLayerId = layerConfig.id;
             }
         });
+
+        // Refresh markers and polygons on config change
+        this.refreshMarkers();
     }
 
     /**
@@ -354,6 +360,113 @@ export class PreviewMap extends Component {
     }
 
     /**
+     * Add sample polygons with configured polygon styles.
+     */
+    addSamplePolygons() {
+        const polygonStyles = this.configStore.getPolygonStyles();
+
+        if (!polygonStyles || polygonStyles.length === 0) {
+            return;
+        }
+
+        const baseCoord = this.configStore.config?.defaultCenter || [35, 49];
+        const features = [];
+
+        polygonStyles.forEach((style, index) => {
+            // Create sample polygons offset from center
+            const offsetLon = -2.0 + (index % 3) * 1.5;
+            const offsetLat = -1.5 - Math.floor(index / 3) * 1.2;
+            const centerLon = baseCoord[0] + offsetLon;
+            const centerLat = baseCoord[1] + offsetLat;
+            const size = 0.4;
+
+            // Create a simple rectangle polygon
+            const coords = [
+                [centerLon - size, centerLat - size * 0.6],
+                [centerLon + size, centerLat - size * 0.6],
+                [centerLon + size, centerLat + size * 0.6],
+                [centerLon - size, centerLat + size * 0.6],
+                [centerLon - size, centerLat - size * 0.6],
+            ].map((c) => ol.proj.fromLonLat(c));
+
+            const polygon = new ol.geom.Polygon([coords]);
+            const feature = new ol.Feature({
+                geometry: polygon,
+                name: style.name || `Polygon ${index + 1}`,
+                polygonStyle: style,
+            });
+
+            // Apply fill/stroke from polygon style config
+            const olStyle = this.createPolygonOlStyle(style);
+            feature.setStyle(olStyle);
+            features.push(feature);
+
+            // If icon overlay is set, add centroid icon
+            if (style.iconMappingSidc) {
+                const centroid = ol.extent.getCenter(polygon.getExtent());
+                const iconFeature = new ol.Feature({
+                    geometry: new ol.geom.Point(centroid),
+                    name: style.name || `Polygon ${index + 1}`,
+                    sidc: style.iconMappingSidc,
+                });
+                const iconStyle = this.createMilsymbolStyle(
+                    style.iconMappingSidc,
+                    30
+                );
+                if (iconStyle) {
+                    iconFeature.setStyle(iconStyle);
+                }
+                features.push(iconFeature);
+            }
+        });
+
+        const vectorSource = new ol.source.Vector({ features });
+        this.polygonsLayer = new ol.layer.Vector({
+            source: vectorSource,
+            zIndex: 5,
+        });
+        this.map.addLayer(this.polygonsLayer);
+    }
+
+    /**
+     * Create an OpenLayers style from polygon style config.
+     * @param {Object} style - Polygon style config
+     * @returns {ol.style.Style}
+     */
+    createPolygonOlStyle(style) {
+        const fillColor = style.fillColor || "#3388ff";
+        const fillOpacity =
+            style.fillOpacity !== null && style.fillOpacity !== undefined
+                ? style.fillOpacity
+                : 0.3;
+        const strokeColor = style.strokeColor || "#333333";
+        const strokeWidth = style.strokeWidth || 2;
+
+        // Convert hex color + opacity to rgba
+        const r = parseInt(fillColor.slice(1, 3), 16);
+        const g = parseInt(fillColor.slice(3, 5), 16);
+        const b = parseInt(fillColor.slice(5, 7), 16);
+
+        let lineDash = null;
+        if (style.strokeDash === "dashed") {
+            lineDash = [10, 6];
+        } else if (style.strokeDash === "dotted") {
+            lineDash = [2, 4];
+        }
+
+        return new ol.style.Style({
+            fill: new ol.style.Fill({
+                color: `rgba(${r}, ${g}, ${b}, ${fillOpacity})`,
+            }),
+            stroke: new ol.style.Stroke({
+                color: strokeColor,
+                width: strokeWidth,
+                lineDash: lineDash,
+            }),
+        });
+    }
+
+    /**
      * Add click interaction for popup on markers.
      */
     addPopupInteraction() {
@@ -396,7 +509,7 @@ export class PreviewMap extends Component {
     }
 
     /**
-     * Refresh markers when icon mappings change.
+     * Refresh markers and polygons when config changes.
      */
     refreshMarkers() {
         if (!this.map) return;
@@ -407,7 +520,14 @@ export class PreviewMap extends Component {
             this.markersLayer = null;
         }
 
+        // Remove old polygons layer
+        if (this.polygonsLayer) {
+            this.map.removeLayer(this.polygonsLayer);
+            this.polygonsLayer = null;
+        }
+
         // Re-add with updated mappings
         this.addSamplePoints();
+        this.addSamplePolygons();
     }
 }

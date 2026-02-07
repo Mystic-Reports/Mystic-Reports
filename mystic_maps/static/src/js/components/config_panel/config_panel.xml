@@ -17,6 +17,12 @@
                         Icons
                     </button>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#polygons-tab" type="button">
+                        <i class="fa fa-vector-square me-1"/>
+                        Polygons
+                    </button>
+                </li>
                 <!-- Phase 3: Cluster tab (disabled for now) -->
                 <li class="nav-item" role="presentation">
                     <button class="nav-link disabled" type="button" title="Coming in Phase 3">
@@ -42,6 +48,10 @@
                 <!-- Icons Tab -->
                 <div class="tab-pane fade" id="icons-tab" role="tabpanel">
                     <IconPicker/>
+                </div>
+                <!-- Polygons Tab -->
+                <div class="tab-pane fade" id="polygons-tab" role="tabpanel">
+                    <PolygonPicker/>
                 </div>
             </div>
 

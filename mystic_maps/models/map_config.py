@@ -32,6 +32,13 @@ class MysticMapConfig(models.Model):
         string="Icon Mappings",
     )
 
+    # Polygon styles
+    polygon_style_ids = fields.One2many(
+        "mystic.map.polygon.style",
+        "config_id",
+        string="Polygon Styles",
+    )
+
     # Configurable category model for icon mappings
     category_model_id = fields.Many2one(
         "ir.model",
@@ -83,6 +90,7 @@ class MysticMapConfig(models.Model):
         "display_title",
         "layer_config_ids",
         "icon_mapping_ids",
+        "polygon_style_ids",
         "default_center_lon",
         "default_center_lat",
         "default_zoom",
@@ -100,6 +108,7 @@ class MysticMapConfig(models.Model):
             "displayTitle": self.display_title,
             "layers": [layer._to_dict() for layer in self.layer_config_ids],
             "iconMappings": [m._to_dict() for m in self.icon_mapping_ids],
+            "polygonStyles": [s._to_dict() for s in self.polygon_style_ids],
             "useDefaultIcons": not self.icon_mapping_ids,
             "defaultCenter": [self.default_center_lon, self.default_center_lat],
             "defaultZoom": self.default_zoom,

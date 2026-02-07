@@ -83,6 +83,23 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Polygon Styles" name="polygons">
+                            <field name="polygon_style_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="category_model" column_invisible="1"/>
+                                    <field name="category_id"
+                                           invisible="not parent.category_model_id"/>
+                                    <field name="name"/>
+                                    <field name="fill_color" widget="color"/>
+                                    <field name="fill_opacity"/>
+                                    <field name="stroke_color" widget="color"/>
+                                    <field name="stroke_width"/>
+                                    <field name="stroke_dash"/>
+                                    <field name="icon_mapping_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
@@ -157,6 +174,53 @@
                     </group>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Polygon Style Form (for popup editing) -->
+    <record id="mystic_map_polygon_style_view_form" model="ir.ui.view">
+        <field name="name">mystic.map.polygon.style.view.form</field>
+        <field name="model">mystic.map.polygon.style</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Category">
+                            <field name="category_model" invisible="1"/>
+                            <field name="category_id"
+                                   invisible="not category_model"/>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Fill">
+                            <field name="fill_color" widget="color"/>
+                            <field name="fill_opacity"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Stroke">
+                            <field name="stroke_color" widget="color"/>
+                            <field name="stroke_width"/>
+                            <field name="stroke_dash"/>
+                        </group>
+                        <group string="Icon Overlay">
+                            <field name="icon_mapping_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Extend geoengine.vector.layer form to show map_config_id -->
+    <record id="geoengine_vector_layer_form_inherit_mystic" model="ir.ui.view">
+        <field name="name">geoengine.vector.layer.form.inherit.mystic</field>
+        <field name="model">geoengine.vector.layer</field>
+        <field name="inherit_id" ref="base_geoengine.geo_vector_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='layer_opacity']" position="after">
+                <field name="map_config_id"/>
+            </xpath>
         </field>
     </record>
 

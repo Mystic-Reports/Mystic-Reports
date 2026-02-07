@@ -126,6 +126,53 @@ class SandboxConfigStore {
     }
 
     /**
+     * Get all polygon styles.
+     * @returns {Array}
+     */
+    getPolygonStyles() {
+        return this.config?.polygonStyles || [];
+    }
+
+    /**
+     * Update or add a polygon style.
+     * @param {Object} style - Style data
+     */
+    updatePolygonStyle(style) {
+        if (!this.config) {
+            return;
+        }
+
+        if (!this.config.polygonStyles) {
+            this.config.polygonStyles = [];
+        }
+
+        const idx = this.config.polygonStyles.findIndex((s) => s.id === style.id);
+        if (idx >= 0) {
+            this.config.polygonStyles[idx] = style;
+        } else {
+            style.id = style.id || `temp_${Date.now()}`;
+            this.config.polygonStyles.push(style);
+        }
+
+        this.config = { ...this.config };
+    }
+
+    /**
+     * Remove a polygon style.
+     * @param {String|Number} styleId - Style ID to remove
+     */
+    removePolygonStyle(styleId) {
+        if (!this.config?.polygonStyles) {
+            return;
+        }
+
+        this.config.polygonStyles = this.config.polygonStyles.filter(
+            (s) => s.id !== styleId
+        );
+        this.config = { ...this.config };
+    }
+
+    /**
      * Set coordinate display format.
      * @param {String} format - "latlon" or "mgrs"
      */
