@@ -68,6 +68,12 @@
                             </field>
                         </page>
                         <page string="Icon Mappings" name="icons">
+                            <button name="action_populate_icon_mappings"
+                                    string="Populate from Categories"
+                                    type="object"
+                                    class="btn-secondary mb-2"
+                                    icon="fa-magic"
+                                    invisible="not category_model_id"/>
                             <field name="icon_mapping_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
@@ -75,10 +81,12 @@
                                     <field name="category_id"
                                            invisible="not parent.category_model_id"/>
                                     <field name="name"/>
+                                    <field name="sidc_catalog_id"
+                                           options="{'no_create': True}"/>
                                     <field name="sidc_identity"/>
                                     <field name="sidc_symbol_set"/>
                                     <field name="sidc_entity"/>
-                                    <field name="sidc" readonly="1"/>
+                                    <field name="sidc" widget="sidc_icon" readonly="1"/>
                                     <field name="icon_size" optional="hide"/>
                                 </list>
                             </field>
@@ -161,6 +169,8 @@
                             <field name="sequence"/>
                         </group>
                         <group string="SIDC Components">
+                            <field name="sidc_catalog_id"
+                                   options="{'no_create': True}"/>
                             <field name="sidc_identity"/>
                             <field name="sidc_symbol_set"/>
                             <field name="sidc_entity"/>

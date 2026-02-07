@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SIDC Catalog Tree View (hierarchical) -->
+    <record id="mystic_map_sidc_catalog_view_tree" model="ir.ui.view">
+        <field name="name">mystic.map.sidc.catalog.view.tree</field>
+        <field name="model">mystic.map.sidc.catalog</field>
+        <field name="arch" type="xml">
+            <list default_order="sidc">
+                <field name="sidc" widget="sidc_icon" string="Icon"
+                       optional="show" width="50px"/>
+                <field name="name"/>
+                <field name="name_ua"/>
+                <field name="sidc" string="SIDC"/>
+                <field name="symbol_set_code" optional="hide"/>
+                <field name="entity_code" optional="hide"/>
+                <field name="geometry_type" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SIDC Catalog Form View -->
+    <record id="mystic_map_sidc_catalog_view_form" model="ir.ui.view">
+        <field name="name">mystic.map.sidc.catalog.view.form</field>
+        <field name="model">mystic.map.sidc.catalog</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Symbol Name..."/>
+                        </h1>
+                        <h3>
+                            <field name="name_ua" placeholder="Назва..."/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="sidc"/>
+                            <field name="sidc" widget="sidc_icon"
+                                   string="Preview" nolabel="0"/>
+                            <field name="symbol_set_code"/>
+                            <field name="entity_code"/>
+                            <field name="geometry_type"/>
+                        </group>
+                        <group string="Hierarchy">
+                            <field name="parent_id"/>
+                            <field name="complete_name"/>
+                        </group>
+                    </group>
+                    <field name="child_ids" string="Children">
+                        <list>
+                            <field name="sidc" widget="sidc_icon"
+                                   string="Icon" width="50px"/>
+                            <field name="name"/>
+                            <field name="name_ua"/>
+                            <field name="sidc" string="SIDC"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- SIDC Catalog Search View -->
+    <record id="mystic_map_sidc_catalog_view_search" model="ir.ui.view">
+        <field name="name">mystic.map.sidc.catalog.view.search</field>
+        <field name="model">mystic.map.sidc.catalog</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name (EN)"
+                       filter_domain="[('name', 'ilike', self)]"/>
+                <field name="name_ua" string="Name (UA)"
+                       filter_domain="[('name_ua', 'ilike', self)]"/>
+                <field name="sidc" string="SIDC Code"/>
+                <separator/>
+                <filter name="point" string="Points"
+                        domain="[('geometry_type', '=', 'point')]"/>
+                <filter name="line" string="Lines"
+                        domain="[('geometry_type', '=', 'line')]"/>
+                <filter name="polygon" string="Polygons"
+                        domain="[('geometry_type', '=', 'polygon')]"/>
+                <separator/>
+                <filter name="air" string="Air (01)"
+                        domain="[('symbol_set_code', '=', '01')]"/>
+                <filter name="land_unit" string="Land Unit (10)"
+                        domain="[('symbol_set_code', '=', '10')]"/>
+                <filter name="land_equip" string="Land Equipment (15)"
+                        domain="[('symbol_set_code', '=', '15')]"/>
+                <filter name="land_install" string="Land Installation (20)"
+                        domain="[('symbol_set_code', '=', '20')]"/>
+                <filter name="control" string="Control Measure (25)"
+                        domain="[('symbol_set_code', '=', '25')]"/>
+                <filter name="sea_surface" string="Sea Surface (30)"
+                        domain="[('symbol_set_code', '=', '30')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_symbol_set"
+                            string="Symbol Set"
+                            context="{'group_by': 'symbol_set_code'}"/>
+                    <filter name="group_geometry"
+                            string="Geometry Type"
+                            context="{'group_by': 'geometry_type'}"/>
+                    <filter name="group_parent"
+                            string="Parent"
+                            context="{'group_by': 'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- SIDC Catalog Action -->
+    <record id="action_mystic_map_sidc_catalog" model="ir.actions.act_window">
+        <field name="name">SIDC Catalog</field>
+        <field name="res_model">mystic.map.sidc.catalog</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mystic_map_sidc_catalog_view_search"/>
+        <field name="context">{'search_default_point': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                MIL-STD-2525D Symbol Catalog
+            </p>
+            <p>
+                Browse NATO military symbols by hierarchy, symbol set,
+                or search by name in English or Ukrainian.
+            </p>
+        </field>
+    </record>
+
+</odoo>

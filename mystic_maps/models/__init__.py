@@ -4,4 +4,5 @@ from . import (
     icon_mapping,
     polygon_style,
     geo_vector_layer,
+    sidc_catalog,
 )

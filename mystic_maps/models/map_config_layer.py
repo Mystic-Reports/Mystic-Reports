@@ -30,6 +30,16 @@ LAYER_PRESETS = {
         "type": "XYZ",
         "url": "https://{a-c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
     },
+    "labels_cartodb_light": {
+        "name": "Labels (CartoDB Light)",
+        "type": "XYZ",
+        "url": "https://{a-c}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png",
+    },
+    "labels_cartodb_dark": {
+        "name": "Labels (CartoDB Dark)",
+        "type": "XYZ",
+        "url": "https://{a-c}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}.png",
+    },
     "custom_wms": {
         "name": "Custom WMS",
         "type": "WMS",
@@ -62,6 +72,8 @@ class MysticMapConfigLayer(models.Model):
             ("satellite_esri", "Satellite (ESRI)"),
             ("terrain_stamen", "Terrain (Stadia)"),
             ("dark_cartodb", "Dark (CartoDB)"),
+            ("labels_cartodb_light", "Labels (CartoDB Light)"),
+            ("labels_cartodb_dark", "Labels (CartoDB Dark)"),
             ("custom_wms", "Custom WMS"),
             ("custom_wmts", "Custom WMTS"),
         ],

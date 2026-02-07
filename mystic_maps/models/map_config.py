@@ -125,3 +125,39 @@ class MysticMapConfig(models.Model):
             "params": {"config_id": self.id},
             "target": "current",
         }
+
+    def action_populate_icon_mappings(self):
+        """Create icon mapping stubs for all category model records.
+
+        Reads all active records from the configured category model
+        and creates an icon_mapping line for each one that doesn't
+        already have a mapping in this config.
+        """
+        self.ensure_one()
+        if not self.category_model_id:
+            return
+        model_name = self.category_model
+        CategoryModel = self.env[model_name]
+
+        # Collect already-mapped category IDs
+        existing_ids = {m.category_id for m in self.icon_mapping_ids if m.category_id}
+
+        # Read all active records (fall back to all if no 'active' field)
+        domain = []
+        if "active" in CategoryModel._fields:
+            domain = [("active", "=", True)]
+        records = CategoryModel.search(domain, order="sequence, id")
+
+        vals_list = []
+        for rec in records:
+            if rec.id not in existing_ids:
+                vals_list.append(
+                    {
+                        "config_id": self.id,
+                        "category_id": rec.id,
+                        "name": rec.display_name,
+                        "sequence": getattr(rec, "sequence", 10),
+                    }
+                )
+        if vals_list:
+            self.env["mystic.map.icon.mapping"].create(vals_list)

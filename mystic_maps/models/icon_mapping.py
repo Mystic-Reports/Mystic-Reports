@@ -52,6 +52,16 @@ class MysticMapIconMapping(models.Model):
         string="Category Model",
     )
 
+    # Catalog lookup — pick from the SIDC reference catalog
+    sidc_catalog_id = fields.Many2one(
+        "mystic.map.sidc.catalog",
+        string="SIDC Symbol",
+        ondelete="set null",
+        domain="[('child_ids', '=', False)]",
+        help="Pick a symbol from the MIL-STD-2525D catalog. "
+        "Fills identity, symbol set and entity automatically.",
+    )
+
     # SIDC components (APP-6D / MIL-STD-2525D format - 20 chars)
     sidc = fields.Char(
         size=20,
@@ -84,6 +94,16 @@ class MysticMapIconMapping(models.Model):
 
     # Icon rendering options
     icon_size = fields.Integer(default=35)
+
+    @api.onchange("sidc_catalog_id")
+    def _onchange_sidc_catalog_id(self):
+        cat = self.sidc_catalog_id
+        if not cat or not cat.sidc or len(cat.sidc) != 20:
+            return
+        self.sidc_symbol_set = cat.sidc[4:6]
+        self.sidc_entity = cat.sidc[10:16]
+        if not self.name:
+            self.name = cat.name
 
     @api.depends("sidc_identity", "sidc_symbol_set", "sidc_entity")
     def _compute_sidc(self):

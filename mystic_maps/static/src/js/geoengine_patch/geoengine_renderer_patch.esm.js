@@ -103,6 +103,11 @@ patch(GeoengineRenderer.prototype, {
                     : cfg.map_config_id;
             cfg._mysticConfig = await this.loadMysticMapConfig(configId);
 
+            if (cfg._mysticConfig) {
+                this._hasMysticConfig = true;
+                this._mysticConfigData = cfg._mysticConfig;
+            }
+
             // Find category field on the source model
             if (cfg._mysticConfig?.categoryModel && this.props.data?.fields) {
                 cfg._categoryField = this.findCategoryField(
@@ -112,6 +117,116 @@ patch(GeoengineRenderer.prototype, {
             }
         }
         return super.createVectorLayer(cfg);
+    },
+
+    /**
+     * Override renderVectorLayers to apply mystic config base layers
+     * and hide the default layers panel when a config is active.
+     */
+    async renderVectorLayers() {
+        await super.renderVectorLayers();
+        if (!this._hasMysticConfig || !this._mysticConfigData) {
+            return;
+        }
+        // Hide the geoengine layers panel — mystic config owns layers
+        const panel = document.querySelector(".menu.border-end");
+        if (panel) {
+            panel.style.display = "none";
+        }
+        // Replace geoengine raster layers with mystic config layers
+        this._applyMysticBaseLayers(this._mysticConfigData);
+    },
+
+    /**
+     * Replace geoengine tile layers with mystic config layers.
+     * Base layers go into a "Base maps" group at index 0.
+     * Overlay layers (e.g. labels) are added on top of base but below vectors.
+     * @param {Object} config - Parsed mystic map config
+     */
+    _applyMysticBaseLayers(config) {
+        const allLayers = config.layers || [];
+        if (!allLayers.length) {
+            return;
+        }
+        const baseLayers = allLayers.filter((l) => l.isBaseLayer);
+        const overlayLayers = allLayers.filter((l) => !l.isBaseLayer);
+
+        // Remove existing base map group
+        const toRemove = [];
+        this.map.getLayers().forEach((layer) => {
+            if (
+                layer.get("title") === "Base maps" ||
+                layer.get("title") === "mystic-overlay"
+            ) {
+                toRemove.push(layer);
+            }
+        });
+        toRemove.forEach((layer) => this.map.removeLayer(layer));
+
+        // Insert base layers at index 0
+        if (baseLayers.length) {
+            const olBase = baseLayers.map((l) =>
+                this._createMysticTileLayer(l)
+            );
+            this.map
+                .getLayers()
+                .insertAt(
+                    0,
+                    new ol.layer.Group({ title: "Base maps", layers: olBase })
+                );
+        }
+
+        // Insert overlay tile layers (labels, etc.) at index 1 — above base, below vectors
+        if (overlayLayers.length) {
+            const olOverlays = overlayLayers.map((l) =>
+                this._createMysticTileLayer(l)
+            );
+            this.map.getLayers().insertAt(
+                1,
+                new ol.layer.Group({
+                    title: "mystic-overlay",
+                    layers: olOverlays,
+                })
+            );
+        }
+    },
+
+    /**
+     * Create an OL tile layer from a mystic layer config dict.
+     * @param {Object} cfg - Layer config from config_json
+     * @returns {ol.layer.Tile}
+     */
+    _createMysticTileLayer(cfg) {
+        const opts = {
+            title: cfg.name,
+            visible: cfg.isVisible,
+            opacity: cfg.opacity || 1.0,
+        };
+        switch (cfg.sourceType) {
+            case "OSM":
+                return new ol.layer.Tile({
+                    ...opts,
+                    source: new ol.source.OSM(),
+                });
+            case "XYZ":
+                return new ol.layer.Tile({
+                    ...opts,
+                    source: new ol.source.XYZ({ url: cfg.url }),
+                });
+            case "WMS":
+                return new ol.layer.Tile({
+                    ...opts,
+                    source: new ol.source.TileWMS({
+                        url: cfg.url,
+                        params: cfg.wmsParams || {},
+                    }),
+                });
+            default:
+                return new ol.layer.Tile({
+                    ...opts,
+                    source: new ol.source.OSM(),
+                });
+        }
     },
 
     /**
@@ -344,6 +459,33 @@ patch(GeoengineRenderer.prototype, {
                         polyByCategoryId.get(categoryId) || defaultPoly;
                     const olStyles = getPolyOlStyle(polyStyle);
                     if (olStyles) {
+                        // Add label at centroid when display_polygon_labels is on
+                        const label = attrs.label;
+                        if (label) {
+                            return [
+                                ...olStyles,
+                                new ol.style.Style({
+                                    text: new ol.style.Text({
+                                        text: String(label),
+                                        fill: new ol.style.Fill({
+                                            color: "#000000",
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: "#FFFFFF",
+                                            width: 3,
+                                        }),
+                                    }),
+                                    geometry: (feat) => {
+                                        const ext = feat
+                                            .getGeometry()
+                                            .getExtent();
+                                        return new ol.geom.Point(
+                                            ol.extent.getCenter(ext)
+                                        );
+                                    },
+                                }),
+                            ];
+                        }
                         return olStyles;
                     }
                 }

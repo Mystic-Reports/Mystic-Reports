@@ -13,8 +13,10 @@
     },
     "data": [
         "security/ir.model.access.csv",
+        "data/mystic.map.sidc.catalog.csv",
         "views/map_sandbox_actions.xml",
         "views/map_config_views.xml",
+        "views/sidc_catalog_views.xml",
         "views/map_sandbox_menus.xml",
         "data/default_layers.xml",
     ],

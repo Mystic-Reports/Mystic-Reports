@@ -19,6 +19,12 @@
               action="action_map_config"
               sequence="10"/>
 
+    <menuitem id="menu_sidc_catalog"
+              name="SIDC Catalog"
+              parent="menu_mystic_maps_config"
+              action="action_mystic_map_sidc_catalog"
+              sequence="20"/>
+
     <!-- Quick Access: Open Sandbox directly -->
     <menuitem id="menu_map_sandbox"
               name="Map Sandbox"
