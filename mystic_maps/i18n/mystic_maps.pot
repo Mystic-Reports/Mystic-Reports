@@ -1,0 +1,1181 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_maps
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "-- None --"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "-- Select Category --"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "6-digit code"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_icon_mapping__sidc_entity
+msgid "6-digit entity identifier (entity + type + subtype)"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "<span>Preview</span>"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__active
+msgid "Active"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/preview_map/preview_map.xml:0
+msgid "Active Layer:"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__40
+msgid "Activities"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Add"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Add Icon"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Add Layer"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "Add Layers"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sidc_identity
+msgid "Affiliation"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__01
+msgid "Air"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Air (01)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__05
+msgid "Air Missile"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__02
+msgid "Assumed Friend"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Base"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "Base Layers"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.actions.act_window,help:mystic_maps.action_mystic_map_sidc_catalog
+msgid ""
+"Browse NATO military symbols by hierarchy, symbol set,\n"
+"                or search by name in English or Ukrainian."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model_terms:ir.ui.view,arch_db:mystic_maps.view_populate_icon_mappings_wizard_form
+msgid "Cancel"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__category_id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__category_id
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_icon_mapping_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_polygon_style_view_form
+msgid "Category"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__category_model_id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__category_model
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__category_model
+msgid "Category Model"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__category_model
+msgid "Category Model Name"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Change Model..."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__child_ids
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Children"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid ""
+"Choose the base map and toggle overlay layers. Use \"Manage\" to add, "
+"remove, or reorder."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Click \"Add Layer\" to get started"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Click \"Add\" to create your first mapping"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Click \"Add\" to create your first style"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "Cluster"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "Coming in Phase 3"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__complete_name
+msgid "Complete Name"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__config_id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__config_id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__config_id
+msgid "Config"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__config_json
+msgid "Configuration JSON"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Configuration Name..."
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Control Measure (25)"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "Coordinates"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__create_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__create_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__create_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__create_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__create_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__create_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__create_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__create_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__create_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__create_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_layer_view_form
+msgid "Custom Layer Settings"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__custom_wms
+msgid "Custom WMS"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__custom_wmts
+msgid "Custom WMTS"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__dark_cartodb
+msgid "Dark (CartoDB)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_polygon_style__stroke_dash__dashed
+msgid "Dashed"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__default_center_lat
+msgid "Default Latitude"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__default_center_lon
+msgid "Default Longitude"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Default View"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__default_zoom
+msgid "Default Zoom Level"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid ""
+"Define styles for polygon and area features — fill color, stroke, and "
+"opacity."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Delete"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_layer_view_form
+msgid "Display"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__display_name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__display_name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__display_name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__display_name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__display_name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__display_title
+msgid "Display Title"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_polygon_style__stroke_dash__dotted
+msgid "Dotted"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Edit Icon Mapping"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Edit Polygon Style"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__entity_code
+msgid "Entity"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sidc_entity
+msgid "Entity Code"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_polygon_style_view_form
+msgid "Fill"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__fill_color
+msgid "Fill Color"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__fill_opacity
+msgid "Fill Opacity"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Fill Opacity:"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__format_suffix
+msgid "Format Suffix"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__03
+msgid "Friend"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_icon_mapping__sidc_identity
+msgid "Friend, Hostile, Neutral, etc."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sidc
+msgid "Full SIDC"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_icon_mapping_view_form
+msgid "Generated"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__geometry_type
+msgid "Geometry"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Geometry Type"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Group By"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "Heatmap"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Hierarchy"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__06
+msgid "Hostile"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__id
+msgid "ID"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_tree
+msgid "Icon"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_icon_mapping
+msgid "Icon Mapping for Map Markers"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__icon_mapping_ids
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Icon Mappings"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__icon_mapping_id
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_polygon_style_view_form
+msgid "Icon Overlay"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Icon Overlay (at centroid)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__icon_size
+msgid "Icon Size"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Identification"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__is_base_layer
+msgid "Is Base Layer"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__is_visible
+msgid "Is Visible"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_config_layer__wms_params
+msgid "JSON params for WMS"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "LL"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__name
+msgid "Label"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__labels_cartodb_dark
+msgid "Labels (CartoDB Dark)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__labels_cartodb_light
+msgid "Labels (CartoDB Light)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__15
+msgid "Land Equipment"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Land Equipment (15)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__20
+msgid "Land Installation"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Land Installation (20)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__25
+msgid "Land Installation (Control)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__10
+msgid "Land Unit"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Land Unit (10)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_icon_mapping__sidc_symbol_set
+msgid "Land, Air, Sea, etc."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__write_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__write_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__write_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__write_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__write_uid
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__write_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__write_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__write_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__write_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__write_date
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__layer_config_ids
+msgid "Layer Configurations"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__layer_name
+msgid "Layer Name (WMS/WMTS)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__layer_type
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_layer_view_form
+msgid "Layer Type"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Layers"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_sidc_catalog__geometry_type__line
+msgid "Line"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Lines"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/sandbox_action/map_sandbox_action.xml:0
+msgid "Loading..."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+msgid "MGRS"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_sidc_catalog
+msgid "MIL-STD-2525D SIDC Catalog"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.actions.act_window,help:mystic_maps.action_mystic_map_sidc_catalog
+msgid "MIL-STD-2525D Symbol Catalog"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "Manage"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "Manage Layers"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_config
+#: model:ir.model.fields,field_description:mystic_maps.field_geoengine_vector_layer__map_config_id
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__config_id
+msgid "Map Configuration"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.actions.act_window,name:mystic_maps.action_map_config
+msgid "Map Configurations"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_config_layer
+msgid "Map Layer Configuration"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/sandbox_action/map_sandbox_action.xml:0
+#: model:ir.actions.client,name:mystic_maps.action_map_sandbox
+#: model:ir.ui.menu,name:mystic_maps.menu_map_sandbox
+msgid "Map Sandbox"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid ""
+"Map categories to military symbols (MIL-STD-2525D). Import from a data model"
+" or add icons manually."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__matrix_set
+msgid "Matrix Set"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Milsymbol library not loaded. Icon preview unavailable."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_config__category_model_id
+msgid ""
+"Model to use for categorizing map markers (e.g., target types, asset "
+"categories). The model should have 'name' and 'active' fields."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_populate_icon_wizard__category_model_id
+msgid ""
+"Model whose records will become icon mapping entries. Must have a 'name' "
+"field."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/preview_map/preview_map.xml:0
+msgid "Move cursor over map"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Move down"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Move up"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.ui.menu,name:mystic_maps.menu_mystic_maps_root
+msgid "Mystic Maps"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__name
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__name
+msgid "Name"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Name (EN)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__name_ua
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Name (UA)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__04
+msgid "Neutral"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "New Icon Mapping"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "New Polygon Style"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "No icon mappings configured"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "No layers configured"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "No polygon styles configured"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__osm_humanitarian
+msgid "OSM Humanitarian"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__opacity
+msgid "Opacity"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Open Sandbox"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__osm
+msgid "OpenStreetMap"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_polygon_style__icon_mapping_id
+msgid "Optional military icon displayed at polygon centroid"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_manager_dialog/layer_manager_dialog.xml:0
+msgid "Overlay"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/layer_picker/layer_picker.xml:0
+msgid "Overlays"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__parent_id
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Parent"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__parent_path
+msgid "Parent Path"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__00
+msgid "Pending"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_icon_mapping__sidc_catalog_id
+msgid ""
+"Pick a symbol from the MIL-STD-2525D catalog. Fills identity, symbol set and"
+" entity automatically."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_sidc_catalog__geometry_type__point
+msgid "Point"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Points"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_sidc_catalog__geometry_type__polygon
+msgid "Polygon"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_polygon_style
+msgid "Polygon Style for Map Areas"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__polygon_style_ids
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Polygon Styles"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/config_panel/config_panel.xml:0
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Polygons"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.view_populate_icon_mappings_wizard_form
+msgid "Populate"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_mystic_map_populate_icon_wizard
+#: model_terms:ir.ui.view,arch_db:mystic_maps.view_populate_icon_mappings_wizard_form
+msgid "Populate Icon Mappings"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Populate from Categories"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Preview"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__projection
+msgid "Projection"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Quick Presets"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_icon_mapping__category_id
+msgid "Record from the category model to map to this icon"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_mystic_map_polygon_style__category_id
+msgid "Record from the category model to map to this style"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__sidc
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_tree
+msgid "SIDC"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.actions.act_window,name:mystic_maps.action_mystic_map_sidc_catalog
+#: model:ir.ui.menu,name:mystic_maps.menu_sidc_catalog
+msgid "SIDC Catalog"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/sidc_catalog_search/sidc_catalog_search.xml:0
+msgid "SIDC Catalog Lookup"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "SIDC Code"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_icon_mapping_view_form
+msgid "SIDC Components"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sidc_catalog_id
+msgid "SIDC Symbol"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "SIDC:"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__satellite_esri
+msgid "Satellite (ESRI)"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__35
+msgid "Sea Subsurface"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__30
+msgid "Sea Surface"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Sea Surface (30)"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/sidc_catalog_search/sidc_catalog_search.xml:0
+msgid "Search by name or SIDC..."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Select Model..."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config__sequence
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__sequence
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sequence
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_view_form
+msgid "Settings"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_polygon_style__stroke_dash__solid
+msgid "Solid"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_populate_icon_wizard__category_model_id
+msgid "Source Model"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+msgid "Source model:"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_polygon_style_view_form
+msgid "Stroke"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__stroke_color
+msgid "Stroke Color"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__stroke_dash
+msgid "Stroke Style"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_polygon_style__stroke_width
+msgid "Stroke Width"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Stroke Width (px)"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid "Style label"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__05
+msgid "Suspect/Joker"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Symbol Name..."
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/icon_picker/icon_picker.xml:0
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_icon_mapping__sidc_symbol_set
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_sidc_catalog__symbol_set_code
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_search
+msgid "Symbol Set"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_config_layer__layer_type__terrain_stamen
+msgid "Terrain (Stadia)"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__url
+msgid "Tile URL"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_identity__01
+msgid "Unknown"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields.selection,name:mystic_maps.selection__mystic_map_icon_mapping__sidc_symbol_set__00
+msgid "Unspecified"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model,name:mystic_maps.model_geoengine_vector_layer
+msgid "Vector Layer"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_layer_view_form
+msgid "WMS Settings"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_config_layer_view_form
+msgid "WMTS Settings"
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,help:mystic_maps.field_geoengine_vector_layer__map_config_id
+msgid ""
+"When set, the geoengine renderer uses mystic_maps styling (icons, polygon "
+"styles) instead of default."
+msgstr ""
+
+#. module: mystic_maps
+#: model:ir.model.fields,field_description:mystic_maps.field_mystic_map_config_layer__wms_params
+msgid "Wms Params"
+msgstr ""
+
+#. module: mystic_maps
+#. odoo-javascript
+#: code:addons/mystic_maps/static/src/js/components/polygon_picker/polygon_picker.xml:0
+msgid ""
+"px ·\n"
+"                                    opacity"
+msgstr ""
+
+#. module: mystic_maps
+#: model_terms:ir.ui.view,arch_db:mystic_maps.mystic_map_sidc_catalog_view_form
+msgid "Назва..."
+msgstr ""
