@@ -1,0 +1,192 @@
+{
+    "_comment": "MIL-STD-2525D SIDC mappings for bbps.target.type, matched against DELTA OBJECTS catalog. SIDC format: 10 II SS S H AA EEEEEE MMMM (20 chars). Identity 06=Hostile, SS=Symbol Set, Entity=6-digit object code.",
+    "mappings": [
+        {
+            "target_type_id": 1,
+            "name_ua": "Інженерно-фортифікаційні споруди",
+            "name_en": "Fortification / Engineering Structure",
+            "identity": "06",
+            "symbol_set": "25",
+            "entity": "280900",
+            "sidc": "10062500002809000000",
+            "delta_path": "Control Measure -> Protection Points -> Shelter",
+            "delta_path_ua": "Заходи Управління -> Точки захисту -> Укриття"
+        },
+        {
+            "target_type_id": 2,
+            "name_ua": "ТЗ БпЛА",
+            "name_en": "UAV Take-off Point",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "201600",
+            "sidc": "10061500002016000000",
+            "delta_path": "Land Equipment -> Other Equipment -> Take-off Point of an Aircraft-type UAV",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Інше обладнання -> Точка злету БпЛА літакового типу"
+        },
+        {
+            "target_type_id": 3,
+            "name_ua": "Танк",
+            "name_en": "Tank",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "120200",
+            "sidc": "10061500001202000000",
+            "delta_path": "Land Equipment -> Vehicles -> Tank",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Транспортний засіб -> Танк"
+        },
+        {
+            "target_type_id": 4,
+            "name_ua": "ББМ",
+            "name_en": "Armoured Fighting Vehicle (AFV/IFV)",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "120101",
+            "sidc": "10061500001201010000",
+            "delta_path": "Land Equipment -> Vehicles -> Armoured -> Armoured Fighting Vehicle",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Транспортний засіб -> Броньований -> Бойова броньована машина (ББМ, БМП)"
+        },
+        {
+            "target_type_id": 5,
+            "name_ua": "Арт. система",
+            "name_en": "Howitzer (Artillery System)",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "110900",
+            "sidc": "10061500001109000000",
+            "delta_path": "Land Equipment -> Weapons / Weapons System -> Howitzer",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Зброя / система озброєння -> Гаубиця"
+        },
+        {
+            "target_type_id": 6,
+            "name_ua": "Автомобільна техніка",
+            "name_en": "Utility Vehicle",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "140100",
+            "sidc": "10061500001401000000",
+            "delta_path": "Land Equipment -> Utility Vehicles, Motorcycles and Other Vehicles -> Utility Vehicle",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Автомобілі, мотоцикли та інша техніка -> Автомобіль (вантажний або легковий)"
+        },
+        {
+            "target_type_id": 7,
+            "name_ua": "Радіотехнічне обладнання",
+            "name_en": "Signal / Radio Unit",
+            "identity": "06",
+            "symbol_set": "10",
+            "entity": "110700",
+            "sidc": "10061000001107000000",
+            "delta_path": "Land Unit -> Command and Control -> Signal Unit / Radio",
+            "delta_path_ua": "Сухопутний Підрозділ -> Командування та управління -> Підрозділ зв'язку / Радіо"
+        },
+        {
+            "target_type_id": 8,
+            "name_ua": "Склад (БП та ПММ)",
+            "name_en": "Ammunition Cache",
+            "identity": "06",
+            "symbol_set": "20",
+            "entity": "110300",
+            "sidc": "10062000001103000000",
+            "delta_path": "Land Installations -> Installation -> Ammunition Cache",
+            "delta_path_ua": "Наземна Споруда -> Споруда -> Склади боєприпасів"
+        },
+        {
+            "target_type_id": 9,
+            "name_ua": "Плавзасіб",
+            "name_en": "Military Surface Craft (Watercraft)",
+            "identity": "06",
+            "symbol_set": "30",
+            "entity": "110000",
+            "sidc": "10063000001100000000",
+            "delta_path": "Sea Surface -> Military Surface Craft",
+            "delta_path_ua": "Надводний простір -> Військовий надводний засіб"
+        },
+        {
+            "target_type_id": 10,
+            "name_ua": "ППО",
+            "name_en": "Air Defence Missile Launcher",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "111100",
+            "sidc": "10061500001111000000",
+            "delta_path": "Land Equipment -> Weapons / Weapons System -> Air Defence Missile Launcher",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Зброя / система озброєння -> Пускова установка ЗРК"
+        },
+        {
+            "target_type_id": 11,
+            "name_ua": "РСЗВ",
+            "name_en": "Multiple Rocket Launcher (MRL/MLRS)",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "111600",
+            "sidc": "10061500001116000000",
+            "delta_path": "Land Equipment -> Weapons / Weapons System -> Multiple Rocket Launcher",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Зброя / система озброєння -> Реактивна система залпового вогню (РСЗВ)"
+        },
+        {
+            "target_type_id": 12,
+            "name_ua": "Переправа",
+            "name_en": "Bridge (Engineer Equipment)",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "130100",
+            "sidc": "10061500001301000000",
+            "delta_path": "Land Equipment -> Engineer Vehicles and Equipment -> Bridge",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Інженерна техніка та обладнання -> Міст"
+        },
+        {
+            "target_type_id": 13,
+            "name_ua": "Інше",
+            "name_en": "Other / Unspecified",
+            "identity": "01",
+            "symbol_set": "00",
+            "entity": "000000",
+            "sidc": "10010000000000000000",
+            "delta_path": "Unspecified",
+            "delta_path_ua": "Невизначений"
+        },
+        {
+            "target_type_id": 14,
+            "name_ua": "Особовий склад",
+            "name_en": "Infantry Unit (Personnel)",
+            "identity": "06",
+            "symbol_set": "10",
+            "entity": "121100",
+            "sidc": "10061000001211000000",
+            "delta_path": "Land Unit -> Movement and Manoeuvre -> Infantry",
+            "delta_path_ua": "Сухопутний Підрозділ -> Пересування та маневри -> Піхота"
+        },
+        {
+            "target_type_id": 15,
+            "name_ua": "Мінування",
+            "name_en": "Mine Laying Equipment",
+            "identity": "06",
+            "symbol_set": "15",
+            "entity": "131000",
+            "sidc": "10061500001310000000",
+            "delta_path": "Land Equipment -> Engineer Vehicles and Equipment -> Mine Laying Equipment",
+            "delta_path_ua": "Сухопутне озброєння та військова техніка -> Інженерна техніка та обладнання -> Обладнання для встановлення мін"
+        },
+        {
+            "target_type_id": 16,
+            "name_ua": "Доставка",
+            "name_en": "Transportation Unit",
+            "identity": "06",
+            "symbol_set": "10",
+            "entity": "163600",
+            "sidc": "10061000001636000000",
+            "delta_path": "Land Unit -> Sustainment -> Transportation",
+            "delta_path_ua": "Сухопутний Підрозділ -> Підрозділ забезпечення -> Підрозділ транспортування"
+        },
+        {
+            "target_type_id": 17,
+            "name_ua": "НРК",
+            "name_en": "Missile Unit",
+            "identity": "06",
+            "symbol_set": "10",
+            "entity": "130700",
+            "sidc": "10061000001307000000",
+            "delta_path": "Land Unit -> Fires -> Missile Unit",
+            "delta_path_ua": "Сухопутний Підрозділ -> Вогневе забезпечення -> Ракетний підрозділ"
+        }
+    ]
+}

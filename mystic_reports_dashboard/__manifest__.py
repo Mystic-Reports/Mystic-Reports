@@ -2,12 +2,13 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.2.3.28",
+    "version": "18.0.2.3.29",
     "depends": [
         "web",
         "mystic_reports_utils",
         "mystic_reports_design_system",
         "mystic_reports_dataviz",
+        "mystic_maps",
     ],
     "data": [
         "security/security.xml",
@@ -16,6 +17,7 @@
         "views/mystic_dashboard_widget_views.xml",
         "views/mystic_dashboard_multi_widget_views.xml",
         "views/mystic_dashboard_static_widget_views.xml",
+        "views/mystic_dashboard_widget_map_views.xml",
         "views/mystic_dashboard_item_views.xml",
         "views/mystic_dashboard_widget_selector_views.xml",
         "views/mystic_dashboard_widget_library_views.xml",

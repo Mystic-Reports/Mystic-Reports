@@ -1,0 +1,199 @@
+/**
+ * Mystic Maps Sandbox Styles
+ */
+
+.mystic-maps-sandbox {
+    background-color: #f8f9fa;
+
+    .sandbox-header {
+        min-height: 50px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .sandbox-content {
+        min-height: 0; // Required for flex overflow
+    }
+}
+
+// Config Panel
+.config-panel-container {
+    width: 420px;
+    min-width: 360px;
+    max-width: 500px;
+    flex-shrink: 0;
+}
+
+.config-panel {
+    .nav-tabs {
+        border-bottom: none;
+
+        .nav-link {
+            font-size: 0.85rem;
+            padding: 0.5rem 0.75rem;
+
+            &.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+        }
+    }
+
+    .tab-content {
+        background-color: #fff;
+    }
+}
+
+// Layer Picker
+.layer-picker {
+    .list-group-item {
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+        border: 1px solid #dee2e6;
+
+        &.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+
+            .btn-light {
+                background-color: rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        &:hover:not(.active) {
+            background-color: #f8f9fa;
+        }
+    }
+
+    .form-range {
+        height: 0.5rem;
+
+        &::-webkit-slider-thumb {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+}
+
+// Preview Map
+.preview-map-container {
+    min-width: 0; // Required for flex overflow
+}
+
+.preview-map {
+    background-color: #e9ecef;
+
+    .map-container {
+        // OpenLayers map container
+    }
+
+    .map-overlay {
+        pointer-events: auto;
+        font-size: 0.8rem;
+    }
+}
+
+// OpenLayers overrides
+.ol-control {
+    button {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        color: #333 !important;
+
+        &:hover {
+            background-color: #fff !important;
+        }
+    }
+}
+
+.ol-scale-line {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 4px;
+    padding: 2px;
+}
+
+.ol-scale-line-inner {
+    border: 1px solid #333;
+    border-top: none;
+    color: #333;
+    font-size: 11px;
+}
+
+.ol-full-screen {
+    top: auto;
+    bottom: 0.5em;
+    right: 0.5em;
+}
+
+// Map Popup
+.ol-popup {
+    position: absolute;
+    transform: translateX(-50%);
+
+    .ol-popup-content {
+        white-space: nowrap;
+    }
+}
+
+// Coordinates Display
+.coordinates-display {
+    font-size: 0.8rem;
+
+    .font-monospace {
+        min-width: 180px;
+        display: inline-block;
+    }
+
+    .btn {
+        font-size: 0.7rem;
+        line-height: 1;
+    }
+}
+
+// Icon Picker
+.icon-picker {
+    .mapping-item {
+        transition: background-color 0.15s;
+
+        &:hover {
+            background-color: #f8f9fa !important;
+        }
+    }
+
+    .icon-editor {
+        .symbol-preview {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+    }
+}
+
+// SIDC Catalog Search
+.sidc-catalog-search {
+    .dropdown-menu {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .dropdown-item {
+        padding: 0.35rem 0.75rem;
+
+        &:hover {
+            background-color: #f0f4ff;
+        }
+    }
+}
+
+// Layer Manager Dialog
+.layer-manager-dialog {
+    .dropdown-menu {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+}
+
+// Polygon Picker
+.polygon-picker {
+    .style-item {
+        transition: background-color 0.15s;
+
+        &:hover {
+            background-color: #f8f9fa !important;
+        }
+    }
+}

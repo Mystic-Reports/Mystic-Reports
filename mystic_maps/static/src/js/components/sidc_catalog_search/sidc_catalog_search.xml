@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.SidcCatalogSearch">
+        <div class="sidc-catalog-search position-relative">
+            <label class="form-label small">SIDC Catalog Lookup</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text">
+                    <i t-attf-class="fa {{ state.loading ? 'fa-spinner fa-spin' : 'fa-search' }}"/>
+                </span>
+                <input type="text"
+                       class="form-control"
+                       t-att-value="state.query"
+                       t-on-input="onInput"
+                       t-on-blur="onBlur"
+                       t-on-focus="onFocus"
+                       placeholder="Search by name or SIDC..."/>
+            </div>
+
+            <!-- Dropdown results -->
+            <t t-if="state.open">
+                <div class="dropdown-menu show w-100 overflow-auto"
+                     style="max-height: 240px; position: absolute; z-index: 1050;">
+                    <t t-foreach="state.results" t-as="hit" t-key="hit.id">
+                        <button class="dropdown-item small text-truncate"
+                                t-on-click="() => this.selectItem(hit)"
+                                t-att-title="hit.displayName">
+                            <t t-esc="hit.displayName"/>
+                        </button>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

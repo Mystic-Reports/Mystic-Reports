@@ -1,12 +1,12 @@
 /** @odoo-module **/
 
 import {Component, useRef, useState} from "@odoo/owl";
-import {useService} from "@web/core/utils/hooks";
-import {_t} from "@web/core/l10n/translation";
-import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
+import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
+import {_t} from "@web/core/l10n/translation";
+import {useService} from "@web/core/utils/hooks";
 
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";

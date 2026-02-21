@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.ConfigSelector">
+        <select class="form-select form-select-sm"
+                style="width: auto; min-width: 180px;"
+                t-on-change="onChange">
+            <t t-foreach="state.configs" t-as="cfg" t-key="cfg.id">
+                <option t-att-value="cfg.id"
+                        t-att-selected="cfg.id === props.configId">
+                    <t t-esc="cfg.name"/>
+                </option>
+            </t>
+        </select>
+    </t>
+
+</templates>

@@ -1,0 +1,113 @@
+/** @odoo-module */
+
+import { reactive } from "@odoo/owl";
+
+/**
+ * Reactive read-only cache for sandbox configuration state.
+ * All writes go through ConfigService ORM calls; this store is populated
+ * via setConfig() after each server round-trip.
+ */
+class SandboxConfigStore {
+    constructor() {
+        this.config = null;
+        this.layers = [];
+        this.activeLayerIndex = 0;
+        // "latlon" or "mgrs"
+        this.coordFormat = "latlon";
+    }
+
+    /**
+     * Initialize store with configuration from server.
+     * @param {Object} config - Configuration data
+     */
+    setConfig(config) {
+        this.config = config;
+        this.layers = config.layers || [];
+        // Find first visible *base* layer — overlays don't count
+        const visibleIdx = this.layers.findIndex(
+            (l) => l.isBaseLayer && l.isVisible
+        );
+        this.activeLayerIndex = visibleIdx >= 0 ? visibleIdx : 0;
+    }
+
+    /**
+     * Set the active (visible) base layer by index.
+     * Only one base layer can be visible at a time.
+     * @param {Number} index - Layer index
+     */
+    setActiveLayer(index) {
+        this.layers = this.layers.map((layer, i) => ({
+            ...layer,
+            isVisible: layer.isBaseLayer ? i === index : layer.isVisible,
+        }));
+        this.activeLayerIndex = index;
+    }
+
+    /**
+     * Update a layer's opacity.
+     * @param {Number} index - Layer index
+     * @param {Number} opacity - New opacity (0-1)
+     */
+    setLayerOpacity(index, opacity) {
+        if (this.layers[index]) {
+            this.layers[index] = {
+                ...this.layers[index],
+                opacity: opacity,
+            };
+        }
+    }
+
+    /**
+     * Get the currently active (visible) base layer.
+     * @returns {Object|null}
+     */
+    getActiveLayer() {
+        return this.layers[this.activeLayerIndex] || null;
+    }
+
+    /**
+     * Get all base layers.
+     * @returns {Array}
+     */
+    getBaseLayers() {
+        return this.layers.filter((l) => l.isBaseLayer);
+    }
+
+    /**
+     * Get configuration for map initialization.
+     * @returns {Object}
+     */
+    getMapConfig() {
+        return {
+            center: this.config?.defaultCenter || [35, 49],
+            zoom: this.config?.defaultZoom || 6,
+            activeLayer: this.getActiveLayer(),
+        };
+    }
+
+    /**
+     * Get all icon mappings.
+     * @returns {Array}
+     */
+    getIconMappings() {
+        return this.config?.iconMappings || [];
+    }
+
+    /**
+     * Get all polygon styles.
+     * @returns {Array}
+     */
+    getPolygonStyles() {
+        return this.config?.polygonStyles || [];
+    }
+
+    /**
+     * Set coordinate display format.
+     * @param {String} format - "latlon" or "mgrs"
+     */
+    setCoordFormat(format) {
+        this.coordFormat = format;
+    }
+}
+
+export const sandboxConfigStore = reactive(new SandboxConfigStore());

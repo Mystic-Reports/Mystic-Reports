@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root Menu -->
+    <menuitem id="menu_mystic_maps_root"
+              name="Mystic Maps"
+              web_icon="mystic_maps,static/description/icon.png"
+              sequence="100"/>
+
+    <!-- Sandbox: primary entry point -->
+    <menuitem id="menu_map_sandbox"
+              name="Map Sandbox"
+              parent="menu_mystic_maps_root"
+              action="action_map_sandbox"
+              sequence="1"/>
+
+    <!-- SIDC Catalog: top-level reference -->
+    <menuitem id="menu_sidc_catalog"
+              name="SIDC Catalog"
+              parent="menu_mystic_maps_root"
+              action="action_mystic_map_sidc_catalog"
+              sequence="5"/>
+
+</odoo>

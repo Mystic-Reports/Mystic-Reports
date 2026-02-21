@@ -107,6 +107,27 @@ class MysticDashboardController(http.Controller):
                         widget_data["size"] = item.size  # Use item size
                         all_widgets.append(widget_data)
 
+                elif item.item_model == "mystic.dashboard.widget.map":
+                    map_widget = request.env["mystic.dashboard.widget.map"].browse(
+                        item.item_id
+                    )
+                    if map_widget.exists():
+                        widget_data = map_widget.read(
+                            [
+                                "name",
+                                "map_config_id",
+                                "model_name",
+                                "geo_field_name",
+                                "coordinate_field_name",
+                                "coordinate_format",
+                                "target_type_field_name",
+                            ]
+                        )[0]
+                        widget_data["_widget_model"] = "map"
+                        widget_data["sequence"] = item.sequence
+                        widget_data["size"] = item.size
+                        all_widgets.append(widget_data)
+
             except Exception as e:
                 _logger.warning(
                     "Failed to load widget for item %s: %s", item.id, str(e)
@@ -194,6 +215,50 @@ class MysticDashboardController(http.Controller):
         except Exception as e:
             _logger.error("Failed to load multi-widget data", exc_info=True)
             return {"error": f"Failed to load multi-widget data: {str(e)}"}
+
+    @http.route("/mystic_dashboard/map_widget_data", type="json", auth="user")
+    def map_widget_data(
+        self,
+        widget_id,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+        viewport_bbox=None,
+    ):
+        """Fetch data for map widget with optional dashboard period config.
+
+        Args:
+            widget_id: ID of the map widget to fetch data for
+            dashboard_period: Period type (today, yesterday, this_week, etc.)
+            dashboard_custom_start: ISO datetime string for custom period start
+            dashboard_custom_end: ISO datetime string for custom period end
+            dashboard_filter_type: Filter type ('date' or 'datetime')
+            viewport_bbox: [minLon, minLat, maxLon, maxLat] for spatial filtering
+
+        Returns:
+            dict: {mapConfig, markers, totalCount, useGeoField}
+        """
+        widget = request.env["mystic.dashboard.widget.map"].browse(widget_id)
+
+        if not widget.exists():
+            return {"error": "Map widget not found"}
+
+        try:
+            # Build context with dashboard period configuration
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+
+            return widget.with_context(**context).get_widget_data(
+                viewport_bbox=viewport_bbox
+            )
+        except Exception as e:
+            _logger.error("Failed to load map widget data", exc_info=True)
+            return {"error": f"Failed to load map widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
     def widget_preview(self, widget_config):

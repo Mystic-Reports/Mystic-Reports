@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.ConfigPanel">
+        <div class="config-panel h-100 d-flex flex-column bg-light border-end">
+            <!-- Tabs Header -->
+            <ul class="nav nav-tabs px-2 pt-2" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#layers-tab" type="button">
+                        <i class="fa fa-layer-group me-1"/>
+                        Layers
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#icons-tab" type="button">
+                        <i class="fa fa-icons me-1"/>
+                        Icon Mappings
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#polygons-tab" type="button">
+                        <i class="fa fa-vector-square me-1"/>
+                        Polygons
+                    </button>
+                </li>
+                <!-- Phase 3: Cluster tab (disabled for now) -->
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link disabled" type="button" title="Coming in Phase 3">
+                        <i class="fa fa-object-group me-1"/>
+                        Cluster
+                    </button>
+                </li>
+                <!-- Phase 3: Heatmap tab (disabled for now) -->
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link disabled" type="button" title="Coming in Phase 3">
+                        <i class="fa fa-fire me-1"/>
+                        Heatmap
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content flex-grow-1 overflow-auto p-3">
+                <!-- Layers Tab -->
+                <div class="tab-pane fade show active" id="layers-tab" role="tabpanel">
+                    <LayerPicker configService="props.configService"
+                                configId="props.configId"/>
+                </div>
+                <!-- Icon Mappings Tab -->
+                <div class="tab-pane fade" id="icons-tab" role="tabpanel">
+                    <IconPicker configService="props.configService"
+                               configId="props.configId"/>
+                </div>
+                <!-- Polygons Tab -->
+                <div class="tab-pane fade" id="polygons-tab" role="tabpanel">
+                    <PolygonPicker configService="props.configService"
+                                  configId="props.configId"/>
+                </div>
+            </div>
+
+            <!-- Display Settings Footer -->
+            <div class="config-panel-footer border-top p-2 bg-white">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="small text-muted">
+                        <i class="fa fa-crosshairs me-1"/>
+                        Coordinates
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        <button t-attf-class="btn btn-outline-secondary #{coordFormat === 'latlon' ? 'active' : ''}"
+                                t-on-click="() => this.setCoordFormat('latlon')">
+                            LL
+                        </button>
+                        <button t-attf-class="btn btn-outline-secondary #{coordFormat === 'mgrs' ? 'active' : ''}"
+                                t-on-click="() => this.setCoordFormat('mgrs')">
+                            MGRS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

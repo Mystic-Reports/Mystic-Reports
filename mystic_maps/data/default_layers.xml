@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Config record always updates on upgrade (sequence, name, etc.) -->
+    <record id="default_map_config" model="mystic.map.config">
+        <field name="name">Default Configuration</field>
+        <field name="default_center_lon">35.0</field>
+        <field name="default_center_lat">49.0</field>
+        <field name="default_zoom">6</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- Default Layers -->
+    <record id="default_layer_osm" model="mystic.map.config.layer">
+        <field name="config_id" ref="default_map_config"/>
+        <field name="layer_type">osm</field>
+        <field name="name">OpenStreetMap</field>
+        <field name="is_base_layer" eval="True"/>
+        <field name="is_visible" eval="True"/>
+        <field name="opacity">1.0</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="default_layer_satellite" model="mystic.map.config.layer">
+        <field name="config_id" ref="default_map_config"/>
+        <field name="layer_type">satellite_esri</field>
+        <field name="name">Satellite (ESRI)</field>
+        <field name="is_base_layer" eval="True"/>
+        <field name="is_visible" eval="False"/>
+        <field name="opacity">1.0</field>
+        <field name="sequence">2</field>
+    </record>
+
+    <record id="default_layer_terrain" model="mystic.map.config.layer">
+        <field name="config_id" ref="default_map_config"/>
+        <field name="layer_type">terrain_stamen</field>
+        <field name="name">Terrain (Stadia)</field>
+        <field name="is_base_layer" eval="True"/>
+        <field name="is_visible" eval="False"/>
+        <field name="opacity">1.0</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <record id="default_layer_humanitarian" model="mystic.map.config.layer">
+        <field name="config_id" ref="default_map_config"/>
+        <field name="layer_type">osm_humanitarian</field>
+        <field name="name">OSM Humanitarian</field>
+        <field name="is_base_layer" eval="True"/>
+        <field name="is_visible" eval="False"/>
+        <field name="opacity">1.0</field>
+        <field name="sequence">4</field>
+    </record>
+
+    <record id="default_layer_dark" model="mystic.map.config.layer">
+        <field name="config_id" ref="default_map_config"/>
+        <field name="layer_type">dark_cartodb</field>
+        <field name="name">Dark (CartoDB)</field>
+        <field name="is_base_layer" eval="True"/>
+        <field name="is_visible" eval="False"/>
+        <field name="opacity">1.0</field>
+        <field name="sequence">5</field>
+    </record>
+
+</odoo>

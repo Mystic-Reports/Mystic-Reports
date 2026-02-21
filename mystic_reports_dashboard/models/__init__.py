@@ -8,4 +8,5 @@ from . import mystic_dashboard_multi_widget_mixin
 from . import mystic_dashboard_multi_widget
 from . import mystic_dashboard_multi_widget_data_source
 from . import mystic_dashboard_static_widget
+from . import mystic_dashboard_widget_map
 from . import mystic_dashboard_item

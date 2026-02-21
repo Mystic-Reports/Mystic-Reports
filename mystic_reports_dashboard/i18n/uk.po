@@ -2607,3 +2607,32 @@ msgstr "наприклад, user_id, category_id"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/components/stat_card_widget.xml:0
 msgid "records"
 msgstr "записи"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_map__show_labels_overlay
+msgid "Show Labels Overlay"
+msgstr "Показувати топоніми"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_map__show_labels_overlay
+msgid ""
+"Add a transparent toponyms layer on top of the base map. Useful with "
+"satellite or dark base layers to keep place names visible."
+msgstr ""
+"Додати прозорий шар топонімів поверх базової карти. Корисно для супутникових "
+"або темних шарів, щоб назви місць залишались видимими."
+
+#. module: mystic_reports_dashboard
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_maps_config
+msgid "Maps Configuration"
+msgstr "Конфігурація карт"
+
+#. module: mystic_reports_dashboard
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_map_sandbox
+msgid "Map Sandbox"
+msgstr "Пісочниця карти"
+
+#. module: mystic_reports_dashboard
+#: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_sidc_catalog
+msgid "SIDC Catalog"
+msgstr "Каталог SIDC"

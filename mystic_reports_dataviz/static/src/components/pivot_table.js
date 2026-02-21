@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
-import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 import {formatFloatTime} from "@web/views/fields/formatters";
+import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";

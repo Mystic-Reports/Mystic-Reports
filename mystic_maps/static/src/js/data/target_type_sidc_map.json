@@ -1,0 +1,146 @@
+{
+  "_comment": "Mapping bbps.target.type XML IDs to SIDC codes (MIL-STD-2525D)",
+  "_identity_codes": {
+    "01": "Unknown",
+    "03": "Friend",
+    "06": "Hostile"
+  },
+  "mappings": {
+    "target_type_tank": {
+      "name_uk": "Танк",
+      "sidc": "10011500001202000000",
+      "path": "Land Equipment > Vehicles > Tank",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "120200"
+    },
+    "target_type_armored_vehicle": {
+      "name_uk": "ББМ",
+      "sidc": "10011500001201000000",
+      "path": "Land Equipment > Vehicles > Armoured",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "120100"
+    },
+    "target_type_automibile": {
+      "name_uk": "Автомобільна техніка",
+      "sidc": "10011500001401000000",
+      "path": "Land Equipment > Utility Vehicles > Utility Vehicle",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "140100"
+    },
+    "target_type_artilery": {
+      "name_uk": "Арт. система",
+      "sidc": "10011000001303000000",
+      "path": "Land Unit > Fires > Field Artillery",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "130300"
+    },
+    "target_type_air_defence": {
+      "name_uk": "ППО",
+      "sidc": "10011000001301000000",
+      "path": "Land Unit > Fires > Air Defence",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "130100"
+    },
+    "target_type_multiple_rocket_launcher": {
+      "name_uk": "РСЗВ",
+      "sidc": "10011500001116000000",
+      "path": "Land Equipment > Weapons > Rocket Launcher, Multiple",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "111600"
+    },
+    "target_type_radio_equipment": {
+      "name_uk": "Радіотехнічне обладнання",
+      "sidc": "10011000001107000000",
+      "path": "Land Unit > Command and Control > Radio",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "110700"
+    },
+    "target_type_watercraft": {
+      "name_uk": "Плавзасіб",
+      "sidc": "10013000001100000000",
+      "path": "Sea Surface > Military Combatant",
+      "identity": "01",
+      "symbol_set": "30",
+      "entity": "110000"
+    },
+    "target_type_river_crossing": {
+      "name_uk": "Переправа",
+      "sidc": "10011500001301000000",
+      "path": "Land Equipment > Engineer Vehicles > Bridge",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "130100"
+    },
+    "target_type_warehouse_ammo": {
+      "name_uk": "Склад (БП та ПММ)",
+      "sidc": "10012500003202000000",
+      "path": "Control Measure > Sustainment Points > Ammunition Supply Point",
+      "identity": "06",
+      "symbol_set": "25",
+      "entity": "320200"
+    },
+    "target_type_engineering_and_fortification_structs": {
+      "name_uk": "Інженерно-фортифікаційні споруди",
+      "sidc": "10012500002809000000",
+      "path": "Control Measure > Protection Points > Shelter",
+      "identity": "06",
+      "symbol_set": "25",
+      "entity": "280900"
+    },
+    "target_type_personnel": {
+      "name_uk": "Особовий склад",
+      "sidc": "10011000001211000000",
+      "path": "Land Unit > Movement and Manoeuvre > Infantry",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "121100"
+    },
+    "target_type_mine_layering": {
+      "name_uk": "Мінування",
+      "sidc": "10011500002101000000",
+      "path": "Land Equipment > Land Mines > Land Mine",
+      "identity": "03",
+      "symbol_set": "15",
+      "entity": "210100"
+    },
+    "target_type_take_off_point": {
+      "name_uk": "ТЗ БпЛА",
+      "sidc": "10011500002016000000",
+      "path": "Land Equipment > Other Equipment > Take-off Point of an Aircraft-type UAV",
+      "identity": "06",
+      "symbol_set": "15",
+      "entity": "201600"
+    },
+    "target_type_nrk": {
+      "name_uk": "НРК",
+      "sidc": "10011000001307000000",
+      "path": "Land Unit > Fires > Missile Unit",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "130700"
+    },
+    "target_type_delivery": {
+      "name_uk": "Доставка",
+      "sidc": "10011000001636000000",
+      "path": "Land Unit > Sustainment > Transportation",
+      "identity": "06",
+      "symbol_set": "10",
+      "entity": "163600"
+    },
+    "target_type_other": {
+      "name_uk": "Інше",
+      "sidc": "10010000000000000000",
+      "path": "Unknown",
+      "identity": "01",
+      "symbol_set": "00",
+      "entity": "000000"
+    }
+  }
+}

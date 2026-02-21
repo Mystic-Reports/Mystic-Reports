@@ -280,6 +280,23 @@ class MysticDashboard(models.Model):
             },
         }
 
+    def action_add_map_widget(self):
+        """Open modal form to create a new map widget"""
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Add Map Widget"),
+            "res_model": "mystic.dashboard.widget.map",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": self.id,
+                "default_sequence": self._get_next_sequence(),
+                "default_name": "New Map Widget",
+            },
+        }
+
     def action_add_existing_widget(self):
         """Open wizard to select and clone an existing widget"""
         self.ensure_one()

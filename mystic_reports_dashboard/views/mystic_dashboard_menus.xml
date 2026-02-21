@@ -12,6 +12,27 @@
             action="mystic_dashboard_action"
             sequence="10"/>
 
+    <menuitem
+            id="mystic_dashboard_menu_maps_config"
+            name="Maps Configuration"
+            parent="mystic_dashboard_menu_root"
+            action="mystic_maps.action_map_config"
+            sequence="30"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_map_sandbox"
+            name="Map Sandbox"
+            parent="mystic_dashboard_menu_root"
+            action="mystic_maps.action_map_sandbox"
+            sequence="31"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_sidc_catalog"
+            name="SIDC Catalog"
+            parent="mystic_dashboard_menu_root"
+            action="mystic_maps.action_mystic_map_sidc_catalog"
+            sequence="32"/>
+
     <!-- TRANSITION: Hidden while direct_widget_configuration is True -->
     <!-- TODO: Re-enable when widget library features are exposed -->
     <menuitem

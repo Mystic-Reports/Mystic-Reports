@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_maps.IconPicker">
+        <div class="icon-picker">
+            <!-- Milsymbol not loaded warning -->
+            <t t-if="!state.milsymbolAvailable">
+                <div class="alert alert-warning small">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    Milsymbol library not loaded. Icon preview unavailable.
+                </div>
+            </t>
+
+            <!-- Editor Mode -->
+            <t t-if="state.editingMapping">
+                <div class="icon-editor p-3 border rounded bg-white mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">
+                            <i class="fa fa-edit me-2"/>
+                            <t t-if="state.editingMapping.id">Edit Icon Mapping</t>
+                            <t t-else="">New Icon Mapping</t>
+                        </h6>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                t-on-click="cancelEdit" title="Close">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+
+                    <!-- Preview -->
+                    <div class="text-center mb-3 p-3 bg-light rounded">
+                        <t t-if="state.milsymbolAvailable">
+                            <img t-att-src="getPreviewUri(state.previewSidc)"
+                                 class="symbol-preview"
+                                 style="max-height: 80px;"/>
+                        </t>
+                        <t t-else="">
+                            <div class="text-muted">
+                                <i class="fa fa-image fa-3x"/>
+                            </div>
+                        </t>
+                        <div class="small text-muted mt-2">
+                            SIDC: <code t-esc="state.previewSidc"/>
+                        </div>
+                    </div>
+
+                    <!-- SIDC Catalog Search -->
+                    <div class="mb-3">
+                        <SidcCatalogSearch configService="props.configService"
+                                          onSelect.bind="onCatalogSelect"/>
+                    </div>
+
+                    <!-- Category (from configured model) -->
+                    <t t-if="hasCategoryModel">
+                        <div class="mb-3">
+                            <label class="form-label small">Category</label>
+                            <select class="form-select form-select-sm"
+                                    t-on-change="onCategoryChange">
+                                <option value="">-- Select Category --</option>
+                                <t t-foreach="state.categories" t-as="cat" t-key="cat.id">
+                                    <option t-att-value="cat.id"
+                                            t-att-selected="cat.id === state.editingMapping.categoryId">
+                                        <t t-esc="cat.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </t>
+
+                    <!-- Name/Label -->
+                    <div class="mb-3">
+                        <label class="form-label small">Label</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               t-att-value="state.editingMapping.name"
+                               t-on-input="onNameChange"
+                               t-att-placeholder="hasCategoryModel ? 'Auto-filled from category' : 'Enter label'"/>
+                    </div>
+
+                    <!-- Identity (Affiliation) -->
+                    <div class="mb-3">
+                        <label class="form-label small">Affiliation</label>
+                        <select class="form-select form-select-sm"
+                                t-on-change="onIdentityChange">
+                            <t t-foreach="identityOptions" t-as="opt" t-key="opt.value">
+                                <option t-att-value="opt.value"
+                                        t-att-selected="opt.value === state.editingMapping.sidcIdentity"
+                                        t-att-style="'background-color:' + opt.color">
+                                    <t t-esc="opt.label"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Symbol Set -->
+                    <div class="mb-3">
+                        <label class="form-label small">Symbol Set</label>
+                        <select class="form-select form-select-sm"
+                                t-on-change="onSymbolSetChange">
+                            <t t-foreach="symbolSetOptions" t-as="opt" t-key="opt.value">
+                                <option t-att-value="opt.value"
+                                        t-att-selected="opt.value === state.editingMapping.sidcSymbolSet">
+                                    <t t-esc="opt.label"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Entity Code -->
+                    <div class="mb-3">
+                        <label class="form-label small">Entity Code</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               maxlength="6"
+                               t-att-value="state.editingMapping.sidcEntity"
+                               t-on-input="onEntityChange"
+                               placeholder="6-digit code"/>
+                    </div>
+
+                    <!-- Presets -->
+                    <div class="mb-3">
+                        <label class="form-label small">Quick Presets</label>
+                        <div class="d-flex flex-wrap gap-1">
+                            <t t-foreach="entityPresets" t-as="preset" t-key="preset.code + preset.symbolSet">
+                                <button class="btn btn-outline-secondary btn-sm"
+                                        t-on-click="() => this.applyPreset(preset)">
+                                    <t t-esc="preset.label"/>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm"
+                                t-on-click="saveMapping"
+                                t-att-disabled="state.saving">
+                            <i t-attf-class="fa {{ state.saving ? 'fa-spinner fa-spin' : 'fa-check' }} me-1"/>
+                            Save
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" t-on-click="cancelEdit">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </t>
+
+            <!-- List Mode -->
+            <t t-else="">
+                <p class="small text-muted mb-3">Map categories to military symbols (MIL-STD-2525D). Import from a data model or add icons manually.</p>
+                <div class="mb-3">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary btn-sm"
+                                t-on-click="populateMappings">
+                            <i class="fa fa-download me-1"/>
+                            <t t-if="importModelName">Change Model...</t>
+                            <t t-else="">Select Model...</t>
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm ms-auto"
+                                t-on-click="newMapping">
+                            <i class="fa fa-plus me-1"/>
+                            Add Icon
+                        </button>
+                    </div>
+                    <div t-if="importModelName"
+                         class="small text-muted mt-1">
+                        Source model: <t t-esc="importModelName"/>
+                    </div>
+                </div>
+
+                <!-- Mapping List -->
+                <div class="mapping-list">
+                    <t t-foreach="iconMappings" t-as="mapping" t-key="mapping.id">
+                        <div class="mapping-item d-flex align-items-center p-2 mb-2 border rounded bg-white">
+                            <!-- Icon Preview -->
+                            <div class="me-3">
+                                <t t-if="state.milsymbolAvailable and mapping.sidc">
+                                    <img t-att-src="getPreviewUri(mapping.sidc)"
+                                         style="height: 40px;"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="placeholder-icon bg-secondary rounded d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fa fa-image text-white"/>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Info -->
+                            <div class="flex-grow-1">
+                                <div class="fw-medium" t-esc="mapping.name || mapping.categoryName"/>
+                                <t t-if="mapping.categoryName">
+                                    <div class="small text-primary">
+                                        <i class="fa fa-tag me-1"/>
+                                        <t t-esc="mapping.categoryName"/>
+                                    </div>
+                                </t>
+                                <div class="small text-muted">
+                                    <t t-esc="mapping.sidc"/>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary"
+                                        t-on-click="() => this.editMapping(mapping)"
+                                        title="Edit">
+                                    <i class="fa fa-edit"/>
+                                </button>
+                                <button class="btn btn-outline-danger"
+                                        t-on-click="() => this.deleteMapping(mapping.id)"
+                                        title="Delete">
+                                    <i class="fa fa-trash"/>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Empty State -->
+                    <t t-if="iconMappings.length === 0">
+                        <div class="text-center text-muted py-4">
+                            <i class="fa fa-icons fa-2x mb-2"/>
+                            <p class="mb-0">No icon mappings configured</p>
+                            <p class="small">Click "Add" to create your first mapping</p>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

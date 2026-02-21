@@ -7,8 +7,10 @@ export class ToggleFullscreenButton extends Component {
     static template = "mystic_reports_dashboard.ToggleFullscreenButton";
     static props = {
         targetRef: {type: Object, optional: true},
-        variant: {type: String, optional: true}, // 'base' | 'compact'
-        fullscreenScope: {type: String, optional: true}, // 'component' | 'page'
+        // 'base' | 'compact'
+        variant: {type: String, optional: true},
+        // 'component' | 'page'
+        fullscreenScope: {type: String, optional: true},
         title: {type: String, optional: true},
     };
 
@@ -66,17 +68,17 @@ export class ToggleFullscreenButton extends Component {
             target = this.__owl__.bdom.el.closest('.o_dashboard_widget');
         }
 
-        if (!document.fullscreenElement) {
-            try {
-                await target.requestFullscreen();
-            } catch (err) {
-                console.error('Failed to enter fullscreen:', err);
-            }
-        } else {
+        if (document.fullscreenElement) {
             try {
                 await document.exitFullscreen();
             } catch (err) {
                 console.error('Failed to exit fullscreen:', err);
+            }
+        } else {
+            try {
+                await target.requestFullscreen();
+            } catch (err) {
+                console.error('Failed to enter fullscreen:', err);
             }
         }
     }

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardMapWidget">
+        <div class="o_dashboard_widget o_dashboard_map_widget card h-100" t-ref="widgetRoot">
+            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa fa-map-marker text-primary"/>
+                    <span class="widget_title fw-bold" t-esc="widgetTitle"/>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <t t-if="!dataState.loading and markerCount > 0">
+                        <span class="badge bg-secondary">
+                            <t t-esc="markerCount"/> markers
+                        </span>
+                    </t>
+                    <ToggleFullscreenButton target="widgetRoot"/>
+                    <button class="btn btn-sm btn-light" t-on-click="onConfigClick"
+                            title="Configure widget">
+                        <i class="fa fa-cog"/>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0 position-relative">
+                <!-- Map container - always present so ref is available -->
+                <div t-ref="mapContainer" class="map-container"
+                     t-attf-style="width: 100%; height: 400px; {{dataState.loading || dataState.error ? 'display: none;' : ''}}"/>
+
+                <!-- Popup container for click interactions -->
+                <div t-ref="popupContainer" class="mystic-map-popup" style="display: none;"/>
+
+                <!-- Loading state overlay -->
+                <t t-if="dataState.loading">
+                    <div class="d-flex justify-content-center align-items-center"
+                         style="height: 400px;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Error state overlay -->
+                <t t-elif="dataState.error">
+                    <div class="d-flex flex-column justify-content-center align-items-center text-danger"
+                         style="height: 400px;">
+                        <i class="fa fa-exclamation-triangle fa-3x mb-3"/>
+                        <p t-esc="dataState.error"/>
+                    </div>
+                </t>
+
+                <!-- Empty state overlay -->
+                <t t-elif="markerCount === 0 and !dataState.loading">
+                    <div class="position-absolute top-50 start-50 translate-middle text-center text-muted"
+                         style="pointer-events: none;">
+                        <i class="fa fa-map-o fa-3x mb-2 opacity-50"/>
+                        <p class="mb-0">No markers to display</p>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mystic_map_config_user,mystic.map.config.user,model_mystic_map_config,base.group_user,1,0,0,0
+access_mystic_map_config_admin,mystic.map.config.admin,model_mystic_map_config,base.group_system,1,1,1,1
+access_mystic_map_config_layer_user,mystic.map.config.layer.user,model_mystic_map_config_layer,base.group_user,1,0,0,0
+access_mystic_map_config_layer_admin,mystic.map.config.layer.admin,model_mystic_map_config_layer,base.group_system,1,1,1,1
+access_mystic_map_icon_mapping_user,mystic.map.icon.mapping.user,model_mystic_map_icon_mapping,base.group_user,1,0,0,0
+access_mystic_map_icon_mapping_admin,mystic.map.icon.mapping.admin,model_mystic_map_icon_mapping,base.group_system,1,1,1,1
+access_mystic_map_polygon_style_user,mystic.map.polygon.style.user,model_mystic_map_polygon_style,base.group_user,1,0,0,0
+access_mystic_map_polygon_style_admin,mystic.map.polygon.style.admin,model_mystic_map_polygon_style,base.group_system,1,1,1,1
+access_mystic_map_sidc_catalog_user,mystic.map.sidc.catalog.user,model_mystic_map_sidc_catalog,base.group_user,1,0,0,0
+access_mystic_map_sidc_catalog_admin,mystic.map.sidc.catalog.admin,model_mystic_map_sidc_catalog,base.group_system,1,1,1,1
+access_mystic_map_populate_wizard,mystic.map.populate.icon.wizard,model_mystic_map_populate_icon_wizard,base.group_user,1,1,1,1

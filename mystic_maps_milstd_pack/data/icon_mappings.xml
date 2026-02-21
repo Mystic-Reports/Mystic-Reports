@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!--
+        MIL-STD-2525D icon mapping presets for the default map configuration.
+        Installed once as seed data; operators may customise or delete freely.
+        category_id is linked via UI after install.
+    -->
+
+    <!-- Інженерно-фортифікаційні споруди: 10062500002809000000 -->
+    <record id="icon_mapping_fortification" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Fortification</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">25</field>
+        <field name="sidc_entity">280900</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <!-- ТЗ БпЛА: 10060100001104000000 -->
+    <record id="icon_mapping_uav_launch" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">UAV Launch Point</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">01</field>
+        <field name="sidc_entity">110400</field>
+        <field name="sequence">2</field>
+    </record>
+
+    <!-- Танк: 10061500001202000000 -->
+    <record id="icon_mapping_tank" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Tank</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">120200</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <!-- ББМ: 10061500001201000000 -->
+    <record id="icon_mapping_armored_vehicle" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Armored Vehicle</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">120100</field>
+        <field name="sequence">4</field>
+    </record>
+
+    <!-- Арт. система: 10061000001303000000 -->
+    <record id="icon_mapping_artillery" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Artillery</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">10</field>
+        <field name="sidc_entity">130300</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <!-- Автомобільна техніка: 10061500001401000000 -->
+    <record id="icon_mapping_automobile" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Transport Vehicle</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">140100</field>
+        <field name="sequence">6</field>
+    </record>
+
+    <!-- Радіотехнічне обладнання: 10061000001107000000 -->
+    <record id="icon_mapping_radio_equipment" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Radio Equipment</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">10</field>
+        <field name="sidc_entity">110700</field>
+        <field name="sequence">7</field>
+    </record>
+
+    <!-- Склад (БП та ПММ): 10062500003202000000 -->
+    <record id="icon_mapping_warehouse" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Ammo Warehouse</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">25</field>
+        <field name="sidc_entity">320200</field>
+        <field name="sequence">8</field>
+    </record>
+
+    <!-- Плавзасіб: 10013000001100000000 -->
+    <record id="icon_mapping_watercraft" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Watercraft</field>
+        <field name="sidc_identity">01</field>
+        <field name="sidc_symbol_set">30</field>
+        <field name="sidc_entity">110000</field>
+        <field name="sequence">9</field>
+    </record>
+
+    <!-- ППО: 10061000001301000000 -->
+    <record id="icon_mapping_air_defence" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Air Defense</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">10</field>
+        <field name="sidc_entity">130100</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- РСЗВ: 10061500001116000000 -->
+    <record id="icon_mapping_mlrs" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">MLRS</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">111600</field>
+        <field name="sequence">11</field>
+    </record>
+
+    <!-- Переправа: 10061500001301000000 -->
+    <record id="icon_mapping_bridge" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Bridge/Crossing</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">130100</field>
+        <field name="sequence">12</field>
+    </record>
+
+    <!-- Особовий склад: 10061000001211000000 -->
+    <record id="icon_mapping_infantry" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Infantry</field>
+        <field name="sidc_identity">06</field>
+        <field name="sidc_symbol_set">10</field>
+        <field name="sidc_entity">121100</field>
+        <field name="sequence">13</field>
+    </record>
+
+    <!-- Мінування: 10031500002101000000 -->
+    <record id="icon_mapping_minelaying" model="mystic.map.icon.mapping">
+        <field name="config_id" ref="mystic_maps.default_map_config"/>
+        <field name="name">Minelaying</field>
+        <field name="sidc_identity">03</field>
+        <field name="sidc_symbol_set">15</field>
+        <field name="sidc_entity">210100</field>
+        <field name="sequence">14</field>
+    </record>
+
+</odoo>
