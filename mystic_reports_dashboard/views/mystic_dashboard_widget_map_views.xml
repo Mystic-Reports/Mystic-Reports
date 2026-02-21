@@ -31,6 +31,13 @@
                             <field name="map_config_id"
                                    options="{'no_quick_create': True}"
                                    placeholder="Select map configuration..."/>
+                            <field name="base_layer_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   placeholder="Config default"
+                                   invisible="not map_config_id"/>
+                            <field name="show_labels_overlay"
+                                   widget="boolean_toggle"
+                                   invisible="not map_config_id"/>
                         </group>
 
                         <group string="Data Source">
@@ -58,12 +65,20 @@
                                    invisible="not coordinate_field_id or geo_field_id"/>
                         </group>
 
-                        <group string="Icon Mapping">
+                        <group string="Category &amp; Icons">
                             <field name="target_type_field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   placeholder="Leave empty for default (target_type_id)"
+                                   placeholder="Auto-detected from map config"
                                    invisible="not model_id"/>
                             <field name="target_type_field_name" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Click Popup">
+                            <field name="display_field_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   invisible="not model_id"/>
                         </group>
                     </group>
 
@@ -109,7 +124,7 @@
             </p>
             <p>
                 Map widgets display markers on an interactive map using coordinates
-                from your data with military symbol icons based on target types.
+                from your data with configurable icons based on category mappings.
             </p>
         </field>
     </record>

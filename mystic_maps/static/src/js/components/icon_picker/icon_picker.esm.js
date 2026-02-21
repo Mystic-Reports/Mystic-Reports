@@ -31,28 +31,28 @@ const SIDC_SYMBOL_SET_OPTIONS = [
     { value: "40", label: "Activities" },
 ];
 
-// Common entity presets based on MIL-STD-2525D / APP-6D
+// Common entity presets from MIL-STD-2525D — quick-select shortcuts
 const ENTITY_PRESETS = [
-    { code: "121100", label: "Infantry", symbolSet: "10" },
-    { code: "130100", label: "Air Defense", symbolSet: "10" },
-    { code: "130300", label: "Artillery", symbolSet: "10" },
+    { code: "121100", label: "Ground Unit", symbolSet: "10" },
+    { code: "130100", label: "Air Defence", symbolSet: "10" },
+    { code: "130300", label: "Field Gun", symbolSet: "10" },
     { code: "110700", label: "Signal/Antenna", symbolSet: "10" },
-    { code: "120200", label: "Tank", symbolSet: "15" },
-    { code: "120100", label: "Armored Vehicle", symbolSet: "15" },
-    { code: "140100", label: "Transport Vehicle", symbolSet: "15" },
-    { code: "111600", label: "MLRS", symbolSet: "15" },
+    { code: "120200", label: "Tracked Vehicle", symbolSet: "15" },
+    { code: "120100", label: "Armoured Vehicle", symbolSet: "15" },
+    { code: "140100", label: "Wheeled Vehicle", symbolSet: "15" },
+    { code: "111600", label: "Rocket Launcher", symbolSet: "15" },
     { code: "130100", label: "Bridge", symbolSet: "15" },
     { code: "210100", label: "Mine", symbolSet: "15" },
-    { code: "110400", label: "UAV/Drone", symbolSet: "01" },
+    { code: "110400", label: "UAV", symbolSet: "01" },
     { code: "110100", label: "Fixed Wing", symbolSet: "01" },
     { code: "110200", label: "Rotary Wing", symbolSet: "01" },
-    { code: "110000", label: "Watercraft", symbolSet: "30" },
-    { code: "320200", label: "Ammo Storage", symbolSet: "25" },
+    { code: "110000", label: "Surface Vessel", symbolSet: "30" },
+    { code: "320200", label: "Storage Facility", symbolSet: "25" },
     { code: "280900", label: "Shelter", symbolSet: "25" },
 ];
 
 /**
- * Icon mapping tab component for configuring military symbol mappings.
+ * Icon mapping tab component for configuring SIDC symbol mappings.
  * Persists via ConfigService ORM calls. Includes SIDC catalog search.
  *
  * Props:
@@ -75,7 +75,7 @@ export class IconPicker extends Component {
 
         this.state = useState({
             editingMapping: null,
-            // Default: Hostile Land Equipment Tank
+            // Default preview: Hostile Land Equipment — Tracked Vehicle
             previewSidc: "10061500001202000000",
             milsymbolAvailable: false,
             categories: [],

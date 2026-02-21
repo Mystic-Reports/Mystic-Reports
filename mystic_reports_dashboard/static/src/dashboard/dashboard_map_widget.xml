@@ -26,6 +26,9 @@
                 <div t-ref="mapContainer" class="map-container"
                      t-attf-style="width: 100%; height: 400px; {{dataState.loading || dataState.error ? 'display: none;' : ''}}"/>
 
+                <!-- Popup container for click interactions -->
+                <div t-ref="popupContainer" class="mystic-map-popup" style="display: none;"/>
+
                 <!-- Loading state overlay -->
                 <t t-if="dataState.loading">
                     <div class="d-flex justify-content-center align-items-center"

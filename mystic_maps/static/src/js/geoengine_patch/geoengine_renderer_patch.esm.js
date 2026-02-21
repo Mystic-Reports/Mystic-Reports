@@ -1,5 +1,5 @@
 /** @odoo-module */
-/* global ol */
+/* global ol chroma */
 
 import { GeoengineRenderer } from "@base_geoengine/js/views/geoengine/geoengine_renderer/geoengine_renderer.esm";
 import { MilsymbolHelper } from "../utils/milsymbol_helper.esm";
@@ -26,19 +26,6 @@ const DASH_PATTERNS = {
     dashed: [10, 6],
     dotted: [2, 4],
 };
-
-/**
- * Convert hex color + opacity to rgba string.
- * @param {String} hex - Hex color (e.g. "#3388ff")
- * @param {Number} opacity - Opacity 0-1
- * @returns {String} rgba string
- */
-function hexToRgba(hex, opacity) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-}
 
 patch(GeoengineRenderer.prototype, {
     /**
@@ -70,7 +57,7 @@ patch(GeoengineRenderer.prototype, {
     /**
      * Find the field name on data records that is a Many2one to the
      * category model. Uses the view's field definitions.
-     * @param {String} categoryModel - Target model name (e.g. "bbps.target.type")
+     * @param {String} categoryModel - Target model name (e.g. "my_module.category")
      * @param {Object} fields - Field definitions from props.data.fields
      * @returns {String|null} Field name or null
      */
@@ -377,13 +364,14 @@ patch(GeoengineRenderer.prototype, {
                 return polyStyleCache.get(key);
             }
 
-            const fillColor = hexToRgba(
-                polyStyle.fillColor || "#3388ff",
+            const opacity =
                 polyStyle.fillOpacity !== null &&
                     polyStyle.fillOpacity !== undefined
                     ? polyStyle.fillOpacity
-                    : 0.3
-            );
+                    : 0.3;
+            const fillColor = chroma(polyStyle.fillColor || "#3388ff")
+                .alpha(opacity)
+                .css();
             const lineDash = DASH_PATTERNS[polyStyle.strokeDash] || null;
 
             const styles = [

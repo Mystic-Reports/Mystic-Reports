@@ -73,21 +73,18 @@ class MysticMapIconMapping(models.Model):
     # Editable SIDC parts
     sidc_identity = fields.Selection(
         SIDC_IDENTITY,
-        default="06",
         string="Affiliation",
         help="Friend, Hostile, Neutral, etc.",
     )
 
     sidc_symbol_set = fields.Selection(
         SIDC_SYMBOL_SET,
-        default="15",
         string="Symbol Set",
         help="Land, Air, Sea, etc.",
     )
 
     sidc_entity = fields.Char(
         size=6,
-        default="120200",
         string="Entity Code",
         help="6-digit entity identifier (entity + type + subtype)",
     )
@@ -108,24 +105,19 @@ class MysticMapIconMapping(models.Model):
     @api.depends("sidc_identity", "sidc_symbol_set", "sidc_entity")
     def _compute_sidc(self):
         for rec in self:
+            # Incomplete mappings (stubs) get no SIDC → generic circle on map
+            if not rec.sidc_entity:
+                rec.sidc = False
+                continue
+
             # Build 20-character SIDC (MIL-STD-2525D format)
             # Format: VV II S SS H AA EEEEEE MM MM
-            # VV=version(10), II=identity(2-digit), S=status, SS=symbolset,
-            # H=hqtf, AA=amplifier, EEEEEE=entity, MM=mod1, MM=mod2
             version = "10"  # 2525D
-            identity = rec.sidc_identity or "00"  # 2-digit identity
+            identity = rec.sidc_identity or "00"
             symbol_set = rec.sidc_symbol_set or "00"
-            status = "0"  # Present
-            hq_tf = "0"
-            amplifier = "00"
-            entity = (rec.sidc_entity or "000000").ljust(6, "0")[:6]
-            mod1 = "00"
-            mod2 = "00"
+            entity = rec.sidc_entity.ljust(6, "0")[:6]
 
-            rec.sidc = (
-                f"{version}{identity}{symbol_set}{status}"
-                f"{hq_tf}{amplifier}{entity}{mod1}{mod2}"
-            )
+            rec.sidc = f"{version}{identity}{symbol_set}000{entity}0000"
 
     def _get_category_name(self):
         """Get the name of the linked category record."""

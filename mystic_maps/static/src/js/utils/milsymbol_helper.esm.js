@@ -1,7 +1,7 @@
 /** @odoo-module */
 
 /**
- * Helper class for generating military symbols using Milsymbol library.
+ * Helper class for generating symbols using the Milsymbol library.
  * Converts SIDC codes to images and OpenLayers styles.
  */
 export class MilsymbolHelper {

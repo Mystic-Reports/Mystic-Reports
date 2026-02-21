@@ -44,12 +44,12 @@ class MysticMapPolygonStyle(models.Model):
         string="Stroke Style",
     )
 
-    # Optional NATO icon overlay at polygon centroid
+    # Optional icon overlay at polygon centroid
     icon_mapping_id = fields.Many2one(
         "mystic.map.icon.mapping",
         string="Icon Overlay",
         domain="[('config_id', '=', config_id)]",
-        help="Optional military icon displayed at polygon centroid",
+        help="Optional icon displayed at polygon centroid",
     )
 
     def _get_category_name(self):

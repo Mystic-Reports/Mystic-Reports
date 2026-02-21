@@ -13,9 +13,6 @@ from .mystic_dashboard import FEATURE_FLAGS
 
 _logger = logging.getLogger(__name__)
 
-# Default SIDC for unknown target types (Unknown affiliation)
-DEFAULT_UNKNOWN_SIDC = "10010000000000000000"
-
 
 class MysticDashboardWidgetMap(models.Model):
     """Dashboard widget for displaying markers on an interactive map.
@@ -85,21 +82,46 @@ class MysticDashboardWidgetMap(models.Model):
         help="Format of coordinate data in the source field",
     )
 
-    # Target type field for icon mapping
+    # Category field for icon mapping
     target_type_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Target Type Field",
+        string="Category Field",
         domain="[('model_id', '=', model_id), ('ttype', '=', 'many2one'), "
         "('store', '=', True)]",
         ondelete="cascade",
-        help="Many2one field linking to bbps.target.type for icon mapping. "
-        "Leave empty to use 'target_type_id' by default.",
+        help="Many2one field pointing to the map config's category model. "
+        "Auto-detected if left empty.",
     )
     target_type_field_name = fields.Char(
         related="target_type_field_id.name",
-        string="Target Type Field Name",
+        string="Category Field Name",
         readonly=True,
         store=True,
+    )
+
+    # Fields to display in click popup
+    display_field_ids = fields.Many2many(
+        "ir.model.fields",
+        string="Popup Display Fields",
+        domain="[('model_id', '=', model_id), ('store', '=', True),"
+        " ('ttype', 'not in', ['one2many', 'many2many', 'binary', 'geo_point'])]",
+    )
+
+    # Base layer override (if unset, uses the config's default visible layer)
+    base_layer_id = fields.Many2one(
+        "mystic.map.config.layer",
+        string="Base Map Layer",
+        domain="[('config_id', '=', map_config_id), ('is_base_layer', '=', True)]",
+        ondelete="set null",
+        help="Which base map to display. Leave empty for the config default.",
+    )
+
+    # Labels overlay toggle
+    show_labels_overlay = fields.Boolean(
+        string="Show Labels Overlay",
+        default=False,
+        help="Add a transparent toponyms layer on top of the base map. "
+        "Useful with satellite or dark base layers to keep place names visible.",
     )
 
     # -------------------------------------------------------------------------
@@ -112,11 +134,38 @@ class MysticDashboardWidgetMap(models.Model):
         self.geo_field_id = False
         self.coordinate_field_id = False
         self.target_type_field_id = False
+        self.display_field_ids = False
         # Domain reset is handled by domain builder mixin
 
     # -------------------------------------------------------------------------
     # DATA RETRIEVAL METHODS
     # -------------------------------------------------------------------------
+
+    def _resolve_category_field(self):
+        """Resolve which Many2one field links to the map config's category model.
+
+        Uses explicit target_type_field_id if set. Otherwise auto-detects from
+        the source model by finding a stored Many2one pointing to the
+        config's category_model.
+
+        Returns field name (str) or None.
+        """
+        if self.target_type_field_name:
+            return self.target_type_field_name
+
+        category_model = self.map_config_id.category_model
+        if not category_model or not self.model_id:
+            return None
+
+        Model = self.env[self.model_name]
+        for fname, field in Model._fields.items():
+            if (
+                field.type == "many2one"
+                and field.comodel_name == category_model
+                and field.store
+            ):
+                return fname
+        return None
 
     def get_widget_data(self, viewport_bbox=None):
         """Return map configuration and markers for frontend rendering.
@@ -130,6 +179,7 @@ class MysticDashboardWidgetMap(models.Model):
                 'markers': list of marker data with coordinates and SIDC,
                 'totalCount': total number of markers,
                 'useGeoField': whether GeoPoint path is active,
+                'displayFieldLabels': {field_name: field_description},
             }
         """
         self.ensure_one()
@@ -138,6 +188,17 @@ class MysticDashboardWidgetMap(models.Model):
         map_config = (
             self.map_config_id._serialize_config() if self.map_config_id else {}
         )
+
+        # Override base layer visibility when widget specifies a preference
+        if self.base_layer_id and map_config.get("layers"):
+            chosen_id = self.base_layer_id.id
+            for layer in map_config["layers"]:
+                if layer.get("isBaseLayer"):
+                    layer["isVisible"] = layer["id"] == chosen_id
+
+        # Inject labels overlay when enabled
+        if self.show_labels_overlay:
+            self._inject_labels_overlay(map_config)
 
         # Build SIDC lookup from map config icon mappings
         sidc_lookup = self._build_sidc_lookup()
@@ -153,18 +214,24 @@ class MysticDashboardWidgetMap(models.Model):
             else:
                 markers = self._fetch_markers(sidc_lookup)
 
+        # Build display field labels
+        display_field_labels = {}
+        for f in self.display_field_ids:
+            display_field_labels[f.name] = f.field_description
+
         return {
             "mapConfig": map_config,
             "markers": markers,
             "totalCount": len(markers),
             "useGeoField": use_geo,
+            "displayFieldLabels": display_field_labels,
         }
 
     def _build_sidc_lookup(self):
-        """Build target_type_id -> SIDC code lookup dict from icon mappings.
+        """Build category_id -> SIDC code lookup dict from icon mappings.
 
         Returns:
-            dict: {target_type_id: sidc_code}
+            dict: {category_id: sidc_code}
         """
         lookup = {}
         if not self.map_config_id:
@@ -176,11 +243,62 @@ class MysticDashboardWidgetMap(models.Model):
 
         return lookup
 
+    def _inject_labels_overlay(self, map_config):
+        """Append a CartoDB labels overlay to the config layers if not present.
+
+        Checks whether the config already contains a labels layer to avoid
+        duplicates, then appends a synthetic overlay entry.
+
+        Args:
+            map_config: serialized map config dict (mutated in place)
+        """
+        layers = map_config.setdefault("layers", [])
+        label_types = {"labels_cartodb_light", "labels_cartodb_dark"}
+        if any(ly.get("layerType") in label_types for ly in layers):
+            return
+
+        layers.append(
+            {
+                "id": "labels_overlay",
+                "name": "Labels (CartoDB Light)",
+                "layerType": "labels_cartodb_light",
+                "sourceType": "XYZ",
+                "url": "https://{a-c}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png",
+                "isBaseLayer": False,
+                "isVisible": True,
+                "opacity": 1.0,
+                "sequence": 999,
+            }
+        )
+
+    def _get_display_field_names(self):
+        """Return list of display field names configured for popup."""
+        return [f.name for f in self.display_field_ids]
+
+    def _extract_display_attributes(self, rec, display_fields):
+        """Extract display field values from a record dict.
+
+        Args:
+            rec: Record dict from search_read
+            display_fields: list of field names
+
+        Returns:
+            dict: {field_name: display_value}
+        """
+        attrs = {}
+        for fname in display_fields:
+            val = rec.get(fname)
+            if isinstance(val, (list, tuple)) and len(val) == 2:
+                # Many2one → use display name
+                val = val[1]
+            attrs[fname] = val
+        return attrs
+
     def _fetch_markers(self, sidc_lookup):
         """Fetch records and convert to marker data.
 
         Args:
-            sidc_lookup: dict mapping target_type_id to SIDC code
+            sidc_lookup: dict mapping category_id to SIDC code
 
         Returns:
             list: Marker dictionaries with coordinates and SIDC
@@ -192,13 +310,16 @@ class MysticDashboardWidgetMap(models.Model):
 
         # Determine fields to read
         fields_to_read = [self.coordinate_field_name, "display_name"]
-        target_field = self.target_type_field_name or "target_type_id"
+        category_field = self._resolve_category_field()
+        has_category = category_field and category_field in Model._fields
 
-        # Check if target type field exists on model
-        has_target_type = target_field in Model._fields
+        if has_category:
+            fields_to_read.append(category_field)
 
-        if has_target_type:
-            fields_to_read.append(target_field)
+        display_fields = self._get_display_field_names()
+        for df in display_fields:
+            if df not in fields_to_read and df in Model._fields:
+                fields_to_read.append(df)
 
         # Fetch records (limit to prevent performance issues)
         records = Model.search_read(domain, fields_to_read, limit=1000)
@@ -214,26 +335,25 @@ class MysticDashboardWidgetMap(models.Model):
             if not lonlat:
                 continue
 
-            # Get SIDC from target type
-            sidc = DEFAULT_UNKNOWN_SIDC
-            target_type_id = None
-            target_type_name = None
+            # Get SIDC from category
+            sidc = None
+            category_id = None
+            category_name = None
 
-            if has_target_type:
-                target_type_data = rec.get(target_field)
-                if target_type_data:
-                    # Many2one returns (id, name) tuple in search_read
-                    target_type_id = (
-                        target_type_data[0]
-                        if isinstance(target_type_data, (list, tuple))
-                        else target_type_data
+            if has_category:
+                category_data = rec.get(category_field)
+                if category_data:
+                    category_id = (
+                        category_data[0]
+                        if isinstance(category_data, (list, tuple))
+                        else category_data
                     )
-                    target_type_name = (
-                        target_type_data[1]
-                        if isinstance(target_type_data, (list, tuple))
+                    category_name = (
+                        category_data[1]
+                        if isinstance(category_data, (list, tuple))
                         else None
                     )
-                    sidc = sidc_lookup.get(target_type_id, DEFAULT_UNKNOWN_SIDC)
+                    sidc = sidc_lookup.get(category_id)
 
             markers.append(
                 {
@@ -241,8 +361,9 @@ class MysticDashboardWidgetMap(models.Model):
                     "coordinates": lonlat,
                     "sidc": sidc,
                     "label": rec.get("display_name", ""),
-                    "targetTypeId": target_type_id,
-                    "targetTypeName": target_type_name,
+                    "categoryId": category_id,
+                    "categoryName": category_name,
+                    "attributes": self._extract_display_attributes(rec, display_fields),
                 }
             )
 
@@ -252,11 +373,11 @@ class MysticDashboardWidgetMap(models.Model):
         """Fetch records using GeoPoint field — returns GeoJSON directly.
 
         Reads the geo field via OCA's convert_to_read() pipeline
-        (PostGIS WKB → Shapely → GeoJSON) then batch-transforms
+        (PostGIS WKB -> Shapely -> GeoJSON) then batch-transforms
         coordinates from SRID 3857 to lon/lat (EPSG:4326).
 
         Args:
-            sidc_lookup: dict mapping target_type_id to SIDC code
+            sidc_lookup: dict mapping category_id to SIDC code
             viewport_bbox: optional [minLon, minLat, maxLon, maxLat] (EPSG:4326)
 
         Returns:
@@ -270,10 +391,15 @@ class MysticDashboardWidgetMap(models.Model):
 
         # Fields to read — include the geo field for coordinates
         fields_to_read = [geo_fname, "display_name"]
-        target_field = self.target_type_field_name or "target_type_id"
-        has_target_type = target_field in Model._fields
-        if has_target_type:
-            fields_to_read.append(target_field)
+        category_field = self._resolve_category_field()
+        has_category = category_field and category_field in Model._fields
+        if has_category:
+            fields_to_read.append(category_field)
+
+        display_fields = self._get_display_field_names()
+        for df in display_fields:
+            if df not in fields_to_read and df in Model._fields:
+                fields_to_read.append(df)
 
         records = Model.search_read(domain, fields_to_read)
         if not records:
@@ -296,7 +422,7 @@ class MysticDashboardWidgetMap(models.Model):
         if not coords_3857:
             return []
 
-        # Batch transform 3857 → 4326 in one SQL call
+        # Batch transform 3857 -> 4326 in one SQL call
         lonlat_map = self._batch_transform_3857_to_4326(coords_3857)
 
         markers = []
@@ -305,25 +431,25 @@ class MysticDashboardWidgetMap(models.Model):
             if not lonlat:
                 continue
 
-            # SIDC from target type
-            sidc = DEFAULT_UNKNOWN_SIDC
-            target_type_id = None
-            target_type_name = None
+            # SIDC from category
+            sidc = None
+            category_id = None
+            category_name = None
 
-            if has_target_type:
-                target_type_data = rec.get(target_field)
-                if target_type_data:
-                    target_type_id = (
-                        target_type_data[0]
-                        if isinstance(target_type_data, (list, tuple))
-                        else target_type_data
+            if has_category:
+                category_data = rec.get(category_field)
+                if category_data:
+                    category_id = (
+                        category_data[0]
+                        if isinstance(category_data, (list, tuple))
+                        else category_data
                     )
-                    target_type_name = (
-                        target_type_data[1]
-                        if isinstance(target_type_data, (list, tuple))
+                    category_name = (
+                        category_data[1]
+                        if isinstance(category_data, (list, tuple))
                         else None
                     )
-                    sidc = sidc_lookup.get(target_type_id, DEFAULT_UNKNOWN_SIDC)
+                    sidc = sidc_lookup.get(category_id)
 
             markers.append(
                 {
@@ -331,8 +457,9 @@ class MysticDashboardWidgetMap(models.Model):
                     "coordinates": lonlat,
                     "sidc": sidc,
                     "label": rec.get("display_name", ""),
-                    "targetTypeId": target_type_id,
-                    "targetTypeName": target_type_name,
+                    "categoryId": category_id,
+                    "categoryName": category_name,
+                    "attributes": self._extract_display_attributes(rec, display_fields),
                 }
             )
 

@@ -9,7 +9,7 @@ import {serializeDateTime} from "@web/core/l10n/dates";
  * and optional viewport-based spatial filtering.
  *
  * @param {Number} widgetId - Map widget ID
- * @returns {Object} {state, reload, reloadWithViewport}
+ * @returns {Object} {state, reload}
  */
 export function useMapWidgetData(widgetId) {
     const component = useComponent();
@@ -18,6 +18,7 @@ export function useMapWidgetData(widgetId) {
         markers: [],
         totalCount: 0,
         useGeoField: false,
+        displayFieldLabels: {},
         loading: true,
         error: null,
     });
@@ -69,11 +70,13 @@ export function useMapWidgetData(widgetId) {
                 state.markers = [];
                 state.totalCount = 0;
                 state.useGeoField = false;
+                state.displayFieldLabels = {};
             } else {
                 state.mapConfig = data.mapConfig;
                 state.markers = data.markers || [];
                 state.totalCount = data.totalCount || 0;
                 state.useGeoField = data.useGeoField || false;
+                state.displayFieldLabels = data.displayFieldLabels || {};
                 state.error = null;
             }
         } catch (error) {
@@ -86,6 +89,7 @@ export function useMapWidgetData(widgetId) {
             state.markers = [];
             state.totalCount = 0;
             state.useGeoField = false;
+            state.displayFieldLabels = {};
         } finally {
             // Only update if this is still the latest request
             if (requestId === currentRequestId) {
