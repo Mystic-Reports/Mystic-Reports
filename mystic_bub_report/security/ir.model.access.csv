@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bub_wizard,mystic.bub.report.wizard,model_mystic_bub_report_wizard,base.group_user,1,1,1,0
+access_bub_success_rate,mystic.bub.success.rate,model_mystic_bub_success_rate,base.group_user,1,0,0,0
