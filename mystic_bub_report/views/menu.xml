@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Placeholder — implemented in Task 5 -->
+    <menuitem id="menu_bub_report"
+              name="БУБ Звіт"
+              action="action_bub_report_wizard"
+              parent="mystic_reports_dashboard.mystic_dashboard_menu_root"
+              sequence="100"/>
 </odoo>
