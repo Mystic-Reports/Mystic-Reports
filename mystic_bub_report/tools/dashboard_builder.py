@@ -107,6 +107,7 @@ class BubDashboardBuilder:
         size="4",
         override_period=None,
         show_stacked=False,
+        x_axis_interval=None,
     ):
         model_rec = self._get_model(model_name)
         x_field_rec = self._get_field(model_name, x_field)
@@ -135,6 +136,9 @@ class BubDashboardBuilder:
         if series_field:
             series_field_rec = self._get_field(model_name, series_field)
             vals["series_field_id"] = series_field_rec.id
+
+        if x_axis_interval:
+            vals["x_axis_interval"] = x_axis_interval
 
         if override_period:
             vals["override_dashboard_period"] = True
@@ -182,7 +186,10 @@ class BubDashboardBuilder:
 
         # Build measures list
         measures = []
-        if measure_field_rec:
+        if measure_agg == "count":
+            # Count aggregation must NOT have a field_id
+            measures.append((0, 0, {"aggregation": "count", "sequence": 10}))
+        elif measure_field_rec:
             measures.append(
                 (
                     0,
@@ -196,18 +203,23 @@ class BubDashboardBuilder:
             )
         if extra_measures:
             for seq_offset, (ex_field, ex_agg) in enumerate(extra_measures, start=2):
-                ex_field_rec = self._get_field(model_name, ex_field)
-                measures.append(
-                    (
-                        0,
-                        0,
-                        {
-                            "field_id": ex_field_rec.id,
-                            "aggregation": ex_agg,
-                            "sequence": seq_offset * 10,
-                        },
+                if ex_agg == "count":
+                    measures.append(
+                        (0, 0, {"aggregation": "count", "sequence": seq_offset * 10})
                     )
-                )
+                else:
+                    ex_field_rec = self._get_field(model_name, ex_field)
+                    measures.append(
+                        (
+                            0,
+                            0,
+                            {
+                                "field_id": ex_field_rec.id,
+                                "aggregation": ex_agg,
+                                "sequence": seq_offset * 10,
+                            },
+                        )
+                    )
         if measures:
             vals["pivot_measure_ids"] = measures
 

@@ -74,7 +74,9 @@ class BubReportWizard(models.TransientModel):
             {
                 "name": name,
                 "visibility": "shared",
-                "system": True,
+                "viewer_group_ids": [
+                    (4, self.env.ref("base.group_user").id),
+                ],
             }
         )
 
@@ -88,17 +90,17 @@ class BubReportWizard(models.TransientModel):
 
     def _set_period(self, dashboard):
         dashboard.default_config = {
-            "period": "custom",
+            "period": "this_month",
             "filterType": "date",
-            "customStart": str(self.date_start),
-            "customEnd": str(self.date_end),
+            "customStart": f"{self.date_start} 00:00:00",
+            "customEnd": f"{self.date_end} 23:59:59",
         }
 
     def _open_dashboard(self, dashboard):
         return {
             "type": "ir.actions.client",
-            "tag": "mystic_dashboard",
-            "params": {"dashboard_id": dashboard.id},
+            "tag": "mystic_dashboard.dashboard_action",
+            "context": {"active_id": dashboard.id},
         }
 
     # ------------------------------------------------------------------
@@ -119,16 +121,16 @@ class BubReportWizard(models.TransientModel):
         )
 
         # =================================================================
-        # SECTION: SURVEILLANCE
+        # SURVEILLANCE
         # =================================================================
         b.add_text(
-            "Результати роботи БПЛА типу Mavic" " (розвідка, спостереження)",
+            "Результати роботи БПЛА типу Mavic"
+            " (розвідка, корегування, спостереження)",
             style="heading_3",
         )
 
-        # 1 — Surveillance hours pivot
         b.add_pivot(
-            name="Нальот розвідки",
+            name="Забезпечення спостереження розрахунками БпЛА за період",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_RECON,
             row_field="unit_id",
@@ -137,9 +139,8 @@ class BubReportWizard(models.TransientModel):
             col_field="drone_type_id",
         )
 
-        # 2 — Surveillance by unit bar chart
         b.add_chart(
-            name="Нальот розвідки за підрозділами",
+            name="Забезпечення спостереження підрозділами за тиждень",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_RECON,
             x_field="unit_id",
@@ -149,9 +150,8 @@ class BubReportWizard(models.TransientModel):
             series_field="drone_type_id",
         )
 
-        # 3 — Surveillance daily stacked (30 days)
         b.add_chart(
-            name="Нальот розвідки щоденно",
+            name="Кількість годин спостереження по підрозділах (по днях)",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_RECON,
             x_field="date",
@@ -161,21 +161,35 @@ class BubReportWizard(models.TransientModel):
             series_field="unit_id",
             override_period="last_month",
             show_stacked=True,
+            x_axis_interval="day",
+        )
+
+        b.add_chart(
+            name="Кількість годин спостереження по підрозділах (по тижнях)",
+            model_name="bbps.drone.flight",
+            domain_extra=DOMAIN_RECON,
+            x_field="date",
+            y_field="duration",
+            y_agg="sum",
+            chart_type="bar",
+            series_field="unit_id",
+            override_period="this_year",
+            show_stacked=True,
+            x_axis_interval="week",
         )
 
         b.add_page_break()
 
         # =================================================================
-        # SECTION: STRIKE RESULTS
+        # STRIKE RESULTS
         # =================================================================
         b.add_text(
             "Результати роботи ударних БпС за період",
             style="heading_3",
         )
 
-        # 4 — Target hits pivot
         b.add_pivot(
-            name="Ураження цілей",
+            name="Результати роботи ударних БпС за період",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_STRIKE_HITS,
             row_field="target_type_id",
@@ -184,9 +198,8 @@ class BubReportWizard(models.TransientModel):
             col_field="drone_type_id",
         )
 
-        # 5 — Target distribution pie (half-width)
         b.add_chart(
-            name="Розподіл уражень за типом цілі",
+            name="Розподіл уражень",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_STRIKE_HITS,
             x_field="target_type_id",
@@ -196,7 +209,6 @@ class BubReportWizard(models.TransientModel):
             size="2",
         )
 
-        # 6 — Personnel hits pivot
         b.add_pivot(
             name="Ураження особового складу",
             model_name="bbps.drone.flight",
@@ -207,19 +219,16 @@ class BubReportWizard(models.TransientModel):
             extra_measures=[("result_300", "sum")],
         )
 
-        b.add_page_break()
-
         # =================================================================
-        # SECTION: SUCCESS RATES
+        # SUCCESS RATES
         # =================================================================
         b.add_text(
             "Відомості по успішності використанню БпЛА",
             style="heading_3",
         )
 
-        # 7 — Success rates pivot
         b.add_pivot(
-            name="Успішність вильотів",
+            name="Відомості по успішності використанню БпЛА за період",
             model_name="mystic.bub.success.rate",
             domain_extra=None,
             row_field="drone_type_id",
@@ -233,30 +242,18 @@ class BubReportWizard(models.TransientModel):
             ],
         )
 
-        # 8 — FPV failure reasons pivot
-        b.add_pivot(
-            name="Причини невдач FPV",
-            model_name="bbps.drone.flight",
-            domain_extra=DOMAIN_FPV_FAILURE,
-            row_field="result_id",
-            measure_field="id",
-            measure_agg="count",
-            col_field="unit_id",
-        )
-
         b.add_page_break()
 
         # =================================================================
-        # SECTION: FLIGHT DYNAMICS
+        # FLIGHT DYNAMICS
         # =================================================================
         b.add_text(
-            "Динаміка вильотів БпЛА",
+            "Кількість вильотів БпЛА у динаміці",
             style="heading_3",
         )
 
-        # 9 — Daily flight dynamics (30 days)
         b.add_chart(
-            name="Динаміка вильотів щоденно",
+            name="Кількість вильотів БпЛА у динаміці (по днях)",
             model_name="fa.drone.flight.report.view.daily",
             domain_extra=None,
             x_field="date",
@@ -265,11 +262,11 @@ class BubReportWizard(models.TransientModel):
             chart_type="line",
             series_field="drone_type_id",
             override_period="last_month",
+            x_axis_interval="day",
         )
 
-        # 10 — Weekly flight dynamics (1 year)
         b.add_chart(
-            name="Динаміка вильотів щотижнево",
+            name="Кількість вильотів БпЛА у динаміці (по тижнях)",
             model_name="fa.drone.flight.report.view.weekly",
             domain_extra=None,
             x_field="week_start",
@@ -279,32 +276,45 @@ class BubReportWizard(models.TransientModel):
             series_field="drone_type_id",
             date_field="week_start",
             override_period="this_year",
+            x_axis_interval="week",
+        )
+
+        # FPV failure reasons — after flight dynamics
+        b.add_pivot(
+            name=(
+                "Частка та співвідношення кількості"
+                " неуспішних вильотів FPV за звітний період"
+            ),
+            model_name="bbps.drone.flight",
+            domain_extra=DOMAIN_FPV_FAILURE,
+            row_field="result_id",
+            measure_field=None,
+            measure_agg="count",
+            col_field="unit_id",
         )
 
         b.add_page_break()
 
         # =================================================================
-        # SECTION: SUPPORT TASKS
+        # SUPPORT TASKS
         # =================================================================
         b.add_text(
-            "Додаткові відомості по використанню БпЛА",
+            "Додаткові відомості по використанню всіх типів БпЛА",
             style="heading_3",
         )
 
-        # 11 — Support tasks pivot
         b.add_pivot(
-            name="Спецзавдання",
+            name="Задачі підтримки та показники за період",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_SUPPORT_MISSIONS,
             row_field="unit_id",
-            measure_field="id",
+            measure_field=None,
             measure_agg="count",
             col_field="mission_type_id",
         )
 
-        # 12 — Heavy bomber daily line (30 days)
         b.add_chart(
-            name="Вильоти важких бомбардувальників щоденно",
+            name=("Динаміка вильотів по типам місій" " для важких бомберів (по днях)"),
             model_name="fa.drone.flight.report.view.daily",
             domain_extra=DOMAIN_HEAVY_BOMBER,
             x_field="date",
@@ -313,11 +323,47 @@ class BubReportWizard(models.TransientModel):
             chart_type="line",
             series_field="mission_type_id",
             override_period="last_month",
+            x_axis_interval="day",
         )
 
-        # 13 — Mining by unit weekly stacked (1 year)
         b.add_chart(
-            name="Мінування за підрозділами щотижнево",
+            name=(
+                "Динаміка вильотів по типам місій" " для важких бомберів (по тижнях)"
+            ),
+            model_name="fa.drone.flight.report.view.weekly",
+            domain_extra=DOMAIN_HEAVY_BOMBER,
+            x_field="week_start",
+            y_field="total_flights",
+            y_agg="sum",
+            chart_type="line",
+            series_field="mission_type_id",
+            date_field="week_start",
+            override_period="this_year",
+            x_axis_interval="week",
+        )
+
+        b.add_chart(
+            name=(
+                "Кількість успішних вильотів"
+                " по задачам мінування за період (по днях)"
+            ),
+            model_name="fa.drone.flight.report.view.daily",
+            domain_extra=None,
+            x_field="date",
+            y_field="mine_layering_flights",
+            y_agg="sum",
+            chart_type="bar",
+            series_field="unit_id",
+            override_period="last_month",
+            show_stacked=True,
+            x_axis_interval="day",
+        )
+
+        b.add_chart(
+            name=(
+                "Кількість успішних вильотів"
+                " по задачам мінування за період (по тижнях)"
+            ),
             model_name="fa.drone.flight.report.view.weekly",
             domain_extra=None,
             x_field="week_start",
@@ -328,11 +374,27 @@ class BubReportWizard(models.TransientModel):
             date_field="week_start",
             override_period="this_year",
             show_stacked=True,
+            x_axis_interval="week",
         )
 
-        # 14 — Delivery by unit weekly stacked (1 year)
         b.add_chart(
-            name="Доставки за підрозділами щотижнево",
+            name=(
+                "Кількість успішних вильотів" " по задачам доставки за період (по днях)"
+            ),
+            model_name="fa.drone.flight.report.view.daily",
+            domain_extra=None,
+            x_field="date",
+            y_field="delivery_flights",
+            y_agg="sum",
+            chart_type="bar",
+            series_field="unit_id",
+            override_period="last_month",
+            show_stacked=True,
+            x_axis_interval="day",
+        )
+
+        b.add_chart(
+            name=("Кількість успішних вильотів" " по задачам доставки (по тижнях)"),
             model_name="fa.drone.flight.report.view.weekly",
             domain_extra=None,
             x_field="week_start",
@@ -343,48 +405,61 @@ class BubReportWizard(models.TransientModel):
             date_field="week_start",
             override_period="this_year",
             show_stacked=True,
+            x_axis_interval="week",
         )
 
         b.add_page_break()
 
         # =================================================================
-        # SECTION: LOSSES
+        # LOSSES
         # =================================================================
         b.add_text(
             "Втрати БпЛА",
             style="heading_3",
         )
 
-        # 15 — Heavy bomber losses by model
         b.add_pivot(
-            name="Втрати важких бомбардувальників",
+            name="Втрати важких бомберів",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_LOST_HEAVY,
             row_field="drone_model_id",
-            measure_field="id",
+            measure_field=None,
             measure_agg="count",
             col_field="unit_id",
         )
 
-        # 16 — Copter losses
+        b.add_pivot(
+            name="Втрати важких бомберів по підрозділах",
+            model_name="bbps.drone.flight",
+            domain_extra=DOMAIN_LOST_HEAVY,
+            row_field="unit_id",
+            measure_field=None,
+            measure_agg="count",
+            col_field="drone_model_id",
+        )
+
         b.add_pivot(
             name="Втрати розвідувальних коптерів",
             model_name="bbps.drone.flight",
             domain_extra=DOMAIN_LOST_COPTER,
             row_field="unit_id",
-            measure_field="id",
+            measure_field=None,
             measure_agg="count",
         )
 
         # =================================================================
-        # SECTION: E-SCORES (conditional)
+        # E-SCORES (conditional)
         # =================================================================
         if self._is_module_installed("tau_e_score"):
-            b.add_text("E-бали за період", style="heading_3")
+            b.add_page_break()
+            b.add_text(
+                "Участь у програмі по підтвердженню ураження"
+                " противника засобами БпС від ДСЗІ",
+                style="heading_3",
+            )
 
-            # 17 — E-scores by unit pivot
             b.add_pivot(
-                name="E-бали за підрозділами",
+                name="Участь у програмі ДСЗІ за період",
                 model_name="tau.e.score",
                 domain_extra=None,
                 row_field="unit_id",
@@ -393,9 +468,8 @@ class BubReportWizard(models.TransientModel):
                 date_field="score_accrual_time",
             )
 
-            # 18 — E-score distribution pie
             b.add_chart(
-                name="Розподіл E-балів",
+                name="Участь у програмі ДСЗІ (розподіл)",
                 model_name="tau.e.score",
                 domain_extra=None,
                 x_field="unit_id",
