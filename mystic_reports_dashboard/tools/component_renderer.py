@@ -50,6 +50,8 @@ class DashboardComponentRenderer:
         return self._seq
 
     def _unit_domain(self):
+        if not self.unit_id:
+            return None
         return f"('unit_id', 'child_of', {self.unit_id})"
 
     def _get_model(self, model_name):
@@ -82,9 +84,10 @@ class DashboardComponentRenderer:
 
     def _build_domain(self, domain_extra):
         unit_part = self._unit_domain()
-        if domain_extra:
-            return f"[{unit_part}, {domain_extra}]"
-        return f"[{unit_part}]"
+        parts = [p for p in (unit_part, domain_extra) if p]
+        if parts:
+            return f"[{', '.join(parts)}]"
+        return "[]"
 
     def _domain_to_str(self, domain_list):
         if not domain_list:
