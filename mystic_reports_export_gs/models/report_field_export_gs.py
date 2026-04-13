@@ -195,7 +195,7 @@ class ReportFieldExportGS(models.Model):
             serialized_data[record_id] = []
             for field in ordered_fields:
                 serialized_data[record.id].append(
-                    self._serialize_value(record[field.name])
+                    self._serialize_value(record[field.name], with_escape=True)
                 )
 
         headers = [f.field_description for f in ordered_fields]

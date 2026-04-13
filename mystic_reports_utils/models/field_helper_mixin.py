@@ -12,7 +12,7 @@ class FieldHelperMixin(models.AbstractModel):
     _name = "mystic.field.helper.mixin"
     _description = "Mystic Field Helper Mixin"
 
-    def _serialize_value(self, value, _depth=0):
+    def _serialize_value(self, value, _depth=0, with_escape=False):
         """Convert Odoo field values to chart-compatible scalars (recursive)"""
         if _depth > 10:
             return ""
@@ -27,7 +27,7 @@ class FieldHelperMixin(models.AbstractModel):
             return str(value)
 
         if isinstance(value, str):
-            return value
+            return self.escape_for_gsheet(value) if with_escape else value
 
         if isinstance(
             value,
@@ -56,6 +56,11 @@ class FieldHelperMixin(models.AbstractModel):
             return ", ".join(self._serialize_value(v, _depth + 1) for v in value)
 
         return ""
+
+    def escape_for_gsheet(self, value: str) -> str:
+        if value.startswith(("+", "=")):
+            return "'" + value
+        return value
 
     def _get_field_label(self, model_name, field_name, serialized_value):
         try:
