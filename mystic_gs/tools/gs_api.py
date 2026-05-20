@@ -36,6 +36,9 @@ class GoogleAPI:
             service_account, scopes=self.SCOPES
         )
 
+        if delegated_user := config.get("google_account_delegated_user"):
+            creds = creds.with_subject(delegated_user)
+
         http = google_auth_httplib2.AuthorizedHttp(
             creds, http=build_http_with_timout(timeout)
         )
