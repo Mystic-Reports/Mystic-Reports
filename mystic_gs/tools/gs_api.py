@@ -48,7 +48,7 @@ class GoogleAPI:
         self.sheet = self.workbook.spreadsheets()
         self.spreadsheet_id = spreadsheet_id
 
-    def _handle_http_error(self, error, context="operation"):
+    def _handle_http_error(self, error, operation="operation"):
         """Categorize HTTP errors: raise UserError for non-retryable, re-raise retryable."""
         code = error.status_code
         if code == 403:
@@ -63,13 +63,13 @@ class GoogleAPI:
                 _("Google Sheet not found: %s") % self.spreadsheet_id
             )
         elif code in (500, 503):
-            _logger.warning("Google API server error %s during %s", code, context)
+            _logger.warning("Google API server error %s during %s", code, operation)
             raise  # Retryable
         elif code == 429:
-            _logger.warning("Rate limit exceeded during %s", context)
+            _logger.warning("Rate limit exceeded during %s", operation)
             raise  # Retryable
         else:
-            _logger.error("HTTP %s during %s: %s", code, context, error)
+            _logger.error("HTTP %s during %s: %s", code, operation, error)
             raise
 
     def _execute_get(self, method):
@@ -78,7 +78,7 @@ class GoogleAPI:
         except HttpError as error:
             self._handle_http_error(error, "read")
 
-    def _execute_write(self, method, context="write"):
+    def _execute_write(self, method, operation="write"):
         """Execute write with retry logic for rate limits and transient errors."""
         max_retries = 2
         for attempt in range(max_retries):
@@ -113,19 +113,19 @@ class GoogleAPI:
                     continue
 
                 # Non-retryable or exhausted retries
-                self._handle_http_error(error, context)
+                self._handle_http_error(error, operation)
 
             except TimeoutError:
                 if attempt < max_retries - 1:
                     _logger.warning(
                         "Timeout during %s, retrying (attempt %d/%d)",
-                        context,
+                        operation,
                         attempt + 2,
                         max_retries,
                     )
                     continue
                 _logger.error(
-                    "Timeout during %s after %d attempts", context, max_retries
+                    "Timeout during %s after %d attempts", operation, max_retries
                 )
 
     def get_sheet_data(self, data_range=None, sheet_name=None):
@@ -157,7 +157,7 @@ class GoogleAPI:
             lambda: self.sheet.values()
             .batchUpdate(spreadsheetId=self.spreadsheet_id, body=body)
             .execute(),
-            context="values_batch_update",
+            operation="values_batch_update",
         )
         return True
 
@@ -213,7 +213,7 @@ class GoogleAPI:
             lambda: self.sheet.batchUpdate(
                 spreadsheetId=self.spreadsheet_id, body=body
             ).execute(),
-            context="batch_update",
+            operation="batch_update",
         )
 
     @staticmethod
@@ -287,7 +287,7 @@ class GoogleAPI:
             lambda: self.sheet.batchUpdate(
                 spreadsheetId=self.spreadsheet_id, body=batch_update_request
             ).execute(),
-            context="reset_page",
+            operation="reset_page",
         )
 
 
