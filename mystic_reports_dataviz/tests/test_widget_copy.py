@@ -258,7 +258,7 @@ class TestWidgetCopy(DatavizTestCase):
                         0,
                         0,
                         {
-                            "field_id": self.field_name.id,
+                            "field_id": self.field_latitude.id,
                             "aggregation": "sum",
                             "sequence": 20,
                         },
@@ -288,7 +288,7 @@ class TestWidgetCopy(DatavizTestCase):
 
         # Second measure (sum)
         self.assertEqual(copied_measures[1].aggregation, "sum")
-        self.assertEqual(copied_measures[1].field_id, self.field_name)
+        self.assertEqual(copied_measures[1].field_id, self.field_latitude)
 
     def test_widget_copy_preserves_all_configurations(self):
         """Test that widget copy preserves all table/pivot configurations together."""

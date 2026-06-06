@@ -26,6 +26,8 @@
                 <sheet>
                     <field name="active" invisible="1"/>
                     <field name="model_name" invisible="1" force_save="True"/>
+                    <field name="groupable_field_ids" invisible="1"/>
+                    <field name="aggregatable_field_ids" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
 
@@ -189,7 +191,7 @@
                                 <group colspan="2" string="Sorting" invisible="table_mode != 'simple'">
                                     <field name="simple_sort_field_id"
                                            options="{'no_create': True, 'no_quick_create': True}"
-                                           domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                           domain="[('id', 'in', groupable_field_ids)]"
                                            placeholder="e.g., sale_amount, create_date"
                                            help="Sort records by this field"/>
                                     <field name="simple_sort_order"
@@ -208,7 +210,7 @@
                                                 <group>
                                                     <field name="sequence"/>
                                                     <field name="field_id"
-                                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                                           domain="[('id', 'in', parent.groupable_field_ids)]"
                                                            options="{'no_create': True, 'no_quick_create': True}"
                                                            required="True"/>
                                                     <field name="relation_model_id" invisible="1"/>
@@ -224,7 +226,7 @@
                                             <list editable="bottom">
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="field_id"
-                                                       domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
+                                                       domain="[('id', 'in', parent.groupable_field_ids)]"
                                                        options="{'no_create': True, 'no_quick_create': True}"
                                                        required="True"/>
                                                 <field name="relation_model_id" column_invisible="1"/>
@@ -248,7 +250,7 @@
                                                     <field name="sequence"/>
                                                     <field name="aggregation"/>
                                                     <field name="field_id"
-                                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                                           domain="[('id', 'in', parent.aggregatable_field_ids)]"
                                                            options="{'no_create': True, 'no_quick_create': True}"
                                                            invisible="aggregation == 'count'"
                                                            required="aggregation != 'count'"/>
@@ -261,7 +263,7 @@
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="aggregation" required="True"/>
                                                 <field name="field_id"
-                                                       domain="[('model_id', '=', parent.model_id), ('store', '=', True), ('ttype', 'in', ['integer', 'float', 'monetary'])]"
+                                                       domain="[('id', 'in', parent.aggregatable_field_ids)]"
                                                        options="{'no_create': True, 'no_quick_create': True}"
                                                        invisible="aggregation == 'count'"
                                                        required="aggregation != 'count'"/>
@@ -277,7 +279,7 @@
                                     <group string="Column Configuration">
                                         <field name="pivot_col_field_id"
                                                options="{'no_create': True, 'no_quick_create': True}"
-                                               domain="[('model_id', '=', model_id), ('store', '=', True)]"
+                                               domain="[('id', 'in', groupable_field_ids)]"
                                                placeholder="e.g., user_id, category_id"
                                                help="Single field to group by as columns"/>
                                         <field name="pivot_col_relation_model_id" invisible="1"/>

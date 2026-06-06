@@ -88,6 +88,24 @@ class DomainBuilderMixin(models.AbstractModel):
         help="Indicates if dashboard filter type doesn't match widget's date field type",
     )
 
+    # Helper sets of ``ir.model.fields`` usable as group-by / aggregate targets
+    # for the selected model. Used as the domain source for field selectors so
+    # the UI only offers fields that ``read_group()`` can actually handle
+    # (stored fields, plus related/inherited fields that Odoo can inline into
+    # SQL -- which for non-sudo access requires ``compute_sudo``).
+    groupable_field_ids = fields.Many2many(
+        "ir.model.fields",
+        "mystic_domain_builder_groupable_field_rel",
+        compute="_compute_selectable_field_ids",
+        string="Groupable Fields",
+    )
+    aggregatable_field_ids = fields.Many2many(
+        "ir.model.fields",
+        "mystic_domain_builder_aggregatable_field_rel",
+        compute="_compute_selectable_field_ids",
+        string="Aggregatable Fields",
+    )
+
     @api.depends("date_field_id", "date_field_id.ttype")
     def _compute_period_type_mismatch(self):
         """Compute if dashboard filter type doesn't match widget's date field type."""
@@ -106,6 +124,51 @@ class DomainBuilderMixin(models.AbstractModel):
             record.has_period_type_mismatch = (
                 dashboard_filter_type == "datetime" and widget_field_type == "date"
             ) or (dashboard_filter_type == "date" and widget_field_type == "datetime")
+
+    # Field types that can be aggregated as numeric measures.
+    _AGGREGATABLE_TTYPES = ("integer", "float", "monetary")
+
+    def _field_is_groupable(self, field):
+        """Whether ``field`` can be used in ``read_group()``/order clauses.
+
+        Mirrors Odoo's ``_traverse_related_sql`` guard: a field is usable when
+        it is stored, or when it is a related/inherited field that the ORM can
+        inline into SQL. Non-stored related fields additionally require
+        ``compute_sudo`` so the relation can be traversed with elevated rights.
+        Pure computed (non-related) fields have no SQL representation and are
+        therefore excluded.
+        """
+        return bool(
+            field.store or field.inherited or (field.related and field.compute_sudo)
+        )
+
+    @api.depends("model_id")
+    def _compute_selectable_field_ids(self):
+        IrModelFields = self.env["ir.model.fields"].sudo()
+        for record in self:
+            model_name = record.model_id.model
+            if not model_name or model_name not in self.env:
+                record.groupable_field_ids = IrModelFields
+                record.aggregatable_field_ids = IrModelFields
+                continue
+
+            model = self.env[model_name]
+            groupable_names = [
+                name
+                for name, field in model._fields.items()
+                if record._field_is_groupable(field)
+            ]
+            aggregatable_names = [
+                name
+                for name in groupable_names
+                if model._fields[name].type in self._AGGREGATABLE_TTYPES
+            ]
+            record.groupable_field_ids = IrModelFields.search(
+                [("model", "=", model_name), ("name", "in", groupable_names)]
+            )
+            record.aggregatable_field_ids = IrModelFields.search(
+                [("model", "=", model_name), ("name", "in", aggregatable_names)]
+            )
 
     @api.model
     def _get_accessible_models_domain(self):
