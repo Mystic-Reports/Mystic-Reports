@@ -128,19 +128,50 @@ class DomainBuilderMixin(models.AbstractModel):
     # Field types that can be aggregated as numeric measures.
     _AGGREGATABLE_TTYPES = ("integer", "float", "monetary")
 
-    def _field_is_groupable(self, field):
-        """Whether ``field`` can be used in ``read_group()``/order clauses.
+    def _resolve_sql_leaf(self, model, field):
+        """Follow related/inherited chains to the field Odoo renders to SQL.
 
-        Mirrors Odoo's ``_traverse_related_sql`` guard: a field is usable when
-        it is stored, or when it is a related/inherited field that the ORM can
-        inline into SQL. Non-stored related fields additionally require
-        ``compute_sudo`` so the relation can be traversed with elevated rights.
-        Pure computed (non-related) fields have no SQL representation and are
-        therefore excluded.
+        Returns ``(leaf_model, leaf_field)``, or ``(None, None)`` when the field
+        cannot be inlined into SQL: a non-traversable related path, a non-stored
+        related field without ``compute_sudo`` (mirrors Odoo's
+        ``_traverse_related_sql`` guard), or a broken chain.
         """
-        return bool(
-            field.store or field.inherited or (field.related and field.compute_sudo)
-        )
+        seen = 0
+        while field.related and not field.store:
+            if not (self.env.su or field.compute_sudo or field.inherited):
+                return None, None
+            comodel = model
+            *path_fnames, last_fname = field.related.split(".")
+            for path_fname in path_fnames:
+                path_field = comodel._fields.get(path_fname)
+                if path_field is None or path_field.type != "many2one":
+                    return None, None
+                comodel = self.env[path_field.comodel_name]
+            leaf = comodel._fields.get(last_fname)
+            if leaf is None:
+                return None, None
+            model, field = comodel, leaf
+            seen += 1
+            if seen > 10:  # guard against pathological related cycles
+                return None, None
+        return model, field
+
+    def _field_is_groupable(self, model, field):
+        """Whether ``field`` on ``model`` can be used in read_group()/order.
+
+        Mirrors what ``_read_group_groupby`` / ``_field_to_sql`` accept: after
+        following any related/inherited chain, the field must resolve to a
+        stored column (scalar or many2one), or to a stored many2many -- the only
+        x2many type read_group special-cases. One2many fields report
+        ``store=True`` but have no ``column_type``, so they (and pure computed,
+        non-related fields) are excluded.
+        """
+        __, leaf = self._resolve_sql_leaf(model, field)
+        if leaf is None:
+            return False
+        if leaf.type == "many2many":
+            return bool(leaf.store)
+        return bool(leaf.store and leaf.column_type)
 
     @api.depends("model_id")
     def _compute_selectable_field_ids(self):
@@ -156,7 +187,7 @@ class DomainBuilderMixin(models.AbstractModel):
             groupable_names = [
                 name
                 for name, field in model._fields.items()
-                if record._field_is_groupable(field)
+                if record._field_is_groupable(model, field)
             ]
             aggregatable_names = [
                 name
