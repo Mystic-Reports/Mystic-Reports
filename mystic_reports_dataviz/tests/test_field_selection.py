@@ -53,3 +53,44 @@ class TestFieldSelection(DatavizTestCase):
     def test_constraint_rejects_non_numeric_measure(self):
         with self.assertRaises(ValidationError):
             self._widget(y_axis_measure_id=self.field_name.id)
+
+    def test_groupable_includes_many2many(self):
+        widget = self._widget()
+        cat = self.env["ir.model.fields"]._get("res.partner", "category_id")
+        self.assertTrue(cat)
+        self.assertEqual(cat.ttype, "many2many")
+        # Stored m2m is groupable (read_group special-cases it) but not numeric.
+        self.assertIn(cat, widget.groupable_field_ids)
+        self.assertNotIn(cat, widget.aggregatable_field_ids)
+
+    def test_groupable_excludes_computed_non_stored(self):
+        widget = self._widget()
+        # display_name: computed, not stored, not related -> no SQL representation.
+        display_name = self.env["ir.model.fields"]._get(
+            "res.partner", "display_name"
+        )
+        self.assertTrue(display_name)
+        self.assertNotIn(display_name, widget.groupable_field_ids)
+
+    def test_groupable_includes_delegated_inherited_field(self):
+        # res.users _inherits res.partner: partner fields are delegated (inherited,
+        # related, non-stored). They must resolve as groupable, and the
+        # ir.model.fields row must exist under model='res.users'.
+        user_model = self.env["ir.model"]._get("res.users")
+        login_field = self.env["ir.model.fields"]._get("res.users", "login")
+        widget = self.Widget.create(
+            {
+                "name": "U",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": user_model.id,
+                "x_axis_field_id": login_field.id,
+            }
+        )
+        email_on_users = self.env["ir.model.fields"]._get("res.users", "email")
+        self.assertTrue(
+            email_on_users,
+            "delegated partner field must be reflected on res.users",
+        )
+        self.assertTrue(email_on_users.related)
+        self.assertIn(email_on_users, widget.groupable_field_ids)
