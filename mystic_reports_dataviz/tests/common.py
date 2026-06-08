@@ -23,6 +23,10 @@ class DatavizTestCase(TransactionCase):
         cls.field_create_date = cls.env["ir.model.fields"]._get(
             "res.partner", "create_date"
         )
+        # Stored numeric field, valid as an aggregate measure
+        cls.field_latitude = cls.env["ir.model.fields"]._get(
+            "res.partner", "partner_latitude"
+        )
 
         # User field references
         cls.user_create_date = cls.env["ir.model.fields"]._get(

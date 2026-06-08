@@ -61,7 +61,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     x_axis_field_id = fields.Many2one(
         "ir.model.fields",
         string="X-Axis Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        domain="[('id', 'in', groupable_field_ids)]",
         help="Primary grouping dimension (categories, dates, or numeric values)",
         ondelete="cascade",
     )
@@ -94,8 +94,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     y_axis_measure_id = fields.Many2one(
         "ir.model.fields",
         string="Measure Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True), "
-        "('ttype', 'in', ['integer', 'float', 'monetary'])]",
+        domain="[('id', 'in', aggregatable_field_ids)]",
         help="Field to aggregate for Y-axis values (leave empty to count records)",
         ondelete="cascade",
     )
@@ -117,7 +116,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     series_field_id = fields.Many2one(
         "ir.model.fields",
         string="Series/Group Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        domain="[('id', 'in', groupable_field_ids)]",
         help="Optional: Creates multiple series (lines) or stacks (bars)",
         ondelete="cascade",
     )
@@ -159,7 +158,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     simple_sort_field_id = fields.Many2one(
         "ir.model.fields",
         string="Sort By",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        domain="[('id', 'in', groupable_field_ids)]",
         help="Field to sort records by",
         ondelete="cascade",
     )
@@ -177,7 +176,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     pivot_col_field_id = fields.Many2one(
         "ir.model.fields",
         string="Column Field",
-        domain="[('model_id', '=', model_id), ('store', '=', True)]",
+        domain="[('id', 'in', groupable_field_ids)]",
         help="Field to group by as columns in pivot table",
         ondelete="cascade",
     )
@@ -401,6 +400,51 @@ class DatavizWidgetMixin(models.AbstractModel):
         if self.y_axis_aggregation == "count":
             self.y_axis_measure_id = False
 
+    @api.constrains(
+        "model_id",
+        "x_axis_field_id",
+        "series_field_id",
+        "pivot_col_field_id",
+        "simple_sort_field_id",
+        "y_axis_measure_id",
+    )
+    def _check_selectable_fields(self):
+        """Defend against group-by/measure fields set outside the UI (RPC, import).
+
+        The selector domains already restrict the UI to valid fields; this keeps
+        the same guarantee for programmatic writes.
+        """
+        for record in self:
+            record_sudo = record.sudo()
+            groupable = record_sudo.groupable_field_ids
+            for fname, role in (
+                ("x_axis_field_id", _("X-Axis")),
+                ("series_field_id", _("Series/Group")),
+                ("pivot_col_field_id", _("Pivot Column")),
+                ("simple_sort_field_id", _("Sort")),
+            ):
+                field_rec = record_sudo[fname]
+                if field_rec and field_rec not in groupable:
+                    raise exceptions.ValidationError(
+                        _(
+                            "Field '%(field)s' cannot be used as the %(role)s field: "
+                            "it must be a stored field, or a related/inherited field "
+                            "with compute_sudo enabled.",
+                            field=field_rec.field_description,
+                            role=role,
+                        )
+                    )
+
+            measure = record_sudo.y_axis_measure_id
+            if measure and measure not in record_sudo.aggregatable_field_ids:
+                raise exceptions.ValidationError(
+                    _(
+                        "Field '%(field)s' cannot be used as a measure: it must be a "
+                        "stored or compute_sudo related numeric field.",
+                        field=measure.field_description,
+                    )
+                )
+
     def _validate_chart_config(self):
         """Validate chart configuration - called explicitly on write/create"""
         self.ensure_one()
@@ -477,8 +521,20 @@ class DatavizWidgetMixin(models.AbstractModel):
         if not hasattr(self, "pivot_dimension_ids"):
             return
 
-        # No additional validation needed for dimensions at this time
-        # Dimensions are valid as long as they have a field_id (enforced by required=True)
+        # Dimensions need a field_id (enforced by required=True) that read_group
+        # can group by.
+        groupable = self.sudo().groupable_field_ids
+        for dimension in self.sudo().pivot_dimension_ids:
+            field_rec = dimension.field_id
+            if field_rec and field_rec not in groupable:
+                raise exceptions.ValidationError(
+                    _(
+                        "Pivot dimension field '%(field)s' cannot be grouped by: "
+                        "it must be a stored field, or a related/inherited field "
+                        "with compute_sudo enabled.",
+                        field=field_rec.field_description,
+                    )
+                )
 
     def _validate_pivot_measures(self):
         """Validate pivot measure configurations"""
@@ -488,8 +544,19 @@ class DatavizWidgetMixin(models.AbstractModel):
             return
 
         measures = self.sudo().pivot_measure_ids
+        aggregatable = self.sudo().aggregatable_field_ids
 
         for measure in measures:
+            # Validate the chosen field can actually be aggregated.
+            if measure.field_id and measure.field_id not in aggregatable:
+                raise exceptions.ValidationError(
+                    _(
+                        "Measure field '%(field)s' cannot be aggregated: it must be a "
+                        "stored or compute_sudo related numeric field.",
+                        field=measure.field_id.field_description,
+                    )
+                )
+
             # Validate aggregation requires field (except count)
             if measure.aggregation != "count" and not measure.field_id:
                 agg_label = dict(measure._fields["aggregation"].selection).get(
