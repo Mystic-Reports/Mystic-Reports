@@ -66,9 +66,7 @@ class TestFieldSelection(DatavizTestCase):
     def test_groupable_excludes_computed_non_stored(self):
         widget = self._widget()
         # display_name: computed, not stored, not related -> no SQL representation.
-        display_name = self.env["ir.model.fields"]._get(
-            "res.partner", "display_name"
-        )
+        display_name = self.env["ir.model.fields"]._get("res.partner", "display_name")
         self.assertTrue(display_name)
         self.assertNotIn(display_name, widget.groupable_field_ids)
 
