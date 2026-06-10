@@ -393,9 +393,11 @@ class MysticDashboardController(http.Controller):
                 "Drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action
@@ -462,9 +464,11 @@ class MysticDashboardController(http.Controller):
                 "Chart drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action
@@ -537,9 +541,11 @@ class MysticDashboardController(http.Controller):
                 "Multi-widget drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action

@@ -93,13 +93,11 @@ def populate_test_partners(cursor, count=50):
     from datetime import datetime, timedelta
 
     # Get some country IDs
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT id FROM res_country
         WHERE code IN ('US', 'GB', 'FR', 'DE', 'CA')
         ORDER BY code
-        """
-    )
+        """)
     country_ids = [row[0] for row in cursor.fetchall()]
 
     if not country_ids:

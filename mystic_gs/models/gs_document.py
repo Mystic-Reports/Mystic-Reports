@@ -56,7 +56,8 @@ class GSDocument(models.Model):
             # Deactivate pages that are not exists
             to_remove = existing_pages.filtered(
                 # False positive for gs_page_data
-                lambda r: r["page_id"] not in gs_page_data  # noqa: B023
+                lambda r: r["page_id"]
+                not in gs_page_data  # noqa: B023
             )
             to_remove.write({"active": False})
 

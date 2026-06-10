@@ -49,6 +49,6 @@ def _drop_orphaned_columns(cr):
 
         if cr.fetchone():
             _logger.info("Dropping column %s.%s", table, column)
-            cr.execute(f'ALTER TABLE {table!r} DROP COLUMN {column!r}')
+            cr.execute(f"ALTER TABLE {table!r} DROP COLUMN {column!r}")
         else:
             _logger.debug("Column %s.%s already dropped", table, column)

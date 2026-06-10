@@ -125,14 +125,12 @@ def _normalize_widget_granularity_values(cr):
     _logger.info("Normalizing stored granularity values in widget tables")
 
     # Check if mystic.dashboard.widget table exists (concrete model)
-    cr.execute(
-        """
+    cr.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'mystic_dashboard_widget'
         )
-        """
-    )
+        """)
     dashboard_widget_exists = cr.fetchone()[0]
 
     if dashboard_widget_exists:
@@ -155,14 +153,12 @@ def _normalize_widget_granularity_values(cr):
             )
 
     # Check if pivot dimension table exists
-    cr.execute(
-        """
+    cr.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'mystic_dashboard_widget_pivot_dimension'
         )
-        """
-    )
+        """)
     pivot_dimension_exists = cr.fetchone()[0]
 
     if pivot_dimension_exists:
