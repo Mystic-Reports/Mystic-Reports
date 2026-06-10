@@ -10,7 +10,6 @@ from googleapiclient.errors import HttpError
 
 from odoo import _lt, exceptions
 from odoo.tools import config
-from odoo.tools.translate import LazyTranslate
 
 _logger = logging.getLogger(__name__)
 
@@ -65,7 +64,8 @@ class GoogleAPI:
         elif code == 404:
             raise exceptions.UserError(
                 # pylint: disable=prefer-env-translation
-                _lt("Google Sheet not found: %s") % self.spreadsheet_id
+                _lt("Google Sheet not found: %s")
+                % self.spreadsheet_id
             )
         elif code in (500, 503):
             _logger.warning("Google API server error %s during %s", code, operation)

@@ -104,7 +104,9 @@ def populate_test_partners(cursor, count=50):
     country_ids = [row[0] for row in cursor.fetchall()]
 
     if not country_ids:
-        _logger.warning("Warning: No countries found, partners will be created without countries")
+        _logger.warning(
+            "Warning: No countries found, partners will be created without countries"
+        )
         country_ids = [None]
 
     # Sample names and companies
@@ -197,7 +199,9 @@ def drop_existing_dashboard(cursor, dashboard_name):
     result = cursor.fetchone()
     if result:
         dashboard_id = result[0]
-        _logger.info(f"Dropping existing dashboard '{dashboard_name}' (ID: {dashboard_id})...")
+        _logger.info(
+            f"Dropping existing dashboard '{dashboard_name}' (ID: {dashboard_id})..."
+        )
 
         # Get all items
         cursor.execute(

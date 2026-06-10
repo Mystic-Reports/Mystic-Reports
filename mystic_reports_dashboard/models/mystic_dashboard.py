@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -355,12 +355,12 @@ class MysticDashboard(models.Model):
             overlapping_users = dashboard.editor_user_ids & dashboard.viewer_user_ids
             if overlapping_users:
                 raise ValidationError(
-                    str(self.env._(
+                    self.env._(
                         "The following users are in both viewers and editors: %s. "
                         "Please remove them from viewers as editors already have "
-                        "write access."
-                    ))
-                    % ", ".join(overlapping_users.mapped("name"))
+                        "write access.",
+                        ", ".join(overlapping_users.mapped("name")),
+                    )
                 )
 
     @api.constrains("editor_group_ids", "viewer_group_ids")
@@ -370,12 +370,12 @@ class MysticDashboard(models.Model):
             overlapping_groups = dashboard.editor_group_ids & dashboard.viewer_group_ids
             if overlapping_groups:
                 raise ValidationError(
-                    str(self.env._(
+                    self.env._(
                         "The following groups are in both viewers and editors: %s. "
                         "Please remove them from viewers as editors already have "
-                        "write access."
-                    ))
-                    % ", ".join(overlapping_groups.mapped("name"))
+                        "write access.",
+                        ", ".join(overlapping_groups.mapped("name")),
+                    )
                 )
 
     def write(self, vals):

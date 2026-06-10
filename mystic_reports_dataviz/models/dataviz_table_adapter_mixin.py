@@ -55,8 +55,10 @@ class PivotToListAdapter(models.AbstractModel):
                 value = record[display_field]
                 if value:
                     return str(value).strip()
-        except Exception as e:
-            _logger.info("Failed to fetch custom display %s(%s)", relation, display_field)
+        except Exception:
+            _logger.info(
+                "Failed to fetch custom display %s(%s)", relation, display_field
+            )
 
         return None
 

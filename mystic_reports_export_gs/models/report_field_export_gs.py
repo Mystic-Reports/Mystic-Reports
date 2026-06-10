@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, exceptions, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
 from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
@@ -80,9 +80,7 @@ class ReportFieldExportGS(models.Model):
     )
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
-    report_period = fields.Char(
-        compute="_compute_report_period", store=False
-    )
+    report_period = fields.Char(compute="_compute_report_period", store=False)
 
     @api.depends("field_line_ids")
     def _compute_field_count(self):
@@ -153,7 +151,9 @@ class ReportFieldExportGS(models.Model):
         for record in self:
             if record.cron_enabled and record.cron_interval <= 0:
                 raise exceptions.ValidationError(
-                    self.env._("Export interval must be > 0 when scheduled export is enabled.")
+                    self.env._(
+                        "Export interval must be > 0 when scheduled export is enabled."
+                    )
                 )
 
     @api.constrains("date_field_id", "model_id")
@@ -161,7 +161,9 @@ class ReportFieldExportGS(models.Model):
         for record in self:
             if record.model_id and not record.date_field_id:
                 raise exceptions.ValidationError(
-                    self.env._("Please select a Date Field for filtering and ordering records.")
+                    self.env._(
+                        "Please select a Date Field for filtering and ordering records."
+                    )
                 )
 
     def _get_record_data(self):

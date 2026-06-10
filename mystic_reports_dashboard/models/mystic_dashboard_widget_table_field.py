@@ -17,4 +17,7 @@ class DashboardWidgetTableField(models.Model):
         required=True,
         ondelete="cascade",
     )
-    sequence = fields.Integer(default=10, index=True,)
+    sequence = fields.Integer(
+        default=10,
+        index=True,
+    )

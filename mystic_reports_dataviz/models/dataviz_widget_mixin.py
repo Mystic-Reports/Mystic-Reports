@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, exceptions, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
@@ -461,7 +461,10 @@ class DatavizWidgetMixin(models.AbstractModel):
 
         if self.y_axis_aggregation != "count" and not self.sudo().y_axis_measure_id:
             raise exceptions.ValidationError(
-                self.env._("Y-Axis Measure is required for %s aggregation.", self.y_axis_aggregation)
+                self.env._(
+                    "Y-Axis Measure is required for %s aggregation.",
+                    self.y_axis_aggregation,
+                )
             )
 
         if self.chart_type == "pie" and self.sudo().series_field_id:
@@ -558,7 +561,8 @@ class DatavizWidgetMixin(models.AbstractModel):
                 )
                 raise exceptions.ValidationError(
                     self.env._(
-                        "Measure with aggregation '%s' requires a field to be selected.", agg_label
+                        "Measure with aggregation '%s' requires a field to be selected.",
+                        agg_label,
                     )
                 )
 
