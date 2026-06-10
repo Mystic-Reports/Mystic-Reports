@@ -67,7 +67,7 @@ def _cleanup_duplicate_selections(cr):
         if not field_ids:
             continue
 
-        _logger.info(f"Checking field '{field_name}' (field_ids: {field_ids})")
+        _logger.info(f"Checking field {field_name!r} (field_ids: {field_ids})")
 
         # For each valid value, keep only the first record and delete duplicates
         for value in VALID_GRANULARITY_VALUES:
@@ -87,7 +87,7 @@ def _cleanup_duplicate_selections(cr):
                 # Keep first, delete rest
                 to_delete = selection_ids[1:]
                 _logger.info(
-                    f"Found {len(selection_ids)} records for value '{value}', "
+                    f"Found {len(selection_ids)} records for value {value!r}, "
                     f"keeping {selection_ids[0]}, deleting {to_delete}"
                 )
                 cr.execute(
@@ -112,7 +112,7 @@ def _cleanup_duplicate_selections(cr):
         if deleted:
             _logger.warning(
                 f"Deleted {len(deleted)} invalid selection records for "
-                f"'{field_name}': {deleted}"
+                f"{field_name!r}: {deleted}"
             )
 
 

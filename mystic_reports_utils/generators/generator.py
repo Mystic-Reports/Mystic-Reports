@@ -33,6 +33,7 @@ class AbstractReportGenerator(abc.ABC):
     def data(self):
         return self._data
 
+    @abc.abstractmethod
     def _register_cell_formats(self):
         """Should be redefined in super classes to register all required formats"""
 
