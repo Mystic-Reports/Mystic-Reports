@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, exceptions, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
@@ -41,7 +41,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             ("chart", "Chart"),
             ("table", "Data Table"),
         ],
-        string="Widget Type",
         default="chart",
         required=True,
         index=True,
@@ -53,7 +52,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             ("line", "Line Chart"),
             ("pie", "Pie Chart"),
         ],
-        string="Chart Type",
         default="bar",
     )
 
@@ -122,7 +120,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     )
 
     # Display options
-    show_legend = fields.Boolean(string="Show Legend", default=True)
+    show_legend = fields.Boolean(default=True)
     legend_position = fields.Selection(
         [
             ("top", "Top"),
@@ -130,10 +128,9 @@ class DatavizWidgetMixin(models.AbstractModel):
             ("left", "Left"),
             ("right", "Right"),
         ],
-        string="Legend Position",
         default="top",
     )
-    show_grid = fields.Boolean(string="Show Grid", default=True)
+    show_grid = fields.Boolean(default=True)
     show_stacked = fields.Boolean(
         string="Stack Series",
         default=False,
@@ -148,7 +145,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             ("simple", "Table"),
             ("pivot", "Pivot Table"),
         ],
-        string="Table Mode",
         default="simple",
         help="Table shows raw records, pivot table shows aggregated cross-tabulation",
     )
@@ -236,7 +232,6 @@ class DatavizWidgetMixin(models.AbstractModel):
     )
 
     max_records = fields.Integer(
-        string="Max Records",
         default=10,
         help="Maximum number of records to display in the table view (0 = no limit)",
     )
@@ -418,15 +413,15 @@ class DatavizWidgetMixin(models.AbstractModel):
             record_sudo = record.sudo()
             groupable = record_sudo.groupable_field_ids
             for fname, role in (
-                ("x_axis_field_id", _("X-Axis")),
-                ("series_field_id", _("Series/Group")),
-                ("pivot_col_field_id", _("Pivot Column")),
-                ("simple_sort_field_id", _("Sort")),
+                ("x_axis_field_id", self.env._("X-Axis")),
+                ("series_field_id", self.env._("Series/Group")),
+                ("pivot_col_field_id", self.env._("Pivot Column")),
+                ("simple_sort_field_id", self.env._("Sort")),
             ):
                 field_rec = record_sudo[fname]
                 if field_rec and field_rec not in groupable:
                     raise exceptions.ValidationError(
-                        _(
+                        self.env._(
                             "Field '%(field)s' cannot be used as the %(role)s field: "
                             "it must be a stored field, or a related/inherited field "
                             "with compute_sudo enabled.",
@@ -438,7 +433,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             measure = record_sudo.y_axis_measure_id
             if measure and measure not in record_sudo.aggregatable_field_ids:
                 raise exceptions.ValidationError(
-                    _(
+                    self.env._(
                         "Field '%(field)s' cannot be used as a measure: it must be a "
                         "stored or compute_sudo related numeric field.",
                         field=measure.field_description,
@@ -466,8 +461,10 @@ class DatavizWidgetMixin(models.AbstractModel):
 
         if self.y_axis_aggregation != "count" and not self.sudo().y_axis_measure_id:
             raise exceptions.ValidationError(
-                self.env._("Y-Axis Measure is required for %s aggregation.")
-                % self.y_axis_aggregation
+                self.env._(
+                    "Y-Axis Measure is required for %s aggregation.",
+                    self.y_axis_aggregation,
+                )
             )
 
         if self.chart_type == "pie" and self.sudo().series_field_id:
@@ -501,7 +498,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             # Require at least one row dimension
             if not has_dimensions:
                 raise exceptions.ValidationError(
-                    _(
+                    self.env._(
                         "At least one row dimension is required for pivot tables. "
                         "Add dimensions in 'Row Dimensions'."
                     )
@@ -528,7 +525,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             field_rec = dimension.field_id
             if field_rec and field_rec not in groupable:
                 raise exceptions.ValidationError(
-                    _(
+                    self.env._(
                         "Pivot dimension field '%(field)s' cannot be grouped by: "
                         "it must be a stored field, or a related/inherited field "
                         "with compute_sudo enabled.",
@@ -550,7 +547,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             # Validate the chosen field can actually be aggregated.
             if measure.field_id and measure.field_id not in aggregatable:
                 raise exceptions.ValidationError(
-                    _(
+                    self.env._(
                         "Measure field '%(field)s' cannot be aggregated: it must be a "
                         "stored or compute_sudo related numeric field.",
                         field=measure.field_id.field_description,
@@ -564,15 +561,15 @@ class DatavizWidgetMixin(models.AbstractModel):
                 )
                 raise exceptions.ValidationError(
                     self.env._(
-                        "Measure with aggregation '%s' requires a field to be selected."
+                        "Measure with aggregation '%s' requires a field to be selected.",
+                        agg_label,
                     )
-                    % agg_label
                 )
 
             # Validate count should not have field
             if measure.aggregation == "count" and measure.field_id:
                 raise exceptions.ValidationError(
-                    _(
+                    self.env._(
                         "Count aggregation should not have a field selected. "
                         "Use the field's aggregation (sum, avg, etc.) instead."
                     )

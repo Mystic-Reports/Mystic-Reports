@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -65,7 +65,6 @@ class MysticDashboard(models.Model):
             ("shared", "Shared"),
             ("public", "Public"),
         ],
-        string="Visibility",
         required=True,
         default="private",
         index=True,
@@ -113,19 +112,16 @@ class MysticDashboard(models.Model):
     # Computed access helpers
     can_edit = fields.Boolean(
         compute="_compute_can_edit",
-        string="Can Edit",
         help="Whether the current user can edit this dashboard",
     )
     is_owner = fields.Boolean(
         compute="_compute_is_owner",
-        string="Is Owner",
         help="Whether the current user is the owner of this dashboard",
     )
 
     # TRANSITION: Feature flag exposure for view visibility control
     show_widget_library = fields.Boolean(
         compute="_compute_show_widget_library",
-        string="Show Widget Library",
         help="Whether to show widget library features (My Widgets, Add Existing)",
     )
 
@@ -138,11 +134,10 @@ class MysticDashboard(models.Model):
     )
 
     widget_count = fields.Integer(
-        compute="_compute_widget_count", string="Widget Count"
+        compute="_compute_widget_count",
     )
     last_item_sequence = fields.Integer(
         compute="_compute_last_item_sequence",
-        string="Last Item Sequence",
         help="Sequence number of the last item in the dashboard",
     )
 
@@ -347,7 +342,7 @@ class MysticDashboard(models.Model):
                 )
                 if not has_viewers:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Shared dashboards must have at least one viewer "
                             "or editor user/group specified."
                         )
@@ -360,12 +355,12 @@ class MysticDashboard(models.Model):
             overlapping_users = dashboard.editor_user_ids & dashboard.viewer_user_ids
             if overlapping_users:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The following users are in both viewers and editors: %s. "
                         "Please remove them from viewers as editors already have "
-                        "write access."
+                        "write access.",
+                        ", ".join(overlapping_users.mapped("name")),
                     )
-                    % ", ".join(overlapping_users.mapped("name"))
                 )
 
     @api.constrains("editor_group_ids", "viewer_group_ids")
@@ -375,12 +370,12 @@ class MysticDashboard(models.Model):
             overlapping_groups = dashboard.editor_group_ids & dashboard.viewer_group_ids
             if overlapping_groups:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The following groups are in both viewers and editors: %s. "
                         "Please remove them from viewers as editors already have "
-                        "write access."
+                        "write access.",
+                        ", ".join(overlapping_groups.mapped("name")),
                     )
-                    % ", ".join(overlapping_groups.mapped("name"))
                 )
 
     def write(self, vals):
@@ -396,6 +391,7 @@ class MysticDashboard(models.Model):
         """Prevent deletion of system dashboards"""
         for dashboard in self:
             if dashboard.system:
+                # pylint: disable=no-raise-unlink
                 raise UserError(self.env._("System dashboards cannot be deleted."))
         return super().unlink()
 

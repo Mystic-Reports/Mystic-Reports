@@ -8,7 +8,7 @@ from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build, build_http
 from googleapiclient.errors import HttpError
 
-from odoo import _, exceptions
+from odoo import _lt, exceptions
 from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ class GoogleAPI:
     def __init__(self, spreadsheet_id, timeout=60):
         if not (service_account := config.get("google_account_json_file")):
             raise exceptions.UserError(
-                _(
+                _lt(  # pylint: disable=prefer-env-translation
                     "`google_account_json_file` setting is not specified in the configuration."
                 )
             )
@@ -56,14 +56,16 @@ class GoogleAPI:
         code = error.status_code
         if code == 403:
             raise exceptions.UserError(
-                _(
+                _lt(  # pylint: disable=prefer-env-translation
                     "Access denied to Google Sheet %s - check service account permissions"
                 )
                 % self.spreadsheet_id
             )
         elif code == 404:
             raise exceptions.UserError(
-                _("Google Sheet not found: %s") % self.spreadsheet_id
+                # pylint: disable=prefer-env-translation
+                _lt("Google Sheet not found: %s")
+                % self.spreadsheet_id
             )
         elif code in (500, 503):
             _logger.warning("Google API server error %s during %s", code, operation)

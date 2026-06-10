@@ -20,15 +20,13 @@ def migrate(cr, version):
     _logger.info("Starting migration to unified dashboard.item structure...")
 
     # Check if dashboard.item table exists
-    cr.execute(
-        """
+    cr.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_schema = 'public'
             AND table_name = 'mystic_dashboard_item'
         )
-        """
-    )
+        """)
     if not cr.fetchone()[0]:
         _logger.warning(
             "mystic_dashboard_item table does not exist yet, skipping migration"
@@ -36,14 +34,12 @@ def migrate(cr, version):
         return
 
     # Get a valid user ID for audit fields (prefer admin, fallback to any user)
-    cr.execute(
-        """
+    cr.execute("""
         SELECT id FROM res_users
         WHERE active = true
         ORDER BY id
         LIMIT 1
-        """
-    )
+        """)
     user_result = cr.fetchone()
     user_id = user_result[0] if user_result else None
 

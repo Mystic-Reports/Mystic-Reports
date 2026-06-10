@@ -1,6 +1,9 @@
+import logging
 from datetime import date, datetime
 
 from odoo import models
+
+_logger = logging.getLogger(__name__)
 
 
 class PivotToListAdapter(models.AbstractModel):
@@ -53,7 +56,9 @@ class PivotToListAdapter(models.AbstractModel):
                 if value:
                     return str(value).strip()
         except Exception:
-            pass
+            _logger.info(
+                "Failed to fetch custom display %s(%s)", relation, display_field
+            )
 
         return None
 

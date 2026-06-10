@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.StatCardWidget">
         <div class="o_dashboard_widget_stat text-center h-100 p-3">

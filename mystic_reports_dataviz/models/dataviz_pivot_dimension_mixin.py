@@ -21,7 +21,6 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
 
     field_id = fields.Many2one(
         "ir.model.fields",
-        string="Field",
         required=True,
         ondelete="cascade",
         index=True,
@@ -38,7 +37,6 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
 
     display_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Display Field",
         help="Custom field from related model to use as display name",
         ondelete="cascade",
     )
@@ -51,7 +49,6 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
     )
 
     is_date_field = fields.Boolean(
-        string="Is Date Field",
         compute="_compute_is_date_field",
         store=True,
         help="True if the selected field is date or datetime type",
@@ -65,7 +62,6 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
             ("quarter", "Quarter"),
             ("year", "Year"),
         ],
-        string="Date Granularity",
         help="Grouping interval for date/datetime fields. Leave empty for default.",
     )
 

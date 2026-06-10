@@ -67,7 +67,7 @@ def _cleanup_duplicate_selections(cr):
         if not field_ids:
             continue
 
-        _logger.info(f"Checking field '{field_name}' (field_ids: {field_ids})")
+        _logger.info(f"Checking field {field_name!r} (field_ids: {field_ids})")
 
         # For each valid value, keep only the first record and delete duplicates
         for value in VALID_GRANULARITY_VALUES:
@@ -87,7 +87,7 @@ def _cleanup_duplicate_selections(cr):
                 # Keep first, delete rest
                 to_delete = selection_ids[1:]
                 _logger.info(
-                    f"Found {len(selection_ids)} records for value '{value}', "
+                    f"Found {len(selection_ids)} records for value {value!r}, "
                     f"keeping {selection_ids[0]}, deleting {to_delete}"
                 )
                 cr.execute(
@@ -112,7 +112,7 @@ def _cleanup_duplicate_selections(cr):
         if deleted:
             _logger.warning(
                 f"Deleted {len(deleted)} invalid selection records for "
-                f"'{field_name}': {deleted}"
+                f"{field_name!r}: {deleted}"
             )
 
 
@@ -125,14 +125,12 @@ def _normalize_widget_granularity_values(cr):
     _logger.info("Normalizing stored granularity values in widget tables")
 
     # Check if mystic.dashboard.widget table exists (concrete model)
-    cr.execute(
-        """
+    cr.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'mystic_dashboard_widget'
         )
-        """
-    )
+        """)
     dashboard_widget_exists = cr.fetchone()[0]
 
     if dashboard_widget_exists:
@@ -155,14 +153,12 @@ def _normalize_widget_granularity_values(cr):
             )
 
     # Check if pivot dimension table exists
-    cr.execute(
-        """
+    cr.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
             WHERE table_name = 'mystic_dashboard_widget_pivot_dimension'
         )
-        """
-    )
+        """)
     pivot_dimension_exists = cr.fetchone()[0]
 
     if pivot_dimension_exists:

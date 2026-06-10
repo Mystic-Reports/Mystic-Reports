@@ -1117,7 +1117,7 @@ class TestDashboardWidgets(TransactionCase):
     def test_system_widget_copy_not_marked_system(self):
         """Test that copying system widget creates non-system copy."""
         # Create system widget
-        system_widget = self.Widget.with_context({"from_install": True}).create(
+        system_widget = self.Widget.with_context(from_install=True).create(
             {
                 "name": "System Widget",
                 "widget_type": "chart",
@@ -1138,7 +1138,7 @@ class TestDashboardWidgets(TransactionCase):
     def test_system_dashboard_copy_not_marked_system(self):
         """Test that copying system dashboard creates non-system copy."""
         # Create system dashboard
-        system_dashboard = self.Dashboard.with_context({"from_install": True}).create(
+        system_dashboard = self.Dashboard.with_context(from_install=True).create(
             {
                 "name": "System Dashboard",
                 "visibility": "private",

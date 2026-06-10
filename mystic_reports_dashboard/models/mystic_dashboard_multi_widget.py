@@ -22,12 +22,10 @@ class MysticDashboardMultiWidget(models.Model):
     )
 
     sequence = fields.Integer(
-        string="Sequence",
         default=10,
     )
 
     active = fields.Boolean(
-        string="Active",
         default=True,
         index=True,
     )
@@ -44,7 +42,6 @@ class MysticDashboardMultiWidget(models.Model):
             ("line", "Line Chart"),
             ("mixed", "Mixed (Bar + Line)"),
         ],
-        string="Chart Type",
         default="mixed",
         required=True,
         help="Primary chart type - use 'mixed' to combine bars and lines",
@@ -65,7 +62,6 @@ class MysticDashboardMultiWidget(models.Model):
     )
 
     show_legend = fields.Boolean(
-        string="Show Legend",
         default=True,
     )
 
@@ -76,12 +72,10 @@ class MysticDashboardMultiWidget(models.Model):
             ("left", "Left"),
             ("right", "Right"),
         ],
-        string="Legend Position",
         default="top",
     )
 
     show_grid = fields.Boolean(
-        string="Show Grid",
         default=True,
     )
 

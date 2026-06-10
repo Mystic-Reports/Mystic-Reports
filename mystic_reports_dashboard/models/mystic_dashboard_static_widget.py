@@ -2,7 +2,7 @@
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from .mystic_dashboard import FEATURE_FLAGS
 
@@ -47,50 +47,47 @@ class MysticDashboardStaticWidget(models.Model):
 
     static_type = fields.Selection(
         [
-            ("text", _("Text/HTML")),
-            ("page_break", _("Page Break")),
+            ("text", "Text/HTML"),
+            ("page_break", "Page Break"),
         ],
-        string=_("Static Widget Type"),
+        string="Static Widget Type",
         default="text",
         required=True,
-        help=_("Type of static widget determines which fields are relevant"),
+        help="Type of static widget determines which fields are relevant",
     )
 
     # Text widget fields (only relevant when static_type='text')
     text_content = fields.Html(
-        string=_("Text Content"),
         sanitize=True,
-        help=_("The text/heading to display (supports HTML formatting)"),
+        help="The text/heading to display (supports HTML formatting)",
     )
 
     text_style = fields.Selection(
         [
-            ("heading_1", _("Heading 1 (Largest)")),
-            ("heading_2", _("Heading 2")),
-            ("heading_3", _("Heading 3")),
-            ("paragraph", _("Paragraph")),
-            ("small", _("Small Text")),
+            ("heading_1", "Heading 1 (Largest)"),
+            ("heading_2", "Heading 2"),
+            ("heading_3", "Heading 3"),
+            ("paragraph", "Paragraph"),
+            ("small", "Small Text"),
         ],
-        string=_("Text Style"),
         default="heading_2",
-        help=_("Visual style for the text"),
+        help="Visual style for the text",
     )
 
     text_align = fields.Selection(
         [
-            ("left", _("Left")),
-            ("center", _("Center")),
-            ("right", _("Right")),
+            ("left", "Left"),
+            ("center", "Center"),
+            ("right", "Right"),
         ],
-        string=_("Text Alignment"),
+        string="Text Alignment",
         default="left",
-        help=_("Horizontal alignment of the text"),
+        help="Horizontal alignment of the text",
     )
 
     show_background = fields.Boolean(
-        string=_("Show Background"),
         default=False,
-        help=_("Display text with a padded background card style"),
+        help="Display text with a padded background card style",
     )
 
     # -------------------------------------------------------------------------

@@ -23,7 +23,6 @@ class DomainBuilderMixin(models.AbstractModel):
 
     model_id = fields.Many2one(
         "ir.model",
-        string="Model",
         domain=lambda self: self._get_accessible_models_domain(),
         ondelete="cascade",
     )
@@ -56,16 +55,14 @@ class DomainBuilderMixin(models.AbstractModel):
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
         ],
-        string="Period Type",
         default="this_month",
         index=True,
     )
-    fixed_start_date = fields.Date(string="Start Date")
-    custom_start_date = fields.Datetime(string="Custom Start Date")
-    custom_end_date = fields.Datetime(string="Custom End Date")
+    fixed_start_date = fields.Date()
+    custom_start_date = fields.Datetime()
+    custom_end_date = fields.Datetime()
     date_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Date Field",
         domain="[('model_id', '=', model_id),"
         " ('ttype', 'in', ['date', 'datetime']), ('store', '=', True)]",
         ondelete="cascade",
@@ -77,7 +74,6 @@ class DomainBuilderMixin(models.AbstractModel):
         store=True,
     )
     override_dashboard_period = fields.Boolean(
-        string="Override Dashboard Period",
         default=False,
         help="If enabled, widget uses its own period configuration "
         "instead of the dashboard's period.",

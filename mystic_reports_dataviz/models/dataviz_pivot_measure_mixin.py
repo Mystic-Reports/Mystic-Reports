@@ -21,7 +21,6 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
 
     field_id = fields.Many2one(
         "ir.model.fields",
-        string="Field",
         help="Numeric field to aggregate (leave empty for record count)",
         ondelete="cascade",
     )
@@ -34,7 +33,6 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
             ("min", "Minimum"),
             ("max", "Maximum"),
         ],
-        string="Aggregation",
         default="sum",
         required=True,
         help="How to aggregate values",
@@ -60,7 +58,7 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
                 continue
             if not record.field_id:
                 raise exceptions.ValidationError(
-                    f"{record.aggregation} aggregation requires a field"
+                    self.env("%s aggregation requires a field", record.aggregation)
                 )
 
     @api.onchange("aggregation")

@@ -369,9 +369,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid model configuration"}
 
@@ -393,9 +391,11 @@ class MysticDashboardController(http.Controller):
                 "Drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action
@@ -438,9 +438,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid model configuration"}
 
@@ -462,9 +460,11 @@ class MysticDashboardController(http.Controller):
                 "Chart drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action
@@ -513,9 +513,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid source configuration"}
 
@@ -537,9 +535,11 @@ class MysticDashboardController(http.Controller):
                 "Multi-widget drill-down action: model=%s, domain=%s, record_count=%s",
                 action.get("res_model"),
                 action.get("domain"),
-                request.env[action["res_model"]].search_count(action["domain"])
-                if "domain" in action
-                else "N/A",
+                (
+                    request.env[action["res_model"]].search_count(action["domain"])
+                    if "domain" in action
+                    else "N/A"
+                ),
             )
 
             return action

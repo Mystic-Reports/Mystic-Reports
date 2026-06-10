@@ -91,7 +91,7 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
             "tag": "display_notification",
             "params": {
                 "title": self.env._("Widget Copied"),
-                "message": self.env._("Widget '%s' has been created") % new_widget.name,
+                "message": self.env._("Widget '%s' has been created", new_widget.name),
                 "type": "success",
                 "sticky": False,
                 "next": {"type": "ir.actions.act_window_close"},
@@ -126,5 +126,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         """Prevent deletion of system widgets"""
         for widget in self:
             if widget.system:
+                # pylint: disable=no-raise-unlink
                 raise UserError(self.env._("System widgets cannot be deleted."))
         return super().unlink()

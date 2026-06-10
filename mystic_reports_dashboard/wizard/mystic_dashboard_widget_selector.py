@@ -152,8 +152,11 @@ class MysticDashboardWidgetSelector(models.TransientModel):
             "tag": "display_notification",
             "params": {
                 "title": self.env._("Widget Added"),
-                "message": self.env._("Widget '%s' has been cloned to dashboard '%s'")
-                % (new_widget.name, self.dashboard_id.name),
+                "message": self.env._(
+                    "Widget '%(widget_name)s' has been cloned to dashboard '%(dashboard_id)s'",
+                    widget_name=new_widget.name,
+                    dashboard_id=self.dashboard_id.name,
+                ),
                 "type": "success",
                 "sticky": False,
                 "next": {"type": "ir.actions.act_window_close"},

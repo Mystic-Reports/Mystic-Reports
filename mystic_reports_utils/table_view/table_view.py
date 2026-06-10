@@ -12,7 +12,7 @@ rendering process, keeping generators focused on layout rather than data wrangli
 
 import json
 import logging
-from collections import defaultdict
+from collections import Counter
 from functools import cached_property
 from numbers import Number
 from typing import Protocol, runtime_checkable
@@ -62,7 +62,7 @@ class TableView:
 
     @cached_property
     def totals(self):
-        out = defaultdict(int)
+        out = Counter()
         for line in self.values():
             for name in self.header_ids:
                 try:
@@ -146,12 +146,12 @@ class TableView:
         new_data = {}
         for line_title, line in self._data.items():
             # for case when the whole line is an empty dictionary
-            new_data[line_title] = defaultdict(int)
+            new_data[line_title] = Counter()
             for column_name, value in line.items():
                 new_data[line_title][column_name] += value or 0
         for line_title, line in other._data.items():
             if line_title not in new_data:
-                new_data[line_title] = defaultdict(int)
+                new_data[line_title] = Counter()
             for column_name, value in line.items():
                 new_data[line_title][column_name] += value or 0
 

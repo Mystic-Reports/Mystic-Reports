@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.2.4.0",
+    "version": "18.0.2.4.1",
     "depends": [
         "web",
         "mystic_reports_utils",
@@ -41,7 +41,5 @@
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
         ],
     },
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

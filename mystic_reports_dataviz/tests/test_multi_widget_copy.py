@@ -248,7 +248,7 @@ class TestMultiWidgetCopy(DatavizTestCase):
 
     def test_system_multi_widget_copy_not_marked_system(self):
         """Test copying system multi-widget creates non-system copy."""
-        system_widget = self.MultiWidget.with_context({"from_install": True}).create(
+        system_widget = self.MultiWidget.with_context(from_install=True).create(
             {
                 "name": "System Multi Widget",
                 "chart_type": "bar",

@@ -8,15 +8,16 @@ class DashboardWidgetTableField(models.Model):
 
     widget_id = fields.Many2one(
         "mystic.dashboard.widget",
-        string="Widget",
         required=True,
         ondelete="cascade",
         index=True,
     )
     field_id = fields.Many2one(
         "ir.model.fields",
-        string="Field",
         required=True,
         ondelete="cascade",
     )
-    sequence = fields.Integer(string="Sequence", default=10, index=True)
+    sequence = fields.Integer(
+        default=10,
+        index=True,
+    )

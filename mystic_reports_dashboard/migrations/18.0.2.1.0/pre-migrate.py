@@ -31,8 +31,7 @@ def migrate(cr, version):
         return
 
     # Batch migrate dimensions from pivot_row_field_id
-    cr.execute(
-        """
+    cr.execute("""
         INSERT INTO mystic_dashboard_widget_pivot_dimension
             (widget_id, sequence, field_id, display_field_id,
              create_uid, create_date, write_uid, write_date)
@@ -53,12 +52,10 @@ def migrate(cr, version):
               SELECT 1 FROM mystic_dashboard_widget_pivot_dimension
               WHERE widget_id = mystic_dashboard_widget.id
           )
-        """
-    )
+        """)
 
     # Batch migrate measures from pivot_measure_field_ids
-    cr.execute(
-        """
+    cr.execute("""
         INSERT INTO mystic_dashboard_widget_pivot_measure
             (widget_id, sequence, field_id, aggregation,
              create_uid, create_date, write_uid, write_date)
@@ -81,5 +78,4 @@ def migrate(cr, version):
               SELECT 1 FROM mystic_dashboard_widget_pivot_measure
               WHERE widget_id = w.id
           )
-        """
-    )
+        """)
