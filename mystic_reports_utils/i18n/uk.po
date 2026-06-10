@@ -17,6 +17,11 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__aggregatable_field_ids
+msgid "Aggregatable Fields"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid "Custom Domain"
 msgstr "Користувацький домен"
@@ -50,12 +55,18 @@ msgid "Date Field Name"
 msgstr "Назва поля дати"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__fixed_start_date
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__fixed_start
 msgid "Fixed Start Date"
 msgstr "Фіксована дата початку"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__groupable_field_ids
+msgid "Groupable Fields"
+msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
@@ -128,8 +139,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
+"id)]"
 msgstr ""
 "Додатковий фільтр домену як вираз Python. Доступні змінні: time, datetime, "
 "user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
@@ -148,11 +159,6 @@ msgstr "Тип періоду"
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid "Period Type Mismatch"
 msgstr ""
-
-#. module: mystic_reports_utils
-#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__fixed_start_date
-msgid "Start Date"
-msgstr "Дата початку"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_month
@@ -201,3 +207,6 @@ msgstr "Сьогодні"
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__yesterday
 msgid "Yesterday"
 msgstr "Вчора"
+
+#~ msgid "Start Date"
+#~ msgstr "Дата початку"

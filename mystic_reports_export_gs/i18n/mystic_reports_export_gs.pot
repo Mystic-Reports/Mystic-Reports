@@ -25,6 +25,11 @@ msgid "Additional filter domain..."
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__aggregatable_field_ids
+msgid "Aggregatable Fields"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Archived"
@@ -269,6 +274,11 @@ msgid "Fields to Export"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__fixed_start_date
+msgid "Fixed Start Date"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field
 msgid ""
 "For one2many fields, the field on the target model that implement the "
@@ -299,6 +309,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Group By"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__groupable_field_ids
+msgid "Groupable Fields"
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -591,11 +606,6 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__size
 msgid "Size"
-msgstr ""
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__fixed_start_date
-msgid "Start Date"
 msgstr ""
 
 #. module: mystic_reports_export_gs

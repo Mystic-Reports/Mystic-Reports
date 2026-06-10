@@ -41,27 +41,9 @@ msgid "Add Text"
 msgstr ""
 
 #. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Average"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Chart"
-msgstr ""
-
-#. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/report_layout/report_layout.xml:0
 msgid "Configure report layout"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Count"
 msgstr ""
 
 #. module: mystic_reports
@@ -99,12 +81,6 @@ msgstr ""
 #. module: mystic_reports
 #. odoo-python
 #: code:addons/mystic_reports/models/report_report.py:0
-msgid "Header"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
 msgid "Hour"
 msgstr ""
 
@@ -126,18 +102,6 @@ msgstr ""
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__layout
 msgid "Layout"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Max"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Min"
 msgstr ""
 
 #. module: mystic_reports
@@ -192,18 +156,6 @@ msgstr ""
 #. module: mystic_reports
 #: model_terms:ir.ui.view,arch_db:mystic_reports.view_mystic_report_type_layout_search
 msgid "Search Report Types"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Table"
-msgstr ""
-
-#. module: mystic_reports
-#. odoo-python
-#: code:addons/mystic_reports/models/report_report.py:0
-msgid "Text"
 msgstr ""
 
 #. module: mystic_reports

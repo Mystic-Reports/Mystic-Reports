@@ -22,6 +22,11 @@ msgid "Active"
 msgstr "Активно"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__aggregatable_field_ids
+msgid "Aggregatable Fields"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "Aggregation"
 msgstr "Агрегація"
@@ -267,6 +272,11 @@ msgid "Display Field"
 msgstr "Поле для відображення"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
+msgid "Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
 msgid "Display order (lower numbers appear first)"
 msgstr "Порядок відображення (менші номери з'являються першими)"
@@ -287,6 +297,28 @@ msgstr "Показувати рядок \"Загалом\", який відоб�
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__field_id
 msgid "Field"
 msgstr "Поле"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Field '%(field)s' cannot be used as a measure: it must be a stored or "
+"compute_sudo related numeric field."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Field '%(field)s' cannot be used as the %(role)s field: it must be a stored "
+"field, or a related/inherited field with compute_sudo enabled."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_type
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_type
+msgid "Field Type"
+msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_display_field_id
@@ -311,6 +343,21 @@ msgid "Field to sort records by"
 msgstr "Поле за яким сортувати записи"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
+msgid "Fixed Start Date"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
+msgid "Format as Time (HH:mm)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__groupable_field_ids
+msgid "Groupable Fields"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Grouping interval for date fields (X-axis)"
 msgstr "Інтервал для групування дат (вісь X)"
@@ -318,19 +365,13 @@ msgstr "Інтервал для групування дат (вісь X)"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
 msgid ""
-"Grouping interval for date/datetime column field. Leave empty for default "
-"(month)."
+"Grouping interval for date/datetime column field. Leave empty for default."
 msgstr ""
-"Інтервал групування для полів дати/дати-часу стовпця. Залиште пустим для "
-"значення за замовчуванням (місяць)."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
-msgid ""
-"Grouping interval for date/datetime fields. Leave empty for default (month)."
+msgid "Grouping interval for date/datetime fields. Leave empty for default."
 msgstr ""
-"Інтервал групування для полів дати/дати-часу. Залиште пустим для значення "
-"за замовчуванням (місяць)."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
@@ -413,6 +454,14 @@ msgstr "Поле вимірювання"
 #. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Measure field '%(field)s' cannot be aggregated: it must be a stored or "
+"compute_sudo related numeric field."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Measure with aggregation '%s' requires a field to be selected."
 msgstr "Вимірювання з агреганням '%s' потребує вибрання поля."
 
@@ -471,8 +520,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
+"id)]"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -513,10 +562,24 @@ msgid "Pie charts do not support Series/Group fields."
 msgstr "Кругові діаграми не підтримують поля серії/групи."
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Pivot Column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__pivot
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__pivot
 msgid "Pivot Table"
 msgstr "Зведена таблиця"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Pivot dimension field '%(field)s' cannot be grouped by: it must be a stored "
+"field, or a related/inherited field with compute_sudo enabled."
+msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
@@ -553,6 +616,12 @@ msgid "Sequence"
 msgstr "Послідовність"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Series/Group"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
 msgid "Series/Group Field"
 msgstr "Поле для групування"
@@ -576,6 +645,12 @@ msgstr "Показати легенду"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_row_totals
 msgid "Show Row Totals"
 msgstr "Показати рядок підсумків"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Sort"
+msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
@@ -602,11 +677,6 @@ msgstr "Скласти групи"
 msgid "Stack series values on top of each other (requires Series field)"
 msgstr ""
 "Скласти значення груп одне на одне (вимагає вказати поле для групування)"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
-msgid "Start Date"
-msgstr "Дата початку"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -695,6 +765,12 @@ msgid "Widget Type"
 msgstr "Тип віджета"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "X-Axis"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
 msgid "X-Axis Field"
 msgstr "Поле осі X"
@@ -735,3 +811,20 @@ msgstr "Вимірювання осі Y необхідне для агрегув
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
 msgstr "Рік"
+
+#~ msgid ""
+#~ "Grouping interval for date/datetime column field. Leave empty for default "
+#~ "(month)."
+#~ msgstr ""
+#~ "Інтервал групування для полів дати/дати-часу стовпця. Залиште пустим для "
+#~ "значення за замовчуванням (місяць)."
+
+#~ msgid ""
+#~ "Grouping interval for date/datetime fields. Leave empty for default "
+#~ "(month)."
+#~ msgstr ""
+#~ "Інтервал групування для полів дати/дати-часу. Залиште пустим для значення "
+#~ "за замовчуванням (місяць)."
+
+#~ msgid "Start Date"
+#~ msgstr "Дата початку"
