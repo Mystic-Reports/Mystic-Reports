@@ -11,7 +11,7 @@ class GSDocument(models.Model):
         string="Spreadsheet ID",
         required=True,
     )
-    spreadsheet_name = fields.Char(string="Spreadsheet Name", readonly=True, index=True)
+    spreadsheet_name = fields.Char(readonly=True, index=True)
     spreadsheet_url = fields.Char(
         string="Spreadsheet URL",
         readonly=True,
@@ -35,7 +35,7 @@ class GSDocument(models.Model):
     # TODO: Call automatically on create/save
     def action_fetch_pages(self):
         for record in self:
-            google_api = GoogleAPI(record.spreadsheet_id)
+            google_api = GoogleAPI(self.env, record.spreadsheet_id)
             sheet_info = google_api.get_sheet_info()
             record.spreadsheet_name = sheet_info["properties"]["title"]
             record.spreadsheet_url = sheet_info["spreadsheetUrl"]

@@ -5,13 +5,6 @@
     "category": "Mystic Reports",
     "version": "18.0.0.1.14",
     # any module necessary for this one to work correctly
-    "depends": [],
     # always loaded
-    "data": [],
-    "demo": [],
-    "assets": {},
-    "images": [],
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

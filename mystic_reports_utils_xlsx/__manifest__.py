@@ -9,11 +9,5 @@
         "mystic_reports_utils",
     ],
     # always loaded
-    "data": [],
-    "demo": [],
-    "assets": {},
-    "images": [],
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

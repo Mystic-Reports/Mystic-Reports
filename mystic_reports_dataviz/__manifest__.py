@@ -19,7 +19,5 @@
             "mystic_reports_dataviz/static/src/components/**/*.scss",
         ],
     },
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

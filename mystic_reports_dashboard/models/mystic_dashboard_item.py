@@ -61,7 +61,6 @@ class MysticDashboardItem(models.Model):
 
     dashboard_id = fields.Many2one(
         "mystic.dashboard",
-        string="Dashboard",
         required=True,
         ondelete="cascade",
         index=True,
@@ -249,8 +248,7 @@ class MysticDashboardItem(models.Model):
             # Check if dashboard is system
             if item.dashboard_id.system and not self.env.su:
                 raise UserError(
-                    self.env._("Cannot modify items in system dashboard '%s'")
-                    % item.dashboard_id.name
+                    self.env._("Cannot modify items in system dashboard '%s'", item.dashboard_id.name)
                 )
 
             # Check if widget is system
@@ -258,8 +256,7 @@ class MysticDashboardItem(models.Model):
                 widget = self.env[item.item_model].browse(item.item_id)
                 if widget.exists() and widget.system and not self.env.su:
                     raise UserError(
-                        self.env._("Cannot modify item: widget '%s' is a system widget")
-                        % widget.name
+                        self.env._("Cannot modify item: widget '%s' is a system widget", widget.name)
                     )
 
         return super().write(vals)
@@ -275,18 +272,18 @@ class MysticDashboardItem(models.Model):
         for item in self:
             # Check if dashboard is system
             if item.dashboard_id.system:
+                # pylint: disable=no-raise-unlink
                 raise UserError(
-                    self.env._("Cannot delete items from system dashboard '%s'")
-                    % item.dashboard_id.name
+                    self.env._("Cannot delete items from system dashboard '%s'", item.dashboard_id.name)
                 )
 
             # Check if widget is system
             if item.item_model and item.item_id:
                 widget = self.env[item.item_model].browse(item.item_id)
                 if widget.exists() and widget.system:
+                    # pylint: disable=no-raise-unlink
                     raise UserError(
-                        self.env._("Cannot delete item: widget '%s' is a system widget")
-                        % widget.name
+                        self.env._("Cannot delete item: widget '%s' is a system widget", widget.name)
                     )
 
         # TRANSITION: delete_widget_with_item
@@ -325,9 +322,8 @@ class MysticDashboardItem(models.Model):
                 if not widget.exists():
                     raise ValidationError(
                         self.env._(
-                            "Referenced widget (ID: %s) does not exist in model %s"
+                            "Referenced widget (ID: %(id)s) does not exist in model %(model)s", id=item.item_id, model=item.item_model
                         )
-                        % (item.item_id, item.item_model)
                     )
 
     # -------------------------------------------------------------------------
@@ -399,8 +395,7 @@ class MysticDashboardItem(models.Model):
                 "tag": "display_notification",
                 "params": {
                     "title": self.env._("Widget Cloned"),
-                    "message": self.env._("Widget '%s' has been created")
-                    % new_widget.name,
+                    "message": self.env._("Widget '%s' has been created", new_widget.name),
                     "type": "success",
                     "sticky": False,
                     "next": {"type": "ir.actions.client", "tag": "reload"},
@@ -411,7 +406,7 @@ class MysticDashboardItem(models.Model):
             _logger.error("Error cloning widget: %s", e)
             return self._notification_action(
                 self.env._("Error"),
-                self.env._("Failed to clone widget: %s") % str(e),
+                self.env._("Failed to clone widget: %s", str(e)),
                 "danger",
             )
 

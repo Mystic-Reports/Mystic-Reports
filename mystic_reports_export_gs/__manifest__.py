@@ -13,10 +13,5 @@
         "security/ir.model.access.csv",
         "views/report_field_export_gs.xml",
     ],
-    "demo": [],
-    "assets": {},
-    "images": [],
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

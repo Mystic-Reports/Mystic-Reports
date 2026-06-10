@@ -41,7 +41,5 @@
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
         ],
     },
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

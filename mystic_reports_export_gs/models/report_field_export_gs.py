@@ -26,12 +26,11 @@ class ReportFieldExportGSField(models.Model):
     )
     field_id = fields.Many2one(
         comodel_name="ir.model.fields",
-        string="Field",
         required=True,
         ondelete="cascade",
         delegate=True,
     )
-    sequence = fields.Integer(string="Sequence", default=10, index=True)
+    sequence = fields.Integer(default=10, index=True)
 
 
 class ReportFieldExportGS(models.Model):
@@ -76,14 +75,13 @@ class ReportFieldExportGS(models.Model):
     last_export_date = fields.Datetime(string="Last Export", readonly=True)
     active = fields.Boolean(default=True, index=True)
     show_oldest_first = fields.Boolean(
-        string="Show Oldest First",
         default=False,
         help="Reverse order to show oldest records first",
     )
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
     report_period = fields.Char(
-        compute="_compute_report_period", string="Report Period", store=False
+        compute="_compute_report_period", store=False
     )
 
     @api.depends("field_line_ids")
@@ -155,7 +153,7 @@ class ReportFieldExportGS(models.Model):
         for record in self:
             if record.cron_enabled and record.cron_interval <= 0:
                 raise exceptions.ValidationError(
-                    _("Export interval must be > 0 when scheduled export is enabled.")
+                    self.env._("Export interval must be > 0 when scheduled export is enabled.")
                 )
 
     @api.constrains("date_field_id", "model_id")
@@ -163,7 +161,7 @@ class ReportFieldExportGS(models.Model):
         for record in self:
             if record.model_id and not record.date_field_id:
                 raise exceptions.ValidationError(
-                    _("Please select a Date Field for filtering and ordering records.")
+                    self.env._("Please select a Date Field for filtering and ordering records.")
                 )
 
     def _get_record_data(self):
@@ -207,7 +205,7 @@ class ReportFieldExportGS(models.Model):
         self.ensure_one()
         if not self.document_id or not self.page_id:
             raise exceptions.ValidationError(
-                _("Google Sheets document and page must be configured.")
+                self.env._("Google Sheets document and page must be configured.")
             )
 
         return (
@@ -221,7 +219,7 @@ class ReportFieldExportGS(models.Model):
         self.ensure_one()
         if not self.field_line_ids:
             raise exceptions.UserError(
-                _("At least one field must be selected for export.")
+                self.env._("At least one field must be selected for export.")
             )
 
         from ..generators.field_export_gs import ReportFieldExportGS
@@ -267,7 +265,7 @@ class ReportFieldExportGS(models.Model):
                     .sudo()
                     .create(
                         {
-                            "name": _("Field Export: %s") % self.name,
+                            "name": self.env._("Field Export: %s", self.name),
                             "model_id": self.env["ir.model"]._get(self._name).id,
                             "state": "code",
                             "code": f"model.browse({self.id}).cron_export_to_gs()",
@@ -282,7 +280,7 @@ class ReportFieldExportGS(models.Model):
             else:
                 self.cron_id.sudo().write(
                     {
-                        "name": _("Field Export: %s") % self.name,
+                        "name": self.env._("Field Export: %s", self.name),
                         "interval_number": self.cron_interval,
                         "active": True,
                     }

@@ -1,11 +1,4 @@
-from odoo import _, fields, models
-
-PERIOD_TYPE = [
-    ("hour", _("Hour")),
-    ("day", _("Day")),
-    ("month", _("Month")),
-    ("year", _("Year")),
-]
+from odoo import fields, models
 
 
 class ReportTypeLine(models.Model):
@@ -18,10 +11,10 @@ class ReportTypeLine(models.Model):
     sequence = fields.Integer()
     type = fields.Selection(
         [
-            ("header", _("Header")),
-            ("text", _("Text")),
-            ("table", _("Table")),
-            ("chart", _("Chart")),
+            ("header", "Header"),
+            ("text", "Text"),
+            ("table", "Table"),
+            ("chart", "Chart"),
         ]
     )
     header_size = fields.Selection(
@@ -48,12 +41,17 @@ class ReportTypeLine(models.Model):
     )
     aggregate_func = fields.Selection(
         [
-            ("count", _("Count")),
-            ("avg", _("Average")),
-            ("max", _("Max")),
-            ("min", _("Min")),
+            ("count", "Count"),
+            ("avg", "Average"),
+            ("max", "Max"),
+            ("min", "Min"),
         ]
     )
 
     def _get_period_type(self):
-        return PERIOD_TYPE
+        return [
+            ("hour", self.env._("Hour")),
+            ("day", self.env._("Day")),
+            ("month", self.env._("Month")),
+            ("year", self.env._("Year")),
+        ]

@@ -164,6 +164,7 @@ class AbstractReportRenderer(abc.ABC):
         """wrapper for sheet.write(_current_row, _current_col, value, ...)
         + move on next col
         """
+        # pylint: disable=method-required-super
         cell_format = self._ensure_format(cell_format)
         self._write(value, cell_format=cell_format)
         self.offset()

@@ -7,7 +7,6 @@
     "depends": [
         "web",
     ],
-    "data": [],
     "assets": {
         "web.assets_backend": [
             "mystic_reports_design_system/static/src/scss/_variables.scss",
@@ -16,7 +15,5 @@
             "mystic_reports_design_system/static/src/scss/bootstrap.scss",
         ],
     },
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

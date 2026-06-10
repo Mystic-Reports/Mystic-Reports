@@ -9,6 +9,7 @@ this migration:
 import logging
 
 from odoo import SUPERUSER_ID, api
+from psycopg2 import sql
 
 _logger = logging.getLogger(__name__)
 
@@ -49,6 +50,9 @@ def _drop_orphaned_columns(cr):
 
         if cr.fetchone():
             _logger.info("Dropping column %s.%s", table, column)
-            cr.execute(f"ALTER TABLE {table!r} DROP COLUMN {column!r}")
+            cr.execute(
+                    "ALTER TABLE {table} DROP COLUMN {column}"
+                    .format(table=sql.Identifier(table), column=sql.Identifier(column))
+            )
         else:
             _logger.debug("Column %s.%s already dropped", table, column)

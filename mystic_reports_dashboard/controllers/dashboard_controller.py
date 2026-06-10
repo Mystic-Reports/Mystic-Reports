@@ -369,9 +369,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid model configuration"}
 
@@ -440,9 +438,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid model configuration"}
 
@@ -517,9 +513,7 @@ class MysticDashboardController(http.Controller):
             if not request.env[model_name].check_access_rights(
                 "read", raise_exception=False
             ):
-                from odoo import _
-
-                return {"error": _("Access denied")}
+                return {"error": request.env._("Access denied")}
         except Exception:
             return {"error": "Invalid source configuration"}
 

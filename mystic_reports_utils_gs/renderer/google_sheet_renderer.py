@@ -7,39 +7,42 @@ to Google Sheets.
 
 from datetime import date, datetime
 
-from odoo.tools.translate import _
+from odoo.tools.translate import _lt
 
 from odoo.addons.mystic_gs.tools import GoogleAPI
 from odoo.addons.mystic_reports_utils.renderer import AbstractReportRenderer
 
+# pylint: disable=prefer-env-translation
 GS_NOTIFICATION_NO_DATA = {
     "type": "ir.actions.client",
     "tag": "display_notification",
     "params": {
-        "title": _("Export to Google Sheets failed"),
-        "message": _("Failed to export report: no data for given parameters"),
+        "title": _lt("Export to Google Sheets failed"),
+        "message": _lt("Failed to export report: no data for given parameters"),
         "type": "warning",
         "sticky": False,
     },
 }
 
+# pylint: disable=prefer-env-translation
 GS_NOTIFICATION_API_ERROR = {
     "type": "ir.actions.client",
     "tag": "display_notification",
     "params": {
-        "title": _("Export to Google Sheets failed"),
-        "message": _("API request failed: unable to connect to Google Sheets"),
+        "title": _lt("Export to Google Sheets failed"),
+        "message": _lt("API request failed: unable to connect to Google Sheets"),
         "type": "danger",
         "sticky": False,
     },
 }
 
+# pylint: disable=prefer-env-translation
 GS_NOTIFICATION_SUCCESS = {
     "type": "ir.actions.client",
     "tag": "display_notification",
     "params": {
-        "title": _("Export to Google Sheets"),
-        "message": _("Successfully exported to Google Sheets"),
+        "title": _lt("Export to Google Sheets"),
+        "message": _lt("Successfully exported to Google Sheets"),
         "type": "success",
         "sticky": False,
     },

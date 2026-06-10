@@ -17,8 +17,7 @@ class DatavizWidgetTableField(models.AbstractModel):
     # Note: widget_id must be defined in concrete model
     field_id = fields.Many2one(
         "ir.model.fields",
-        string="Field",
         required=True,
         ondelete="cascade",
     )
-    sequence = fields.Integer(string="Sequence", default=10, index=True)
+    sequence = fields.Integer(default=10, index=True)

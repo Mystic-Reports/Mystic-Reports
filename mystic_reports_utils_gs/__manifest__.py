@@ -10,11 +10,5 @@
         "mystic_gs",
     ],
     # always loaded
-    "data": [],
-    "demo": [],
-    "assets": {},
-    "images": [],
-    "installable": True,
-    "application": False,
     "license": "OPL-1",
 }

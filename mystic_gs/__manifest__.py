@@ -16,10 +16,6 @@
         "views/gs_document.xml",
         "views/gs_document_page.xml",
     ],
-    "demo": [],
-    "assets": {},
-    "images": [],
-    "installable": True,
     "application": True,
     "license": "OPL-1",
 }

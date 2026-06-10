@@ -16,10 +16,13 @@ Usage:
 """
 
 import argparse
+import logging
 import sys
 
 import psycopg2
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+
+_logger = logging.getLogger(__name__)
 
 
 def get_connection(dbname):
@@ -34,7 +37,7 @@ def get_connection(dbname):
         conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
         return conn
     except psycopg2.OperationalError as e:
-        print(f"Error connecting to database '{dbname}': {e}")
+        _logger.error(f"Error connecting to database '{dbname}': {e}")
         sys.exit(1)
 
 
@@ -101,7 +104,7 @@ def populate_test_partners(cursor, count=50):
     country_ids = [row[0] for row in cursor.fetchall()]
 
     if not country_ids:
-        print("Warning: No countries found, partners will be created without countries")
+        _logger.warning("Warning: No countries found, partners will be created without countries")
         country_ids = [None]
 
     # Sample names and companies
@@ -194,7 +197,7 @@ def drop_existing_dashboard(cursor, dashboard_name):
     result = cursor.fetchone()
     if result:
         dashboard_id = result[0]
-        print(f"Dropping existing dashboard '{dashboard_name}' (ID: {dashboard_id})...")
+        _logger.info(f"Dropping existing dashboard '{dashboard_name}' (ID: {dashboard_id})...")
 
         # Get all items
         cursor.execute(
@@ -227,7 +230,7 @@ def drop_existing_dashboard(cursor, dashboard_name):
 
         # Delete dashboard
         cursor.execute("DELETE FROM mystic_dashboard WHERE id = %s", (dashboard_id,))
-        print(f"Dropped dashboard and {len(items)} widgets.")
+        _logger.info(f"Dropped dashboard and {len(items)} widgets.")
 
 
 def create_dashboard(cursor, name="Demo Dashboard"):
@@ -446,7 +449,7 @@ def populate_dashboard(
     partner_count=50,
 ):
     """Main function to populate the dashboard."""
-    print(f"Connecting to database: {dbname}")
+    _logger.info(f"Connecting to database: {dbname}")
     conn = get_connection(dbname)
     cursor = conn.cursor()
 
@@ -457,23 +460,23 @@ def populate_dashboard(
 
         # Populate test partners if requested
         if populate_partners:
-            print(f"Creating {partner_count} test partners...")
+            _logger.info(f"Creating {partner_count} test partners...")
             created = populate_test_partners(cursor, partner_count)
-            print(f"✓ Created {created} test partners")
+            _logger.info(f"✓ Created {created} test partners")
 
         # Get model and field IDs
-        print("Fetching model and field references...")
+        _logger.info("Fetching model and field references...")
         fields = get_model_and_field_ids(cursor)
 
         # Create dashboard
-        print(f"Creating dashboard: {dashboard_name}")
+        _logger.info(f"Creating dashboard: {dashboard_name}")
         dashboard_id = create_dashboard(cursor, dashboard_name)
 
         sequence = 10
         widgets_created = []
 
         # 1. Chart widgets
-        print("Creating chart widgets...")
+        _logger.info("Creating chart widgets...")
         for chart_type in ["bar", "line", "pie"]:
             widget_id = create_chart_widget(
                 cursor,
@@ -489,7 +492,7 @@ def populate_dashboard(
             sequence += 10
 
         # 2. Simple table widget
-        print("Creating simple table widget...")
+        _logger.info("Creating simple table widget...")
         widget_id = create_simple_table_widget(
             cursor,
             "Partner Contact List",
@@ -503,7 +506,7 @@ def populate_dashboard(
         sequence += 10
 
         # 3. Pivot table widget
-        print("Creating pivot table widget...")
+        _logger.info("Creating pivot table widget...")
         widget_id = create_pivot_widget(
             cursor, "Partners by Country × Quarter", fields["partner_model_id"], fields
         )
@@ -514,7 +517,7 @@ def populate_dashboard(
         sequence += 10
 
         # 4. Static text widget
-        print("Creating static text widget...")
+        _logger.info("Creating static text widget...")
         widget_id = create_static_text_widget(
             cursor, "Section Header", "<h1>Dashboard Analytics</h1>", "heading_1"
         )
@@ -525,7 +528,7 @@ def populate_dashboard(
         sequence += 10
 
         # 5. Page break widget
-        print("Creating page break widget...")
+        _logger.info("Creating page break widget...")
         widget_id = create_page_break_widget(cursor)
         create_dashboard_item(
             cursor, dashboard_id, "mystic.dashboard.static.widget", widget_id, sequence
@@ -534,7 +537,7 @@ def populate_dashboard(
         sequence += 10
 
         # 6. Multi-source widget
-        print("Creating multi-source widget...")
+        _logger.info("Creating multi-source widget...")
         multi_data_sources = [
             {
                 "label": "Partner Growth",
@@ -563,18 +566,18 @@ def populate_dashboard(
         )
         widgets_created.append("multi-widget")
 
-        print(
+        _logger.info(
             f"\n✓ Successfully created dashboard '{dashboard_name}' (ID: {dashboard_id})"
         )
-        print(f"✓ Added {len(widgets_created)} widgets:")
+        _logger.info(f"✓ Added {len(widgets_created)} widgets:")
         for widget in widgets_created:
-            print(f"  - {widget}")
+            _logger.info(f"  - {widget}")
 
         cursor.close()
         conn.close()
 
     except Exception as e:
-        print(f"\n✗ Error creating dashboard: {e}")
+        _logger.error(f"\n✗ Error creating dashboard: {e}")
         cursor.close()
         conn.close()
         sys.exit(1)

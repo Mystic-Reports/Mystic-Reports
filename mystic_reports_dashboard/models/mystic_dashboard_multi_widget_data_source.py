@@ -19,20 +19,17 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
 
     multi_widget_id = fields.Many2one(
         "mystic.dashboard.multi.widget",
-        string="Multi Widget",
         required=True,
         ondelete="cascade",
         index=True,
     )
 
     sequence = fields.Integer(
-        string="Sequence",
         default=10,
         help="Display order in chart legend",
     )
 
     label = fields.Char(
-        string="Label",
         required=True,
         help="Display name in chart legend (e.g., 'Sales', 'Expenses')",
     )
@@ -40,14 +37,12 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
     # Model configuration
     model_id = fields.Many2one(
         "ir.model",
-        string="Model",
         required=True,
         ondelete="cascade",
         help="Source model to fetch data from",
     )
 
     model_name = fields.Char(
-        string="Model Name",
         related="model_id.model",
         store=True,
         readonly=True,
@@ -55,7 +50,6 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
 
     date_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Date Field",
         domain="[('model_id', '=', model_id), "
         "('ttype', 'in', ['date', 'datetime']), "
         "('store', '=', True)]",
@@ -67,7 +61,6 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
     # Measure configuration
     measure_field_id = fields.Many2one(
         "ir.model.fields",
-        string="Measure Field",
         domain="[('model_id', '=', model_id), "
         "('store', '=', True), "
         "('ttype', 'in', ['integer', 'float', 'monetary'])]",
@@ -83,7 +76,6 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
             ("max", "Maximum"),
             ("min", "Minimum"),
         ],
-        string="Aggregation",
         default="count",
         required=True,
         help="How to calculate values",
@@ -95,7 +87,6 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
             ("bar", "Bar"),
             ("line", "Line"),
         ],
-        string="Chart Type",
         default="line",
         required=True,
         help="How to render this data source",
@@ -103,7 +94,6 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
 
     # Domain filtering
     domain = fields.Char(
-        string="Domain",
         default="[]",
         help="Optional filter (e.g., [('state', '=', 'done')])",
     )

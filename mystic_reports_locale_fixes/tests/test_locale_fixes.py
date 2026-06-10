@@ -1,10 +1,7 @@
 from odoo import models as odoo_models
 from odoo.tests import TransactionCase
 
-try:
-    from odoo.addons.mystic_reports_locale_fixes import _should_patch_month_format
-except ImportError:
-    from .. import _should_patch_month_format
+from .. import _should_patch_month_format
 
 
 class TestLocaleFixes(TransactionCase):

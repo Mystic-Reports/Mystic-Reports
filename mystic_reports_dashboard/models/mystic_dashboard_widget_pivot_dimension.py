@@ -10,7 +10,6 @@ class MysticDashboardWidgetPivotDimension(models.Model):
 
     widget_id = fields.Many2one(
         "mystic.dashboard.widget",
-        string="Widget",
         required=True,
         ondelete="cascade",
         index=True,
