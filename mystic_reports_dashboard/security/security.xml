@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="module_category_mystic_dashboard" model="ir.module.category">
         <field name="name">Mystic Dashboard</field>
         <field name="description">User access level for Mystic Dashboard</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20"/>
     </record>
 
     <record id="group_mystic_dashboard_viewer" model="res.groups">
