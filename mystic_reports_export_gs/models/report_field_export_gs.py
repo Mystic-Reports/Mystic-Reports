@@ -124,7 +124,7 @@ class ReportFieldExportGS(models.Model):
             record.field_line_ids = [Command.clear()]
 
     def _get_default_field_ids(self):
-        """Get all stored fields from selected model, excluding technical fields."""
+        """Get readable fields from selected model, excluding technical fields."""
         self.ensure_one()
         if not self.model_id:
             return []
@@ -140,7 +140,6 @@ class ReportFieldExportGS(models.Model):
         fields_to_select = self.env["ir.model.fields"].search(
             [
                 ("model_id", "=", self.model_id.id),
-                ("store", "=", True),
                 ("name", "not in", list(excluded_fields)),
             ]
         )
