@@ -96,7 +96,7 @@
                             <field name="sequence" widget="handle"/>
                             <field name="field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
-                                   domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"/>
+                                   domain="[('model_id', '=', parent.model_id)]"/>
                         </list>
                     </field>
                 </sheet>
