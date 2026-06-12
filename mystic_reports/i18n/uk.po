@@ -20,151 +20,151 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack/gridstack_component.xml:0
 msgid "Add Chart"
-msgstr ""
+msgstr "Додати графік"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack/gridstack_component.xml:0
 msgid "Add Header"
-msgstr ""
+msgstr "Додати заголовок"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack/gridstack_component.xml:0
 msgid "Add Table"
-msgstr ""
+msgstr "Додати таблицю"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack/gridstack_component.xml:0
 msgid "Add Text"
-msgstr ""
+msgstr "Додати текст"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/report_layout/report_layout.xml:0
 msgid "Configure report layout"
-msgstr ""
+msgstr "Налаштувати макет звіту"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Створено (ким)"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Дата створення"
 
 #. module: mystic_reports
 #. odoo-python
 #: code:addons/mystic_reports/models/report_report.py:0
 msgid "Day"
-msgstr ""
+msgstr "День"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__description
 msgid "Description"
-msgstr ""
+msgstr "Опис"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Назва для відображення"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack_widget/gridstack_widget.xml:0
 msgid "Edit layout"
-msgstr ""
+msgstr "Редагувати макет"
 
 #. module: mystic_reports
 #. odoo-python
 #: code:addons/mystic_reports/models/report_report.py:0
 msgid "Hour"
-msgstr ""
+msgstr "Година"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Востаннє оновлено (ким)"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Востаннє оновлено (коли)"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__layout
 msgid "Layout"
-msgstr ""
+msgstr "Макет"
 
 #. module: mystic_reports
 #. odoo-python
 #: code:addons/mystic_reports/models/report_report.py:0
 msgid "Month"
-msgstr ""
+msgstr "Місяць"
 
 #. module: mystic_reports
 #: model:ir.ui.menu,name:mystic_reports.menu_mystic_report_root
 msgid "Mystic Reports"
-msgstr ""
+msgstr "Mystic Reports"
 
 #. module: mystic_reports
 #: model:ir.model.fields,field_description:mystic_reports.field_mystic_report_type_layout__name
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack_widget/gridstack_widget.xml:0
 msgid "Preview"
-msgstr ""
+msgstr "Попередній перегляд"
 
 #. module: mystic_reports
 #: model:ir.actions.client,name:mystic_reports.action_report_layout
 msgid "Report"
-msgstr ""
+msgstr "Звіт"
 
 #. module: mystic_reports
 #: model_terms:ir.ui.view,arch_db:mystic_reports.view_mystic_report_type_layout_form
 msgid "Report Type"
-msgstr ""
+msgstr "Тип звіту"
 
 #. module: mystic_reports
 #: model:ir.ui.menu,name:mystic_reports.menu_mystic_report_type
 msgid "Report Type Layouts"
-msgstr ""
+msgstr "Макети типів звітів"
 
 #. module: mystic_reports
 #: model:ir.actions.act_window,name:mystic_reports.action_mystic_report_type_layout
 #: model_terms:ir.ui.view,arch_db:mystic_reports.view_mystic_report_type_layout_tree
 msgid "Report Types"
-msgstr ""
+msgstr "Типи звітів"
 
 #. module: mystic_reports
 #. odoo-javascript
 #: code:addons/mystic_reports/static/src/components/gridstack/gridstack_component.xml:0
 msgid "Save"
-msgstr ""
+msgstr "Зберегти"
 
 #. module: mystic_reports
 #: model_terms:ir.ui.view,arch_db:mystic_reports.view_mystic_report_type_layout_search
 msgid "Search Report Types"
-msgstr ""
+msgstr "Пошук типів звітів"
 
 #. module: mystic_reports
 #. odoo-python
 #: code:addons/mystic_reports/models/report_report.py:0
 msgid "Year"
-msgstr ""
+msgstr "Рік"
 
 #. module: mystic_reports
 #: model:ir.model,name:mystic_reports.model_mystic_report_type_layout
 msgid "mystic.report.type.layout"
-msgstr ""
+msgstr "mystic.report.type.layout"

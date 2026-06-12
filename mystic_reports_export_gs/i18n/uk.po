@@ -20,29 +20,29 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__active
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Active"
-msgstr ""
+msgstr "Активний"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Additional filter domain..."
-msgstr ""
+msgstr "Додатковий фільтр домену..."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__aggregatable_field_ids
 msgid "Aggregatable Fields"
-msgstr ""
+msgstr "Поля для агрегації"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Archived"
-msgstr ""
+msgstr "Архівовано"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
 #: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
 msgid "At least one field must be selected for export."
-msgstr ""
+msgstr "Необхідно вибрати хоча б одне поле для експорту."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__compute
@@ -55,98 +55,105 @@ msgid ""
 "\n"
 "Modules time, datetime, dateutil are available."
 msgstr ""
+"Код для обчислення значення поля.\n"
+"Проходьте по набору записів 'self' і присвойте значення поля:\n"
+"\n"
+"    for record in self:\n"
+"        record['size'] = len(record.name)\n"
+"\n"
+"Доступні модулі: time, datetime, dateutil."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__column1
 msgid "Column 1"
-msgstr ""
+msgstr "Стовпець 1"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__column2
 msgid "Column 2"
-msgstr ""
+msgstr "Стовпець 2"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__column2
 msgid "Column referring to the record in the comodel table"
-msgstr ""
+msgstr "Стовпець, що посилається на запис у таблиці пов'язаної моделі"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__column1
 msgid "Column referring to the record in the model table"
-msgstr ""
+msgstr "Стовпець, що посилається на запис у таблиці моделі"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent
 msgid "Company Dependent"
-msgstr ""
+msgstr "Залежить від компанії"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__complete_name
 msgid "Complete Name"
-msgstr ""
+msgstr "Повна назва"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__compute
 msgid "Compute"
-msgstr ""
+msgstr "Обчислення"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Configuration"
-msgstr ""
+msgstr "Конфігурація"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__copied
 msgid "Copied"
-msgstr ""
+msgstr "Скопійовано"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__create_uid
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Створено (ким)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__create_date
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Дата створення"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__currency_field
 msgid "Currency field"
-msgstr ""
+msgstr "Поле валюти"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid "Custom Domain"
-msgstr ""
+msgstr "Власний домен"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__custom_end_date
 msgid "Custom End Date"
-msgstr ""
+msgstr "Власна дата завершення"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__custom_start_date
 msgid "Custom Start Date"
-msgstr ""
+msgstr "Власна дата початку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__date_field_id
 msgid "Date Field"
-msgstr ""
+msgstr "Поле дати"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__date_field_name
 msgid "Date Field Name"
-msgstr ""
+msgstr "Назва поля дати"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__depends
 msgid "Dependencies"
-msgstr ""
+msgstr "Залежності"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__depends
@@ -155,180 +162,183 @@ msgid ""
 "\n"
 "    name, partner_id.name"
 msgstr ""
+"Залежності методу обчислення; список назв полів, розділених комами, наприклад\n"
+"\n"
+"    name, partner_id.name"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__display_name
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Назва для відображення"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
 msgid "Domain"
-msgstr ""
+msgstr "Домен"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
 msgid "Enable Scheduled Export"
-msgstr ""
+msgstr "Увімкнути запланований експорт"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
 msgid "Enable automatic scheduled exports"
-msgstr ""
+msgstr "Увімкнути автоматичний запланований експорт"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__group_expand
 msgid "Expand Groups"
-msgstr ""
+msgstr "Розгорнути групи"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__mystic_export_id
 msgid "Export Configuration"
-msgstr ""
+msgstr "Конфігурація експорту"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Export Configuration Name..."
-msgstr ""
+msgstr "Назва конфігурації експорту..."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_interval
 msgid "Export Interval (Minutes)"
-msgstr ""
+msgstr "Інтервал експорту (хвилини)"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Export Now"
-msgstr ""
+msgstr "Експортувати зараз"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Export Options"
-msgstr ""
+msgstr "Параметри експорту"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Export Settings"
-msgstr ""
+msgstr "Налаштування експорту"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
 #: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
 msgid "Export interval must be > 0 when scheduled export is enabled."
-msgstr ""
+msgstr "Інтервал експорту має бути > 0, якщо запланований експорт увімкнено."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_id
 msgid "Field"
-msgstr ""
+msgstr "Поле"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__field_count
 msgid "Field Count"
-msgstr ""
+msgstr "Кількість полів"
 
 #. module: mystic_reports_export_gs
 #: model:ir.actions.act_window,name:mystic_reports_export_gs.action_mystic_reports_export_gs
 #: model:ir.ui.menu,name:mystic_reports_export_gs.menu_report_flights_field_export
 msgid "Field Export Configuration"
-msgstr ""
+msgstr "Конфігурація експорту полів"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model,name:mystic_reports_export_gs.model_mystic_report_field_export_gs_field
 msgid "Field Export Line"
-msgstr ""
+msgstr "Рядок конфігурації експорту полів"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model,name:mystic_reports_export_gs.model_mystic_report_field_export_gs
 msgid "Field Export to Google Sheets Configuration"
-msgstr ""
+msgstr "Конфігурація експорту полів до Google Таблиць"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
 #: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
 msgid "Field Export: %s"
-msgstr ""
+msgstr "Експорт полів: %s"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__help
 msgid "Field Help"
-msgstr ""
+msgstr "Довідка поля"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_description
 msgid "Field Label"
-msgstr ""
+msgstr "Підпис поля"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__name
 msgid "Field Name"
-msgstr ""
+msgstr "Назва поля"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__ttype
 msgid "Field Type"
-msgstr ""
+msgstr "Тип поля"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__field_line_ids
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Fields to Export"
-msgstr ""
+msgstr "Поля для експорту"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__fixed_start_date
 msgid "Fixed Start Date"
-msgstr ""
+msgstr "Фіксована дата початку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field
 msgid ""
 "For one2many fields, the field on the target model that implement the "
 "opposite many2one relationship"
-msgstr ""
+msgstr "Для полів один-до-багатьох — поле цільової моделі, що реалізує зворотній зв'язок багато-до-одного"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation
 msgid "For relationship fields, the technical name of the target model"
-msgstr ""
+msgstr "Для полів зв'язку — технічна назва цільової моделі"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Google Sheets"
-msgstr ""
+msgstr "Google Таблиці"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
 #: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
 msgid "Google Sheets document and page must be configured."
-msgstr ""
+msgstr "Необхідно налаштувати документ і сторінку Google Таблиць."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__document_id
 msgid "Google Spreadsheet"
-msgstr ""
+msgstr "Google Таблиця"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Group By"
-msgstr ""
+msgstr "Групувати за"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__groupable_field_ids
 msgid "Groupable Fields"
-msgstr ""
+msgstr "Поля для групування"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__groups
 msgid "Groups"
-msgstr ""
+msgstr "Групи"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__id
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__group_expand
@@ -339,103 +349,108 @@ msgid ""
 "of the field contains a lot of records; usually used on models with\n"
 "few records (e.g. Stages, Job Positions, Event Types, etc.)."
 msgstr ""
+"Якщо позначено, всі записи цільової моделі будуть включені\n"
+"у згрупований результат (наприклад, фільтри 'Групувати за', стовпці Kanban тощо).\n"
+"Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова модель\n"
+"поля містить багато записів; зазвичай використовується для моделей з\n"
+"небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
 msgid ""
 "If enabled, widget uses its own period configuration instead of the "
 "dashboard's period."
-msgstr ""
+msgstr "Якщо увімкнено, віджет використовує власне налаштування періоду замість налаштування дашборду."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
 msgid "In Apps"
-msgstr ""
+msgstr "У застосунках"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__index
 msgid "Indexed"
-msgstr ""
+msgstr "Індексований"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
-msgstr ""
+msgstr "Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
 msgid "Is Export Ready"
-msgstr ""
+msgstr "Готово до експорту"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__last_export_date
 msgid "Last Export"
-msgstr ""
+msgstr "Останній експорт"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Востаннє оновлено (ким)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__write_date
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Востаннє оновлено (коли)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
 msgid "List of modules in which the field is defined"
-msgstr ""
+msgstr "Список модулів, у яких визначено поле"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Manual"
-msgstr ""
+msgstr "Вручну"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_interval
 msgid "Minutes between exports"
-msgstr ""
+msgstr "Хвилин між експортами"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__model_id
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model_id
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Model"
-msgstr ""
+msgstr "Модель"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model
 msgid "Model Name"
-msgstr ""
+msgstr "Назва моделі"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__model_name
 msgid "Model Technical Name"
-msgstr ""
+msgstr "Технічна назва моделі"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__name
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__currency_field
 msgid "Name of the Many2one field holding the res.currency"
-msgstr ""
+msgstr "Назва поля Many2one, що містить res.currency"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__on_delete
 msgid "On Delete"
-msgstr ""
+msgstr "При видаленні"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__on_delete
 msgid "On delete property for many2one fields"
-msgstr ""
+msgstr "Властивість при видаленні для полів many2one"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
@@ -443,200 +458,200 @@ msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
 "datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
 "id)]"
-msgstr ""
+msgstr "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
 msgid "Override Dashboard Period"
-msgstr ""
+msgstr "Перевизначити період дашборду"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__period_type
 msgid "Period Type"
-msgstr ""
+msgstr "Тип періоду"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
 msgid "Period Type Mismatch"
-msgstr ""
+msgstr "Невідповідність типу періоду"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
 #: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
 msgid "Please select a Date Field for filtering and ordering records."
-msgstr ""
+msgstr "Будь ласка, виберіть поле дати для фільтрації та сортування записів."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__readonly
 msgid "Readonly"
-msgstr ""
+msgstr "Тільки для читання"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__related_field_id
 msgid "Related Field"
-msgstr ""
+msgstr "Пов'язане поле"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__related
 msgid "Related Field Definition"
-msgstr ""
+msgstr "Визначення пов'язаного поля"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation
 msgid "Related Model"
-msgstr ""
+msgstr "Пов'язана модель"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field
 msgid "Relation Field"
-msgstr ""
+msgstr "Поле зв'язку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_table
 msgid "Relation Table"
-msgstr ""
+msgstr "Таблиця зв'язку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field_id
 msgid "Relation field"
-msgstr ""
+msgstr "Поле зв'язку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__report_period
 msgid "Report Period"
-msgstr ""
+msgstr "Звітний період"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__required
 msgid "Required"
-msgstr ""
+msgstr "Обов'язковий"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__show_oldest_first
 msgid "Reverse order to show oldest records first"
-msgstr ""
+msgstr "Зворотний порядок для відображення найстаріших записів першими"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize
 msgid "Sanitize HTML"
-msgstr ""
+msgstr "Очистити HTML"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize_attributes
 msgid "Sanitize HTML Attributes"
-msgstr ""
+msgstr "Очистити атрибути HTML"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize_form
 msgid "Sanitize HTML Form"
-msgstr ""
+msgstr "Очистити форму HTML"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize_style
 msgid "Sanitize HTML Style"
-msgstr ""
+msgstr "Очистити стилі HTML"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize_tags
 msgid "Sanitize HTML Tags"
-msgstr ""
+msgstr "Очистити теги HTML"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sanitize_overridable
 msgid "Sanitize HTML overridable"
-msgstr ""
+msgstr "HTML-очищення можна перевизначити"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Scheduled"
-msgstr ""
+msgstr "Заплановано"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_id
 msgid "Scheduled Action"
-msgstr ""
+msgstr "Запланована дія"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Scheduled Export Settings"
-msgstr ""
+msgstr "Налаштування запланованого експорту"
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Select Google Spreadsheet..."
-msgstr ""
+msgstr "Виберіть Google Таблицю..."
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Select Model..."
-msgstr ""
+msgstr "Виберіть модель..."
 
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Select Sheet/Page..."
-msgstr ""
+msgstr "Виберіть аркуш/сторінку..."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__selectable
 msgid "Selectable"
-msgstr ""
+msgstr "Доступний для вибору"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__selection_ids
 msgid "Selection Options"
-msgstr ""
+msgstr "Варіанти вибору"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__selection
 msgid "Selection Options (Deprecated)"
-msgstr ""
+msgstr "Варіанти вибору (застаріле)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Послідовність"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__page_id
 msgid "Sheet/Page"
-msgstr ""
+msgstr "Аркуш/Сторінка"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__show_oldest_first
 msgid "Show Oldest First"
-msgstr ""
+msgstr "Показувати найстаріші спочатку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__size
 msgid "Size"
-msgstr ""
+msgstr "Розмір"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__store
 msgid "Stored"
-msgstr ""
+msgstr "Зберігається"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__strip_classes
 msgid "Strip Class Attribute"
-msgstr ""
+msgstr "Видалити атрибут класу"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__strip_style
 msgid "Strip Style Attribute"
-msgstr ""
+msgstr "Видалити атрибут стилю"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__related
 msgid ""
 "The corresponding related field, if any. This must be a dot-separated list "
 "of field names."
-msgstr ""
+msgstr "Відповідне пов'язане поле, якщо є. Має бути списком назв полів, розділених крапками."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model_id
 msgid "The model this field belongs to"
-msgstr ""
+msgstr "Модель, до якої належить це поле"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
@@ -644,46 +659,46 @@ msgid ""
 "The optional domain to restrict possible values for relationship fields, "
 "specified as a Python expression defining a list of triplets. For example: "
 "[('color','=','red')]"
-msgstr ""
+msgstr "Необов'язковий домен для обмеження можливих значень полів зв'язку, заданий у вигляді виразу Python, що визначає список трійок. Наприклад: [('color','=','red')]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model
 msgid "The technical name of the model this field belongs to"
-msgstr ""
+msgstr "Технічна назва моделі, до якої належить це поле"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
 msgid "Translatable"
-msgstr ""
+msgstr "Перекладається"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__state
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_table
 msgid "Used for custom many2many fields to define a custom relation table name"
-msgstr ""
+msgstr "Використовується для власних полів many2many для визначення власної назви таблиці зв'язку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__copied
 msgid "Whether the value is copied when duplicating a record."
-msgstr ""
+msgstr "Чи копіюється значення при дублюванні запису."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__store
 msgid "Whether the value is stored in the database."
-msgstr ""
+msgstr "Чи зберігається значення в базі даних."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
 msgid ""
 "Whether values for this field can be translated (enables the translation "
 "mechanism for that field)"
-msgstr ""
+msgstr "Чи можна перекладати значення цього поля (вмикає механізм перекладу для поля)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent
 msgid "Whether values for this field is company dependent"
-msgstr ""
+msgstr "Чи залежать значення цього поля від компанії"
