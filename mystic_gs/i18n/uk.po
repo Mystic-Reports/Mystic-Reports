@@ -20,135 +20,135 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_gs/tools/gs_api.py:0
 msgid "Access denied to Google Sheet %s - check service account permissions"
-msgstr ""
+msgstr "Доступ до Google Таблиці %s заборонено — перевірте права сервісного акаунту"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__active
 msgid "Active"
-msgstr ""
+msgstr "Активний"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__create_uid
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Створено (ким)"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__create_date
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Дата створення"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__display_name
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Назва для відображення"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__document_id
 msgid "Document"
-msgstr ""
+msgstr "Документ"
 
 #. module: mystic_gs
 #: model_terms:ir.ui.view,arch_db:mystic_gs.view_mystic_gs_document_form
 msgid "Fetch GS Info"
-msgstr ""
+msgstr "Отримати інформацію GS"
 
 #. module: mystic_gs
 #: model:ir.actions.act_window,name:mystic_gs.action_mystic_gs_document_tree
 #: model:ir.ui.menu,name:mystic_gs.menu_mystic_gs_document
 msgid "GS Document"
-msgstr ""
+msgstr "GS Документ"
 
 #. module: mystic_gs
 #. odoo-python
 #: code:addons/mystic_gs/tools/gs_api.py:0
 msgid "Google Sheet not found: %s"
-msgstr ""
+msgstr "Google Таблицю не знайдено: %s"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__id
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__write_uid
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Востаннє оновлено (ким)"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__write_date
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Востаннє оновлено (коли)"
 
 #. module: mystic_gs
 #: model:res.groups,name:mystic_gs.group_mystic_gs_admin
 msgid "Mystic GS Admin"
-msgstr ""
+msgstr "Mystic GS Адміністратор"
 
 #. module: mystic_gs
 #: model:res.groups,name:mystic_gs.group_mystic_gs_viewer
 msgid "Mystic GS Viewer"
-msgstr ""
+msgstr "Mystic GS Переглядач"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__page_ids
 msgid "Page"
-msgstr ""
+msgstr "Сторінка"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_id
 msgid "Spreadsheet ID"
-msgstr ""
+msgstr "ID таблиці"
 
 #. module: mystic_gs
 #: model:ir.model.constraint,message:mystic_gs.constraint_mystic_gs_document_spreadsheet_id_uniq
 msgid "Spreadsheet ID must be unique."
-msgstr ""
+msgstr "ID таблиці має бути унікальним."
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_name
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__document_name
 msgid "Spreadsheet Name"
-msgstr ""
+msgstr "Назва таблиці"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__page_id
 msgid "Spreadsheet Page ID"
-msgstr ""
+msgstr "ID сторінки таблиці"
 
 #. module: mystic_gs
 #: model:ir.model.constraint,message:mystic_gs.constraint_mystic_gs_document_page_document_page_id_uniq
 msgid "Spreadsheet Page ID must be unique."
-msgstr ""
+msgstr "ID сторінки таблиці має бути унікальним."
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__page_name
 msgid "Spreadsheet Page Name"
-msgstr ""
+msgstr "Назва сторінки таблиці"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__spreadsheet_url
 msgid "Spreadsheet URL"
-msgstr ""
+msgstr "URL таблиці"
 
 #. module: mystic_gs
 #. odoo-python
 #: code:addons/mystic_gs/tools/gs_api.py:0
 msgid ""
 "`google_account_json_file` setting is not specified in the configuration."
-msgstr ""
+msgstr "Налаштування `google_account_json_file` не вказано у конфігурації."
 
 #. module: mystic_gs
 #: model:ir.model,name:mystic_gs.model_mystic_gs_document
 msgid "mystic.gs.document"
-msgstr ""
+msgstr "mystic.gs.document"
 
 #. module: mystic_gs
 #: model:ir.model,name:mystic_gs.model_mystic_gs_document_page
 msgid "mystic.gs.document.page"
-msgstr ""
+msgstr "mystic.gs.document.page"

@@ -19,6 +19,11 @@ msgid "Active"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__aggregatable_field_ids
+msgid "Aggregatable Fields"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
 msgid "Aggregation"
 msgstr ""
@@ -260,6 +265,11 @@ msgid "Display Field"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
+msgid "Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
 msgid "Display order (lower numbers appear first)"
 msgstr ""
@@ -279,6 +289,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_id
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__field_id
 msgid "Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Field '%(field)s' cannot be used as a measure: it must be a stored or "
+"compute_sudo related numeric field."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Field '%(field)s' cannot be used as the %(role)s field: it must be a stored "
+"field, or a related/inherited field with compute_sudo enabled."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_type
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_type
+msgid "Field Type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -302,6 +334,21 @@ msgid "Field to sort records by"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
+msgid "Fixed Start Date"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
+msgid "Format as Time (HH:mm)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__groupable_field_ids
+msgid "Groupable Fields"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
 msgid "Grouping interval for date fields (X-axis)"
 msgstr ""
@@ -309,14 +356,12 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
 msgid ""
-"Grouping interval for date/datetime column field. Leave empty for default "
-"(month)."
+"Grouping interval for date/datetime column field. Leave empty for default."
 msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
-msgid ""
-"Grouping interval for date/datetime fields. Leave empty for default (month)."
+msgid "Grouping interval for date/datetime fields. Leave empty for default."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -391,6 +436,14 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
 msgid "Measure Field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Measure field '%(field)s' cannot be aggregated: it must be a stored or "
+"compute_sudo related numeric field."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -495,9 +548,23 @@ msgid "Pie charts do not support Series/Group fields."
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Pivot Column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_mode__pivot
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_mode__pivot
 msgid "Pivot Table"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid ""
+"Pivot dimension field '%(field)s' cannot be grouped by: it must be a stored "
+"field, or a related/inherited field with compute_sudo enabled."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -535,6 +602,12 @@ msgid "Sequence"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Series/Group"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
 msgid "Series/Group Field"
 msgstr ""
@@ -560,6 +633,12 @@ msgid "Show Row Totals"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Sort"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
 msgid "Sort By"
 msgstr ""
@@ -582,11 +661,6 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
 msgid "Stack series values on top of each other (requires Series field)"
-msgstr ""
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
-msgid "Start Date"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -671,6 +745,12 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
 msgid "Widget Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "X-Axis"
 msgstr ""
 
 #. module: mystic_reports_dataviz
