@@ -8,7 +8,7 @@ export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";
     static props = {
         tableData: Object,
-        widgetId: Number,
+        widgetId: {type: Number, optional: true},
         dashboardConfig: {type: Object, optional: true},
     };
 

@@ -27,6 +27,15 @@ export function useDrilldown(widgetId, dashboardConfig) {
      * @param {Object} params - Endpoint-specific params (row_values, x_value, etc.)
      */
     async function drilldown(endpoint, params) {
+        // Without a saved widget id there is nothing to drill into (e.g. the
+        // dashboard builder preview renders an unsaved widget config).
+        if (!widgetId) {
+            notification.add(_t("Save the widget to enable drill-down."), {
+                type: "info",
+            });
+            return;
+        }
+
         // Build RPC params with widget_id
         const rpcParams = {
             widget_id: widgetId,
