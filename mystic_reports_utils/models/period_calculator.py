@@ -166,6 +166,13 @@ class PeriodCalculator:
                 datetime.combine(last_day, datetime.max.time()),
             )
 
+        elif period_type == "last_14_days":
+            ago_14_days = today - timedelta(days=13)
+            return (
+                datetime.combine(ago_14_days, datetime.min.time()),
+                datetime.combine(today, datetime.max.time()),
+            )
+
         else:
             _logger.warning("Unknown period type: %s", period_type)
             return None

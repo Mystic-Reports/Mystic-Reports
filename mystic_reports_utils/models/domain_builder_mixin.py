@@ -54,6 +54,7 @@ class DomainBuilderMixin(models.AbstractModel):
             ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
+            ("last_14_days", "Last 14 Days"),
         ],
         default="this_month",
         index=True,
