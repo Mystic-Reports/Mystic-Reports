@@ -162,7 +162,8 @@ msgid ""
 "\n"
 "    name, partner_id.name"
 msgstr ""
-"Залежності методу обчислення; список назв полів, розділених комами, наприклад\n"
+"Залежності методу обчислення; список назв полів, розділених комами, "
+"наприклад\n"
 "\n"
 "    name, partner_id.name"
 
@@ -296,7 +297,9 @@ msgstr "Фіксована дата початку"
 msgid ""
 "For one2many fields, the field on the target model that implement the "
 "opposite many2one relationship"
-msgstr "Для полів один-до-багатьох — поле цільової моделі, що реалізує зворотній зв'язок багато-до-одного"
+msgstr ""
+"Для полів один-до-багатьох — поле цільової моделі, що реалізує зворотній "
+"зв'язок багато-до-одного"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation
@@ -350,8 +353,10 @@ msgid ""
 "few records (e.g. Stages, Job Positions, Event Types, etc.)."
 msgstr ""
 "Якщо позначено, всі записи цільової моделі будуть включені\n"
-"у згрупований результат (наприклад, фільтри 'Групувати за', стовпці Kanban тощо).\n"
-"Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова модель\n"
+"у згрупований результат (наприклад, фільтри 'Групувати за', стовпці Kanban "
+"тощо).\n"
+"Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова "
+"модель\n"
 "поля містить багато записів; зазвичай використовується для моделей з\n"
 "небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
 
@@ -360,7 +365,9 @@ msgstr ""
 msgid ""
 "If enabled, widget uses its own period configuration instead of the "
 "dashboard's period."
-msgstr "Якщо увімкнено, віджет використовує власне налаштування періоду замість налаштування дашборду."
+msgstr ""
+"Якщо увімкнено, віджет використовує власне налаштування періоду замість "
+"налаштування дашборду."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
@@ -376,7 +383,8 @@ msgstr "Індексований"
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
-msgstr "Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
+msgstr ""
+"Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
@@ -411,6 +419,17 @@ msgid "Manual"
 msgstr "Вручну"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
+msgid "Matching Records"
+msgstr "Кількість записів для експорту"
+
+#. module: mystic_reports_export_gs
+#. odoo-python
+#: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
+msgid "Matching Records: %s"
+msgstr "Записів для експорту: %s"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_interval
 msgid "Minutes between exports"
 msgstr "Хвилин між експортами"
@@ -443,6 +462,15 @@ msgid "Name of the Many2one field holding the res.currency"
 msgstr "Назва поля Many2one, що містить res.currency"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
+msgid ""
+"Number of records matching the selected model, period, date field, and "
+"domain."
+msgstr ""
+"Кількість записів які відповідають параметрам полів експорту модель, період, "
+"дата і дрмена."
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__on_delete
 msgid "On Delete"
 msgstr "При видаленні"
@@ -456,9 +484,12 @@ msgstr "Властивість при видаленні для полів many2
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
-msgstr "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
+msgstr ""
+"Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
+"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
@@ -622,6 +653,11 @@ msgid "Show Oldest First"
 msgstr "Показувати найстаріші спочатку"
 
 #. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "Show Records"
+msgstr "Показати записи"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__size
 msgid "Size"
 msgstr "Розмір"
@@ -646,7 +682,9 @@ msgstr "Видалити атрибут стилю"
 msgid ""
 "The corresponding related field, if any. This must be a dot-separated list "
 "of field names."
-msgstr "Відповідне пов'язане поле, якщо є. Має бути списком назв полів, розділених крапками."
+msgstr ""
+"Відповідне пов'язане поле, якщо є. Має бути списком назв полів, розділених "
+"крапками."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model_id
@@ -659,7 +697,10 @@ msgid ""
 "The optional domain to restrict possible values for relationship fields, "
 "specified as a Python expression defining a list of triplets. For example: "
 "[('color','=','red')]"
-msgstr "Необов'язковий домен для обмеження можливих значень полів зв'язку, заданий у вигляді виразу Python, що визначає список трійок. Наприклад: [('color','=','red')]"
+msgstr ""
+"Необов'язковий домен для обмеження можливих значень полів зв'язку, заданий у "
+"вигляді виразу Python, що визначає список трійок. Наприклад: "
+"[('color','=','red')]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model
@@ -679,7 +720,9 @@ msgstr "Тип"
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_table
 msgid "Used for custom many2many fields to define a custom relation table name"
-msgstr "Використовується для власних полів many2many для визначення власної назви таблиці зв'язку"
+msgstr ""
+"Використовується для власних полів many2many для визначення власної назви "
+"таблиці зв'язку"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__copied
@@ -696,7 +739,8 @@ msgstr "Чи зберігається значення в базі даних."
 msgid ""
 "Whether values for this field can be translated (enables the translation "
 "mechanism for that field)"
-msgstr "Чи можна перекладати значення цього поля (вмикає механізм перекладу для поля)"
+msgstr ""
+"Чи можна перекладати значення цього поля (вмикає механізм перекладу для поля)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent

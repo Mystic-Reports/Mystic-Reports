@@ -393,6 +393,17 @@ msgid "Manual"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
+msgid "Matching Records"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#. odoo-python
+#: code:addons/mystic_reports_export_gs/models/report_field_export_gs.py:0
+msgid "Matching Records: %s"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_interval
 msgid "Minutes between exports"
 msgstr ""
@@ -422,6 +433,13 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__currency_field
 msgid "Name of the Many2one field holding the res.currency"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
+msgid ""
+"Number of records matching the selected model, period, date field, and "
+"domain."
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -601,6 +619,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__show_oldest_first
 msgid "Show Oldest First"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "Show Records"
 msgstr ""
 
 #. module: mystic_reports_export_gs

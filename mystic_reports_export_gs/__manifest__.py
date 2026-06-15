@@ -3,7 +3,7 @@
     "name": "Mystic Reports - Google Sheets Field Export",
     "summary": "Configurable field export to Google Sheets with scheduling",
     "category": "Mystic Reports",
-    "version": "18.0.0.1.16",
+    "version": "18.0.0.1.17",
     "depends": [
         "mystic_gs",
         "mystic_reports_utils",
@@ -13,5 +13,10 @@
         "security/ir.model.access.csv",
         "views/report_field_export_gs.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "mystic_reports_export_gs/static/src/scss/report_field_export_gs.scss",
+        ],
+    },
     "license": "OPL-1",
 }

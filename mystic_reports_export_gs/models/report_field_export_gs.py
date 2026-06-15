@@ -81,6 +81,12 @@ class ReportFieldExportGS(models.Model):
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
     report_period = fields.Char(compute="_compute_report_period", store=False)
+    matching_record_count = fields.Integer(
+        string="Matching Records",
+        compute="_compute_matching_record_count",
+        help="Number of records matching the selected model, period, date field, "
+        "and domain.",
+    )
 
     @api.depends("field_line_ids")
     def _compute_field_count(self):
@@ -115,6 +121,52 @@ class ReportFieldExportGS(models.Model):
                     record.period_type, "This Month"
                 )
                 record.report_period = period_type_label
+
+    @api.depends(
+        "model_id",
+        "date_field_id",
+        "period_type",
+        "fixed_start_date",
+        "custom_start_date",
+        "custom_end_date",
+        "domain",
+    )
+    def _compute_matching_record_count(self):
+        for record in self:
+            record.matching_record_count = record._get_matching_record_count()
+
+    def _get_matching_record_count(self):
+        self.ensure_one()
+        model_name = self.model_id.model
+        if not model_name or model_name not in self.env or not self.date_field_id:
+            return 0
+
+        try:
+            return self.env[model_name].sudo().search_count(self._build_domain())
+        except Exception:
+            _logger.warning(
+                "Unable to count matching records for export config %s",
+                self.display_name,
+                exc_info=True,
+            )
+            return 0
+
+    def action_open_matching_records(self):
+        self.ensure_one()
+        model_name = self.model_id.model
+        if not model_name or model_name not in self.env or not self.date_field_id:
+            return {"type": "ir.actions.act_window_close"}
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Matching Records: %s", self.model_id.name),
+            "res_model": model_name,
+            "view_mode": "list,form",
+            "views": [(False, "list"), (False, "form")],
+            "domain": self._build_domain(),
+            "target": "current",
+            "context": {"create": False},
+        }
 
     @api.onchange("model_id")
     def _onchange_model_id(self):

@@ -72,11 +72,24 @@
                                    options="{'no_create': True, 'no_quick_create': True}"/>
                             <field name="domain"
                                    widget="domain"
+                                   class="o_mystic_report_domain_hide_panel"
                                    options="{'model': 'model_name'}"
                                    placeholder="Additional filter domain..."
                                    invisible="not model_id"/>
                         </group>
                         <group string="Export Options">
+                            <label for="matching_record_count"/>
+                            <div class="o_row o_mystic_matching_records_row">
+                                <field name="matching_record_count"
+                                       readonly="1"
+                                       nolabel="1"
+                                       class="oe_inline o_mystic_matching_record_count"/>
+                                <button name="action_open_matching_records"
+                                        type="object"
+                                        string="Show Records"
+                                        class="btn-secondary"
+                                        invisible="matching_record_count == 0"/>
+                            </div>
                             <field name="show_oldest_first" widget="boolean_toggle"/>
                         </group>
                     </group>
