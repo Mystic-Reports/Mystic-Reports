@@ -12,10 +12,13 @@ class FieldHelperMixin(models.AbstractModel):
     _name = "mystic.field.helper.mixin"
     _description = "Mystic Field Helper Mixin"
 
-    def _serialize_value(self, value, _depth=0, with_escape=False):
+    def _serialize_value(self, value, _depth=0, with_escape=False, field=None):
         """Convert Odoo field values to chart-compatible scalars (recursive)"""
         if _depth > 10:
             return ""
+
+        if field and field.ttype == "boolean":
+            return "TRUE" if value else "FALSE"
 
         if value is False or value is None:
             return ""
