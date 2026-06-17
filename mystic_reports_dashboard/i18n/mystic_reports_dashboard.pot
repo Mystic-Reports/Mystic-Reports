@@ -14,6 +14,30 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__4
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__4
+msgid "100%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__1
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__1
+msgid "25%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__2
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__2
+msgid "50%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__3
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__3
+msgid "75%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
@@ -1682,6 +1706,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
 msgid "Row dimensions for hierarchical grouping in pivot tables"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Save the widget to enable drill-down."
 msgstr ""
 
 #. module: mystic_reports_dashboard

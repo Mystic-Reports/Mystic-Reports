@@ -17,6 +17,30 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__4
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__4
+msgid "100%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__1
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__1
+msgid "25%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__2
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__2
+msgid "50%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__size__3
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_selector__size__3
+msgid "75%"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_widget_selector_view_form
 msgid ""
 "<i class=\"fa fa-info-circle\"/>\n"
@@ -28,8 +52,7 @@ msgstr ""
 "<i class=\"fa fa-info-circle\"/>\n"
 "                        <strong>Примітка:</strong>\n"
 "                        Буде створено незалежну копію вибраного віджета.\n"
-"                        Зміни у копії не впливатимуть на оригінальний "
-"віджет."
+"                        Зміни у копії не впливатимуть на оригінальний віджет."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_my_widgets
@@ -97,7 +120,9 @@ msgstr "Додайте заголовок або текстовий рядок �
 msgid ""
 "Add data sources from different models. Each source can be displayed as bar "
 "or line."
-msgstr "Додайте джерела даних з різних моделей. Кожне джерело можна відображати як стовпчик або лінію."
+msgstr ""
+"Додайте джерела даних з різних моделей. Кожне джерело можна відображати як "
+"стовпчик або лінію."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
@@ -222,7 +247,8 @@ msgid ""
 "                You can clone, archive, or edit any widget from here."
 msgstr ""
 "Переглядайте та керуйте всіма віджетами своїх дашбордів.\n"
-"                Тут можна клонувати, архівувати або редагувати будь-який віджет."
+"                Тут можна клонувати, архівувати або редагувати будь-який "
+"віджет."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_ids
@@ -367,7 +393,9 @@ msgstr "Стовпці"
 msgid ""
 "Combine data from multiple models into a single chart with mixed bar/line "
 "types."
-msgstr "Поєднайте дані з кількох моделей в одній діаграмі зі змішаними типами стовпчик/лінія."
+msgstr ""
+"Поєднайте дані з кількох моделей в одній діаграмі зі змішаними типами "
+"стовпчик/лінія."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__dashboard_names
@@ -748,7 +776,8 @@ msgstr "Відображати десяткові години у форматі
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__label
 msgid "Display name in chart legend (e.g., 'Sales', 'Expenses')"
-msgstr "Назва відображення в легенді діаграми (наприклад, 'Продажі', 'Витрати')"
+msgstr ""
+"Назва відображення в легенді діаграми (наприклад, 'Продажі', 'Витрати')"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__sequence
@@ -1007,12 +1036,16 @@ msgstr "Інтервал групування для полів дати (віс
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_date_granularity
 msgid ""
 "Grouping interval for date/datetime column field. Leave empty for default."
-msgstr "Інтервал групування для поля дати/дати-часу стовпця. Залиште порожнім для значення за замовчуванням."
+msgstr ""
+"Інтервал групування для поля дати/дати-часу стовпця. Залиште порожнім для "
+"значення за замовчуванням."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__date_granularity
 msgid "Grouping interval for date/datetime fields. Leave empty for default."
-msgstr "Інтервал групування для полів дати/дати-часу. Залиште порожнім для значення за замовчуванням."
+msgstr ""
+"Інтервал групування для полів дати/дати-часу. Залиште порожнім для значення "
+"за замовчуванням."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__editor_group_ids
@@ -1128,8 +1161,10 @@ msgid ""
 "                            Appears as a horizontal separator in the "
 "dashboard, invisible in print output."
 msgstr ""
-"Вставте розрив сторінки для керування розбивкою під час друку або експорту в PDF.\n"
-"                            Відображається як горизонтальний роздільник у дашборді, невидимий у друкованому виведенні."
+"Вставте розрив сторінки для керування розбивкою під час друку або експорту в "
+"PDF.\n"
+"                            Відображається як горизонтальний роздільник у "
+"дашборді, невидимий у друкованому виведенні."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__name
@@ -1491,15 +1526,20 @@ msgstr "Числове поле для вимірювання на осі Y"
 msgid ""
 "Optional custom domain filter... e.g. [('state', '=', 'done'), ('user_id', "
 "'=', user.id)]"
-msgstr "Необов'язковий фільтр домену... напр. [('state', '=', 'done'), ('user_id', '=', user.id)]"
+msgstr ""
+"Необов'язковий фільтр домену... напр. [('state', '=', 'done'), ('user_id', "
+"'=', user.id)]"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
-msgstr "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
+msgstr ""
+"Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
+"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__domain
@@ -1654,7 +1694,9 @@ msgstr "Попередній перегляд"
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__chart_type
 msgid "Primary chart type - use 'mixed' to combine bars and lines"
-msgstr "Основний тип діаграми — використовуйте 'mixed' для поєднання стовпчиків і ліній"
+msgstr ""
+"Основний тип діаграми — використовуйте 'mixed' для поєднання стовпчиків і "
+"ліній"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_field_id
@@ -1738,6 +1780,12 @@ msgstr "Розмірності рядків (ієрархічні)"
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
 msgid "Row dimensions for hierarchical grouping in pivot tables"
 msgstr "Виміри рядків для ієрархічного групування в зведеній таблиці"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/composables/use_drilldown.js:0
+msgid "Save the widget to enable drill-down."
+msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_library_search
@@ -1840,7 +1888,9 @@ msgstr "Спільний"
 msgid ""
 "Shared dashboards must have at least one viewer or editor user/group "
 "specified."
-msgstr "Спільні дашборди повинні мати принаймні одного глядача або редактора (користувача або групу)."
+msgstr ""
+"Спільні дашборди повинні мати принаймні одного глядача або редактора "
+"(користувача або групу)."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__show_background
@@ -2113,7 +2163,9 @@ msgstr "Текст/Заголовки"
 msgid ""
 "The following groups are in both viewers and editors: %s. Please remove them "
 "from viewers as editors already have write access."
-msgstr "Наступні групи знаходяться одночасно у глядачах і редакторах: %s. Видаліть їх із глядачів, оскільки редактори вже мають доступ на запис."
+msgstr ""
+"Наступні групи знаходяться одночасно у глядачах і редакторах: %s. Видаліть "
+"їх із глядачів, оскільки редактори вже мають доступ на запис."
 
 #. module: mystic_reports_dashboard
 #. odoo-python
@@ -2121,7 +2173,9 @@ msgstr "Наступні групи знаходяться одночасно у
 msgid ""
 "The following users are in both viewers and editors: %s. Please remove them "
 "from viewers as editors already have write access."
-msgstr "Наступні користувачі знаходяться одночасно у глядачах і редакторах: %s. Видаліть їх із глядачів, оскільки редактори вже мають доступ на запис."
+msgstr ""
+"Наступні користувачі знаходяться одночасно у глядачах і редакторах: %s. "
+"Видаліть їх із глядачів, оскільки редактори вже мають доступ на запис."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
@@ -2378,7 +2432,8 @@ msgstr "Чи є віджет, на який посилаються, систем
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__show_widget_library
 msgid "Whether to show widget library features (My Widgets, Add Existing)"
-msgstr "Чи показувати функції бібліотеки віджетів (Мої віджети, Додати існуючий)"
+msgstr ""
+"Чи показувати функції бібліотеки віджетів (Мої віджети, Додати існуючий)"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_id

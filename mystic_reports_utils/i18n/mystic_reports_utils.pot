@@ -79,6 +79,14 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_14_days
+msgid "Last 14 Days"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_2_weeks

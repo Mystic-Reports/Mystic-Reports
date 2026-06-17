@@ -20,7 +20,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_gs/tools/gs_api.py:0
 msgid "Access denied to Google Sheet %s - check service account permissions"
-msgstr "Доступ до Google Таблиці %s заборонено — перевірте права сервісного акаунту"
+msgstr ""
+"Доступ до Google Таблиці %s заборонено — перевірте права сервісного акаунту"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__active

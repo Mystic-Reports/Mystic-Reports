@@ -304,7 +304,9 @@ msgstr "Поле"
 msgid ""
 "Field '%(field)s' cannot be used as a measure: it must be a stored or "
 "compute_sudo related numeric field."
-msgstr "Поле '%(field)s' не можна використовувати як міру: воно має бути збереженим або пов'язаним числовим полем compute_sudo."
+msgstr ""
+"Поле '%(field)s' не можна використовувати як міру: воно має бути збереженим "
+"або пов'язаним числовим полем compute_sudo."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -312,7 +314,9 @@ msgstr "Поле '%(field)s' не можна використовувати як
 msgid ""
 "Field '%(field)s' cannot be used as the %(role)s field: it must be a stored "
 "field, or a related/inherited field with compute_sudo enabled."
-msgstr "Поле '%(field)s' не можна використовувати як поле %(role)s: воно має бути збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
+msgstr ""
+"Поле '%(field)s' не можна використовувати як поле %(role)s: воно має бути "
+"збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_type
@@ -366,12 +370,16 @@ msgstr "Інтервал для групування дат (вісь X)"
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
 msgid ""
 "Grouping interval for date/datetime column field. Leave empty for default."
-msgstr "Інтервал групування для поля дати/дати-часу стовпця. Залиште порожнім для значення за замовчуванням."
+msgstr ""
+"Інтервал групування для поля дати/дати-часу стовпця. Залиште порожнім для "
+"значення за замовчуванням."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
 msgid "Grouping interval for date/datetime fields. Leave empty for default."
-msgstr "Інтервал групування для полів дати/дати-часу. Залиште порожнім для значення за замовчуванням."
+msgstr ""
+"Інтервал групування для полів дати/дати-часу. Залиште порожнім для значення "
+"за замовчуванням."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__aggregation
@@ -457,7 +465,9 @@ msgstr "Поле вимірювання"
 msgid ""
 "Measure field '%(field)s' cannot be aggregated: it must be a stored or "
 "compute_sudo related numeric field."
-msgstr "Поле міри '%(field)s' не можна агрегувати: воно має бути збереженим або пов'язаним числовим полем compute_sudo."
+msgstr ""
+"Поле міри '%(field)s' не можна агрегувати: воно має бути збереженим або "
+"пов'язаним числовим полем compute_sudo."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -520,9 +530,12 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
-msgstr "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
+msgstr ""
+"Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
+"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
@@ -579,7 +592,9 @@ msgstr "Зведена таблиця"
 msgid ""
 "Pivot dimension field '%(field)s' cannot be grouped by: it must be a stored "
 "field, or a related/inherited field with compute_sudo enabled."
-msgstr "Поле виміру зведеної таблиці '%(field)s' не можна групувати: воно має бути збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
+msgstr ""
+"Поле виміру зведеної таблиці '%(field)s' не можна групувати: воно має бути "
+"збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id

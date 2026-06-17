@@ -81,7 +81,16 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
-msgstr "Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
+msgstr ""
+"Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_14_days
+msgid "Last 14 Days"
+msgstr "Останні 14 днів"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_2_weeks
@@ -139,8 +148,8 @@ msgstr "Мікс помічника полів Mystic"
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 msgstr ""
 "Додатковий фільтр домену як вираз Python. Доступні змінні: time, datetime, "
 "user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
