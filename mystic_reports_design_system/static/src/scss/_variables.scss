@@ -7,24 +7,31 @@
 // =============================================================================
 
 // Neutrals - Document-like grayscale with explicit semantic naming
-// These colors create visual hierarchy while maintaining a clean, professional look
-$neutral-50: #f8f9fa; // Lightest - subtle highlights, very light backgrounds
-$neutral-100: #f7f7f7; // Very light - headers, subtle backgrounds
-$neutral-200: #f0f0f0; // Light - secondary headers, muted backgrounds
-$neutral-300: #e8e8e8; // Medium-light - totals background, dividers
-$neutral-350: #e3e3e3; // Medium - subtotals, grouped content backgrounds
-$neutral-400: #d8d8d8; // Medium-dark - darker totals, stronger dividers
-$neutral-500: #c8c8c8; // Standard - primary borders, default dividers
-$neutral-600: #c0c0c0; // Medium borders - header borders, emphasized dividers
-$neutral-700: #b0b0b0; // Dark borders - stronger emphasis
-$neutral-800: #a0a0a0; // Darkest borders - maximum contrast dividers
+// These colors create visual hierarchy while maintaining a clean, professional look.
+//
+// Each color is exposed through a `--mystic-*` CSS custom property so the palette
+// can be re-themed at runtime. The hex literal here is the *light* value and acts
+// as the fallback whenever the property is undefined (i.e. the normal light
+// bundle, where no `--mystic-*` is set). The dark bundle (`web.assets_web_dark`)
+// loads `theme.dark.scss`, which redefines these properties with dark values, so
+// every consumer adapts automatically with no per-module change. See theme.dark.scss.
+$neutral-50: var(--mystic-neutral-50, #f8f9fa); // Lightest - subtle highlights, very light backgrounds
+$neutral-100: var(--mystic-neutral-100, #f7f7f7); // Very light - headers, subtle backgrounds
+$neutral-200: var(--mystic-neutral-200, #f0f0f0); // Light - secondary headers, muted backgrounds
+$neutral-300: var(--mystic-neutral-300, #e8e8e8); // Medium-light - totals background, dividers
+$neutral-350: var(--mystic-neutral-350, #e3e3e3); // Medium - subtotals, grouped content backgrounds
+$neutral-400: var(--mystic-neutral-400, #d8d8d8); // Medium-dark - darker totals, stronger dividers
+$neutral-500: var(--mystic-neutral-500, #c8c8c8); // Standard - primary borders, default dividers
+$neutral-600: var(--mystic-neutral-600, #c0c0c0); // Medium borders - header borders, emphasized dividers
+$neutral-700: var(--mystic-neutral-700, #b0b0b0); // Dark borders - stronger emphasis
+$neutral-800: var(--mystic-neutral-800, #a0a0a0); // Darkest borders - maximum contrast dividers
 
 // Text Colors
-$text-primary: #333333; // Primary text - high contrast, main content
-$text-secondary: #666666; // Secondary text - labels, metadata, less important content
+$text-primary: var(--mystic-text-primary, #333333); // Primary text - high contrast, main content
+$text-secondary: var(--mystic-text-secondary, #666666); // Secondary text - labels, metadata, less important content
 
 // Background Colors
-$bg-white: #ffffff; // Pure white - main content backgrounds
+$bg-white: var(--mystic-bg, #ffffff); // Main content background (page + cards/surfaces)
 
 // =============================================================================
 // TYPOGRAPHY

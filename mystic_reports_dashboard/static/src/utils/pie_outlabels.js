@@ -21,6 +21,24 @@ const PIE_LABEL_CONFIG = {
     LABEL_OFFSET: 5,
 };
 
+// Resolve theme-dependent label colors from the active design-system tokens.
+//
+// Outlabels are drawn on the <canvas>, so they can't inherit CSS. We read the
+// `--mystic-*` custom properties off the canvas element: undefined in light mode
+// (getPropertyValue returns "") so the original hardcoded values are kept (no
+// light drift), and overridden by theme.dark.scss in dark mode.
+function resolvePieLabelColors(canvas) {
+    const styles = canvas ? getComputedStyle(canvas) : null;
+    const read = (name, fallback) => {
+        const value = styles ? styles.getPropertyValue(name).trim() : "";
+        return value || fallback;
+    };
+    return {
+        textColor: read("--mystic-text-primary", PIE_LABEL_CONFIG.TEXT_COLOR),
+        leaderLineColor: read("--mystic-neutral-800", PIE_LABEL_CONFIG.LEADER_LINE_COLOR),
+    };
+}
+
 export function getPieLabelsConfig(labelCount) {
     return {
         lineStretch: PIE_LABEL_CONFIG.BASE_STRETCH +
@@ -147,14 +165,14 @@ export function wrapLabelText(ctx, label, maxWidth) {
     return lines;
 }
 
-export function drawLeaderLine(ctx, leaderPoints) {
+export function drawLeaderLine(ctx, leaderPoints, config = {}) {
     const {pieEdge, stretchEnd, lineEnd} = leaderPoints;
 
     // Enable antialiasing for smooth lines
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    ctx.strokeStyle = PIE_LABEL_CONFIG.LEADER_LINE_COLOR;
+    ctx.strokeStyle = config.leaderLineColor || PIE_LABEL_CONFIG.LEADER_LINE_COLOR;
     ctx.lineWidth = 1;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -171,7 +189,7 @@ export function renderLabelText(ctx, lines, position, config) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    ctx.fillStyle = PIE_LABEL_CONFIG.TEXT_COLOR;
+    ctx.fillStyle = config.textColor || PIE_LABEL_CONFIG.TEXT_COLOR;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
@@ -195,7 +213,7 @@ function drawArcLabel(ctx, arc, index, dataset, labels, total, config) {
     if (!label) return;
 
     const leaderPoints = calculateLeaderLine(arc, config);
-    drawLeaderLine(ctx, leaderPoints);
+    drawLeaderLine(ctx, leaderPoints, config);
 
     // Add percentage to label
     const labelWithPercentage = `${label} (${percentage.toFixed(1)}%)`;
@@ -230,6 +248,7 @@ function drawPieOutlabels(chart) {
 
     const visibleLabelCount = countVisibleLabels(dataset, labels);
     const config = getPieLabelsConfig(visibleLabelCount);
+    Object.assign(config, resolvePieLabelColors(chart.canvas));
 
     ctx.save();
 

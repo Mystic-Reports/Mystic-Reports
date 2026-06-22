@@ -7,7 +7,7 @@
                 <thead>
                     <tr>
                         <th t-foreach="tableData.col_headers" t-as="header" t-key="header_index"
-                            class="text-start fw-semibold bg-light table-col-label"
+                            class="text-start fw-semibold bg-body-tertiary table-col-label"
                             t-esc="header"/>
                     </tr>
                 </thead>
