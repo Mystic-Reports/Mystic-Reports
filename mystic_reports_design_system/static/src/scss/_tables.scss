@@ -14,10 +14,19 @@
 }
 
 .mystic-table {
+  --bs-table-color: #{$text-primary};
+  --bs-table-bg: #{$bg-white};
+  --bs-table-border-color: #{$neutral-700};
+  --bs-border-color: #{$neutral-700};
+  --bs-table-hover-color: #{$text-primary};
+  --bs-table-hover-bg: #{$neutral-50};
+  --bs-table-striped-color: #{$text-primary};
+  --bs-table-striped-bg: #{$neutral-50};
+
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  border: $border-width-thin solid $neutral-600;
+  border: $border-width-thin solid $neutral-700;
   font-size: $font-size-base;
   color: $text-primary;
   margin: 0;
@@ -27,15 +36,18 @@
   // ==========================================================================
 
   thead th {
+    --bs-table-color: #{$table-header-text};
+    --bs-table-bg: #{$neutral-100};
+
     padding: $spacing-lg $spacing-xl;
     font-weight: $font-weight-semibold;
     font-size: $font-size-md;
     text-transform: uppercase;
     letter-spacing: $letter-spacing-wide;
-    color: $text-secondary;
-    background: $neutral-100;
-    border-bottom: $border-width-thin solid $neutral-600;
-    border-right: $border-width-base solid $neutral-500;
+    color: $table-header-text;
+    background-color: $neutral-100;
+    border-bottom: $border-width-thin solid $neutral-700;
+    border-right: $border-width-base solid $neutral-700;
     text-align: left;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -48,7 +60,7 @@
     // Column header (right-aligned for data)
     &.mystic-table-col-header {
       text-align: right;
-      border-right: $border-width-base solid $neutral-500;
+      border-right: $border-width-base solid $neutral-700;
 
       .mystic-table-col-header-content {
         display: flex;
@@ -65,7 +77,7 @@
         .mystic-table-col-sub {
           font-size: $font-size-sm;
           font-weight: $font-weight-medium;
-          color: $text-secondary;
+          color: $table-header-text;
           text-transform: none;
           word-break: break-word;
         }
@@ -74,14 +86,19 @@
 
     // Row header (left side labels)
     &.mystic-table-row-header {
-      border-right: $border-width-base solid $neutral-500;
+      border-right: $border-width-base solid $neutral-700;
       min-width: 8rem;
     }
 
     // Total column header
     &.mystic-table-total-header {
+      --bs-table-color: #{$text-primary};
+      --bs-table-bg: #{$neutral-300};
+
       text-align: right;
       font-weight: $font-weight-bold;
+      color: $text-primary;
+      background-color: $neutral-300;
       white-space: nowrap;
     }
   }
@@ -91,12 +108,16 @@
   // ==========================================================================
 
   tbody tr {
-    background: $bg-white;
+    --bs-table-color: #{$text-primary};
+    --bs-table-bg: #{$bg-white};
+
+    background-color: $bg-white;
 
     td {
       padding: $spacing-base $spacing-xl;
-      border-bottom: $border-width-base solid $neutral-500;
-      border-right: $border-width-base solid $neutral-500;
+      color: $text-primary;
+      border-bottom: $border-width-base solid $neutral-700;
+      border-right: $border-width-base solid $neutral-700;
       overflow: hidden;
       text-overflow: ellipsis;
 
@@ -113,6 +134,8 @@
 
         // Hierarchy indicator cells
         &.mystic-table-hierarchy-cell {
+          --bs-table-bg: #{$neutral-100};
+
           background-color: $neutral-100;
           font-weight: $font-weight-semibold;
         }
@@ -127,21 +150,27 @@
 
       // Row total cell
       &.mystic-table-row-total-cell {
+        --bs-table-bg: #{$neutral-300};
+
         text-align: right;
         font-weight: $font-weight-semibold;
-        background: $neutral-100;
+        background-color: $neutral-300;
+        color: $text-primary;
         white-space: nowrap;
       }
     }
 
     // Subtotal rows
     &.mystic-table-subtotal-row {
-      background-color: $neutral-100;
+      --bs-table-bg: #{$neutral-350};
+
+      background-color: $neutral-350;
 
       td {
         padding: calc($spacing-base + 0.0625rem) $spacing-xl;
         font-weight: $font-weight-semibold;
         color: $text-primary;
+        background-color: $neutral-350;
       }
     }
   }
@@ -151,11 +180,14 @@
   // ==========================================================================
 
   tfoot td {
+    --bs-table-color: #{$text-primary};
+    --bs-table-bg: #{$neutral-300};
+
     padding: $spacing-lg $spacing-xl;
     font-weight: $font-weight-bold;
-    background: $neutral-100;
+    background-color: $neutral-300;
     color: $text-primary;
-    border-right: $border-width-base solid $neutral-500;
+    border-right: $border-width-base solid $neutral-700;
 
     &:last-child {
       border-right: none;
@@ -175,6 +207,9 @@
       white-space: nowrap;
 
       &.mystic-table-grand-total-final {
+        --bs-table-bg: #{$neutral-350};
+
+        background-color: $neutral-350;
         font-size: $font-size-lg;
       }
     }
@@ -233,6 +268,18 @@
   tfoot td,
   tfoot th {
     border: 1px solid var(--bs-border-color, #dee2e6) !important;
+  }
+
+  &.mystic-table {
+    > :not(caption) > * > * {
+      border-color: $neutral-700;
+    }
+
+    .border,
+    tfoot td,
+    tfoot th {
+      border-color: $neutral-700 !important;
+    }
   }
 }
 

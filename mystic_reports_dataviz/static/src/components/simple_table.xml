@@ -2,19 +2,19 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dataviz.SimpleTable">
-        <div class="table-responsive">
-            <table class="table table-sm table-bordered table-hover align-middle">
+        <div class="table-responsive mystic-table-wrapper">
+            <table class="table table-sm table-bordered table-hover align-middle mystic-table">
                 <thead>
                     <tr>
                         <th t-foreach="tableData.col_headers" t-as="header" t-key="header_index"
-                            class="text-start fw-semibold bg-body-tertiary table-col-label"
+                            class="text-start fw-semibold mystic-table-row-header table-col-label"
                             t-esc="header"/>
                     </tr>
                 </thead>
                 <tbody>
                     <tr t-foreach="tableData.rows" t-as="row" t-key="row.id">
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
-                            class="text-start table-col-label"
+                            class="text-start mystic-table-row-cell table-col-label"
                             t-esc="cell"/>
                     </tr>
                 </tbody>

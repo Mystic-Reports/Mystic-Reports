@@ -29,6 +29,7 @@ $neutral-800: var(--mystic-neutral-800, #a0a0a0); // Darkest borders - maximum c
 // Text Colors
 $text-primary: var(--mystic-text-primary, #333333); // Primary text - high contrast, main content
 $text-secondary: var(--mystic-text-secondary, #666666); // Secondary text - labels, metadata, less important content
+$table-header-text: var(--mystic-table-header-text, #4f4f4f); // Compact table headers - stronger than secondary text
 
 // Background Colors
 $bg-white: var(--mystic-bg, #ffffff); // Main content background (page + cards/surfaces)
