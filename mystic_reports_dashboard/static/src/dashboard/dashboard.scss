@@ -99,7 +99,7 @@
       font-family: $headings-font-family;
       font-size: $font-size-2xl;
       font-weight: $font-weight-semibold;
-      color: $headings-color;
+      color: $text-primary;
       letter-spacing: $letter-spacing-tight;
     }
 
@@ -128,8 +128,8 @@
 
       &:hover {
         background-color: $neutral-100;
-        border-color: $gray-400;
-        color: $gray-900;
+        border-color: $neutral-600;
+        color: $text-primary;
       }
 
       &:active {
@@ -201,7 +201,7 @@
         font-family: $headings-font-family;
         font-size: $font-size-base;
         font-weight: $font-weight-semibold;
-        color: $gray-800;
+        color: $text-primary;
         text-transform: uppercase;
         letter-spacing: $letter-spacing-wider;
         white-space: nowrap;
@@ -228,7 +228,7 @@
         border: 1px solid transparent;
         border-radius: $border-radius-sm;
         background-color: transparent;
-        color: $gray-600;
+        color: $text-secondary;
         font-size: 0.8125rem;  // 13px
         cursor: pointer;
         transition: all $transition-fast ease-out;
@@ -241,13 +241,13 @@
 
         &:hover {
           background-color: $neutral-100;
-          border-color: $gray-300;
-          color: $gray-900;
+          border-color: $neutral-500;
+          color: $text-primary;
         }
 
         &:active {
           background-color: $neutral-200;
-          border-color: $gray-400;
+          border-color: $neutral-600;
         }
 
         &:focus-visible {
@@ -492,7 +492,7 @@
   min-height: 200px;
 
   .deleted-icon {
-    color: $gray-400;
+    color: $text-secondary;
     margin-bottom: $spacing-lg;
     opacity: 0.6;
   }
@@ -501,7 +501,7 @@
     font-family: $headings-font-family;
     font-size: $font-size-lg;
     font-weight: $font-weight-semibold;
-    color: $gray-700;
+    color: $text-primary;
     margin-bottom: $spacing-sm;
   }
 

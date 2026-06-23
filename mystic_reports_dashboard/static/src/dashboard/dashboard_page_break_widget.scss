@@ -10,7 +10,7 @@
   .o_page_break_line {
     margin: 0;
     border: none;
-    border-top: 1px solid #e0e0e0; // Ultra-light gray hairline
+    border-top: 1px solid var(--mystic-neutral-300, #e0e0e0); // Ultra-light gray hairline (theme-aware)
     opacity: 0.6;
   }
 

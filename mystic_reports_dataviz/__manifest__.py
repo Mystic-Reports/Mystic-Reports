@@ -2,7 +2,7 @@
     "name": "Mystic Reports Data Visualization",
     "summary": "Reusable data visualization components (charts, tables, widgets)",
     "category": "Mystic Reports/Utils",
-    "version": "18.0.1.0.24",
+    "version": "18.0.1.1.0",
     "author": "Mystic Reports",
     "depends": [
         "web",

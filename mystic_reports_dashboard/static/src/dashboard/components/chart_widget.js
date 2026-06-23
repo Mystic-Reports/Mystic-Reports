@@ -76,9 +76,13 @@ export class ChartWidget extends Component {
         this.chart = new Chart(this.canvasRef.el, config);
     }
 
-    applyDatasetColorsAndLabel(data, chartType) {
+    applyDatasetColorsAndLabel(data, chartType, theme) {
         const colorScheme = cookie.get("color_scheme");
         const isPieChart = chartType === 'pie';
+        // Slice separators should match the card surface, not pure white
+        // (invisible-on-light, jarring-on-dark). theme.surface resolves the
+        // active --mystic-bg token.
+        const sliceBorder = theme?.surface || '#fff';
 
         if (data.datasets.length == 0) return;
 
@@ -92,11 +96,11 @@ export class ChartWidget extends Component {
                 hoverColors.push(this.lightenColor(color, 0.15));
             }
             data.datasets[0].backgroundColor = colors;
-            data.datasets[0].borderColor = '#fff';
+            data.datasets[0].borderColor = sliceBorder;
             data.datasets[0].borderWidth = 0;
             data.datasets[0].borderAlign = 'center';
             data.datasets[0].hoverBackgroundColor = hoverColors;
-            data.datasets[0].hoverBorderColor = '#fff';
+            data.datasets[0].hoverBorderColor = sliceBorder;
             data.datasets[0].hoverBorderWidth = 0;
         } else {
             // Bar/line charts: one color per dataset (series)
@@ -131,7 +135,33 @@ export class ChartWidget extends Component {
         return `#${nr.toString(16).padStart(2, '0')}${ng.toString(16).padStart(2, '0')}${nb.toString(16).padStart(2, '0')}`;
     }
 
-    getScaleConfig(chartType, data) {
+    // Resolve theme-dependent chart colors from the active design-system tokens.
+    //
+    // Chart.js paints on a <canvas>, so CSS can't reach axis ticks, gridlines or
+    // legend text — they must be set as JS values. We read the `--mystic-*`
+    // custom properties off the canvas: in light mode they are undefined (the
+    // properties only exist as SCSS fallbacks, not declared values) and
+    // getPropertyValue returns "", so the JS fallback — equal to the current
+    // light appearance — is used. In dark mode `theme.dark.scss` declares them
+    // on :root and the dark value is returned. Net effect: zero light drift,
+    // automatic dark adaptation.
+    getThemeColors() {
+        const el = this.canvasRef.el;
+        const styles = el ? getComputedStyle(el) : null;
+        const read = (name, fallback) => {
+            const value = styles ? styles.getPropertyValue(name).trim() : "";
+            return value || fallback;
+        };
+        return {
+            legend: read("--mystic-text-primary", "#666666"),
+            ticks: read("--mystic-text-secondary", "#666666"),
+            title: read("--mystic-text-primary", "#666666"),
+            grid: read("--mystic-neutral-300", "rgba(0, 0, 0, 0.1)"),
+            surface: read("--mystic-bg", "#ffffff"),
+        };
+    }
+
+    getScaleConfig(chartType, data, theme) {
         const widget = this.props.widget;
         const chartsWithScales = ['bar', 'line'];
 
@@ -146,10 +176,15 @@ export class ChartWidget extends Component {
             stacked: data.stacked || false,
             grid: {
                 display: widget.show_grid !== false,
+                color: theme.grid,
+            },
+            ticks: {
+                color: theme.ticks,
             },
             title: {
                 display: Boolean(widget.x_axis_label),
                 text: widget.x_axis_label || '',
+                color: theme.title,
             },
         };
 
@@ -159,10 +194,15 @@ export class ChartWidget extends Component {
             stacked: data.stacked || false,
             grid: {
                 display: widget.show_grid !== false,
+                color: theme.grid,
+            },
+            ticks: {
+                color: theme.ticks,
             },
             title: {
                 display: Boolean(widget.y_axis_label),
                 text: widget.y_axis_label || '',
+                color: theme.title,
             },
         };
 
@@ -183,7 +223,8 @@ export class ChartWidget extends Component {
             this.chartData = data;
         }
 
-        this.applyDatasetColorsAndLabel(data, chartType);
+        const theme = this.getThemeColors();
+        this.applyDatasetColorsAndLabel(data, chartType, theme);
 
         const config = {
             type: chartType,
@@ -205,12 +246,15 @@ export class ChartWidget extends Component {
                     legend: {
                         display: widget.show_legend !== false,
                         position: widget.legend_position || 'right',
+                        labels: {
+                            color: theme.legend,
+                        },
                     },
                     tooltip: {
                         enabled: true,
                     },
                 },
-                scales: this.getScaleConfig(chartType, data),
+                scales: this.getScaleConfig(chartType, data, theme),
                 onClick: (event, elements) => this.onChartClick(event, elements),
                 onHover: (event, elements) => {
                     event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
