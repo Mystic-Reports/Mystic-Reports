@@ -5,17 +5,37 @@ on:
       - '18.0-*'
 
 jobs:
+  ensure-changelog:
+    name: Ensure changelog added
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container:
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Link addons
+        run: odood --config-from-env addons link .
+
+      - name: Add current directory as safe directory for git
+        run: |
+          git config --global --add safe.directory "$(pwd)"
+
+      - name: Check versions
+        run: |
+          odood repo ensure-changelog --ignore-translations --require=any
+
   lint-checks:
     name: Precommit + check_versions
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.3
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Link addons
         run: odood --config-from-env addons link .
@@ -47,7 +67,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.3
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     # Service containers to run with `container-job`
@@ -71,7 +91,7 @@ jobs:
       ODOOD_OPT_DB_PASSWORD: odoo
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Link addons
         run: odood --config-from-env addons link .
@@ -94,7 +114,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.3
+      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     # Service containers to run with `container-job`
@@ -118,7 +138,7 @@ jobs:
       ODOOD_OPT_DB_PASSWORD: odoo
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Link addons
         run: odood --config-from-env addons link .
