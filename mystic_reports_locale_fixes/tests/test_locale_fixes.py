@@ -27,7 +27,7 @@ class TestLocaleFixes(TransactionCase):
     def test_hour_format_unchanged(self):
         """Hour format unchanged."""
         hour_format = odoo_models.READ_GROUP_DISPLAY_FORMAT.get("hour")
-        self.assertEqual("hh:00 dd MMM", hour_format)
+        self.assertEqual("HH:00 dd MMM", hour_format)
 
     def test_other_granularities_unchanged(self):
         """Other granularities unchanged."""
