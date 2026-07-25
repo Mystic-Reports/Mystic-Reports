@@ -77,4 +77,144 @@
         <field name="perm_unlink" eval="True"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
+
+    <!-- ===================================================================
+         Widget / item record rules
+         The dashboard ACL above does NOT propagate to widgets or items by
+         itself (the link is a Many2oneReference, not a FK). Without these
+         rules every viewer has full table-level access to every widget, so a
+         user could read another user's private dashboard's widgets/data by
+         iterating ids. These rules reuse the dashboard visibility via the
+         technical user_can_read / user_can_write fields from
+         mystic.dashboard.access.mixin, so they cannot drift from the dashboard
+         rules above. Managers bypass via a (1=1) rule per model.
+         ==================================================================== -->
+
+    <!-- Data widget (charts/tables) -->
+    <record id="ir_rule_mystic_dashboard_widget_viewer_read" model="ir.rule">
+        <field name="name">Mystic Dashboard Widget: Viewer Read Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('user_can_read', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_widget_viewer_write" model="ir.rule">
+        <field name="name">Mystic Dashboard Widget: Viewer Write Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[('user_can_write', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_widget_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard Widget: Manager Full Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Static widget (text/page break) -->
+    <record id="ir_rule_mystic_dashboard_static_widget_viewer_read" model="ir.rule">
+        <field name="name">Mystic Dashboard Static Widget: Viewer Read Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_static_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('user_can_read', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_static_widget_viewer_write" model="ir.rule">
+        <field name="name">Mystic Dashboard Static Widget: Viewer Write Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_static_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[('user_can_write', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_static_widget_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard Static Widget: Manager Full Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_static_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Multi-source widget -->
+    <record id="ir_rule_mystic_dashboard_multi_widget_viewer_read" model="ir.rule">
+        <field name="name">Mystic Dashboard Multi Widget: Viewer Read Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_multi_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('user_can_read', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_multi_widget_viewer_write" model="ir.rule">
+        <field name="name">Mystic Dashboard Multi Widget: Viewer Write Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_multi_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[('user_can_write', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_multi_widget_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard Multi Widget: Manager Full Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_multi_widget"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Polymorphic item wrapper -->
+    <record id="ir_rule_mystic_dashboard_item_viewer_read" model="ir.rule">
+        <field name="name">Mystic Dashboard Item: Viewer Read Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_item"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('user_can_read', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_item_viewer_write" model="ir.rule">
+        <field name="name">Mystic Dashboard Item: Viewer Write Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_item"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[('user_can_write', '=', True)]</field>
+    </record>
+    <record id="ir_rule_mystic_dashboard_item_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard Item: Manager Full Access</field>
+        <field name="model_id" ref="model_mystic_dashboard_item"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
 </odoo>

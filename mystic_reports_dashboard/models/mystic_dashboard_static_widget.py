@@ -25,7 +25,7 @@ class MysticDashboardStaticWidget(models.Model):
     """
 
     _name = "mystic.dashboard.static.widget"
-    _inherit = ["mystic.dashboard.widget.mixin"]
+    _inherit = ["mystic.dashboard.widget.mixin", "mystic.dashboard.access.mixin"]
     _description = "Dashboard Static Widget (Text/Page Break)"
     _order = "name,id"
 
