@@ -52,8 +52,14 @@ class MysticDashboardItem(models.Model):
     """
 
     _name = "mystic.dashboard.item"
+    _inherit = ["mystic.dashboard.access.mixin"]
     _description = "Dashboard Item (Polymorphic Widget Container)"
     _order = "dashboard_id,sequence,id"
+
+    # Item access follows its dashboard strictly: no "creator can always reach
+    # own records" escape, or a read-only viewer could add an item to a
+    # dashboard they are not allowed to edit.
+    _access_include_own_records = False
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -429,6 +435,23 @@ class MysticDashboardItem(models.Model):
     # -------------------------------------------------------------------------
     # HELPER METHODS
     # -------------------------------------------------------------------------
+
+    def _ids_for_dashboards(self, dashboards):
+        """Items map to dashboards directly through their ``dashboard_id``.
+
+        Overrides the widget-oriented default in
+        ``mystic.dashboard.access.mixin`` (which resolves via the polymorphic
+        item link). ``sudo`` avoids recursing into the item record rules being
+        evaluated; the dashboards were already access-filtered by the caller.
+        """
+        if not dashboards:
+            return []
+        return (
+            self.sudo()
+            .with_context(active_test=False)
+            .search([("dashboard_id", "in", dashboards.ids)])
+            .ids
+        )
 
     def _get_widget_type_display(self, widget):
         """Get human-readable type label for widget.
