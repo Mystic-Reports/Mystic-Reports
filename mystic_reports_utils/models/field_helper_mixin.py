@@ -58,6 +58,23 @@ class FieldHelperMixin(models.AbstractModel):
                 return self._serialize_value(value.display_name, _depth + 1)
             return ", ".join(self._serialize_value(v, _depth + 1) for v in value)
 
+        # Value objects of custom field types (e.g. MGRS coordinates)
+        # serialize via their string form.  Only with field context: the
+        # field-less callers serialize read_group scalars, which never
+        # contain value objects, and keep the conservative "" fallback.
+        # Binary values are excluded (their string form is repr noise and
+        # may exceed the spreadsheet cell size limit).
+        if (
+            field
+            and field.ttype != "binary"
+            and type(value).__str__ is not object.__str__
+        ):
+            try:
+                text = str(value)
+            except Exception:
+                return ""
+            return self.escape_for_gsheet(text) if with_escape else text
+
         return ""
 
     def escape_for_gsheet(self, value: str) -> str:
