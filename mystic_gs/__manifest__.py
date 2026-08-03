@@ -3,7 +3,7 @@
     "name": "Mystic Reports GS Integration",
     "summary": "Mystic Reports GS Integration",
     "category": "Mystic Reports",
-    "version": "18.0.0.0.11",
+    "version": "19.0.0.0.11",
     # any module necessary for this one to work correctly
     "depends": [
         "base",

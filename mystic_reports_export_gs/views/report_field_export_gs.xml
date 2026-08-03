@@ -137,7 +137,7 @@
                 <separator/>
                 <filter name="filter_active" string="Active" domain="[('active', '=', True)]"/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_by_model" string="Model" context="{'group_by': 'model_id'}"/>
                     <filter name="group_by_cron" string="Scheduled" context="{'group_by': 'cron_enabled'}"/>
                 </group>

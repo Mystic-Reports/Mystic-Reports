@@ -308,7 +308,7 @@ class MysticDashboard(models.Model):
             elif user in dashboard.editor_user_ids:
                 dashboard.can_edit = True
             # Users in groups from editor_group_ids can edit
-            elif dashboard.editor_group_ids & user.groups_id:
+            elif dashboard.editor_group_ids & user.all_group_ids:
                 dashboard.can_edit = True
             else:
                 dashboard.can_edit = False

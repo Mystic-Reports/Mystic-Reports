@@ -23,13 +23,10 @@ class GSDocument(models.Model):
         readonly=True,
     )
 
-    _sql_constraints = [
-        (
-            "spreadsheet_id_uniq",
-            "UNIQUE (spreadsheet_id)",
-            "Spreadsheet ID must be unique.",
-        ),
-    ]
+    _spreadsheet_id_uniq = models.Constraint(
+        "UNIQUE (spreadsheet_id)",
+        "Spreadsheet ID must be unique.",
+    )
 
     # TODO: Make it as button, possibly run it on via cron every X hours/days
     # TODO: Call automatically on create/save

@@ -186,9 +186,9 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                 },
             )
             # Combine with existing domain
-            from odoo.osv import expression
+            from odoo.fields import Domain
 
-            domain = expression.AND([domain, period_domain])
+            domain = Domain.AND([domain, period_domain])
 
         # Build groupby with time interval
         date_field = source.date_field_id.name
@@ -371,7 +371,7 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
         Returns:
             dict: ir.actions.act_window to open list view
         """
-        from odoo.osv import expression
+        from odoo.fields import Domain
 
         self.ensure_one()
 
@@ -404,7 +404,7 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                     ),
                 },
             )
-            base_domain = expression.AND([base_domain, period_domain])
+            base_domain = Domain.AND([base_domain, period_domain])
 
         # Add cell-specific filter for the clicked period
         # Convert period value to date range based on interval
@@ -413,7 +413,7 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
             date_field, x_value, self.x_axis_interval, source.date_field_id.ttype
         )
 
-        final_domain = expression.AND([base_domain, period_domain])
+        final_domain = Domain.AND([base_domain, period_domain])
 
         return {
             "type": "ir.actions.act_window",

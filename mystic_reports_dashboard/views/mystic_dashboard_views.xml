@@ -62,7 +62,7 @@
                         domain="[('system', '=', True)]"/>
                 <filter string="Archived" name="archived"
                         domain="[('active', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Visibility" name="group_by_visibility"
                             context="{'group_by': 'visibility'}"/>
                 </group>

@@ -58,7 +58,7 @@
                 <separator/>
                 <filter string="Archived" name="filter_archived"
                         domain="[('active', '=', False)]"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter string="Model" name="group_by_model"
                             context="{'group_by': 'model_id'}"/>
                     <filter string="Widget Type" name="group_by_widget_type"
@@ -108,7 +108,7 @@
                 <separator/>
                 <filter string="Archived" name="filter_archived"
                         domain="[('active', '=', False)]"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter string="Type" name="group_by_type"
                             context="{'group_by': 'static_type'}"/>
                 </group>

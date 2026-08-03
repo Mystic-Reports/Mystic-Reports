@@ -1,6 +1,6 @@
 {
     "name": "Mystic Reports",
-    "version": "18.0.0.1.1",
+    "version": "19.0.0.1.1",
     "category": "Hidden",
     "summary": "Mystic Reports",
     "author": "Mystic Reports",

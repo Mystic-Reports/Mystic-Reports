@@ -877,7 +877,7 @@ class PivotToListAdapter(models.AbstractModel):
         Returns:
             dict: ir.actions.act_window to open list view
         """
-        from odoo.osv import expression
+        from odoo.fields import Domain
 
         self.ensure_one()
 
@@ -913,7 +913,7 @@ class PivotToListAdapter(models.AbstractModel):
         cell_domain = self._build_drilldown_dimension_domain(dimension_filters)
 
         # Combine domains
-        final_domain = expression.AND([base_domain, cell_domain])
+        final_domain = Domain.AND([base_domain, cell_domain])
 
         return self._make_drilldown_action(final_domain)
 
@@ -932,7 +932,7 @@ class PivotToListAdapter(models.AbstractModel):
             For charts, x_axis_field_id and series_field_id are used.
             Works with bar, line, area, and pie charts.
         """
-        from odoo.osv import expression
+        from odoo.fields import Domain
 
         self.ensure_one()
 
@@ -964,6 +964,6 @@ class PivotToListAdapter(models.AbstractModel):
         chart_domain = self._build_drilldown_dimension_domain(dimension_filters)
 
         # Combine domains
-        final_domain = expression.AND([base_domain, chart_domain])
+        final_domain = Domain.AND([base_domain, chart_domain])
 
         return self._make_drilldown_action(final_domain)

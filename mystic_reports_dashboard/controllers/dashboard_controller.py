@@ -30,7 +30,7 @@ class MysticDashboardController(http.Controller):
                 )
         return context
 
-    @http.route("/mystic_dashboard/load", type="json", auth="user")
+    @http.route("/mystic_dashboard/load", type="jsonrpc", auth="user")
     def load_dashboard(self, dashboard_id):
         """Load dashboard with widgets via dashboard items"""
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id)
@@ -118,7 +118,7 @@ class MysticDashboardController(http.Controller):
             "widgets": all_widgets,
         }
 
-    @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
+    @http.route("/mystic_dashboard/widget_data", type="jsonrpc", auth="user")
     def widget_data(
         self,
         widget_id,
@@ -155,7 +155,7 @@ class MysticDashboardController(http.Controller):
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
 
-    @http.route("/mystic_dashboard/multi_widget_data", type="json", auth="user")
+    @http.route("/mystic_dashboard/multi_widget_data", type="jsonrpc", auth="user")
     def multi_widget_data(
         self,
         widget_id,
@@ -195,7 +195,7 @@ class MysticDashboardController(http.Controller):
             _logger.error("Failed to load multi-widget data", exc_info=True)
             return {"error": f"Failed to load multi-widget data: {str(e)}"}
 
-    @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
+    @http.route("/mystic_dashboard/widget_preview", type="jsonrpc", auth="user")
     def widget_preview(self, widget_config):
         """Generate preview data from unsaved widget configuration"""
         try:
@@ -332,7 +332,7 @@ class MysticDashboardController(http.Controller):
 
         return vals
 
-    @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
+    @http.route("/mystic_dashboard/cell_drilldown", type="jsonrpc", auth="user")
     def cell_drilldown(
         self,
         widget_id,
@@ -403,7 +403,7 @@ class MysticDashboardController(http.Controller):
             _logger.error("Cell drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}
 
-    @http.route("/mystic_dashboard/chart_drilldown", type="json", auth="user")
+    @http.route("/mystic_dashboard/chart_drilldown", type="jsonrpc", auth="user")
     def chart_drilldown(
         self,
         widget_id,
@@ -472,7 +472,7 @@ class MysticDashboardController(http.Controller):
             _logger.error("Chart drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}
 
-    @http.route("/mystic_dashboard/multi_source_drilldown", type="json", auth="user")
+    @http.route("/mystic_dashboard/multi_source_drilldown", type="jsonrpc", auth="user")
     def multi_source_drilldown(
         self,
         multi_widget_id,

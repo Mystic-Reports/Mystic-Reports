@@ -3,7 +3,7 @@
     "name": "Mystic Reports Utils GS",
     "summary": "Google Sheets rendering extension for Mystic Reports Utils",
     "category": "Mystic Reports",
-    "version": "18.0.0.0.6",
+    "version": "19.0.0.0.6",
     # any module necessary for this one to work correctly
     "depends": [
         "mystic_reports_utils",

@@ -28,7 +28,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Dashboard Owner",
                 "login": "owner",
                 "email": "owner@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
+                "group_ids": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
             }
         )
 
@@ -37,7 +37,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Dashboard Viewer",
                 "login": "viewer",
                 "email": "viewer@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
+                "group_ids": [(6, 0, [cls.group_viewer.id])],
             }
         )
 
@@ -46,7 +46,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Dashboard Editor",
                 "login": "editor",
                 "email": "editor@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
+                "group_ids": [(6, 0, [cls.group_viewer.id])],
             }
         )
 
@@ -55,7 +55,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Group Member",
                 "login": "group_member",
                 "email": "group@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
+                "group_ids": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
             }
         )
 
@@ -64,7 +64,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Other User",
                 "login": "other",
                 "email": "other@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
+                "group_ids": [(6, 0, [cls.group_viewer.id])],
             }
         )
 
@@ -73,7 +73,7 @@ class TestDashboardAccess(TransactionCase):
                 "name": "Dashboard Manager",
                 "login": "manager",
                 "email": "manager@test.com",
-                "groups_id": [(6, 0, [cls.group_manager.id])],
+                "group_ids": [(6, 0, [cls.group_manager.id])],
             }
         )
 
@@ -241,7 +241,7 @@ class TestDashboardAccess(TransactionCase):
             dashboard.with_user(self.user_group_member).write({"name": "Should Fail"})
 
         # Add user to editor group
-        self.user_group_member.groups_id = [(4, self.group_test_2.id)]
+        self.user_group_member.group_ids = [(4, self.group_test_2.id)]
 
         # Now should be able to edit
         dashboard.with_user(self.user_group_member).write({"name": "Group Edited"})

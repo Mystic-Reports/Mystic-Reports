@@ -20,13 +20,10 @@ class GSDocumentPage(models.Model):
 
     active = fields.Boolean(default=True, index=True)
 
-    _sql_constraints = [
-        (
-            "document_page_id_uniq",
-            "UNIQUE (document_id, page_id)",
-            "Spreadsheet Page ID must be unique.",
-        ),
-    ]
+    _document_page_id_uniq = models.Constraint(
+        "UNIQUE (document_id, page_id)",
+        "Spreadsheet Page ID must be unique.",
+    )
 
     @api.depends("document_id.spreadsheet_name", "page_name")
     def _compute_display_name(self):
