@@ -277,6 +277,7 @@ msgid "Field Name"
 msgstr "Назва поля"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_ttype
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__ttype
 msgid "Field Type"
 msgstr "Тип поля"
@@ -302,6 +303,7 @@ msgstr ""
 "зв'язок багато-до-одного"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_relation
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation
 msgid "For relationship fields, the technical name of the target model"
 msgstr "Для полів зв'язку — технічна назва цільової моделі"
@@ -419,6 +421,16 @@ msgid "Manual"
 msgstr "Вручну"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sub_field_ids
+msgid ""
+"Many2one only: export these fields from the related record, one column each. "
+"Empty exports the related record's display name."
+msgstr ""
+"Лише для полів many2one: експортувати ці поля з пов'язаного запису, кожне "
+"окремою колонкою. Якщо не вказано, експортується назва пов'язаного запису "
+"для відображення."
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
 msgid "Matching Records"
 msgstr "Кількість записів для експорту"
@@ -484,12 +496,12 @@ msgstr "Властивість при видаленні для полів many2
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
+"id)]"
 msgstr ""
 "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
-"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user."
+"id)]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
@@ -528,9 +540,20 @@ msgid "Related Field Definition"
 msgstr "Визначення пов'язаного поля"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_relation
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation
 msgid "Related Model"
 msgstr "Пов'язана модель"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sub_field_ids
+msgid "Related Model Fields"
+msgstr "Поля пов'язаної моделі"
+
+#. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "Related model fields (optional)..."
+msgstr "Поля пов'язаної моделі (необов'язково)..."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field
