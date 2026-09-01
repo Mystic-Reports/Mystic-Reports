@@ -3,12 +3,12 @@ import logging
 from odoo import api, fields, models
 from odoo.osv import expression
 
-from .period_calculator import PeriodCalculator
+from .period_bounds_mixin import PeriodBoundsMixin
 
 _logger = logging.getLogger(__name__)
 
 
-class DomainBuilderMixin(models.AbstractModel):
+class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     """Unified mixin for model selection and domain building
 
     Provides:
@@ -246,56 +246,22 @@ class DomainBuilderMixin(models.AbstractModel):
                 (self.sudo().date_field_name, "<=", fields.Datetime.now()),
             ]
 
-        # Calculate dates using PeriodCalculator for standard periods
-        dates = PeriodCalculator.get_period_dates(
-            period_type, custom_start=custom_start, custom_end=custom_end
+        dates = self._get_normalized_period_bounds(
+            period_type,
+            custom_start,
+            custom_end,
+            filter_type,
+            self.sudo().date_field_id.ttype,
         )
 
         if dates:
             start_date, end_date = dates
-            # Handle date/datetime mismatch gracefully
-            widget_field_type = self.sudo().date_field_id.ttype
-            start_date, end_date = self._normalize_period_bounds(
-                start_date, end_date, filter_type, widget_field_type
-            )
             return [
                 (self.date_field_name, ">=", start_date),
                 (self.date_field_name, "<=", end_date),
             ]
 
         return []
-
-    def _normalize_period_bounds(self, start, end, filter_type, field_type):
-        """Normalize period bounds to handle date/datetime mismatches.
-
-        Args:
-            start: Start datetime
-            end: End datetime
-            filter_type: 'date' or 'datetime' (from dashboard config)
-            field_type: 'date' or 'datetime' (widget's date field type)
-
-        Returns:
-            Tuple: (normalized_start, normalized_end)
-        """
-        from datetime import datetime
-
-        # Case 1: Dashboard uses date filter, widget has datetime field
-        # Expand to full day boundaries to be inclusive
-        if filter_type == "date" and field_type == "datetime":
-            if isinstance(start, datetime):
-                start = start.replace(hour=0, minute=0, second=0, microsecond=0)
-            if isinstance(end, datetime):
-                end = end.replace(hour=23, minute=59, second=59, microsecond=999999)
-
-        # Case 2: Dashboard uses datetime filter, widget has date field
-        # Truncate to date only (Odoo will handle comparison)
-        elif filter_type == "datetime" and field_type == "date":
-            if isinstance(start, datetime):
-                start = start.date()
-            if isinstance(end, datetime):
-                end = end.date()
-
-        return start, end
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
