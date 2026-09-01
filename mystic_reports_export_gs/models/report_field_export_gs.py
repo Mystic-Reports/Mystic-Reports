@@ -30,7 +30,32 @@ class ReportFieldExportGSField(models.Model):
         ondelete="cascade",
         delegate=True,
     )
+    sub_field_ids = fields.Many2many(
+        comodel_name="ir.model.fields",
+        relation="mystic_report_field_export_gs_sub_field_rel",
+        column1="line_id",
+        column2="sub_field_id",
+        string="Related Model Fields",
+        help="Many2one only: export these fields from the related record, one "
+        "column each. Empty exports the related record's display name.",
+    )
+    # Read-only mirrors of the picked field's metadata; drive the view without
+    # exposing the delegated (writable) ir.model.fields columns, which the web
+    # client would try to write back onto base fields.
+    field_ttype = fields.Selection(
+        related="field_id.ttype", string="Field Type", readonly=True
+    )
+    field_relation = fields.Char(
+        related="field_id.relation", string="Related Model", readonly=True
+    )
     sequence = fields.Integer(default=10, index=True)
+
+    @api.onchange("field_id")
+    def _onchange_field_id(self):
+        """Drop related-model fields when the line is no longer a Many2one."""
+        for line in self:
+            if line.field_id.ttype != "many2one":
+                line.sub_field_ids = [Command.clear()]
 
 
 class ReportFieldExportGS(models.Model):
@@ -232,6 +257,33 @@ class ReportFieldExportGS(models.Model):
         records = self.env[self.model_name].sudo().search(domain, order=order)
         return {r["id"]: r for r in records}
 
+    def _get_export_columns(self):
+        """Flatten field lines into export column specs.
+
+        Each spec is ``{"header", "field", "path"}`` where ``path`` is the
+        Many2one field name to hop through before reading ``field`` (``None``
+        for a direct column). A Many2one line with related-model fields
+        selected expands to one column per sub-field.
+        """
+        columns = []
+        for line in self.field_line_ids.sorted("sequence"):
+            field = line.field_id
+            if field.ttype == "many2one" and line.sub_field_ids:
+                for sub in line.sub_field_ids:
+                    columns.append(
+                        {
+                            "header": f"{field.field_description} / "
+                            f"{sub.field_description}",
+                            "field": sub,
+                            "path": field.name,
+                        }
+                    )
+            else:
+                columns.append(
+                    {"header": field.field_description, "field": field, "path": None}
+                )
+        return columns
+
     def _prepare_export_data(self):
         """Prepare data for export to Google Sheets."""
         self.ensure_one()
@@ -239,20 +291,23 @@ class ReportFieldExportGS(models.Model):
         if not records:
             return {}, {}
 
-        ordered_fields = self.field_line_ids.sorted("sequence").mapped("field_id")
+        columns = self._get_export_columns()
 
         serialized_data = {}
         for record_id, record in records.items():
-            serialized_data[record_id] = []
-            for field in ordered_fields:
-                serialized_data[record.id].append(
+            row = []
+            for col in columns:
+                source = record[col["path"]] if col["path"] else record
+                row.append(
                     self._serialize_value(
-                        record[field.name], with_escape=True, field=field
+                        source[col["field"].name],
+                        with_escape=True,
+                        field=col["field"],
                     )
                 )
+            serialized_data[record_id] = row
 
-        headers = [f.field_description for f in ordered_fields]
-        headers_dict = {h: i for i, h in enumerate(headers)}
+        headers_dict = {col["header"]: i for i, col in enumerate(columns)}
         return serialized_data, headers_dict
 
     def get_spreadsheet_settings(self):
