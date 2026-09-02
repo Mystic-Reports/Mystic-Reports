@@ -1,5 +1,10 @@
 """Test dashboard and widget CRUD operations, relationships, and data integrity."""
 
+from datetime import date, datetime
+
+import pytz
+
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -1200,3 +1205,107 @@ class TestDashboardWidgets(TransactionCase):
         self.assertEqual(copied_chart.name, "Sales Chart")
         self.assertEqual(copied_static.name, "Header")
         self.assertEqual(copied_multi.name, "Multi Chart")
+
+    def test_dashboard_custom_date_domain_uses_user_timezone_for_datetime_field(self):
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+        ).with_context(tz="Europe/Kyiv")
+
+        domain = widget._build_period_domain(
+            {
+                "period": "custom",
+                "custom_start": datetime(2026, 8, 18, 21, 0),
+                "custom_end": datetime(2026, 8, 19, 20, 59, 59),
+                "filter_type": "date",
+            }
+        )
+
+        self.assertEqual(
+            domain,
+            [
+                ("create_date", ">=", datetime(2026, 8, 18, 21, 0)),
+                ("create_date", "<=", datetime(2026, 8, 19, 20, 59, 59, 999999)),
+            ],
+        )
+
+    def test_dashboard_custom_datetime_domain_keeps_utc_bounds_for_datetime_field(self):
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+        ).with_context(tz="Europe/Kyiv")
+
+        domain = widget._build_period_domain(
+            {
+                "period": "custom",
+                "custom_start": datetime(2026, 8, 19, 7, 30),
+                "custom_end": datetime(2026, 8, 19, 8, 45),
+                "filter_type": "datetime",
+            }
+        )
+
+        self.assertEqual(
+            domain,
+            [
+                ("create_date", ">=", datetime(2026, 8, 19, 7, 30)),
+                ("create_date", "<=", datetime(2026, 8, 19, 8, 45)),
+            ],
+        )
+
+    def test_multi_widget_custom_date_domain_uses_user_timezone_for_datetime_field(
+        self,
+    ):
+        multi_widget = self.MultiWidget.create(
+            {
+                "name": "Timezone Multi Chart",
+                "chart_type": "mixed",
+                "x_axis_interval": "day",
+            }
+        ).with_context(tz="Europe/Kyiv")
+        source = self.env["mystic.dashboard.multi.widget.data.source"].create(
+            {
+                "multi_widget_id": multi_widget.id,
+                "label": "Partners",
+                "model_id": self.partner_model.id,
+                "date_field_id": self.field_create_date.id,
+            }
+        )
+
+        domain = multi_widget._build_period_domain_for_source(
+            source,
+            {
+                "period": "custom",
+                "custom_start": datetime(2026, 8, 18, 21, 0),
+                "custom_end": datetime(2026, 8, 19, 20, 59, 59),
+                "filter_type": "date",
+            },
+        )
+
+        self.assertEqual(
+            domain,
+            [
+                ("create_date", ">=", datetime(2026, 8, 18, 21, 0)),
+                ("create_date", "<=", datetime(2026, 8, 19, 20, 59, 59, 999999)),
+            ],
+        )
+
+    def test_widget_fixed_start_domain_uses_user_local_midnight_for_datetime_field(
+        self,
+    ):
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+            period_type="fixed_start",
+            fixed_start_date=date(2026, 8, 19),
+        ).with_context(tz="Europe/Kyiv")
+
+        before = fields.Datetime.now()
+        domain = widget._build_period_domain()
+        after = fields.Datetime.now()
+
+        self.assertEqual(domain[0], ("create_date", ">=", datetime(2026, 8, 18, 21, 0)))
+        end_field, end_op, end_value = domain[1]
+        self.assertEqual((end_field, end_op), ("create_date", "<="))
+        self.assertTrue(before <= end_value <= after)
+
+    def test_get_user_timezone_falls_back_to_utc_for_unknown_timezone(self):
+        widget = self.Widget.with_context(tz="Not/ARealZone")
+
+        self.assertEqual(widget._get_user_timezone(), pytz.UTC)

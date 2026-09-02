@@ -6,10 +6,14 @@ from datetime import date, datetime, timedelta
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
+    PeriodBoundsMixin,
+)
+
 _logger = logging.getLogger(__name__)
 
 
-class MysticDashboardMultiWidgetMixin(models.AbstractModel):
+class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
     """Mixin providing data fetching and Chart.js formatting for multi-source widgets."""
 
     _name = "mystic.dashboard.multi.widget.mixin"
@@ -301,20 +305,17 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
         Returns:
             list: Domain for date filtering
         """
-        from odoo.addons.mystic_reports_utils.models.period_calculator import (
-            PeriodCalculator,
-        )
-
         date_field_name = source.date_field_id.name
         date_field_type = source.date_field_id.ttype
         period_type = dashboard_period_config["period"]
         filter_type = dashboard_period_config.get("filter_type", "datetime")
 
-        # Calculate period dates
-        dates = PeriodCalculator.get_period_dates(
+        dates = self._get_normalized_period_bounds(
             period_type,
-            custom_start=dashboard_period_config.get("custom_start"),
-            custom_end=dashboard_period_config.get("custom_end"),
+            dashboard_period_config.get("custom_start"),
+            dashboard_period_config.get("custom_end"),
+            filter_type,
+            date_field_type,
         )
 
         if not dates:
@@ -322,43 +323,10 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
 
         start_date, end_date = dates
 
-        # Normalize bounds for date/datetime mismatch
-        start_date, end_date = self._normalize_period_bounds(
-            start_date, end_date, filter_type, date_field_type
-        )
-
         return [
             (date_field_name, ">=", start_date),
             (date_field_name, "<=", end_date),
         ]
-
-    def _normalize_period_bounds(self, start, end, filter_type, field_type):
-        """Normalize period bounds to handle date/datetime mismatches.
-
-        Args:
-            start: Start datetime
-            end: End datetime
-            filter_type: 'date' or 'datetime' (from dashboard config)
-            field_type: 'date' or 'datetime' (field's type)
-
-        Returns:
-            Tuple: (normalized_start, normalized_end)
-        """
-        # Case 1: Dashboard uses date filter, field has datetime type
-        if filter_type == "date" and field_type == "datetime":
-            if isinstance(start, datetime):
-                start = start.replace(hour=0, minute=0, second=0, microsecond=0)
-            if isinstance(end, datetime):
-                end = end.replace(hour=23, minute=59, second=59, microsecond=999999)
-
-        # Case 2: Dashboard uses datetime filter, field has date type
-        elif filter_type == "datetime" and field_type == "date":
-            if isinstance(start, datetime):
-                start = start.date()
-            if isinstance(end, datetime):
-                end = end.date()
-
-        return start, end
 
     def get_source_drilldown_action(self, source_id, x_value):
         """
