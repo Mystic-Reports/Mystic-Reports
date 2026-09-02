@@ -2,8 +2,7 @@
 
 import {loadCSS, loadJS} from "@web/core/assets"
 import { useService } from "@web/core/utils/hooks";
-
-const { Component, onWillStart, useState, onMounted } = owl
+import { Component, onMounted, onWillStart, useState } from "@odoo/owl";
 
 const TypeMapping = {
     header: {

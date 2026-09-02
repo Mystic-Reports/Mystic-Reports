@@ -28,7 +28,6 @@ class ReportFieldExportGSField(models.Model):
         comodel_name="ir.model.fields",
         required=True,
         ondelete="cascade",
-        delegate=True,
     )
     sub_field_ids = fields.Many2many(
         comodel_name="ir.model.fields",

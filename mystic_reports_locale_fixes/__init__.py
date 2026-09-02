@@ -11,8 +11,8 @@ Context-aware: Only patches standalone month ("квітень 2025").
 Preserves genitive for day+month ("15 квітня 2025").
 
 References:
-    - odoo/models.py:379-395 (READ_GROUP_DISPLAY_FORMAT definition)
-    - odoo/models.py:2627-2635 (format application in read_group)
+    - odoo/orm/models.py (READ_GROUP_DISPLAY_FORMAT definition)
+    - odoo/orm/models.py (format application in read_group)
     - http://babel.pocoo.org/en/latest/dates.html#date-fields
 """
 

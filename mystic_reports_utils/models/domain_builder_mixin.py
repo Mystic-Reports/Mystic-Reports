@@ -1,7 +1,7 @@
 import logging
 
 from odoo import api, fields, models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from .period_calculator import PeriodCalculator
 
@@ -340,7 +340,7 @@ class DomainBuilderMixin(models.AbstractModel):
 
         period_domain = self._build_period_domain(dashboard_period_config)
         custom_domain = self._build_custom_domain()
-        return expression.AND([period_domain, custom_domain])
+        return Domain.AND([period_domain, custom_domain])
 
     @api.onchange("model_id")
     def _clear_domain_filter(self):

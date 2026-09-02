@@ -9,7 +9,7 @@ class DatavizWidgetController(http.Controller):
     Supports any model that inherits from dataviz.widget.mixin
     """
 
-    @http.route("/dataviz/widget_data", type="json", auth="user")
+    @http.route("/dataviz/widget_data", type="jsonrpc", auth="user")
     def widget_data(self, widget_model, widget_id):
         """
         Fetch data for a specific widget.
