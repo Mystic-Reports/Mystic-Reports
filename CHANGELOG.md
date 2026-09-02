@@ -5,4 +5,3 @@
 ### Updated addons
 
 - `mystic_reports_locale_fixes` (18.0.0.0.2 -> 18.0.0.0.3)
-

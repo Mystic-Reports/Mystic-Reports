@@ -4,7 +4,7 @@ import { GridstackComponent } from "../gridstack/gridstack_component"
 import { registry } from "@web/core/registry"
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useService } from "@web/core/utils/hooks";
-import { Component, useSubEnv, useState, onMounted, useEffect } from "@odoo/owl";
+import { Component, onMounted, useEffect, useState, useSubEnv } from "@odoo/owl";
 
 
 export class GridstackWidget extends Component {

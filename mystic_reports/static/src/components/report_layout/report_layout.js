@@ -3,7 +3,7 @@
 import { GridstackComponent } from "../gridstack/gridstack_component"
 import { registry } from "@web/core/registry"
 import { useService } from "@web/core/utils/hooks";
-import { Component, useSubEnv, useState, onMounted } from "@odoo/owl";
+import { Component, onMounted, useState, useSubEnv } from "@odoo/owl";
 
 
 export class ReportLayout extends Component {
