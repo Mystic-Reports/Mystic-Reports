@@ -6,9 +6,9 @@
         <field name="sequence" eval="20"/>
     </record>
 
-    <record model="res.groups.privilege" id="res_groups_privilege_mystic_dashboard">
+    <record id="res_groups_privilege_mystic_dashboard" model="res.groups.privilege">
         <field name="name">Mystic Dashboard</field>
-        <field name="sequence">20</field>
+        <field name="sequence" eval="20"/>
         <field name="category_id" ref="module_category_mystic_dashboard"/>
     </record>
 
