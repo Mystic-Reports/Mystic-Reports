@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 
 from odoo import api, fields, models
 from odoo.osv import expression
@@ -236,14 +237,17 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
 
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
-            from datetime import datetime
-
+            field_type = self.sudo().date_field_id.ttype
             start_datetime = datetime.combine(
                 self.fixed_start_date, datetime.min.time()
             )
+            end_datetime = self._utc_to_user_datetime(fields.Datetime.now())
+            start_datetime, end_datetime = self._normalize_period_bounds(
+                start_datetime, end_datetime, "datetime", field_type
+            )
             return [
                 (self.sudo().date_field_name, ">=", start_datetime),
-                (self.sudo().date_field_name, "<=", fields.Datetime.now()),
+                (self.sudo().date_field_name, "<=", end_datetime),
             ]
 
         dates = self._get_normalized_period_bounds(

@@ -39,7 +39,12 @@ class PeriodBoundsMixin:
         )
 
     def _get_user_timezone(self):
-        return pytz.timezone(self.env.context.get("tz") or self.env.user.tz or "UTC")
+        try:
+            return pytz.timezone(
+                self.env.context.get("tz") or self.env.user.tz or "UTC"
+            )
+        except pytz.exceptions.UnknownTimeZoneError:
+            return pytz.UTC
 
     def _utc_to_user_datetime(self, value):
         if not isinstance(value, datetime):

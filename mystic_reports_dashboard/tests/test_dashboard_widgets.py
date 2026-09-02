@@ -1,7 +1,10 @@
 """Test dashboard and widget CRUD operations, relationships, and data integrity."""
 
-from datetime import datetime
+from datetime import date, datetime
 
+import pytz
+
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -1283,3 +1286,26 @@ class TestDashboardWidgets(TransactionCase):
                 ("create_date", "<=", datetime(2026, 8, 19, 20, 59, 59, 999999)),
             ],
         )
+
+    def test_widget_fixed_start_domain_uses_user_local_midnight_for_datetime_field(
+        self,
+    ):
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+            period_type="fixed_start",
+            fixed_start_date=date(2026, 8, 19),
+        ).with_context(tz="Europe/Kyiv")
+
+        before = fields.Datetime.now()
+        domain = widget._build_period_domain()
+        after = fields.Datetime.now()
+
+        self.assertEqual(domain[0], ("create_date", ">=", datetime(2026, 8, 18, 21, 0)))
+        end_field, end_op, end_value = domain[1]
+        self.assertEqual((end_field, end_op), ("create_date", "<="))
+        self.assertTrue(before <= end_value <= after)
+
+    def test_get_user_timezone_falls_back_to_utc_for_unknown_timezone(self):
+        widget = self.Widget.with_context(tz="Not/ARealZone")
+
+        self.assertEqual(widget._get_user_timezone(), pytz.UTC)
