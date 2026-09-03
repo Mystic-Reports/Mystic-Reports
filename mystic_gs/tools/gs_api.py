@@ -11,7 +11,9 @@ from googleapiclient.errors import HttpError
 from odoo import _lt, exceptions
 from odoo.tools import config
 
-_logger = logging.getLogger(__name__)
+from .gs_logger import get_gs_logger
+
+_logger = get_gs_logger()
 
 
 def build_http_with_timout(timeout=None):
@@ -50,6 +52,7 @@ class GoogleAPI:
         )
         self.sheet = self.workbook.spreadsheets()
         self.spreadsheet_id = spreadsheet_id
+        _logger.info("Created GoogleAPI for: %s", spreadsheet_id)
 
     def _handle_http_error(self, error, operation="operation"):
         """Categorize HTTP errors: raise UserError for non-retryable, re-raise retryable."""
@@ -77,15 +80,10 @@ class GoogleAPI:
             _logger.error("HTTP %s during %s: %s", code, operation, error)
             raise
 
-    def _execute_get(self, method):
-        try:
-            return method()
-        except HttpError as error:
-            self._handle_http_error(error, "read")
-
-    def _execute_write(self, method, operation="write"):
+    def _execute_request(self, method, operation="write"):
         """Execute write with retry logic for rate limits and transient errors."""
-        max_retries = 2
+        _logger.info(method)
+        max_retries = 3
         for attempt in range(max_retries):
             try:
                 return method()
@@ -138,15 +136,16 @@ class GoogleAPI:
             range_param = f"{sheet_name}!{data_range}" if data_range else sheet_name
         else:
             range_param = data_range
-        return self._execute_get(
+        return self._execute_request(
             self.sheet.values()
             .get(spreadsheetId=self.spreadsheet_id, range=range_param)
-            .execute
+            .execute,
+            operation="read",
         )
 
     def get_sheet_info(self):
-        return self._execute_get(
-            self.sheet.get(spreadsheetId=self.spreadsheet_id).execute
+        return self._execute_request(
+            self.sheet.get(spreadsheetId=self.spreadsheet_id).execute, operation="read"
         )
 
     def values_batch_update(
@@ -158,7 +157,7 @@ class GoogleAPI:
                 "valueInputOption": "USER_ENTERED",
                 "data": [{"range": page_range, "values": values}],
             }
-        self._execute_write(
+        self._execute_request(
             lambda: self.sheet.values()
             .batchUpdate(spreadsheetId=self.spreadsheet_id, body=body)
             .execute(),
@@ -173,7 +172,7 @@ class GoogleAPI:
         API limit ~100k cells; 10k rows * 10 cols typical safe batch.
 
         Fail-fast: First chunk failure stops processing (prevents partial inconsistent data).
-        Transient errors (rate limits, server errors) auto-retry via _execute_write().
+        Transient errors (rate limits, server errors) auto-retry via _execute_request().
         """
         if not values:
             return True
@@ -214,7 +213,7 @@ class GoogleAPI:
     def batch_update(self, body=None, requests=None):
         if body is None:
             body = {"requests": requests}
-        return self._execute_write(
+        return self._execute_request(
             lambda: self.sheet.batchUpdate(
                 spreadsheetId=self.spreadsheet_id, body=body
             ).execute(),
@@ -288,7 +287,7 @@ class GoogleAPI:
             ]
         }
 
-        return self._execute_write(
+        return self._execute_request(
             lambda: self.sheet.batchUpdate(
                 spreadsheetId=self.spreadsheet_id, body=batch_update_request
             ).execute(),
