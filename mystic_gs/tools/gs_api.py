@@ -10,8 +10,8 @@ from googleapiclient.errors import HttpError
 
 from odoo import _lt, exceptions
 from odoo.tools import config
-from .gs_logger import get_gs_logger
 
+from .gs_logger import get_gs_logger
 
 _logger = get_gs_logger()
 
@@ -145,8 +145,7 @@ class GoogleAPI:
 
     def get_sheet_info(self):
         return self._execute_request(
-            self.sheet.get(spreadsheetId=self.spreadsheet_id).execute,
-            operation="read"
+            self.sheet.get(spreadsheetId=self.spreadsheet_id).execute, operation="read"
         )
 
     def values_batch_update(
