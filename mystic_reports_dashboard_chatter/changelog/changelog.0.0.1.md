@@ -1,0 +1,1 @@
+- [ADD] Enable chatter support for Mystic dashboards

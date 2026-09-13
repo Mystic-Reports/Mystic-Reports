@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="mystic_dashboard_view_form_chatter" model="ir.ui.view">
+        <field name="name">mystic.dashboard.view.form.chatter</field>
+        <field name="model">mystic.dashboard</field>
+        <field name="inherit_id" ref="mystic_reports_dashboard.mystic_dashboard_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <chatter/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
