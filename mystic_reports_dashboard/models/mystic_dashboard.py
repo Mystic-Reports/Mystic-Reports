@@ -20,6 +20,7 @@ FEATURE_FLAGS = {
 
 class MysticDashboard(models.Model):
     _name = "mystic.dashboard"
+    _inherit = ["mail.thread"]
     _description = "Mystic Dashboard"
     _order = "sequence,name,id"
 
