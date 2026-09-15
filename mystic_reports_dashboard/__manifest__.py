@@ -5,6 +5,7 @@
     "version": "18.0.2.5.2",
     "depends": [
         "web",
+        "mail",
         "mystic_reports_utils",
         "mystic_reports_design_system",
         "mystic_reports_dataviz",
