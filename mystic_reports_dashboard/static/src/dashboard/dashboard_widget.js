@@ -1,121 +1,21 @@
 /** @odoo-module **/
 
 import {Component, useRef, useState} from "@odoo/owl";
-import {useService} from "@web/core/utils/hooks";
-import { rpc } from "@web/core/network/rpc";
-import {download} from "@web/core/network/download";
-import {_t} from "@web/core/l10n/translation";
-import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
-
-export class DashboardWidget extends Component {
-    static template = "mystic_reports_dashboard.DashboardWidget";
-    static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
-    static props = {
-        widget: Object,
-        dashboardConfig: Object,
-    };
-
-    setup() {
-        this.widgetRef = useRef("widgetRoot");
-        this.state = useState({
-            hasMismatch: false,
-        });
-        this.actionService = useService("action");
-        this.notification = useService("notification")
-    }
-
-    get widgetTitle() {
-        return this.props.widget.name || _t('Untitled Widget');
-    }
-
-    get isTableWidget() {
-        return this.props.widget.widget_type === "table";
-    }
-
-    onMismatchChange(hasMismatch) {
-        this.state.hasMismatch = hasMismatch;
-    }
-
-    async onConfigClick() {
-        await this.actionService.doAction(
-            {
-                type: "ir.actions.act_window",
-                name: this.props.widget.name || _t("Configure Widget"),
-                res_model: "mystic.dashboard.widget",
-                res_id: this.props.widget.id,
-                views: [[false, "form"]],
-                view_mode: "form",
-                target: "new",
-            },
-            {
-                onClose: () => {
-                    // Reload the current action to refresh the dashboard
-                    location.reload();
-                },
-            }
-        );
-    }
-
-    async onExcelClick() {
-        if (!this.isTableWidget || this.state.exportingExcel) {
-            return;
-        }
-
-        this.state.exportingExcel = true;
-        try {
-            const config = this.props.dashboardConfig;
-            const params = {widget_id: this.props.widget.id};
-            if (config) {
-                params.dashboard_period = config.period;
-                params.dashboard_filter_type = config.filterType || "datetime";
-                if (config.period === "custom") {
-                    params.dashboard_custom_start = config.customStart
-                        ? serializeDateTime(config.customStart)
-                        : null;
-                    params.dashboard_custom_end = config.customEnd
-                        ? serializeDateTime(config.customEnd)
-                        : null;
-                }
-            }
-
-            const tableData = await rpc("/mystic_dashboard/widget_data", params);
-            if (tableData?.error) {
-                this.notification.add(tableData.error, {type: "danger"});
-                return;
-            }
-
-            const payload = buildExcelExportPayload(tableData, this.widgetTitle);
-            if (!payload || !payload.rows.length) {
-                this.notification.add(_t("No data to export"), {type: "warning"});
-                return;
-            }
-
-            await download({
-                url: "/web/pivot/export_xlsx",
-                data: {
-                    data: new Blob([JSON.stringify(payload)], {type: "application/json"}),
-                },
-            });
-        } catch (error) {
-            this.notification.add(
-                _t("Failed to export Excel: %s", error.message || error),
-                {type: "danger"}
-            );
-        } finally {
-            this.state.exportingExcel = false;
-        }
-    }
-
-}
+import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
+import {_t} from "@web/core/l10n/translation";
+import {download} from "@web/core/network/download";
+import {rpc} from "@web/core/network/rpc";
+import {serializeDateTime} from "@web/core/l10n/dates";
+import {useService} from "@web/core/utils/hooks";
 
 /**
  * Convert widget table data into the payload expected by /web/pivot/export_xlsx.
  *
  * @param {Object} tableData
- * @param {string} title
+ * @param {String} title
  * @returns {Object|null}
  */
 function buildExcelExportPayload(tableData, title) {
@@ -263,4 +163,105 @@ function buildExcelExportPayload(tableData, title) {
     }
 
     return null;
+}
+
+export class DashboardWidget extends Component {
+    static template = "mystic_reports_dashboard.DashboardWidget";
+    static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
+    static props = {
+        widget: Object,
+        dashboardConfig: Object,
+    };
+
+    setup() {
+        this.widgetRef = useRef("widgetRoot");
+        this.state = useState({
+            hasMismatch: false,
+        });
+        this.actionService = useService("action");
+        this.notification = useService("notification")
+    }
+
+    get widgetTitle() {
+        return this.props.widget.name || _t('Untitled Widget');
+    }
+
+    get isTableWidget() {
+        return this.props.widget.widget_type === "table";
+    }
+
+    onMismatchChange(hasMismatch) {
+        this.state.hasMismatch = hasMismatch;
+    }
+
+    async onConfigClick() {
+        await this.actionService.doAction(
+            {
+                type: "ir.actions.act_window",
+                name: this.props.widget.name || _t("Configure Widget"),
+                res_model: "mystic.dashboard.widget",
+                res_id: this.props.widget.id,
+                views: [[false, "form"]],
+                view_mode: "form",
+                target: "new",
+            },
+            {
+                onClose: () => {
+                    // Reload the current action to refresh the dashboard
+                    location.reload();
+                },
+            }
+        );
+    }
+
+    async onExcelClick() {
+        if (!this.isTableWidget || this.state.exportingExcel) {
+            return;
+        }
+
+        this.state.exportingExcel = true;
+        try {
+            const config = this.props.dashboardConfig;
+            const params = {widget_id: this.props.widget.id};
+            if (config) {
+                params.dashboard_period = config.period;
+                params.dashboard_filter_type = config.filterType || "datetime";
+                if (config.period === "custom") {
+                    params.dashboard_custom_start = config.customStart
+                        ? serializeDateTime(config.customStart)
+                        : null;
+                    params.dashboard_custom_end = config.customEnd
+                        ? serializeDateTime(config.customEnd)
+                        : null;
+                }
+            }
+
+            const tableData = await rpc("/mystic_dashboard/widget_data", params);
+            if (tableData?.error) {
+                this.notification.add(tableData.error, {type: "danger"});
+                return;
+            }
+
+            const payload = buildExcelExportPayload(tableData, this.widgetTitle);
+            if (!payload || !payload.rows.length) {
+                this.notification.add(_t("No data to export"), {type: "warning"});
+                return;
+            }
+
+            await download({
+                url: "/web/pivot/export_xlsx",
+                data: {
+                    data: new Blob([JSON.stringify(payload)], {type: "application/json"}),
+                },
+            });
+        } catch (error) {
+            this.notification.add(
+                _t("Failed to export Excel: %s", error.message || error),
+                {type: "danger"}
+            );
+        } finally {
+            this.state.exportingExcel = false;
+        }
+    }
+
 }
