@@ -39,6 +39,11 @@ class ReportFieldExportGSField(models.Model):
         help="Many2one only: export these fields from the related record, one "
         "column each. Empty exports the related record's display name.",
     )
+    alias = fields.Char(
+        help="Custom column header, replacing the field's label. To set "
+        "it, keep at most one Related Model Field selected: one alias "
+        "can't label every column of a multi-field expansion.",
+    )
     # Read-only mirrors of the picked field's metadata; drive the view without
     # exposing the delegated (writable) ir.model.fields columns, which the web
     # client would try to write back onto base fields.
@@ -48,7 +53,13 @@ class ReportFieldExportGSField(models.Model):
     field_relation = fields.Char(
         related="field_id.relation", string="Related Model", readonly=True
     )
+    sub_field_count = fields.Integer(compute="_compute_sub_field_count", readonly=True)
     sequence = fields.Integer(default=10, index=True)
+
+    @api.depends("sub_field_ids")
+    def _compute_sub_field_count(self):
+        for line in self:
+            line.sub_field_count = len(line.sub_field_ids)
 
     @api.onchange("field_id")
     def _onchange_field_id(self):
@@ -56,6 +67,14 @@ class ReportFieldExportGSField(models.Model):
         for line in self:
             if line.field_id.ttype != "many2one":
                 line.sub_field_ids = [Command.clear()]
+
+    @api.onchange("sub_field_ids")
+    def _onchange_sub_field_ids(self):
+        """Clear a stale alias: the view makes it readonly once there's more
+        than one sub-field, but that leaves any value set earlier in place."""
+        for line in self:
+            if len(line.sub_field_ids) > 1:
+                line.alias = False
 
 
 class ReportFieldExportGS(models.Model):
@@ -262,13 +281,15 @@ class ReportFieldExportGS(models.Model):
 
         Each spec is ``{"header", "field", "path"}`` where ``path`` is the
         Many2one field name to hop through before reading ``field`` (``None``
-        for a direct column). A Many2one line with related-model fields
-        selected expands to one column per sub-field.
+        for a direct column). A Many2one line with several related-model
+        fields selected expands to one column per sub-field. A line
+        producing a single column (no sub-field, or exactly one) uses its
+        ``alias`` as the header when set.
         """
         columns = []
         for line in self.field_line_ids.sorted("sequence"):
             field = line.field_id
-            if field.ttype == "many2one" and line.sub_field_ids:
+            if field.ttype == "many2one" and len(line.sub_field_ids) > 1:
                 for sub in line.sub_field_ids:
                     columns.append(
                         {
@@ -278,9 +299,23 @@ class ReportFieldExportGS(models.Model):
                             "path": field.name,
                         }
                     )
+            elif field.ttype == "many2one" and line.sub_field_ids:
+                sub = line.sub_field_ids
+                columns.append(
+                    {
+                        "header": line.alias
+                        or f"{field.field_description} / {sub.field_description}",
+                        "field": sub,
+                        "path": field.name,
+                    }
+                )
             else:
                 columns.append(
-                    {"header": field.field_description, "field": field, "path": None}
+                    {
+                        "header": line.alias or field.field_description,
+                        "field": field,
+                        "path": None,
+                    }
                 )
         return columns
 

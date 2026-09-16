@@ -109,6 +109,7 @@
                             <field name="sequence" widget="handle"/>
                             <field name="field_ttype" column_invisible="1"/>
                             <field name="field_relation" column_invisible="1"/>
+                            <field name="sub_field_count" column_invisible="1"/>
                             <field name="field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    domain="[('model_id', '=', parent.model_id)]"/>
@@ -118,6 +119,10 @@
                                    domain="[('model_id.model', '=', field_relation)]"
                                    readonly="field_ttype != 'many2one'"
                                    placeholder="Related model fields (optional)..."/>
+                            <field name="alias"
+                                   width="200px"
+                                   readonly="sub_field_count &gt; 1"
+                                   placeholder="Custom column header (optional)..."/>
                         </list>
                     </field>
                 </sheet>

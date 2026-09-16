@@ -122,6 +122,156 @@ class TestReportFieldExportGS(TransactionCase):
         self.assertEqual(data[child.id], ["Parent Co", "P-1"])
         self.assertEqual(data[orphan.id], ["", ""])
 
+    def test_alias_overrides_plain_field_header(self):
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        export = self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Alias Export",
+                "model_id": model.id,
+                "date_field_id": field("create_date").id,
+                "period_type": "this_month",
+                "field_line_ids": [
+                    Command.create(
+                        {"field_id": field("name").id, "alias": "Partner Name"}
+                    ),
+                ],
+            }
+        )
+
+        __, headers = export._prepare_export_data()
+
+        self.assertEqual(list(headers), ["Partner Name"])
+
+    def test_alias_overrides_single_sub_field_header(self):
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        export = self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Alias Sub Field Export",
+                "model_id": model.id,
+                "date_field_id": field("create_date").id,
+                "period_type": "this_month",
+                "field_line_ids": [
+                    Command.create(
+                        {
+                            "field_id": field("parent_id").id,
+                            "sub_field_ids": [Command.set(field("name").ids)],
+                            "alias": "Company",
+                        }
+                    ),
+                ],
+            }
+        )
+
+        __, headers = export._prepare_export_data()
+
+        self.assertEqual(list(headers), ["Company"])
+
+    def test_alias_ignored_with_multiple_sub_fields(self):
+        """Backend fallback: even if an alias reaches storage alongside
+        several sub-fields (e.g. a direct write bypassing the onchange),
+        export must still fall back to the concatenated headers."""
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        parent_field = field("parent_id")
+        name_field = field("name")
+        ref_field = field("ref")
+
+        export = self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Alias Ignored Export",
+                "model_id": model.id,
+                "date_field_id": field("create_date").id,
+                "period_type": "this_month",
+                "field_line_ids": [
+                    Command.create(
+                        {
+                            "field_id": parent_field.id,
+                            "sub_field_ids": [
+                                Command.set((name_field + ref_field).ids)
+                            ],
+                            "alias": "Company",
+                        }
+                    ),
+                ],
+            }
+        )
+
+        __, headers = export._prepare_export_data()
+
+        self.assertEqual(
+            list(headers),
+            [
+                f"{parent_field.field_description} / {name_field.field_description}",
+                f"{parent_field.field_description} / {ref_field.field_description}",
+            ],
+        )
+
+    def test_onchange_clears_alias_with_multiple_sub_fields(self):
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        with Form(self.env["mystic.report.field.export.gs"]) as form:
+            form.name = "Onchange Alias Clear"
+            form.model_id = model
+            form.date_field_id = field("create_date")
+            form.period_type = "this_month"
+            with form.field_line_ids.new() as line:
+                line.field_id = field("parent_id")
+                line.sub_field_ids.add(field("name"))
+                line.alias = "Company"
+                line.sub_field_ids.add(field("ref"))
+
+        export = form.record
+        self.assertFalse(export.field_line_ids.alias)
+
+    def test_alias_readonly_with_multiple_sub_fields(self):
+        """The view makes alias readonly once a second sub-field is picked,
+        so it can't be typed into at all for a multi-column line."""
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        with Form(self.env["mystic.report.field.export.gs"]) as form:
+            form.name = "Alias Readonly"
+            form.model_id = model
+            form.date_field_id = field("create_date")
+            form.period_type = "this_month"
+            with form.field_line_ids.new() as line:
+                line.field_id = field("parent_id")
+                line.sub_field_ids.add(field("name"))
+                line.sub_field_ids.add(field("ref"))
+                with self.assertRaises(AssertionError):
+                    line.alias = "Company"
+
     def test_form_save_with_many2one_sub_fields(self):
         """Regression: picking related-model fields on a Many2one line and
         saving the form must not try to write base ir.model.fields props."""

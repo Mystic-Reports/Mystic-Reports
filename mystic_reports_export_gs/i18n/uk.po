@@ -33,6 +33,11 @@ msgid "Aggregatable Fields"
 msgstr "Поля для агрегації"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__alias
+msgid "Alias"
+msgstr "Псевдонім"
+
+#. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Archived"
@@ -139,6 +144,22 @@ msgstr "Власна дата завершення"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__custom_start_date
 msgid "Custom Start Date"
 msgstr "Власна дата початку"
+
+#. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "Custom column header (optional)..."
+msgstr "Власний заголовок колонки (необов'язково)..."
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__alias
+msgid ""
+"Custom column header, replacing the field's label. To set it, keep at most "
+"one Related Model Field selected: one alias can't label every column of a "
+"multi-field expansion."
+msgstr ""
+"Власний заголовок колонки, що замінює назву поля. Щоб встановити його, "
+"залиште вибраним не більше одного поля пов'язаної моделі: один псевдонім "
+"не може позначати кожну колонку при розгортанні кількох полів."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__date_field_id
@@ -699,6 +720,11 @@ msgstr "Видалити атрибут класу"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__strip_style
 msgid "Strip Style Attribute"
 msgstr "Видалити атрибут стилю"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sub_field_count
+msgid "Sub Field Count"
+msgstr "Кількість пов'язаних полів"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__related

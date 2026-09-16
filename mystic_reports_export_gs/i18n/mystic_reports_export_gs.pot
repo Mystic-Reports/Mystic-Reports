@@ -30,6 +30,11 @@ msgid "Aggregatable Fields"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__alias
+msgid "Alias"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_search
 msgid "Archived"
@@ -128,6 +133,19 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__custom_start_date
 msgid "Custom Start Date"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "Custom column header (optional)..."
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__alias
+msgid ""
+"Custom column header, replacing the field's label. To set it, keep at most "
+"one Related Model Field selected: one alias can't label every column of a "
+"multi-field expansion."
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -664,6 +682,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__strip_style
 msgid "Strip Style Attribute"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sub_field_count
+msgid "Sub Field Count"
 msgstr ""
 
 #. module: mystic_reports_export_gs
