@@ -1,0 +1,1 @@
+- [ADD] Chatter added to Mystic dashboards
