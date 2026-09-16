@@ -179,6 +179,11 @@ msgid "Domain"
 msgstr "Домен"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid "Enable Ordered Tracking"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
 msgid "Enable Scheduled Export"
 msgstr "Увімкнути запланований експорт"
@@ -372,6 +377,13 @@ msgstr ""
 "налаштування дашборду."
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid ""
+"If set every modification done to this field is tracked. Value is used to "
+"order tracking values."
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
 msgid "In Apps"
 msgstr "У застосунках"
@@ -474,6 +486,11 @@ msgid "Name of the Many2one field holding the res.currency"
 msgstr "Назва поля Many2one, що містить res.currency"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__normalize_field_names
+msgid "Normalize Column Names"
+msgstr "Нормалізувати назви колонок"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__matching_record_count
 msgid ""
 "Number of records matching the selected model, period, date field, and "
@@ -569,6 +586,14 @@ msgstr "Таблиця зв'язку"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_field_id
 msgid "Relation field"
 msgstr "Поле зв'язку"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__normalize_field_names
+msgid ""
+"Replace special characters (/, ., etc.) with spaces in column headers, e.g. "
+"for BigQuery compatibility."
+msgstr ""
+"Замінює спецсимволи (/, . тощо) на пробіли в заголовках, напр. для BigQuery."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__report_period

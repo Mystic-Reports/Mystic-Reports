@@ -122,6 +122,43 @@ class TestReportFieldExportGS(TransactionCase):
         self.assertEqual(data[child.id], ["Parent Co", "P-1"])
         self.assertEqual(data[orphan.id], ["", ""])
 
+    def test_normalize_field_names_strips_special_characters(self):
+        model = self.env["ir.model"]._get("res.partner")
+        ir_fields = self.env["ir.model.fields"]
+
+        def field(name):
+            return ir_fields.search(
+                [("model_id", "=", model.id), ("name", "=", name)], limit=1
+            )
+
+        parent_field = field("parent_id")
+        name_field = field("name")
+        parent_field.field_description = "Parent / Company"
+
+        export = self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Normalize Export",
+                "model_id": model.id,
+                "date_field_id": field("create_date").id,
+                "period_type": "this_month",
+                "normalize_field_names": True,
+                "field_line_ids": [
+                    Command.create(
+                        {
+                            "field_id": parent_field.id,
+                            "sub_field_ids": [Command.set(name_field.ids)],
+                        }
+                    ),
+                ],
+            }
+        )
+
+        __, headers = export._prepare_export_data()
+
+        self.assertEqual(
+            list(headers), [f"Parent Company {name_field.field_description}"]
+        )
+
     def test_form_save_with_many2one_sub_fields(self):
         """Regression: picking related-model fields on a Many2one line and
         saving the form must not try to write base ir.model.fields props."""

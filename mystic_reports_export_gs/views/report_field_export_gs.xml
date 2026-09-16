@@ -91,6 +91,7 @@
                                         invisible="matching_record_count == 0"/>
                             </div>
                             <field name="show_oldest_first" widget="boolean_toggle"/>
+                            <field name="normalize_field_names" widget="boolean_toggle"/>
                         </group>
                     </group>
 

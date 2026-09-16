@@ -1,4 +1,5 @@
 import logging
+import re
 
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
@@ -102,6 +103,12 @@ class ReportFieldExportGS(models.Model):
     show_oldest_first = fields.Boolean(
         default=False,
         help="Reverse order to show oldest records first",
+    )
+    normalize_field_names = fields.Boolean(
+        string="Normalize Column Names",
+        default=False,
+        help="Replace special characters (/, ., etc.) with spaces in column "
+        "headers, e.g. for BigQuery compatibility.",
     )
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
@@ -270,19 +277,31 @@ class ReportFieldExportGS(models.Model):
             field = line.field_id
             if field.ttype == "many2one" and line.sub_field_ids:
                 for sub in line.sub_field_ids:
+                    header = f"{field.field_description} / {sub.field_description}"
                     columns.append(
                         {
-                            "header": f"{field.field_description} / "
-                            f"{sub.field_description}",
+                            "header": self._normalize_header(header),
                             "field": sub,
                             "path": field.name,
                         }
                     )
             else:
                 columns.append(
-                    {"header": field.field_description, "field": field, "path": None}
+                    {
+                        "header": self._normalize_header(field.field_description),
+                        "field": field,
+                        "path": None,
+                    }
                 )
         return columns
+
+    def _normalize_header(self, header):
+        """Replace characters not allowed in BigQuery column names with
+        spaces, when the "Normalize Column Names" option is enabled."""
+        if not self.normalize_field_names:
+            return header
+        normalized = re.sub(r"[^\w ]+", " ", header)
+        return re.sub(r"\s+", " ", normalized).strip()
 
     def _prepare_export_data(self):
         """Prepare data for export to Google Sheets."""
