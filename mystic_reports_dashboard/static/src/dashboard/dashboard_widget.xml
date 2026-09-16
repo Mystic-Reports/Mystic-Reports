@@ -23,7 +23,13 @@
                                 title="Edit Widget">
                             <i class="fa fa-pencil"/>
                         </button>
-
+                        <button t-if="isTableWidget"
+                                class="o_widget_action_btn o_widget_excel_btn"
+                                t-on-click="onExcelClick"
+                                t-att-disabled="state.exportingExcel"
+                                title="Export to Excel">
+                            <i class="fa fa-file-excel-o"/>
+                        </button>
                         <ToggleFullscreenButton
                                 variant="'compact'"
                                 targetRef="widgetRef"
