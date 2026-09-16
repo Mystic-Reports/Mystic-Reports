@@ -122,7 +122,6 @@ function buildExcelExportPayload(tableData, title) {
     if (!tableData || tableData.error) {
         return null;
     }
-    console.log(tableData)
 
     const sheetTitle = (title || _t("Untitled Widget")).slice(0, 31);
 
