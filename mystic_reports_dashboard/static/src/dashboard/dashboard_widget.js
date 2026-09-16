@@ -122,6 +122,7 @@ function buildExcelExportPayload(tableData, title) {
     if (!tableData || tableData.error) {
         return null;
     }
+    console.log(tableData)
 
     const sheetTitle = (title || _t("Untitled Widget")).slice(0, 31);
 
@@ -204,8 +205,7 @@ function buildExcelExportPayload(tableData, title) {
                 is_bold: false,
             }));
         }
-
-        if (tableData.show_row_totals) {
+        if (tableData.show_row_totals && tableData.show_col_totals) {
             measureHeaders.push({
                 title: _t("Total"),
                 width: 1,
@@ -213,7 +213,6 @@ function buildExcelExportPayload(tableData, title) {
                 is_bold: true,
             });
         }
-
         const rows = (tableData.rows || []).map((row, rowIndex) => {
             const labels = row.row_labels || [];
             const titleLabel = labels.find((label) => label) || labels[0] || "";
@@ -256,8 +255,8 @@ function buildExcelExportPayload(tableData, title) {
             model: tableData.model_name || "mystic.dashboard.widget",
             title: sheetTitle,
             col_group_headers: colGroupHeaders,
-            measure_headers: measureHeaders,
-            origin_headers: [],
+            measure_headers: [],
+            origin_headers: measureHeaders,
             rows,
             measure_count: measureCount,
             origin_count: tableData.origin_count || 0,
