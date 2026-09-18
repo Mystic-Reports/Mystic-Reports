@@ -678,7 +678,13 @@ class PivotToListAdapter(models.AbstractModel):
                     all_leaf_keys, col_keys, measure_configs, data_map
                 )
 
-                row_labels = parent_labels + [node["label"]]
+                sample_raw = row_raw_data[all_leaf_keys[0]]
+                display_label = self._get_display_value(
+                    sample_raw[indent_level],
+                    row_configs[indent_level],
+                    display_cache,
+                )
+                row_labels = parent_labels + [display_label]
                 row_labels.extend([""] * (len(row_configs) - len(row_labels)))
 
                 hierarchical_rows.append(
@@ -695,7 +701,7 @@ class PivotToListAdapter(models.AbstractModel):
 
                 self._process_hierarchy_node(
                     node["children"],
-                    parent_labels + [node["label"]],
+                    parent_labels + [display_label],
                     indent_level + 1,
                     hierarchical_rows,
                     row_raw_data,
