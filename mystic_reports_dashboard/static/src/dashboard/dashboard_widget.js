@@ -54,8 +54,8 @@ function buildExcelExportPayload(tableData, title) {
         const colHeaders = tableData.col_headers || [];
         const measureCount = tableData.measure_count || 1;
         const hasMultiLevelHeaders = colHeaders.some((ch) => Array.isArray(ch) && ch.length > 1);
-        // Standard /web/pivot/export_xlsx always leaves column A blank for headers.
-        // Shift the table one column right: A stays empty, B gets row labels + header.
+        // Standard /web/pivot/export_xlsx always leaves header cell A blank.
+        // Put row-dimension name in column A via a synthetic first data row (table shifts down).
         const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
 
         let colGroupHeaders = [];
@@ -92,10 +92,7 @@ function buildExcelExportPayload(tableData, title) {
                     is_bold: false,
                 });
             }
-            // Spacer so column groups align above measures, not above the row-label column
-            colGroupHeaders = [
-                [{title: "", width: 1, height: 1, is_bold: false}, ...groupRow],
-            ];
+            colGroupHeaders = [groupRow];
             measureHeaders = colHeaders.map((header) => ({
                 title: header[1] ?? header[0] ?? "",
                 width: 1,
@@ -118,28 +115,14 @@ function buildExcelExportPayload(tableData, title) {
                 is_bold: true,
             });
         }
-        measureHeaders.unshift({
-            title: rowHeaderTitle,
-            width: 1,
-            height: 1,
-            is_bold: true,
-        });
 
         const rows = (tableData.rows || []).map((row, rowIndex) => {
             const labels = row.row_labels || [];
             const titleLabel = labels.find((label) => label) || labels[0] || "";
-            const indent = row.hierarchy_meta?.level || 0;
-            const isBold = Boolean(row.hierarchy_meta?.is_subtotal);
-            const values = [
-                {
-                    value: `${"     ".repeat(indent)}${titleLabel}`,
-                    is_bold: isBold,
-                },
-                ...(row.cells || []).map((value) => ({
-                    value: value ?? "",
-                    is_bold: isBold,
-                })),
-            ];
+            const values = (row.cells || []).map((value) => ({
+                value: value ?? "",
+                is_bold: Boolean(row.hierarchy_meta?.is_subtotal),
+            }));
             if (tableData.show_row_totals) {
                 values.push({
                     value: tableData.row_totals?.[rowIndex] ?? "",
@@ -147,20 +130,17 @@ function buildExcelExportPayload(tableData, title) {
                 });
             }
             return {
-                title: "",
-                indent: 0,
+                title: titleLabel,
+                indent: row.hierarchy_meta?.level || 0,
                 values,
             };
         });
 
         if (tableData.show_col_totals) {
-            const totalValues = [
-                {value: _t("Total"), is_bold: true},
-                ...(tableData.col_totals || []).map((value) => ({
-                    value: value ?? "",
-                    is_bold: true,
-                })),
-            ];
+            const totalValues = (tableData.col_totals || []).map((value) => ({
+                value: value ?? "",
+                is_bold: true,
+            }));
             if (tableData.show_row_totals) {
                 totalValues.push({
                     value: tableData.grand_total ?? "",
@@ -168,9 +148,17 @@ function buildExcelExportPayload(tableData, title) {
                 });
             }
             rows.push({
-                title: "",
+                title: _t("Total"),
                 indent: 0,
                 values: totalValues,
+            });
+        }
+
+        if (rowHeaderTitle) {
+            rows.unshift({
+                title: rowHeaderTitle,
+                indent: 0,
+                values: measureHeaders.map(() => ({value: "", is_bold: false})),
             });
         }
 
