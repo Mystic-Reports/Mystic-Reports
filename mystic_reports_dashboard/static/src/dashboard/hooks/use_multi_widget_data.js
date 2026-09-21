@@ -17,7 +17,11 @@ export function useMultiWidgetData(widgetId) {
 
     async function loadData() {
         const requestId = ++currentRequestId;
-        state.loading = true;
+        // Keep existing data visible during refresh to avoid skeleton flicker
+        const isInitialLoad = state.data === null;
+        if (isInitialLoad) {
+            state.loading = true;
+        }
         state.error = null;
 
         try {
@@ -65,7 +69,7 @@ export function useMultiWidgetData(widgetId) {
         }
     }
 
-    // Load data on mount AND when dashboard config changes
+    // Load data on mount AND when dashboard config / refresh key changes
     useEffect(
         () => {
             loadData();
@@ -75,6 +79,7 @@ export function useMultiWidgetData(widgetId) {
             component.props.dashboardConfig?.customStart,
             component.props.dashboardConfig?.customEnd,
             component.props.dashboardConfig?.filterType,
+            component.props.dashboardConfig?.refreshKey,
         ],
     );
 

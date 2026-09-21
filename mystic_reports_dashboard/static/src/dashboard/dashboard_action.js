@@ -36,6 +36,11 @@ import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 
+/** Minimum auto-refresh interval in seconds */
+const MIN_AUTO_REFRESH_SECONDS = 5;
+/** Default auto-refresh interval in seconds */
+const DEFAULT_AUTO_REFRESH_SECONDS = 30;
+
 /**
  * @param {DateTime|null} dt
  * @returns {DateTime|null}
@@ -53,12 +58,17 @@ export class MysticDashboardAction extends Component {
         this.notification = useService("notification");
         this.contentRef = useRef("content");
         this.dashboardWrapperRef = useRef("dashboardWrapper");
+        this._refreshTimer = null;
+        this._refreshInProgress = false;
 
         this.state = useState({
             dashboard: null,
             widgets: [],
             loading: true,
             error: null,
+            autoRefreshEnabled: false,
+            autoRefreshInterval: DEFAULT_AUTO_REFRESH_SECONDS,
+            lastUpdated: null,
         });
 
         // Dashboard configuration (time period, etc.)
@@ -69,6 +79,7 @@ export class MysticDashboardAction extends Component {
             customStart: null,
             customEnd: null,
             filterType: 'datetime',
+            refreshKey: 0,
         });
 
         onWillStart(async () => {
@@ -83,6 +94,32 @@ export class MysticDashboardAction extends Component {
             },
             () => [this.state.loading]
         );
+
+        // Auto-refresh polling: only when explicitly enabled; pause on hidden tab
+        useEffect(
+            () => {
+                const onVisibilityChange = () => {
+                    if (document.hidden) {
+                        this._clearRefreshTimer();
+                    } else if (this.state.autoRefreshEnabled) {
+                        this._startRefreshTimer();
+                    }
+                };
+
+                if (this.state.autoRefreshEnabled && !document.hidden) {
+                    this._startRefreshTimer();
+                } else {
+                    this._clearRefreshTimer();
+                }
+
+                document.addEventListener("visibilitychange", onVisibilityChange);
+                return () => {
+                    this._clearRefreshTimer();
+                    document.removeEventListener("visibilitychange", onVisibilityChange);
+                };
+            },
+            () => [this.state.autoRefreshEnabled, this.state.autoRefreshInterval]
+        );
     }
 
     get display() {
@@ -90,6 +127,24 @@ export class MysticDashboardAction extends Component {
             controlPanel: {},
             displayName: this.state.dashboard?.name || _t("Dashboard"),
         };
+    }
+
+    /**
+     * Formatted last successful dashboard update timestamp.
+     */
+    get formattedLastUpdated() {
+        if (!this.state.lastUpdated) {
+            return "";
+        }
+        return this.state.lastUpdated.toLocaleString(undefined, {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+        });
     }
 
     async loadDashboard() {
@@ -112,6 +167,7 @@ export class MysticDashboardAction extends Component {
                 this.state.dashboard = data.dashboard;
                 this.state.widgets = data.widgets;
                 this.dashboardId = data.dashboard.id;
+                this._markUpdated();
 
                 // Load dashboard configuration with priority:
                 // 1. User's session preference (localStorage)
@@ -192,6 +248,71 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
+     * Silently reload the full dashboard (structure + widget data).
+     * Used by auto-refresh; does not show the initial loading screen.
+     */
+    async refreshDashboard() {
+        if (this._refreshInProgress || !this.dashboardId || document.hidden) {
+            return;
+        }
+        this._refreshInProgress = true;
+        try {
+            const data = await rpc("/mystic_dashboard/load", {
+                dashboard_id: this.dashboardId,
+            });
+            if (data.error) {
+                console.warn("Dashboard auto-refresh failed:", data.error);
+                return;
+            }
+            this.state.dashboard = data.dashboard;
+            this.state.widgets = data.widgets;
+            // Bump refreshKey so all widget data hooks reload together
+            this.dashboardConfig.refreshKey += 1;
+            this._markUpdated();
+        } catch (error) {
+            console.warn("Dashboard auto-refresh failed:", error);
+        } finally {
+            this._refreshInProgress = false;
+        }
+    }
+
+    onAutoRefreshToggle(ev) {
+        this.state.autoRefreshEnabled = ev.target.checked;
+    }
+
+    onAutoRefreshIntervalChange(ev) {
+        const value = parseInt(ev.target.value, 10);
+        if (Number.isNaN(value) || value < MIN_AUTO_REFRESH_SECONDS) {
+            this.state.autoRefreshInterval = MIN_AUTO_REFRESH_SECONDS;
+            ev.target.value = MIN_AUTO_REFRESH_SECONDS;
+            return;
+        }
+        this.state.autoRefreshInterval = value;
+    }
+
+    _markUpdated() {
+        this.state.lastUpdated = new Date();
+    }
+
+    _startRefreshTimer() {
+        this._clearRefreshTimer();
+        const seconds = Math.max(
+            MIN_AUTO_REFRESH_SECONDS,
+            parseInt(this.state.autoRefreshInterval, 10) || DEFAULT_AUTO_REFRESH_SECONDS
+        );
+        this._refreshTimer = setInterval(() => {
+            this.refreshDashboard();
+        }, seconds * 1000);
+    }
+
+    _clearRefreshTimer() {
+        if (this._refreshTimer) {
+            clearInterval(this._refreshTimer);
+            this._refreshTimer = null;
+        }
+    }
+
+    /**
      * Load dashboard default configuration from server data.
      * @param {Object} defaultConfig - Default config from server
      */
@@ -234,6 +355,7 @@ export class MysticDashboardAction extends Component {
         this.dashboardConfig.customStart = rawDT(validCustomStart);
         this.dashboardConfig.customEnd = rawDT(validCustomEnd);
         this.dashboardConfig.filterType = config.filterType;
+        this._markUpdated();
 
         // Persist to localStorage (per-user preference)
         // Serialize DateTime objects to strings for localStorage

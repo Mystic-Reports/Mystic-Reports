@@ -17,7 +17,11 @@ export function useWidgetData(widgetId) {
 
     async function loadData() {
         const requestId = ++currentRequestId;
-        state.loading = true;
+        // Keep existing data visible during refresh to avoid skeleton flicker
+        const isInitialLoad = state.data === null;
+        if (isInitialLoad) {
+            state.loading = true;
+        }
         state.error = null;
 
         try {
@@ -61,8 +65,7 @@ export function useWidgetData(widgetId) {
         }
     }
 
-    // Load data on mount AND when dashboard config changes
-    // Removed buggy conditional - always trigger on dependency change
+    // Load data on mount AND when dashboard config / refresh key changes
     useEffect(
         () => {
             loadData();
@@ -72,6 +75,7 @@ export function useWidgetData(widgetId) {
             component.props.dashboardConfig?.customStart,
             component.props.dashboardConfig?.customEnd,
             component.props.dashboardConfig?.filterType,
+            component.props.dashboardConfig?.refreshKey,
         ],
     );
 
