@@ -54,6 +54,9 @@ function buildExcelExportPayload(tableData, title) {
         const colHeaders = tableData.col_headers || [];
         const measureCount = tableData.measure_count || 1;
         const hasMultiLevelHeaders = colHeaders.some((ch) => Array.isArray(ch) && ch.length > 1);
+        // Standard /web/pivot/export_xlsx always leaves header cell A blank.
+        // Put row-dimension name in column A via a synthetic first data row (table shifts down).
+        const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
 
         let colGroupHeaders = [];
         let measureHeaders = [];
@@ -112,6 +115,7 @@ function buildExcelExportPayload(tableData, title) {
                 is_bold: true,
             });
         }
+
         const rows = (tableData.rows || []).map((row, rowIndex) => {
             const labels = row.row_labels || [];
             const titleLabel = labels.find((label) => label) || labels[0] || "";
@@ -147,6 +151,14 @@ function buildExcelExportPayload(tableData, title) {
                 title: _t("Total"),
                 indent: 0,
                 values: totalValues,
+            });
+        }
+
+        if (rowHeaderTitle) {
+            rows.unshift({
+                title: rowHeaderTitle,
+                indent: 0,
+                values: measureHeaders.map(() => ({value: "", is_bold: false})),
             });
         }
 

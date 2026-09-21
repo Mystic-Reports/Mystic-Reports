@@ -1,0 +1,1 @@
+- [UPD] Added the ability to export pivot and simple tables to Excel.
