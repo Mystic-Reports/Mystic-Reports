@@ -72,15 +72,17 @@
                                             Auto refresh
                                         </label>
                                     </div>
-                                    <input type="number"
-                                           class="form-control form-control-sm o_dashboard_auto_refresh_interval"
-                                           t-att-disabled="!state.autoRefreshEnabled"
-                                           t-att-value="state.autoRefreshInterval"
-                                           t-on-change="onAutoRefreshIntervalChange"
-                                           min="5"
-                                           step="1"
-                                           title="Refresh interval in seconds"/>
-                                    <span class="small text-muted">sec</span>
+                                    <select class="form-select form-select-sm o_dashboard_auto_refresh_interval"
+                                            t-att-disabled="!state.autoRefreshEnabled"
+                                            t-att-value="state.autoRefreshInterval"
+                                            t-on-change="onAutoRefreshIntervalChange"
+                                            title="Refresh interval">
+                                        <t t-foreach="autoRefreshIntervals" t-as="opt" t-key="opt.value">
+                                            <option t-att-value="opt.value"
+                                                    t-att-selected="opt.value === state.autoRefreshInterval"
+                                                    t-esc="opt.label"/>
+                                        </t>
+                                    </select>
                                 </div>
 
                                 <DashboardConfigPanel

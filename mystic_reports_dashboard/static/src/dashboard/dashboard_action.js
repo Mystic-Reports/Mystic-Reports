@@ -36,8 +36,14 @@ import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 
-/** Minimum auto-refresh interval in seconds */
-const MIN_AUTO_REFRESH_SECONDS = 5;
+/** Auto-refresh interval options (seconds) */
+const AUTO_REFRESH_INTERVALS = [
+    {value: 30, label: "30 sec"},
+    {value: 60, label: "1 min"},
+    {value: 300, label: "5 min"},
+    {value: 600, label: "10 min"},
+    {value: 900, label: "15 min"},
+];
 /** Default auto-refresh interval in seconds */
 const DEFAULT_AUTO_REFRESH_SECONDS = 30;
 
@@ -60,6 +66,7 @@ export class MysticDashboardAction extends Component {
         this.dashboardWrapperRef = useRef("dashboardWrapper");
         this._refreshTimer = null;
         this._refreshInProgress = false;
+        this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
         this.state = useState({
             dashboard: null,
@@ -282,12 +289,8 @@ export class MysticDashboardAction extends Component {
 
     onAutoRefreshIntervalChange(ev) {
         const value = parseInt(ev.target.value, 10);
-        if (Number.isNaN(value) || value < MIN_AUTO_REFRESH_SECONDS) {
-            this.state.autoRefreshInterval = MIN_AUTO_REFRESH_SECONDS;
-            ev.target.value = MIN_AUTO_REFRESH_SECONDS;
-            return;
-        }
-        this.state.autoRefreshInterval = value;
+        const allowed = AUTO_REFRESH_INTERVALS.some((opt) => opt.value === value);
+        this.state.autoRefreshInterval = allowed ? value : DEFAULT_AUTO_REFRESH_SECONDS;
     }
 
     _markUpdated() {
@@ -296,10 +299,12 @@ export class MysticDashboardAction extends Component {
 
     _startRefreshTimer() {
         this._clearRefreshTimer();
-        const seconds = Math.max(
-            MIN_AUTO_REFRESH_SECONDS,
-            parseInt(this.state.autoRefreshInterval, 10) || DEFAULT_AUTO_REFRESH_SECONDS
+        const allowed = AUTO_REFRESH_INTERVALS.some(
+            (opt) => opt.value === this.state.autoRefreshInterval
         );
+        const seconds = allowed
+            ? this.state.autoRefreshInterval
+            : DEFAULT_AUTO_REFRESH_SECONDS;
         this._refreshTimer = setInterval(() => {
             this.refreshDashboard();
         }, seconds * 1000);
