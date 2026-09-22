@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
+import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
 
@@ -14,18 +15,27 @@ export function useMultiWidgetData(widgetId) {
 
     // Track request cancellation to prevent stale updates
     let currentRequestId = 0;
+    let prevConfig = null;
 
-    async function loadData() {
+    function getLoaderKey() {
+        const model = component.props.widget?._widget_model || "multi";
+        return `${model}_${widgetId}`;
+    }
+
+    async function loadData({silent = false} = {}) {
         const requestId = ++currentRequestId;
-        // Keep existing data visible during refresh to avoid skeleton flicker
-        const isInitialLoad = state.data === null;
-        if (isInitialLoad) {
+        const config = component.props.dashboardConfig;
+        const loaderKey = getLoaderKey();
+        config?.registerWidgetLoad?.(loaderKey);
+
+        // Show skeleton on initial load and period/filter changes;
+        // keep existing data visible during auto-refresh.
+        if (!silent || state.data === null) {
             state.loading = true;
         }
         state.error = null;
 
         try {
-            const config = component.props.dashboardConfig;
             const params = {widget_id: widgetId};
 
             // Apply dashboard period filtering if configured
@@ -66,13 +76,17 @@ export function useMultiWidgetData(widgetId) {
             if (requestId === currentRequestId) {
                 state.loading = false;
             }
+            config?.unregisterWidgetLoad?.(loaderKey);
         }
     }
 
     // Load data on mount AND when dashboard config / refresh key changes
     useEffect(
         () => {
-            loadData();
+            const config = component.props.dashboardConfig;
+            const silent = isSilentAutoRefresh(prevConfig, config);
+            prevConfig = snapshotDashboardConfig(config);
+            loadData({silent});
         },
         () => [
             component.props.dashboardConfig?.period,

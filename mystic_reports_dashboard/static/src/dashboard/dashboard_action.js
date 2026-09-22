@@ -38,11 +38,11 @@ import {useService} from "@web/core/utils/hooks";
 
 /** Auto-refresh interval options (seconds) */
 const AUTO_REFRESH_INTERVALS = [
-    {value: 30, label: "30 sec"},
-    {value: 60, label: "1 min"},
-    {value: 300, label: "5 min"},
-    {value: 600, label: "10 min"},
-    {value: 900, label: "15 min"},
+    {value: 30, label: _t("30 sec")},
+    {value: 60, label: _t("1 min")},
+    {value: 300, label: _t("5 min")},
+    {value: 600, label: _t("10 min")},
+    {value: 900, label: _t("15 min")},
 ];
 /** Default auto-refresh interval in seconds */
 const DEFAULT_AUTO_REFRESH_SECONDS = 30;
@@ -66,6 +66,7 @@ export class MysticDashboardAction extends Component {
         this.dashboardWrapperRef = useRef("dashboardWrapper");
         this._refreshTimer = null;
         this._refreshInProgress = false;
+        this._pendingWidgetLoads = new Map();
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
         this.state = useState({
@@ -88,6 +89,9 @@ export class MysticDashboardAction extends Component {
             filterType: 'datetime',
             refreshKey: 0,
         });
+        // Widget load tracking callbacks (not reactive state)
+        this.dashboardConfig.registerWidgetLoad = (loaderKey) => this._registerWidgetLoad(loaderKey);
+        this.dashboardConfig.unregisterWidgetLoad = (loaderKey) => this._unregisterWidgetLoad(loaderKey);
 
         onWillStart(async () => {
             await this.loadDashboard();
@@ -102,19 +106,20 @@ export class MysticDashboardAction extends Component {
             () => [this.state.loading]
         );
 
-        // Auto-refresh polling: only when explicitly enabled; pause on hidden tab
+        // Auto-refresh: schedule next tick only when enabled; pause on hidden tab.
+        // Countdown starts after all widgets finish loading (see _unregisterWidgetLoad).
         useEffect(
             () => {
                 const onVisibilityChange = () => {
                     if (document.hidden) {
                         this._clearRefreshTimer();
                     } else if (this.state.autoRefreshEnabled) {
-                        this._startRefreshTimer();
+                        this._scheduleNextRefresh();
                     }
                 };
 
                 if (this.state.autoRefreshEnabled && !document.hidden) {
-                    this._startRefreshTimer();
+                    this._scheduleNextRefresh();
                 } else {
                     this._clearRefreshTimer();
                 }
@@ -257,27 +262,38 @@ export class MysticDashboardAction extends Component {
     /**
      * Silently reload the full dashboard (structure + widget data).
      * Used by auto-refresh; does not show the initial loading screen.
+     * Next interval starts only after all widgets finish loading.
      */
     async refreshDashboard() {
         if (this._refreshInProgress || !this.dashboardId || document.hidden) {
             return;
         }
         this._refreshInProgress = true;
+        this._clearRefreshTimer();
         try {
             const data = await rpc("/mystic_dashboard/load", {
                 dashboard_id: this.dashboardId,
             });
             if (data.error) {
                 console.warn("Dashboard auto-refresh failed:", data.error);
+                this._scheduleNextRefresh();
                 return;
             }
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
             // Bump refreshKey so all widget data hooks reload together
             this.dashboardConfig.refreshKey += 1;
-            this._markUpdated();
+            // Text/static-only dashboards never register widget loads
+            const hasDataWidgets = (data.widgets || []).some(
+                (w) => w._widget_model === "data" || w._widget_model === "multi"
+            );
+            if (!hasDataWidgets) {
+                this._markUpdated();
+                this._scheduleNextRefresh();
+            }
         } catch (error) {
             console.warn("Dashboard auto-refresh failed:", error);
+            this._scheduleNextRefresh();
         } finally {
             this._refreshInProgress = false;
         }
@@ -297,22 +313,59 @@ export class MysticDashboardAction extends Component {
         this.state.lastUpdated = new Date();
     }
 
-    _startRefreshTimer() {
+    /**
+     * Track an in-flight widget data request. Clears any pending refresh
+     * countdown so the interval only starts after all widgets are ready.
+     */
+    _registerWidgetLoad(loaderKey) {
         this._clearRefreshTimer();
+        const count = this._pendingWidgetLoads.get(loaderKey) || 0;
+        this._pendingWidgetLoads.set(loaderKey, count + 1);
+    }
+
+    /**
+     * Mark a widget data request as finished. When none remain, update
+     * the timestamp and start the auto-refresh countdown.
+     */
+    _unregisterWidgetLoad(loaderKey) {
+        const count = (this._pendingWidgetLoads.get(loaderKey) || 0) - 1;
+        if (count <= 0) {
+            this._pendingWidgetLoads.delete(loaderKey);
+        } else {
+            this._pendingWidgetLoads.set(loaderKey, count);
+        }
+        if (this._pendingWidgetLoads.size === 0) {
+            this._markUpdated();
+            this._scheduleNextRefresh();
+        }
+    }
+
+    /**
+     * Schedule a single refresh after the configured interval.
+     * No-op while widgets are still loading or auto-refresh is off.
+     */
+    _scheduleNextRefresh() {
+        this._clearRefreshTimer();
+        if (!this.state.autoRefreshEnabled || document.hidden) {
+            return;
+        }
+        if (this._pendingWidgetLoads.size > 0 || this._refreshInProgress) {
+            return;
+        }
         const allowed = AUTO_REFRESH_INTERVALS.some(
             (opt) => opt.value === this.state.autoRefreshInterval
         );
         const seconds = allowed
             ? this.state.autoRefreshInterval
             : DEFAULT_AUTO_REFRESH_SECONDS;
-        this._refreshTimer = setInterval(() => {
+        this._refreshTimer = setTimeout(() => {
             this.refreshDashboard();
         }, seconds * 1000);
     }
 
     _clearRefreshTimer() {
         if (this._refreshTimer) {
-            clearInterval(this._refreshTimer);
+            clearTimeout(this._refreshTimer);
             this._refreshTimer = null;
         }
     }
@@ -351,6 +404,10 @@ export class MysticDashboardAction extends Component {
      * @param {Object} config - Configuration object
      */
     onConfigSave(config) {
+        // Period/filter changes should use the normal loading UX — stop auto-refresh
+        this.state.autoRefreshEnabled = false;
+        this._clearRefreshTimer();
+
         // Validate DateTime objects before saving
         const validCustomStart = config.customStart && config.customStart.isValid ? config.customStart : null;
         const validCustomEnd = config.customEnd && config.customEnd.isValid ? config.customEnd : null;
@@ -360,7 +417,6 @@ export class MysticDashboardAction extends Component {
         this.dashboardConfig.customStart = rawDT(validCustomStart);
         this.dashboardConfig.customEnd = rawDT(validCustomEnd);
         this.dashboardConfig.filterType = config.filterType;
-        this._markUpdated();
 
         // Persist to localStorage (per-user preference)
         // Serialize DateTime objects to strings for localStorage

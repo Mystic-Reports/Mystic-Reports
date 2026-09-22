@@ -55,8 +55,9 @@
                             <div class="d-flex flex-column gap-1 min-w-0">
                                 <h2 t-esc="state.dashboard.name" class="mb-0"/>
                                 <span t-if="state.lastUpdated"
-                                      class="o_dashboard_last_updated text-muted small"
-                                      t-esc="'Updated: ' + formattedLastUpdated"/>
+                                      class="o_dashboard_last_updated text-muted small">
+                                    <span class="mr4">Updated:</span>
+                                    <t t-esc="formattedLastUpdated"/></span>
                             </div>
 
                             <div class="d-flex gap-2 align-items-center flex-wrap">
