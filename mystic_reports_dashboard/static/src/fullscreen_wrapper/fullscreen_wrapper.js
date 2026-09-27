@@ -51,17 +51,17 @@ export class FullscreenWrapper extends Component {
         const scope = this.props.fullscreenScope || 'component';
         const target = scope === 'page' ? document.documentElement : this.wrapperRef.el;
 
-        if (!document.fullscreenElement) {
-            try {
-                await target.requestFullscreen();
-            } catch (err) {
-                console.error('Failed to enter fullscreen:', err);
-            }
-        } else {
+        if (document.fullscreenElement) {
             try {
                 await document.exitFullscreen();
             } catch (err) {
                 console.error('Failed to exit fullscreen:', err);
+            }
+        } else {
+            try {
+                await target.requestFullscreen();
+            } catch (err) {
+                console.error('Failed to enter fullscreen:', err);
             }
         }
     }

@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
-import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
+import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
 
@@ -97,9 +97,10 @@ export function useMultiWidgetData(widgetId) {
         ],
     );
 
-    // Cancel in-flight requests when component unmounts
+    // Cancel in-flight requests when component unmounts:
+    // bumping the id invalidates any pending response
     onWillUnmount(() => {
-        currentRequestId++; // Increment to invalidate any pending requests
+        currentRequestId++;
     });
 
     return state;

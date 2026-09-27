@@ -1,9 +1,9 @@
 /** @odoo-module **/
 
 import {Component, useEffect} from "@odoo/owl";
-import {useWidgetData} from "../hooks/use_widget_data";
-import {TableWidget} from "./table_widget";
 import {DataStateWrapper} from "./data_state_wrapper";
+import {TableWidget} from "./table_widget";
+import {useWidgetData} from "../hooks/use_widget_data";
 
 export class TableWidgetView extends Component {
     static template = "mystic_reports_dashboard.TableWidgetView";

@@ -1,12 +1,12 @@
 /** @odoo-module **/
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
-import {loadBundle} from "@web/core/assets";
-import {getColor} from "@web/core/colors/colors";
-import {cookie} from "@web/core/browser/cookie";
-import {_t} from "@web/core/l10n/translation";
-import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
+import {_t} from "@web/core/l10n/translation";
+import {cookie} from "@web/core/browser/cookie";
+import {getColor} from "@web/core/colors/colors";
+import {loadBundle} from "@web/core/assets";
+import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -84,7 +84,7 @@ export class ChartWidget extends Component {
         // active --mystic-bg token.
         const sliceBorder = theme?.surface || '#fff';
 
-        if (data.datasets.length == 0) return;
+        if (data.datasets.length === 0) return;
 
         if (isPieChart) {
             // Pie charts: one color per slice

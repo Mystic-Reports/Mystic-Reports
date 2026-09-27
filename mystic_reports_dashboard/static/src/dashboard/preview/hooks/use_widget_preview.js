@@ -18,18 +18,24 @@ import {rpc} from "@web/core/network/rpc";
  */
 
 // Required fields configuration - mirrors backend validation exactly
-// - Strings: alwasys required
+// - Strings: always required
 // - Functions: conditional, return field name or null
 const REQUIRED_FIELDS = {
-    chart: ['x_axis_field_id', // Date interval required when x_axis_type is date
-        (config) => config.x_axis_type === 'date' ? 'x_axis_interval' : null, // Measure required when aggregation is NOT count
-        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,],
-    simple_table: ['table_field_ids',  // At least one column
+    chart: [
+        'x_axis_field_id',
+        // Date interval required when x_axis_type is date
+        (config) => config.x_axis_type === 'date' ? 'x_axis_interval' : null,
+        // Measure required when aggregation is NOT count
+        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,
     ],
-    pivot_table: ['pivot_dimension_ids',  // At least one dimension (measures optional)
+    // At least one column
+    simple_table: ['table_field_ids'],
+    // At least one dimension (measures optional)
+    pivot_table: ['pivot_dimension_ids'],
+    stat_card: [
+        // Measure required when aggregation is NOT count
+        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,
     ],
-    stat_card: [// Measure required when aggregation is NOT count
-        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,],
 };
 
 function getWidgetType(config) {

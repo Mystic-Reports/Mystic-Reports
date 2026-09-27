@@ -6,7 +6,7 @@
  *
  * @param {Object|null} prevConfig
  * @param {Object|null} config
- * @returns {boolean}
+ * @returns {Boolean}
  */
 export function isSilentAutoRefresh(prevConfig, config) {
     if (!prevConfig || !config) {
