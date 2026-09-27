@@ -1,11 +1,11 @@
 /** @odoo-module **/
 
 import {Component, onWillStart} from "@odoo/owl";
+import {ChartWidget} from "../components/chart_widget";
+import {StatCardWidget} from "../components/stat_card_widget";
+import {TableWidget} from "../components/table_widget";
 import {loadBundle} from "@web/core/assets";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
-import {ChartWidget} from "../components/chart_widget";
-import {TableWidget} from "../components/table_widget";
-import {StatCardWidget} from "../components/stat_card_widget";
 
 export class WidgetPreview extends Component {
     static template = "mystic_reports_dashboard.WidgetPreview";

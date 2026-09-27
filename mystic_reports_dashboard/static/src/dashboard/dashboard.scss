@@ -103,6 +103,32 @@
       letter-spacing: $letter-spacing-tight;
     }
 
+    .o_dashboard_last_updated {
+      line-height: 1.2;
+    }
+
+    .o_dashboard_auto_refresh {
+      padding: $spacing-xs $spacing-sm;
+      border: 1px solid $border-color;
+      border-radius: $border-radius-base;
+      background-color: $bg-white;
+
+      .form-check-input {
+        cursor: pointer;
+      }
+
+      .form-check-label {
+        cursor: pointer;
+        color: $text-primary;
+        white-space: nowrap;
+      }
+
+      .o_dashboard_auto_refresh_interval {
+        width: auto;
+        min-width: 5.5rem;
+      }
+    }
+
     // Unified button styling for all header actions
     .btn,
     button {
@@ -561,8 +587,9 @@
       page-break-after: avoid;
       margin-bottom: $spacing-lg;
 
-      // Hide the print button when printing
-      button {
+      // Hide interactive header controls when printing
+      button,
+      .o_dashboard_auto_refresh {
         display: none !important;
       }
     }

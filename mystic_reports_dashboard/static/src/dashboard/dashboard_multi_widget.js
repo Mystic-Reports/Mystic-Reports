@@ -1,10 +1,10 @@
 /** @odoo-module **/
 
 import {Component, useRef} from "@odoo/owl";
+import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
+import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
-import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
-import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
 
 export class DashboardMultiWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardMultiWidget";

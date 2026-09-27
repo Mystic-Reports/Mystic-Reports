@@ -36,6 +36,17 @@ import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 
+/** Auto-refresh interval options (seconds) */
+const AUTO_REFRESH_INTERVALS = [
+    {value: 30, label: _t("30 sec")},
+    {value: 60, label: _t("1 min")},
+    {value: 300, label: _t("5 min")},
+    {value: 600, label: _t("10 min")},
+    {value: 900, label: _t("15 min")},
+];
+/** Default auto-refresh interval in seconds */
+const DEFAULT_AUTO_REFRESH_SECONDS = 30;
+
 /**
  * @param {DateTime|null} dt
  * @returns {DateTime|null}
@@ -53,12 +64,19 @@ export class MysticDashboardAction extends Component {
         this.notification = useService("notification");
         this.contentRef = useRef("content");
         this.dashboardWrapperRef = useRef("dashboardWrapper");
+        this._refreshTimer = null;
+        this._refreshInProgress = false;
+        this._pendingWidgetLoads = new Map();
+        this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
         this.state = useState({
             dashboard: null,
             widgets: [],
             loading: true,
             error: null,
+            autoRefreshEnabled: false,
+            autoRefreshInterval: DEFAULT_AUTO_REFRESH_SECONDS,
+            lastUpdated: null,
         });
 
         // Dashboard configuration (time period, etc.)
@@ -69,7 +87,11 @@ export class MysticDashboardAction extends Component {
             customStart: null,
             customEnd: null,
             filterType: 'datetime',
+            refreshKey: 0,
         });
+        // Widget load tracking callbacks (not reactive state)
+        this.dashboardConfig.registerWidgetLoad = (loaderKey) => this._registerWidgetLoad(loaderKey);
+        this.dashboardConfig.unregisterWidgetLoad = (loaderKey) => this._unregisterWidgetLoad(loaderKey);
 
         onWillStart(async () => {
             await this.loadDashboard();
@@ -83,6 +105,33 @@ export class MysticDashboardAction extends Component {
             },
             () => [this.state.loading]
         );
+
+        // Auto-refresh: schedule next tick only when enabled; pause on hidden tab.
+        // Countdown starts after all widgets finish loading (see _unregisterWidgetLoad).
+        useEffect(
+            () => {
+                const onVisibilityChange = () => {
+                    if (document.hidden) {
+                        this._clearRefreshTimer();
+                    } else if (this.state.autoRefreshEnabled) {
+                        this._scheduleNextRefresh();
+                    }
+                };
+
+                if (this.state.autoRefreshEnabled && !document.hidden) {
+                    this._scheduleNextRefresh();
+                } else {
+                    this._clearRefreshTimer();
+                }
+
+                document.addEventListener("visibilitychange", onVisibilityChange);
+                return () => {
+                    this._clearRefreshTimer();
+                    document.removeEventListener("visibilitychange", onVisibilityChange);
+                };
+            },
+            () => [this.state.autoRefreshEnabled, this.state.autoRefreshInterval]
+        );
     }
 
     get display() {
@@ -90,6 +139,24 @@ export class MysticDashboardAction extends Component {
             controlPanel: {},
             displayName: this.state.dashboard?.name || _t("Dashboard"),
         };
+    }
+
+    /**
+     * Formatted last successful dashboard update timestamp.
+     */
+    get formattedLastUpdated() {
+        if (!this.state.lastUpdated) {
+            return "";
+        }
+        return this.state.lastUpdated.toLocaleString(undefined, {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+        });
     }
 
     async loadDashboard() {
@@ -108,87 +175,211 @@ export class MysticDashboardAction extends Component {
 
             if (data.error) {
                 this.state.error = data.error;
-            } else {
-                this.state.dashboard = data.dashboard;
-                this.state.widgets = data.widgets;
-                this.dashboardId = data.dashboard.id;
-
-                // Load dashboard configuration with priority:
-                // 1. User's session preference (localStorage)
-                // 2. Dashboard default_config (from DB)
-                // 3. Hardcoded fallback
-                const localStorageKey = `dashboard_config_${this.dashboardId}`;
-                const userConfig = localStorage.getItem(localStorageKey);
-
-                if (userConfig) {
-                    // User has a saved preference - use it
-                    let needsCleanup = false;
-                    try {
-                        const config = JSON.parse(userConfig);
-                        this.dashboardConfig.period = config.period || 'this_month';
-
-                        // Deserialize DateTime strings back to Luxon DateTime objects
-                        // Handle both new format (serialized strings) and gracefully ignore old format
-                        try {
-                            this.dashboardConfig.customStart = rawDT(
-                                config.customStart ? deserializeDateTime(config.customStart) : null
-                            );
-                            this.dashboardConfig.customEnd = rawDT(
-                                config.customEnd ? deserializeDateTime(config.customEnd) : null
-                            );
-
-                            // Validate that deserialized DateTimes are actually valid
-                            if (this.dashboardConfig.customStart && !this.dashboardConfig.customStart.isValid) {
-                                console.warn('Invalid customStart DateTime detected, clearing');
-                                this.dashboardConfig.customStart = null;
-                                needsCleanup = true;
-                            }
-                            if (this.dashboardConfig.customEnd && !this.dashboardConfig.customEnd.isValid) {
-                                console.warn('Invalid customEnd DateTime detected, clearing');
-                                this.dashboardConfig.customEnd = null;
-                                needsCleanup = true;
-                            }
-
-                            // If either date is invalid and we're in custom mode, reset period
-                            if (needsCleanup && this.dashboardConfig.period === 'custom') {
-                                this.dashboardConfig.period = 'this_month';
-                            }
-                        } catch (deserializeError) {
-                            // Old format or invalid DateTime strings - ignore and set to null
-                            console.warn('Failed to deserialize DateTime values, resetting:', deserializeError);
-                            this.dashboardConfig.customStart = null;
-                            this.dashboardConfig.customEnd = null;
-
-                            needsCleanup = true;
-                            // If custom period was set, reset to default period
-                            if (this.dashboardConfig.period === 'custom') {
-                                this.dashboardConfig.period = 'this_month';
-                            }
-                        }
-
-                        this.dashboardConfig.filterType = config.filterType || 'datetime';
-
-                        // Clean up localStorage if we detected invalid data
-                        if (needsCleanup) {
-                            console.warn('Cleaning up invalid localStorage entry for dashboard config');
-                            localStorage.removeItem(localStorageKey);
-                        }
-                    } catch (e) {
-                        // Invalid JSON in localStorage, fall back to default_config
-                        console.warn('Failed to parse dashboard config from localStorage:', e);
-                        localStorage.removeItem(localStorageKey);
-                        this._loadDefaultConfig(data.dashboard.default_config);
-                    }
-                } else {
-                    // No user preference, use dashboard default
-                    this._loadDefaultConfig(data.dashboard.default_config);
-                }
+                return;
             }
+
+            this.state.dashboard = data.dashboard;
+            this.state.widgets = data.widgets;
+            this.dashboardId = data.dashboard.id;
+            this._markUpdated();
+            this._loadConfig(data.dashboard.default_config);
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
         } finally {
             this.state.loading = false;
         }
+    }
+
+    /**
+     * Silently reload the full dashboard (structure + widget data).
+     * Used by auto-refresh; does not show the initial loading screen.
+     * Next interval starts only after all widgets finish loading.
+     */
+    async refreshDashboard() {
+        if (this._refreshInProgress || !this.dashboardId || document.hidden) {
+            return;
+        }
+        this._refreshInProgress = true;
+        this._clearRefreshTimer();
+        try {
+            const data = await rpc("/mystic_dashboard/load", {
+                dashboard_id: this.dashboardId,
+            });
+            if (data.error) {
+                console.warn("Dashboard auto-refresh failed:", data.error);
+                this._scheduleNextRefresh();
+                return;
+            }
+            this.state.dashboard = data.dashboard;
+            this.state.widgets = data.widgets;
+            // Bump refreshKey so all widget data hooks reload together
+            this.dashboardConfig.refreshKey += 1;
+            // Text/static-only dashboards never register widget loads
+            const hasDataWidgets = (data.widgets || []).some(
+                (w) => w._widget_model === "data" || w._widget_model === "multi"
+            );
+            if (!hasDataWidgets) {
+                this._markUpdated();
+                this._scheduleNextRefresh();
+            }
+        } catch (error) {
+            console.warn("Dashboard auto-refresh failed:", error);
+            this._scheduleNextRefresh();
+        } finally {
+            this._refreshInProgress = false;
+        }
+    }
+
+    onAutoRefreshToggle(ev) {
+        this.state.autoRefreshEnabled = ev.target.checked;
+    }
+
+    onAutoRefreshIntervalChange(ev) {
+        const value = parseInt(ev.target.value, 10);
+        const allowed = AUTO_REFRESH_INTERVALS.some((opt) => opt.value === value);
+        this.state.autoRefreshInterval = allowed ? value : DEFAULT_AUTO_REFRESH_SECONDS;
+    }
+
+    _markUpdated() {
+        this.state.lastUpdated = new Date();
+    }
+
+    /**
+     * Track an in-flight widget data request. Clears any pending refresh
+     * countdown so the interval only starts after all widgets are ready.
+     *
+     * @param {String} loaderKey Identifies the widget data loader
+     */
+    _registerWidgetLoad(loaderKey) {
+        this._clearRefreshTimer();
+        const count = this._pendingWidgetLoads.get(loaderKey) || 0;
+        this._pendingWidgetLoads.set(loaderKey, count + 1);
+    }
+
+    /**
+     * Mark a widget data request as finished. When none remain, update
+     * the timestamp and start the auto-refresh countdown.
+     *
+     * @param {String} loaderKey Identifies the widget data loader
+     */
+    _unregisterWidgetLoad(loaderKey) {
+        const count = (this._pendingWidgetLoads.get(loaderKey) || 0) - 1;
+        if (count <= 0) {
+            this._pendingWidgetLoads.delete(loaderKey);
+        } else {
+            this._pendingWidgetLoads.set(loaderKey, count);
+        }
+        if (this._pendingWidgetLoads.size === 0) {
+            this._markUpdated();
+            this._scheduleNextRefresh();
+        }
+    }
+
+    /**
+     * Schedule a single refresh after the configured interval.
+     * No-op while widgets are still loading or auto-refresh is off.
+     */
+    _scheduleNextRefresh() {
+        this._clearRefreshTimer();
+        if (!this.state.autoRefreshEnabled || document.hidden) {
+            return;
+        }
+        if (this._pendingWidgetLoads.size > 0 || this._refreshInProgress) {
+            return;
+        }
+        const allowed = AUTO_REFRESH_INTERVALS.some(
+            (opt) => opt.value === this.state.autoRefreshInterval
+        );
+        const seconds = allowed
+            ? this.state.autoRefreshInterval
+            : DEFAULT_AUTO_REFRESH_SECONDS;
+        this._refreshTimer = setTimeout(() => {
+            this.refreshDashboard();
+        }, seconds * 1000);
+    }
+
+    _clearRefreshTimer() {
+        if (this._refreshTimer) {
+            clearTimeout(this._refreshTimer);
+            this._refreshTimer = null;
+        }
+    }
+
+    /**
+     * Load the dashboard configuration, by priority:
+     * 1. User's session preference (localStorage)
+     * 2. Dashboard default_config (from DB)
+     * 3. Hardcoded fallback
+     *
+     * @param {Object} defaultConfig - Default config from server
+     */
+    _loadConfig(defaultConfig) {
+        const localStorageKey = `dashboard_config_${this.dashboardId}`;
+        const userConfig = localStorage.getItem(localStorageKey);
+
+        if (!userConfig) {
+            this._loadDefaultConfig(defaultConfig);
+            return;
+        }
+
+        try {
+            const config = JSON.parse(userConfig);
+            this.dashboardConfig.period = config.period || 'this_month';
+            const needsCleanup = this._loadCustomRange(config);
+            this.dashboardConfig.filterType = config.filterType || 'datetime';
+
+            if (needsCleanup) {
+                console.warn('Cleaning up invalid localStorage entry for dashboard config');
+                localStorage.removeItem(localStorageKey);
+            }
+        } catch (e) {
+            // Invalid JSON in localStorage, fall back to default_config
+            console.warn('Failed to parse dashboard config from localStorage:', e);
+            localStorage.removeItem(localStorageKey);
+            this._loadDefaultConfig(defaultConfig);
+        }
+    }
+
+    /**
+     * Deserialize the stored custom date range into the live config.
+     * Values that do not parse (older storage format) or that deserialize
+     * to invalid DateTimes are dropped, and a custom period falls back to
+     * the default one.
+     *
+     * @param {Object} config - Parsed localStorage config
+     * @returns {Boolean} whether the stored entry should be discarded
+     */
+    _loadCustomRange(config) {
+        let needsCleanup = false;
+        try {
+            this.dashboardConfig.customStart = rawDT(
+                config.customStart ? deserializeDateTime(config.customStart) : null
+            );
+            this.dashboardConfig.customEnd = rawDT(
+                config.customEnd ? deserializeDateTime(config.customEnd) : null
+            );
+
+            if (this.dashboardConfig.customStart && !this.dashboardConfig.customStart.isValid) {
+                console.warn('Invalid customStart DateTime detected, clearing');
+                this.dashboardConfig.customStart = null;
+                needsCleanup = true;
+            }
+            if (this.dashboardConfig.customEnd && !this.dashboardConfig.customEnd.isValid) {
+                console.warn('Invalid customEnd DateTime detected, clearing');
+                this.dashboardConfig.customEnd = null;
+                needsCleanup = true;
+            }
+        } catch (deserializeError) {
+            console.warn('Failed to deserialize DateTime values, resetting:', deserializeError);
+            this.dashboardConfig.customStart = null;
+            this.dashboardConfig.customEnd = null;
+            needsCleanup = true;
+        }
+
+        if (needsCleanup && this.dashboardConfig.period === 'custom') {
+            this.dashboardConfig.period = 'this_month';
+        }
+        return needsCleanup;
     }
 
     /**
@@ -225,6 +416,10 @@ export class MysticDashboardAction extends Component {
      * @param {Object} config - Configuration object
      */
     onConfigSave(config) {
+        // Period/filter changes should use the normal loading UX — stop auto-refresh
+        this.state.autoRefreshEnabled = false;
+        this._clearRefreshTimer();
+
         // Validate DateTime objects before saving
         const validCustomStart = config.customStart && config.customStart.isValid ? config.customStart : null;
         const validCustomEnd = config.customEnd && config.customEnd.isValid ? config.customEnd : null;

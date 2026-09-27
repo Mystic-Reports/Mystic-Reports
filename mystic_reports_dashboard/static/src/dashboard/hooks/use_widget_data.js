@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
@@ -14,14 +15,27 @@ export function useWidgetData(widgetId) {
 
     // Track request cancellation to prevent stale updates
     let currentRequestId = 0;
+    let prevConfig = null;
 
-    async function loadData() {
+    function getLoaderKey() {
+        const model = component.props.widget?._widget_model || "data";
+        return `${model}_${widgetId}`;
+    }
+
+    async function loadData({silent = false} = {}) {
         const requestId = ++currentRequestId;
-        state.loading = true;
+        const config = component.props.dashboardConfig;
+        const loaderKey = getLoaderKey();
+        config?.registerWidgetLoad?.(loaderKey);
+
+        // Show skeleton on initial load and period/filter changes;
+        // keep existing data visible during auto-refresh.
+        if (!silent || state.data === null) {
+            state.loading = true;
+        }
         state.error = null;
 
         try {
-            const config = component.props.dashboardConfig;
             const params = {widget_id: widgetId};
             if (config) {
                 params.dashboard_period = config.period;
@@ -58,26 +72,31 @@ export function useWidgetData(widgetId) {
             if (requestId === currentRequestId) {
                 state.loading = false;
             }
+            config?.unregisterWidgetLoad?.(loaderKey);
         }
     }
 
-    // Load data on mount AND when dashboard config changes
-    // Removed buggy conditional - always trigger on dependency change
+    // Load data on mount AND when dashboard config / refresh key changes
     useEffect(
         () => {
-            loadData();
+            const config = component.props.dashboardConfig;
+            const silent = isSilentAutoRefresh(prevConfig, config);
+            prevConfig = snapshotDashboardConfig(config);
+            loadData({silent});
         },
         () => [
             component.props.dashboardConfig?.period,
             component.props.dashboardConfig?.customStart,
             component.props.dashboardConfig?.customEnd,
             component.props.dashboardConfig?.filterType,
+            component.props.dashboardConfig?.refreshKey,
         ],
     );
 
-    // Cancel in-flight requests when component unmounts
+    // Cancel in-flight requests when component unmounts:
+    // bumping the id invalidates any pending response
     onWillUnmount(() => {
-        currentRequestId++; // Increment to invalidate any pending requests
+        currentRequestId++;
     });
 
     return state;

@@ -1,9 +1,9 @@
 /** @odoo-module **/
 
 import {Component} from "@odoo/owl";
+import {WidgetPreview} from "./widget_preview";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
-import {WidgetPreview} from "./widget_preview";
 
 export class WidgetPreviewField extends Component {
     static template = "mystic_reports_dashboard.WidgetPreviewField";

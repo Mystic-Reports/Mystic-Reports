@@ -24,6 +24,9 @@ export class Dashboard extends Component {
     /**
      * Get Bootstrap grid class for widget size.
      * Maps size values (1-4) to column widths (25%-100%).
+     *
+     * @param {Number|String} size Widget size (1-4)
+     * @returns {String} Bootstrap column class
      */
     getWidgetSizeClass(size) {
         const sizeMap = {

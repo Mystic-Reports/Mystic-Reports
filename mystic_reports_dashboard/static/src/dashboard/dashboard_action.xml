@@ -51,10 +51,41 @@
 
                 <t t-else="">
                     <div class="d-flex flex-column h-100" t-ref="dashboardWrapper">
-                        <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center">
-                            <h2 t-esc="state.dashboard.name" class="mb-0"/>
+                        <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex flex-column gap-1 min-w-0">
+                                <h2 t-esc="state.dashboard.name" class="mb-0"/>
+                                <span t-if="state.lastUpdated"
+                                      class="o_dashboard_last_updated text-muted small">
+                                    <span class="mr4">Updated:</span>
+                                    <t t-esc="formattedLastUpdated"/></span>
+                            </div>
 
-                            <div class="d-flex gap-2 align-items-center">
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <div class="o_dashboard_auto_refresh d-flex align-items-center gap-2">
+                                    <div class="form-check form-switch mb-0">
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               id="o_dashboard_auto_refresh"
+                                               t-att-checked="state.autoRefreshEnabled"
+                                               t-on-change="onAutoRefreshToggle"/>
+                                        <label class="form-check-label small"
+                                               for="o_dashboard_auto_refresh">
+                                            Auto refresh
+                                        </label>
+                                    </div>
+                                    <select class="form-select form-select-sm o_dashboard_auto_refresh_interval"
+                                            t-att-disabled="!state.autoRefreshEnabled"
+                                            t-att-value="state.autoRefreshInterval"
+                                            t-on-change="onAutoRefreshIntervalChange"
+                                            title="Refresh interval">
+                                        <t t-foreach="autoRefreshIntervals" t-as="opt" t-key="opt.value">
+                                            <option t-att-value="opt.value"
+                                                    t-att-selected="opt.value === state.autoRefreshInterval"
+                                                    t-esc="opt.label"/>
+                                        </t>
+                                    </select>
+                                </div>
+
                                 <DashboardConfigPanel
                                         onSave.bind="onConfigSave"
                                         initialConfig="dashboardConfig"/>
