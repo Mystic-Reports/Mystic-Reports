@@ -14,6 +14,53 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_col
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_col
+msgid "% of Column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_row
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_row
+msgid "% of Row"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_total
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_total
+msgid "% of Total"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "% of column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "% of row"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "% of total"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked_100
+msgid "100% Stacked"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__absolute
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__absolute
+msgid "Absolute Value"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__active
 msgid "Active"
 msgstr ""
@@ -120,6 +167,13 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
 msgid "Column Field Related Model"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__title
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__title
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
+msgid "Column Title"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -270,6 +324,13 @@ msgid "Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__show_values_as
+msgid ""
+"Display each value as a share of its column, of its row, or of the whole "
+"table instead of the absolute aggregate"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
 msgid "Display order (lower numbers appear first)"
 msgstr ""
@@ -344,6 +405,12 @@ msgid "Format as Time (HH:mm)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_row_label_width__full
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_row_label_width__full
+msgid "Full Width"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__groupable_field_ids
 msgid "Groupable Fields"
 msgstr ""
@@ -362,6 +429,37 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__date_granularity
 msgid "Grouping interval for date/datetime fields. Leave empty for default."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
+msgid "Header for this column. Leave empty to use the field name."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__title
+msgid "Header for this dimension's column. Leave empty to use the field name."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__title
+msgid ""
+"Header for this measure's column. Leave empty to build one from the "
+"aggregation and the field."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__horizontal
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_header_orientation__horizontal
+msgid "Horizontal"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_row_label_width
+msgid ""
+"How much room row labels get: wrap them within a capped width, let the "
+"column grow to the longest label, or keep one line and cut what does not fit"
+" (the full text stays in the tooltip)."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -492,6 +590,18 @@ msgid "Name"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "No"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "Not set"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__numeric
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__numeric
 msgid "Numeric"
@@ -523,6 +633,14 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
 msgid "Override Dashboard Period"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid ""
+"Percentages are only available for Count and Sum measures; %(agg)s cannot be"
+" expressed as a share of a total."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -633,6 +751,18 @@ msgid "Show Row Totals"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__show_values_as
+msgid "Show Values As"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked_100
+msgid ""
+"Show each series as a share of its category, so every bar fills the full "
+"height (requires Stack Series)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Sort"
@@ -680,6 +810,11 @@ msgid "Table"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__table_header_orientation
+msgid "Table Header Orientation"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__table_mode
 msgid "Table Mode"
 msgstr ""
@@ -688,6 +823,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Table Mode is required for tables."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__table_row_label_width
+msgid "Table Row Label Width"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -728,8 +868,27 @@ msgid "True if the selected field is date or datetime type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_row_label_width__truncate
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_row_label_width__truncate
+msgid "Truncate"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_header_orientation
+msgid ""
+"Turn column headers to fit more columns on screen. Only headers over a "
+"single column turn; a header spanning several already has the width."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
 msgid "Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__vertical
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_header_orientation__vertical
+msgid "Vertical (90°)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -745,6 +904,12 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
 msgid "Widget Type"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_row_label_width__wrap
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__table_row_label_width__wrap
+msgid "Wrap"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -793,4 +958,10 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "Yes"
 msgstr ""
