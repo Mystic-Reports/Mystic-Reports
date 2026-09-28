@@ -668,6 +668,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                 {
                     "field_id": field.field_id.id,
                     "sequence": field.sequence,
+                    "title": field.title,
                 },
             )
             for field in self.table_field_ids
@@ -698,6 +699,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     ),
                     "date_granularity": dimension.date_granularity,
                     "sequence": dimension.sequence,
+                    "title": dimension.title,
                 },
             )
             for dimension in self.pivot_dimension_ids
@@ -722,6 +724,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "sequence": measure.sequence,
                     "show_values_as": measure.show_values_as,
                     "format_as_time": measure.format_as_time,
+                    "title": measure.title,
                 },
             )
             for measure in self.pivot_measure_ids

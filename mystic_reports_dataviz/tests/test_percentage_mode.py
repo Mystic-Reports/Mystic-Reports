@@ -265,6 +265,46 @@ class TestPercentageMode(DatavizTestCase):
         # The column value alone still identifies an absolute measure
         self.assertEqual([len(header) for header in absolute_headers], [1, 1])
 
+    def test_titles_replace_derived_headers(self):
+        """A configured title is the header, derived wording and all."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "pct_col", "title": "%"},
+                {"aggregation": "count"},
+            ],
+            with_column=True,
+        )
+        widget.pivot_dimension_ids.title = "Результат"
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["row_headers"], ["Результат"])
+        # The share qualifier is part of what a title replaces
+        self.assertEqual(
+            [header[1] for header in data["col_headers"]],
+            ["%", "Count"] * 2,
+        )
+
+    def test_simple_table_titles(self):
+        """Simple table columns are titled the same way."""
+        widget = self.Widget.create(
+            {
+                "name": "Titled Columns",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "domain": self.test_domain,
+                "table_field_ids": [
+                    (0, 0, {"field_id": self.field_name.id, "title": "Хто"}),
+                    (0, 0, {"field_id": self.field_country.id, "sequence": 20}),
+                ],
+            }
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["col_headers"], ["Хто", "Country"])
+
     def test_chart_100_percent_stacking(self):
         """Each bar is split into shares of its own category."""
         widget = self._chart(show_stacked_100=True)

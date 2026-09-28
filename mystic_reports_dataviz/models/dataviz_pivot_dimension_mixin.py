@@ -19,6 +19,12 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
         help="Order of dimensions (lower numbers appear first in hierarchy)",
     )
 
+    title = fields.Char(
+        string="Column Title",
+        help="Header for this dimension's column. Leave empty to use the "
+        "field name.",
+    )
+
     field_id = fields.Many2one(
         "ir.model.fields",
         required=True,

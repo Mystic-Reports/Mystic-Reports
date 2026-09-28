@@ -21,3 +21,8 @@ class DatavizWidgetTableField(models.AbstractModel):
         ondelete="cascade",
     )
     sequence = fields.Integer(default=10, index=True)
+
+    title = fields.Char(
+        string="Column Title",
+        help="Header for this column. Leave empty to use the field name.",
+    )

@@ -3,6 +3,9 @@
   so a table can mix absolute and percentage columns, and column headers name
   the base a share is taken from. Hovering a percentage shows the value it was
   computed from. Percentages are available for Count and Sum measures.
+- [ADD] Table columns can be given a title: pivot measures, pivot row
+  dimensions and simple table columns each take an optional header of your own.
+  Left empty, the header is built from the field as before.
 - [ADD] Stacked bar charts have a new *100% Stacked* option: every bar fills the
   full height and each block shows that series' share of the category. The
   tooltip shows the value with its share, e.g. `100 500 (57,06%)`.

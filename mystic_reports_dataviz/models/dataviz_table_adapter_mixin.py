@@ -127,7 +127,10 @@ class PivotToListAdapter(models.AbstractModel):
 
         if self.sudo().table_field_ids:
             field_configs = [
-                {"name": f.field_id.name, "label": f.field_id.field_description}
+                {
+                    "name": f.field_id.name,
+                    "label": f.title or f.field_id.field_description,
+                }
                 for f in self.sudo().table_field_ids.sorted("sequence")
             ]
         else:
@@ -216,7 +219,7 @@ class PivotToListAdapter(models.AbstractModel):
                 {
                     "name": field_name,
                     "groupby_field": groupby_field,  # Track the actual groupby key
-                    "label": dim.sudo().field_id.field_description,
+                    "label": dim.title or dim.sudo().field_id.field_description,
                     "relation": dim.sudo().field_id.relation,
                     "display_field": (
                         dim.sudo().display_field_id.name
@@ -263,6 +266,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "field_name": "__count",
                             "aggregation": "count",
                             "show_values_as": measure.show_values_as,
+                            "title": measure.title,
                         }
                     )
                 else:
@@ -278,6 +282,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "field_description": field_obj.field_description,
                             "format_as_time": measure.format_as_time,
                             "show_values_as": measure.show_values_as,
+                            "title": measure.title,
                         }
                     )
         else:
@@ -360,8 +365,12 @@ class PivotToListAdapter(models.AbstractModel):
         """Column header for one measure: what is aggregated, and how it is shown.
 
         Measures can repeat the same aggregate over the same field, so a share
-        names the base it is taken from.
+        names the base it is taken from. A configured title replaces the whole
+        header, share included — otherwise a short one would be impossible.
         """
+        if measure_config.get("title"):
+            return measure_config["title"]
+
         if measure_config["aggregation"] == "count":
             label = self.env._("Count")
         else:
@@ -423,6 +432,7 @@ class PivotToListAdapter(models.AbstractModel):
             # still has to say what it is a share of
             name_the_measure = len(measure_configs) > 1 or any(
                 config.get("show_values_as", "absolute") != "absolute"
+                or config.get("title")
                 for config in measure_configs
             )
 

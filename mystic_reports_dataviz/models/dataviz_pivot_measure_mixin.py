@@ -19,6 +19,12 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         help="Display order (lower numbers appear first)",
     )
 
+    title = fields.Char(
+        string="Column Title",
+        help="Header for this measure's column. Leave empty to build one from "
+        "the aggregation and the field.",
+    )
+
     field_id = fields.Many2one(
         "ir.model.fields",
         help="Numeric field to aggregate (leave empty for record count)",

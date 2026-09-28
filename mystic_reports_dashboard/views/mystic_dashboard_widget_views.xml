@@ -189,6 +189,8 @@
                                             <field name="field_id"
                                                    domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
                                                    options="{'no_create': True, 'no_quick_create': True}"/>
+                                            <field name="title" optional="show"
+                                                   placeholder="Optional: custom column header"/>
                                         </list>
                                     </field>
                                 </group>
@@ -226,6 +228,8 @@
                                                     <field name="is_date_field" invisible="1"/>
                                                     <field name="date_granularity"
                                                            invisible="field_type not in ['date', 'datetime']"/>
+                                                    <field name="title"
+                                                           placeholder="Optional: custom column header"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -244,6 +248,8 @@
                                                 <field name="date_granularity"
                                                        optional="show"
                                                        invisible="field_type not in ['date', 'datetime']"/>
+                                                <field name="title" optional="show"
+                                                       placeholder="Optional: custom column header"/>
                                             </list>
                                         </field>
                                     </group>
@@ -265,6 +271,8 @@
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
                                                            help="Show the value as a share of its column, its row, or the whole table"/>
+                                                    <field name="title"
+                                                           placeholder="Optional: custom column header"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -283,6 +291,8 @@
                                                 <field name="show_values_as"
                                                        optional="show"
                                                        readonly="aggregation not in ('count', 'sum')"/>
+                                                <field name="title" optional="show"
+                                                       placeholder="Optional: custom column header"/>
                                             </list>
                                         </field>
                                     </group>

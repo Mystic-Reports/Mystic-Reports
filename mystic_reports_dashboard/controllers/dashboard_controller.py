@@ -303,6 +303,7 @@ class MysticDashboardController(http.Controller):
                                 else dim.get("field_id")
                             ),
                             "sequence": dim.get("sequence", 10),
+                            "title": dim.get("title"),
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:
@@ -324,6 +325,7 @@ class MysticDashboardController(http.Controller):
                             "sequence": measure.get("sequence", 10),
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),
+                            "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
                 if measure_commands:
