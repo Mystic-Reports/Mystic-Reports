@@ -10,7 +10,9 @@
   narrow columns fits on screen. Headers spanning several columns stay
   horizontal. Set it per widget under *Column Headers*.
 - [ADD] Pivot row labels can be set to wrap (as before), take the full width
-  they need, or be cut to one line with the full text in the tooltip.
+  they need, or be cut to one line with the full text in the tooltip. Printing
+  always wraps them, so the whole table reaches the page.
+- [FIX] The dashboard's *Updated* timestamp is no longer printed.
 - [FIX] Long table labels no longer break in the middle of a word; they wrap at
   spaces and only split a word that cannot fit on its own.
 - [IMP] Rows, columns and chart series that group records with nothing set are

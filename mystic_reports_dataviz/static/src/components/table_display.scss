@@ -55,3 +55,24 @@
         white-space: nowrap;
     }
 }
+
+// Paper cannot scroll: a table sized to its content is cut off at the sheet
+// edge, losing the right-hand columns silently. Printing falls back to the
+// capped, wrapping layout so the whole table reaches the page.
+@media print {
+    .mystic-table.mystic-table-content-width {
+        table-layout: fixed;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .mystic-table {
+        thead th.mystic-row-label-full,
+        tbody td.mystic-row-label-full {
+            min-width: 0;
+            max-width: 200px;
+            overflow: hidden;
+            white-space: normal;
+        }
+    }
+}
