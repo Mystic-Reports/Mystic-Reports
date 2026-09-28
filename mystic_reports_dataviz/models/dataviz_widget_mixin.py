@@ -248,6 +248,18 @@ class DatavizWidgetMixin(models.AbstractModel):
         "width.",
     )
 
+    table_row_label_width = fields.Selection(
+        [
+            ("wrap", "Wrap"),
+            ("full", "Full Width"),
+            ("truncate", "Truncate"),
+        ],
+        default="wrap",
+        help="How much room row labels get: wrap them within a capped width, "
+        "let the column grow to the longest label, or keep one line and cut "
+        "what does not fit (the full text stays in the tooltip).",
+    )
+
     max_records = fields.Integer(
         default=10,
         help="Maximum number of records to display in the table view (0 = no limit)",
@@ -366,6 +378,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
             self.table_header_orientation = "horizontal"
+            self.table_row_label_width = "wrap"
 
     @api.onchange("chart_type")
     def _onchange_chart_type(self):

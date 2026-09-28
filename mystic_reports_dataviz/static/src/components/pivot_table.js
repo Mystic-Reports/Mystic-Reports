@@ -31,6 +31,32 @@ export class PivotTable extends Component {
             : "";
     }
 
+    /**
+     * Class deciding how much room a row label gets: the default wraps it
+     * within a capped width, the others trade table width for row height.
+     *
+     * @returns {String}
+     */
+    get rowLabelClass() {
+        const width = this.props.tableData.row_label_width;
+        if (width === "full" || width === "truncate") {
+            return `mystic-row-label-${width}`;
+        }
+        return "";
+    }
+
+    /**
+     * Full-width labels need the table to size its columns from content, which
+     * the default fixed layout never does.
+     *
+     * @returns {String}
+     */
+    get tableLayoutClass() {
+        return this.props.tableData.row_label_width === "full"
+            ? "mystic-table-content-width"
+            : "";
+    }
+
     _measureConfig(measureIdx) {
         const measureConfigs = this.props.tableData.measure_configs || [];
         if (measureIdx >= 0 && measureIdx < measureConfigs.length) {

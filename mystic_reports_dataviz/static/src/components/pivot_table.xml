@@ -3,7 +3,7 @@
 
     <t t-name="mystic_reports_dataviz.PivotTable">
         <div class="table-responsive mystic-table-wrapper">
-            <table class="table table-sm table-bordered table-hover align-middle mystic-table">
+            <table t-att-class="'table table-sm table-bordered table-hover align-middle mystic-table ' + tableLayoutClass">
                 <thead>
                     <!-- First header row: column values with colspan when multiple measures -->
                     <tr t-if="props.tableData.col_headers.length > 0 and props.tableData.col_headers[0].length > 1">
@@ -40,7 +40,7 @@
                     <!-- Second header row: row headers + measure labels (or single row if no multi-level) -->
                     <tr>
                         <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
-                            class="text-start fw-semibold align-middle mystic-table-row-header table-col-label"
+                            t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass"
                             t-esc="rh"
                             t-att-title="rh"/>
                         <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
@@ -64,7 +64,7 @@
                     <tr t-foreach="props.tableData.rows" t-as="row" t-key="row.id"
                         t-att-class="row.hierarchy_meta?.is_subtotal ? 'mystic-table-subtotal-row fw-semibold' : ''">
                         <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
-                            t-att-class="'text-start mystic-table-row-cell table-col-label' +
+                            t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
                                 (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
                                 (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.highlight_column and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
                             t-esc="label"

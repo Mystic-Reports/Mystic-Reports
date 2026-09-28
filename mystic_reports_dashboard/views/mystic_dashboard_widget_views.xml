@@ -186,6 +186,10 @@
                                     <field name="table_header_orientation"
                                            string="Orientation"
                                            help="Turn column headers to fit more columns on screen"/>
+                                    <field name="table_row_label_width"
+                                           string="Row Labels"
+                                           invisible="table_mode != 'pivot'"
+                                           help="How much room row labels get"/>
                                 </group>
 
                                 <group colspan="4" string="Columns" invisible="table_mode != 'simple'">

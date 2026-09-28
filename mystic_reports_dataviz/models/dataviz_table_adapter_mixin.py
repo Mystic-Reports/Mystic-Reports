@@ -683,6 +683,7 @@ class PivotToListAdapter(models.AbstractModel):
             "show_row_totals": show_row_totals,
             "show_col_totals": show_col_totals,
             "header_orientation": self.table_header_orientation,
+            "row_label_width": self.table_row_label_width,
             "has_period_type_mismatch": self.has_period_type_mismatch,
             # Drill-down metadata
             "model_name": self.model_name,

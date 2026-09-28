@@ -9,6 +9,10 @@
 - [ADD] Table column headers can be turned vertically, so a table with many
   narrow columns fits on screen. Headers spanning several columns stay
   horizontal. Set it per widget under *Column Headers*.
+- [ADD] Pivot row labels can be set to wrap (as before), take the full width
+  they need, or be cut to one line with the full text in the tooltip.
+- [FIX] Long table labels no longer break in the middle of a word; they wrap at
+  spaces and only split a word that cannot fit on its own.
 - [IMP] Rows, columns and chart series that group records with nothing set are
   now labelled *Not set* instead of being left blank.
 - [ADD] Stacked bar charts have a new *100% Stacked* option: every bar fills the

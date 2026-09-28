@@ -49,6 +49,7 @@ export class WidgetPreviewField extends Component {
             pivot_show_row_totals: data.pivot_show_row_totals,
             pivot_show_col_totals: data.pivot_show_col_totals,
             table_header_orientation: data.table_header_orientation,
+            table_row_label_width: data.table_row_label_width,
             pivot_dimension_ids: this._extractRelatedRecords(data.pivot_dimension_ids),
             pivot_measure_ids: this._extractRelatedRecords(data.pivot_measure_ids),
 
