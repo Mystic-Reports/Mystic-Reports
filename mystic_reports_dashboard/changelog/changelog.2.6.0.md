@@ -6,6 +6,8 @@
 - [ADD] Table columns can be given a title: pivot measures, pivot row
   dimensions and simple table columns each take an optional header of your own.
   Left empty, the header is built from the field as before.
+- [IMP] Rows, columns and chart series that group records with nothing set are
+  now labelled *Not set* instead of being left blank.
 - [ADD] Stacked bar charts have a new *100% Stacked* option: every bar fills the
   full height and each block shows that series' share of the category. The
   tooltip shows the value with its share, e.g. `100 500 (57,06%)`.

@@ -88,6 +88,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             x_label = self._get_field_label(
                 self.sudo().model_id.model, self.sudo().x_axis_field_id.name, x_value
             )
+            x_label = self._label_group_value(
+                raw_value, x_label, self.sudo().x_axis_field_id.ttype
+            )
 
             agg_value = group.get(agg_field, 0)
             labels.append(x_label)
@@ -140,6 +143,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 self.sudo().model_id.model,
                 self.sudo().series_field_id.name,
                 series_value,
+            )
+            series_label = self._label_group_value(
+                raw_series_map.get(series_value),
+                series_label,
+                self.sudo().series_field_id.ttype,
             )
 
             data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]

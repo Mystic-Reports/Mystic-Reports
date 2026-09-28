@@ -305,6 +305,58 @@ class TestPercentageMode(DatavizTestCase):
 
         self.assertEqual(data["col_headers"], ["Хто", "Country"])
 
+    def test_empty_dimension_values_are_named(self):
+        """Records with nothing set are a named group, not a blank one."""
+        self.env["res.partner"].create(
+            [
+                {"name": "PCTNULL-1", "type": "contact"},
+                {"name": "PCTNULL-2", "type": "invoice"},
+            ]
+        )
+        domain = "[('name', 'like', 'PCTNULL-%')]"
+        pivot = self._pivot([{"aggregation": "count"}], domain=domain)
+        chart = self._chart(
+            domain=domain,
+            x_axis_field_id=self.field_type.id,
+            series_field_id=self.field_country.id,
+        )
+
+        pivot_rows = pivot.get_widget_data()["rows"]
+        chart_datasets = chart.get_widget_data()["datasets"]
+
+        self.assertEqual([row["row_labels"][0] for row in pivot_rows], ["Not set"])
+        self.assertEqual([dataset["label"] for dataset in chart_datasets], ["Not set"])
+
+    def test_boolean_dimension_groups_read_yes_no(self):
+        """A boolean False is "No" — it is a value, not a missing one."""
+        self.env["res.partner"].create(
+            [
+                {"name": "PCTBOOL-company", "is_company": True},
+                {"name": "PCTBOOL-person", "is_company": False},
+            ]
+        )
+        field_is_company = self.env["ir.model.fields"]._get("res.partner", "is_company")
+        pivot = self._pivot(
+            [{"aggregation": "count"}],
+            dimensions=[field_is_company],
+            domain="[('name', 'like', 'PCTBOOL-%')]",
+        )
+        chart = self._chart(
+            domain="[('name', 'like', 'PCTBOOL-%')]",
+            x_axis_field_id=self.field_type.id,
+            series_field_id=field_is_company.id,
+        )
+
+        pivot_rows = pivot.get_widget_data()["rows"]
+        chart_datasets = chart.get_widget_data()["datasets"]
+
+        self.assertEqual(
+            sorted(row["row_labels"][0] for row in pivot_rows), ["No", "Yes"]
+        )
+        self.assertEqual(
+            sorted(dataset["label"] for dataset in chart_datasets), ["No", "Yes"]
+        )
+
     def test_chart_100_percent_stacking(self):
         """Each bar is split into shares of its own category."""
         widget = self._chart(show_stacked_100=True)
