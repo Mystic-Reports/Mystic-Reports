@@ -3,7 +3,7 @@
 
     <t t-name="mystic_reports_dataviz.SimpleTable">
         <t t-set="headerClass"
-           t-value="tableData.header_orientation === 'vertical' ? 'mystic-header-vertical' : ''"/>
+           t-value="tableData.header_orientation === 'vertical' ? 'mystic-header-vertical align-bottom text-center' : ''"/>
         <div class="table-responsive mystic-table-wrapper">
             <table class="table table-sm table-bordered table-hover align-middle mystic-table">
                 <thead>

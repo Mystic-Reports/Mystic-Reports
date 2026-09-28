@@ -34,13 +34,15 @@
                             t-att-title="prev_col_val"/>
                         <th t-if="props.tableData.show_row_totals"
                             rowspan="2"
-                            class="text-end fw-bold align-middle mystic-table-total-header table-col-number"
-                            title="Total">Total</th>
+                            t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                            title="Total">
+                            <span class="d-block">Total</span>
+                        </th>
                     </tr>
                     <!-- Second header row: row headers + measure labels (or single row if no multi-level) -->
                     <tr>
                         <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
-                            t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass"
+                            t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass + ' ' + headerAlignClass"
                             t-esc="rh"
                             t-att-title="rh"/>
                         <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
@@ -56,8 +58,10 @@
                             </t>
                         </th>
                         <th t-if="props.tableData.show_row_totals and (props.tableData.col_headers.length === 0 or props.tableData.col_headers[0].length === 1)"
-                            class="text-end fw-bold align-middle mystic-table-total-header table-col-number"
-                            title="Total">Total</th>
+                            t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                            title="Total">
+                            <span class="d-block">Total</span>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

@@ -19,10 +19,19 @@ export class PivotTable extends Component {
         );
     }
 
-    // Turns one-column headers only; merged headers already have the width
+    // Turns one-column headers only; merged headers already have the width.
+    // Turned labels sit at the bottom of the band, so they all start on the
+    // same line, and centre in a column wider than the label.
     get headerClass() {
         return this.props.tableData.header_orientation === "vertical"
-            ? "mystic-header-vertical"
+            ? "mystic-header-vertical align-bottom text-center"
+            : "";
+    }
+
+    // Row-dimension headers never turn, but they follow the band
+    get headerAlignClass() {
+        return this.props.tableData.header_orientation === "vertical"
+            ? "align-bottom"
             : "";
     }
 
