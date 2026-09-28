@@ -40,22 +40,15 @@
   height: 100%;
 }
 
-// Fullscreen mode for dashboard wrapper
-.o_content > [t-ref="dashboardWrapper"]:fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  width: 100vw;
-  height: 100vh;
-  background: $bg-white;
-  overflow-y: auto;
-
-  .o_mystic_dashboard_header {
-    position: sticky;
-    top: 0;
-    background: $bg-white;
-    border-bottom: 1px solid $border-color;
-    z-index: 10;
+// Fullscreen takes the whole page, so the browser's chrome goes but Odoo's
+// stays. The dashboard carries its own title, controls and exit button, so
+// the navbar and the breadcrumb only cost height here.
+// !important because the control panel carries Bootstrap's .d-flex, whose own
+// !important would otherwise keep it on screen.
+.o_mystic_dashboard_fullscreen {
+  .o_main_navbar,
+  .o_control_panel {
+    display: none !important;
   }
 }
 

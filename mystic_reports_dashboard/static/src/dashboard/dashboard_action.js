@@ -106,6 +106,29 @@ export class MysticDashboardAction extends Component {
             () => [this.state.loading]
         );
 
+        // Marks the page while this dashboard holds fullscreen, so the SCSS
+        // can hide Odoo's navbar and breadcrumb without touching any other
+        // module's fullscreen.
+        useEffect(
+            () => {
+                const onFullscreenChange = () => {
+                    document.documentElement.classList.toggle(
+                        "o_mystic_dashboard_fullscreen",
+                        document.fullscreenElement === document.documentElement
+                    );
+                };
+
+                document.addEventListener("fullscreenchange", onFullscreenChange);
+                return () => {
+                    document.removeEventListener("fullscreenchange", onFullscreenChange);
+                    document.documentElement.classList.remove(
+                        "o_mystic_dashboard_fullscreen"
+                    );
+                };
+            },
+            () => []
+        );
+
         // Auto-refresh: schedule next tick only when enabled; pause on hidden tab.
         // Countdown starts after all widgets finish loading (see _unregisterWidgetLoad).
         useEffect(
