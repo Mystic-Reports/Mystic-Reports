@@ -158,8 +158,8 @@ msgid ""
 "multi-field expansion."
 msgstr ""
 "Власний заголовок колонки, що замінює назву поля. Щоб встановити його, "
-"залиште вибраним не більше одного поля пов'язаної моделі: один псевдонім "
-"не може позначати кожну колонку при розгортанні кількох полів."
+"залиште вибраним не більше одного поля пов'язаної моделі: один псевдонім не "
+"може позначати кожну колонку при розгортанні кількох полів."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__date_field_id
@@ -198,6 +198,11 @@ msgstr "Назва для відображення"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
 msgid "Domain"
 msgstr "Домен"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid "Enable Ordered Tracking"
+msgstr "Увімкнути впорядковане відстеження"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
@@ -393,6 +398,15 @@ msgstr ""
 "налаштування дашборду."
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid ""
+"If set every modification done to this field is tracked. Value is used to "
+"order tracking values."
+msgstr ""
+"Якщо встановлено, відстежуються всі зміни, внесені до цього поля. Значення "
+"використовується для впорядкування значень відстеження."
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
 msgid "In Apps"
 msgstr "У застосунках"
@@ -517,12 +531,12 @@ msgstr "Властивість при видаленні для полів many2
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
+"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 msgstr ""
 "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
-"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user."
-"id)]"
+"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+"user.id)]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
