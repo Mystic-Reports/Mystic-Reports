@@ -1,13 +1,30 @@
-// Opt-in layout for dense tables: turned column headers and roomier row
-// labels. Both are off by default, so a table that does not ask for them
-// renders exactly as the design system styles it.
+// Layout for dense tables, on top of the design system's table styles.
 
-.mystic-table {
+// The design system lays tables out fixed, which divides the card width across
+// the columns and ignores the min-widths .table-col-* sets: a table with many
+// columns starves all of them, and the cell ellipsis then cuts values. The
+// automatic layout keeps those minimums and .table-responsive scrolls the rest.
+// Scoped through the wrapper to out-rank the design system's own .mystic-table
+// rule whatever order the bundle loads them in.
+.mystic-table-wrapper .mystic-table {
+    table-layout: auto;
+
+    // A cut number still reads as a number, so never clip one. Numbers never
+    // wrap either, so the column is already as wide as its longest value and
+    // the floor only decides how narrow an empty column may get.
+    .table-col-number {
+        min-width: 40px;
+        overflow: visible;
+    }
+
     // writing-mode reflows the cell, so the header row sizes itself to the
     // longest label and nothing spills over the neighbours
     th.mystic-header-vertical {
         vertical-align: bottom;
         text-align: center;
+        // Turned text needs no horizontal room, so the column is left to the
+        // cells below it instead of the floor a text header asks for
+        min-width: 40px;
 
         > span {
             display: inline-block;
@@ -20,12 +37,11 @@
             transform: rotate(180deg);
         }
     }
+}
 
-    // The design system lays tables out fixed, which sizes columns from the
-    // table width and ignores content, so no cell rule can widen a column
-    // under it. The responsive wrapper scrolls the result.
+.mystic-table {
+    // Full-width labels need the table to follow its content, not the card
     &.mystic-table-content-width {
-        table-layout: auto;
         width: max-content;
         min-width: 100%;
     }
@@ -50,8 +66,16 @@
 // Paper cannot scroll: a table sized to its content is cut off at the sheet
 // edge, losing the right-hand columns. Printing falls back to wrapping.
 @media print {
-    .mystic-table.mystic-table-content-width {
+    .mystic-table-wrapper .mystic-table {
         table-layout: fixed;
+
+        // Overflowing digits would print over the next column
+        .table-col-number {
+            overflow: hidden;
+        }
+    }
+
+    .mystic-table.mystic-table-content-width {
         width: 100%;
         min-width: 0;
     }
