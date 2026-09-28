@@ -1,0 +1,405 @@
+"""Percentage display: per-measure shares in pivots, 100% stacked bar charts."""
+
+from odoo.exceptions import ValidationError
+from odoo.tests import tagged
+
+from .common import DatavizTestCase
+
+
+@tagged("post_install", "-at_install")
+class TestPercentageMode(DatavizTestCase):
+    """Shares are computed per measure, from the aggregated values."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Widget = cls.env["mystic.dashboard.widget"]
+        cls.field_type = cls.env["ir.model.fields"]._get("res.partner", "type")
+        cls.country_us = cls.env.ref("base.us")
+        cls.country_fr = cls.env.ref("base.fr")
+
+        # 4 US partners (1 contact, 3 invoice) and 6 FR ones (5 contact,
+        # 1 invoice). Every invoice address has latitude 0, so the invoice
+        # column sums to zero and exercises an empty base.
+        specs = [
+            (cls.country_us, "contact", 1, 10.0),
+            (cls.country_us, "invoice", 3, 0.0),
+            (cls.country_fr, "contact", 5, 4.0),
+            (cls.country_fr, "invoice", 1, 0.0),
+        ]
+        values = []
+        for country, partner_type, count, latitude in specs:
+            for index in range(count):
+                values.append(
+                    {
+                        "name": f"PCT-{country.code}-{partner_type}-{index}",
+                        "country_id": country.id,
+                        "type": partner_type,
+                        "partner_latitude": latitude,
+                    }
+                )
+        cls.env["res.partner"].create(values)
+
+        # Any database holds unrelated partners, so every widget below is
+        # pinned to the records created here
+        cls.test_domain = "[('name', 'like', 'PCT-%')]"
+
+    def _pivot(self, measures, with_column=False, dimensions=None, **kwargs):
+        """Pivot widget over the test partners, rows grouped by country."""
+        if dimensions is None:
+            dimensions = [self.field_country]
+        values = {
+            "name": "Percent Pivot",
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "model_id": self.partner_model.id,
+            "domain": self.test_domain,
+            "pivot_dimension_ids": [
+                (0, 0, {"field_id": field.id, "sequence": (idx + 1) * 10})
+                for idx, field in enumerate(dimensions)
+            ],
+            "pivot_measure_ids": [
+                (0, 0, dict(measure, sequence=(idx + 1) * 10))
+                for idx, measure in enumerate(measures)
+            ],
+        }
+        if with_column:
+            values["pivot_col_field_id"] = self.field_type.id
+        values.update(kwargs)
+        return self.Widget.create(values)
+
+    def _chart(self, **kwargs):
+        """Stacked bar chart of the test partners, country by address type."""
+        values = {
+            "name": "Percent Chart",
+            "widget_type": "chart",
+            "chart_type": "bar",
+            "model_id": self.partner_model.id,
+            "domain": self.test_domain,
+            "x_axis_field_id": self.field_country.id,
+            "series_field_id": self.field_type.id,
+            "y_axis_aggregation": "count",
+            "show_stacked": True,
+        }
+        values.update(kwargs)
+        return self.Widget.create(values)
+
+    def _cells_by_country(self, data):
+        return {row["row_labels"][0]: row["cells"] for row in data["rows"]}
+
+    def test_percent_of_column_without_column_dimension(self):
+        """Without a column dimension the only column is the whole table."""
+        widget = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_col"}],
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        # 4 of the 10 partners are US, 6 are FR
+        self.assertEqual(
+            self._cells_by_country(data),
+            {
+                self.country_us.display_name: [40.0],
+                self.country_fr.display_name: [60.0],
+            },
+        )
+        # A share of the column adds up to the whole column
+        self.assertEqual(data["col_totals"], [100.0])
+
+    def test_percent_of_row_and_of_total_interleaved(self):
+        """Each measure uses its own base, in a table that mixes two modes."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "pct_row"},
+                {
+                    "aggregation": "sum",
+                    "field_id": self.field_latitude.id,
+                    "show_values_as": "pct_total",
+                },
+            ],
+            with_column=True,
+        )
+
+        data = widget.get_widget_data()
+
+        # Cells run column-major, measure-minor
+        self.assertEqual(data["col_keys"], ["contact", "invoice"])
+        # Counts are shares of their row (4 US, 6 FR partners); latitudes are
+        # shares of the whole table (10 US + 20 FR = 30)
+        self.assertEqual(
+            self._cells_by_country(data),
+            {
+                self.country_us.display_name: [25.0, 33.33, 75.0, 0.0],
+                self.country_fr.display_name: [83.33, 66.67, 16.67, 0.0],
+            },
+        )
+
+    def test_absolute_measure_untouched_and_empty_base(self):
+        """An absolute measure keeps its value; an empty base yields no share."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "absolute"},
+                {
+                    "aggregation": "sum",
+                    "field_id": self.field_latitude.id,
+                    "show_values_as": "pct_col",
+                },
+            ],
+            with_column=True,
+        )
+
+        data = widget.get_widget_data()
+
+        # Counts stay raw; latitudes are shares of their column, and the
+        # invoice column sums to zero so it has no share to split
+        self.assertEqual(
+            self._cells_by_country(data),
+            {
+                self.country_us.display_name: [1, 33.33, 3, 0.0],
+                self.country_fr.display_name: [5, 66.67, 1, 0.0],
+            },
+        )
+        # The absolute values behind the shares stay available
+        absolute = {row["row_labels"][0]: row["cells_absolute"] for row in data["rows"]}
+        self.assertEqual(
+            absolute,
+            {
+                self.country_us.display_name: [1, 10.0, 3, 0.0],
+                self.country_fr.display_name: [5, 20.0, 1, 0.0],
+            },
+        )
+
+    def test_subtotal_rows_share_the_same_base(self):
+        """A subtotal is the group's share of the base, not its own 100%."""
+        widget = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_total"}],
+            dimensions=[self.field_country, self.field_type],
+        )
+
+        data = widget.get_widget_data()
+
+        subtotals = [
+            row["cells"] for row in data["rows"] if row["hierarchy_meta"]["is_subtotal"]
+        ]
+        leaves = [
+            row["cells"]
+            for row in data["rows"]
+            if not row["hierarchy_meta"]["is_subtotal"]
+        ]
+        # One subtotal per country (4 and 6 of 10 partners), four leaf rows
+        self.assertEqual(sorted(subtotals), [[40.0], [60.0]])
+        self.assertEqual(sorted(leaves), [[10.0], [10.0], [30.0], [50.0]])
+
+    def test_totals_only_along_the_share_base(self):
+        """A share totals along its own base; the other total is dropped."""
+        by_column = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_col"}],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+        by_total = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_total"}],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        column_data = by_column.get_widget_data()
+        total_data = by_total.get_widget_data()
+
+        # Summing column shares across columns would read 133%, not a total
+        self.assertFalse(column_data["show_row_totals"])
+        self.assertEqual(column_data["row_totals"], [])
+        self.assertEqual(column_data["col_totals"], [100.0, 100.0])
+        # Shares of the whole table add up along both axes
+        self.assertEqual(total_data["col_totals"], [60.0, 40.0])
+        self.assertEqual(sorted(total_data["row_totals"]), [40.0, 60.0])
+        self.assertEqual(total_data["grand_total"], 100.0)
+
+    def test_measure_headers_name_the_share_base(self):
+        """Measures over the same field are told apart by their header."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "absolute"},
+                {"aggregation": "count", "show_values_as": "pct_col"},
+                {"aggregation": "count", "show_values_as": "pct_row"},
+                {"aggregation": "count", "show_values_as": "pct_total"},
+            ],
+            with_column=True,
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["col_keys"], ["contact", "invoice"])
+        self.assertEqual(
+            [header[1] for header in data["col_headers"]],
+            [
+                "Count",
+                "Count (% of column)",
+                "Count (% of row)",
+                "Count (% of total)",
+            ]
+            * 2,
+        )
+
+    def test_lone_measure_is_named_only_when_it_is_a_share(self):
+        """A single share says what it is a share of; an absolute one needn't."""
+        share = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_total"}],
+            with_column=True,
+        )
+        absolute = self._pivot(
+            [{"aggregation": "count", "show_values_as": "absolute"}],
+            with_column=True,
+        )
+
+        share_headers = share.get_widget_data()["col_headers"]
+        absolute_headers = absolute.get_widget_data()["col_headers"]
+
+        self.assertEqual(
+            [header[1] for header in share_headers],
+            ["Count (% of total)"] * 2,
+        )
+        # The column value alone still identifies an absolute measure
+        self.assertEqual([len(header) for header in absolute_headers], [1, 1])
+
+    def test_titles_replace_derived_headers(self):
+        """A configured title is the header, derived wording and all."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "pct_col", "title": "%"},
+                {"aggregation": "count"},
+            ],
+            with_column=True,
+        )
+        widget.pivot_dimension_ids.title = "Результат"
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["row_headers"], ["Результат"])
+        # The share qualifier is part of what a title replaces
+        self.assertEqual(
+            [header[1] for header in data["col_headers"]],
+            ["%", "Count"] * 2,
+        )
+
+    def test_simple_table_titles(self):
+        """Simple table columns are titled the same way."""
+        widget = self.Widget.create(
+            {
+                "name": "Titled Columns",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": self.partner_model.id,
+                "domain": self.test_domain,
+                "table_field_ids": [
+                    (0, 0, {"field_id": self.field_name.id, "title": "Хто"}),
+                    (0, 0, {"field_id": self.field_country.id, "sequence": 20}),
+                ],
+            }
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["col_headers"], ["Хто", "Country"])
+
+    def test_empty_dimension_values_are_named(self):
+        """Records with nothing set are a named group, not a blank one."""
+        self.env["res.partner"].create(
+            [
+                {"name": "PCTNULL-1", "type": "contact"},
+                {"name": "PCTNULL-2", "type": "invoice"},
+            ]
+        )
+        domain = "[('name', 'like', 'PCTNULL-%')]"
+        pivot = self._pivot([{"aggregation": "count"}], domain=domain)
+        chart = self._chart(
+            domain=domain,
+            x_axis_field_id=self.field_type.id,
+            series_field_id=self.field_country.id,
+        )
+
+        pivot_rows = pivot.get_widget_data()["rows"]
+        chart_datasets = chart.get_widget_data()["datasets"]
+
+        self.assertEqual([row["row_labels"][0] for row in pivot_rows], ["Not set"])
+        self.assertEqual([dataset["label"] for dataset in chart_datasets], ["Not set"])
+
+    def test_boolean_dimension_groups_read_yes_no(self):
+        """A boolean False is "No" — it is a value, not a missing one."""
+        self.env["res.partner"].create(
+            [
+                {"name": "PCTBOOL-company", "is_company": True},
+                {"name": "PCTBOOL-person", "is_company": False},
+            ]
+        )
+        field_is_company = self.env["ir.model.fields"]._get("res.partner", "is_company")
+        pivot = self._pivot(
+            [{"aggregation": "count"}],
+            dimensions=[field_is_company],
+            domain="[('name', 'like', 'PCTBOOL-%')]",
+        )
+        chart = self._chart(
+            domain="[('name', 'like', 'PCTBOOL-%')]",
+            x_axis_field_id=self.field_type.id,
+            series_field_id=field_is_company.id,
+        )
+
+        pivot_rows = pivot.get_widget_data()["rows"]
+        chart_datasets = chart.get_widget_data()["datasets"]
+
+        self.assertEqual(
+            sorted(row["row_labels"][0] for row in pivot_rows), ["No", "Yes"]
+        )
+        self.assertEqual(
+            sorted(dataset["label"] for dataset in chart_datasets), ["No", "Yes"]
+        )
+
+    def test_chart_100_percent_stacking(self):
+        """Each bar is split into shares of its own category."""
+        widget = self._chart(show_stacked_100=True)
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["value_format"], "percent")
+        by_series = {
+            dataset["raw_series_value"]: dataset for dataset in data["datasets"]
+        }
+        self.assertEqual(sorted(by_series), ["contact", "invoice"])
+        for index in range(len(data["labels"])):
+            self.assertEqual(
+                round(sum(dataset["data"][index] for dataset in data["datasets"]), 2),
+                100.0,
+            )
+        # 3 of the 4 US partners and 1 of the 6 FR ones are invoice addresses
+        self.assertEqual(sorted(by_series["invoice"]["data"]), [16.67, 75.0])
+        self.assertEqual(sorted(by_series["invoice"]["data_absolute"]), [1, 3])
+
+    def test_plain_stacking_stays_absolute(self):
+        """Stacking on its own does not normalize anything."""
+        widget = self._chart()
+
+        data = widget.get_widget_data()
+
+        self.assertNotIn("value_format", data)
+        counts = sorted(
+            value for dataset in data["datasets"] for value in dataset["data"]
+        )
+        self.assertEqual(counts, [1, 1, 3, 5])
+        for dataset in data["datasets"]:
+            self.assertNotIn("data_absolute", dataset)
+
+    def test_percent_rejected_for_average(self):
+        """A share of a total of averages would be meaningless."""
+        with self.assertRaises(ValidationError):
+            self._pivot(
+                [
+                    {
+                        "aggregation": "avg",
+                        "field_id": self.field_latitude.id,
+                        "show_values_as": "pct_total",
+                    }
+                ]
+            )

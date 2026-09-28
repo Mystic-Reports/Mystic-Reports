@@ -126,6 +126,11 @@
                                            widget="boolean_toggle"
                                            invisible="not series_field_id"
                                            help="Stack bars on top of each other"/>
+                                    <field name="show_stacked_100"
+                                           string="100% Stacked"
+                                           widget="boolean_toggle"
+                                           invisible="not series_field_id or not show_stacked"
+                                           help="Show each series as a share of its category, so every bar fills the full height"/>
                                 </group>
                             </group>
 
@@ -177,6 +182,16 @@
                                     Table shows raw records. Pivot table shows aggregated cross-tabulation.
                                 </div>
 
+                                <group colspan="2" string="Column Headers">
+                                    <field name="table_header_orientation"
+                                           string="Orientation"
+                                           help="Turn column headers to fit more columns on screen"/>
+                                    <field name="table_row_label_width"
+                                           string="Row Labels"
+                                           invisible="table_mode != 'pivot'"
+                                           help="How much room row labels get"/>
+                                </group>
+
                                 <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
                                     <field name="table_field_ids">
                                         <list editable="bottom">
@@ -184,6 +199,8 @@
                                             <field name="field_id"
                                                    domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
                                                    options="{'no_create': True, 'no_quick_create': True}"/>
+                                            <field name="title" optional="show"
+                                                   placeholder="Optional: custom column header"/>
                                         </list>
                                     </field>
                                 </group>
@@ -221,6 +238,8 @@
                                                     <field name="is_date_field" invisible="1"/>
                                                     <field name="date_granularity"
                                                            invisible="field_type not in ['date', 'datetime']"/>
+                                                    <field name="title"
+                                                           placeholder="Optional: custom column header"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -239,6 +258,8 @@
                                                 <field name="date_granularity"
                                                        optional="show"
                                                        invisible="field_type not in ['date', 'datetime']"/>
+                                                <field name="title" optional="show"
+                                                       placeholder="Optional: custom column header"/>
                                             </list>
                                         </field>
                                     </group>
@@ -257,6 +278,11 @@
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
                                                            invisible="field_type != 'float'"/>
+                                                    <field name="show_values_as"
+                                                           readonly="aggregation not in ('count', 'sum')"
+                                                           help="Show the value as a share of its column, its row, or the whole table"/>
+                                                    <field name="title"
+                                                           placeholder="Optional: custom column header"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -272,6 +298,11 @@
                                                        widget="boolean_toggle"
                                                        optional="show"
                                                        invisible="field_type != 'float'"/>
+                                                <field name="show_values_as"
+                                                       optional="show"
+                                                       readonly="aggregation not in ('count', 'sum')"/>
+                                                <field name="title" optional="show"
+                                                       placeholder="Optional: custom column header"/>
                                             </list>
                                         </field>
                                     </group>

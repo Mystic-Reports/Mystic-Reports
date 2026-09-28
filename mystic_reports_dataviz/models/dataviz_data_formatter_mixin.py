@@ -88,6 +88,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             x_label = self._get_field_label(
                 self.sudo().model_id.model, self.sudo().x_axis_field_id.name, x_value
             )
+            x_label = self._label_group_value(
+                raw_value, x_label, self.sudo().x_axis_field_id.ttype
+            )
 
             agg_value = group.get(agg_field, 0)
             labels.append(x_label)
@@ -141,6 +144,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 self.sudo().series_field_id.name,
                 series_value,
             )
+            series_label = self._label_group_value(
+                raw_series_map.get(series_value),
+                series_label,
+                self.sudo().series_field_id.ttype,
+            )
 
             data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]
             datasets.append(
@@ -151,7 +159,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 }
             )
 
-        return {
+        result = {
             "labels": labels,
             "datasets": datasets,
             "raw_x_values": raw_x_values,
@@ -159,3 +167,25 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "record_count": len(groups),
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
+
+        if self.show_stacked and self.show_stacked_100:
+            self._normalize_datasets_to_percent(datasets, len(labels))
+            result["value_format"] = "percent"
+
+        return result
+
+    def _normalize_datasets_to_percent(self, datasets, label_count):
+        """Rewrite dataset values as a share of their own x-axis category.
+
+        Absolute values move to ``data_absolute``, which the tooltip shows
+        alongside the share.
+        """
+        for dataset in datasets:
+            dataset["data_absolute"] = list(dataset["data"])
+
+        for index in range(label_count):
+            total = sum(dataset["data_absolute"][index] for dataset in datasets)
+            for dataset in datasets:
+                value = dataset["data_absolute"][index]
+                # An empty category has no share to report
+                dataset["data"][index] = round(value / total * 100, 2) if total else 0.0

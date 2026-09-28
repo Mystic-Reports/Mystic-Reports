@@ -2,7 +2,7 @@
     "name": "Mystic Reports Design System",
     "summary": "Document-focused design system with reusable styles, variables, and components",
     "category": "Mystic Reports/Utils",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "author": "Mystic Reports",
     "depends": [
         "web",

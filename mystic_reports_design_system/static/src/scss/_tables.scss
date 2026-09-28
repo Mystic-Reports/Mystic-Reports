@@ -50,7 +50,6 @@
     border-right: $border-width-base solid $neutral-700;
     text-align: left;
     overflow-wrap: break-word;
-    word-break: break-word;
     hyphens: auto;
 
     &:last-child {
@@ -71,7 +70,7 @@
         .mystic-table-col-main {
           font-weight: $font-weight-semibold;
           color: $text-primary;
-          word-break: break-word;
+          overflow-wrap: break-word;
         }
 
         .mystic-table-col-sub {
@@ -79,7 +78,7 @@
           font-weight: $font-weight-medium;
           color: $table-header-text;
           text-transform: none;
-          word-break: break-word;
+          overflow-wrap: break-word;
         }
       }
     }
@@ -129,7 +128,6 @@
       &.mystic-table-row-cell {
         text-align: left;
         font-weight: $font-weight-medium;
-        word-break: break-word;
         overflow-wrap: break-word;
 
         // Hierarchy indicator cells
@@ -292,14 +290,15 @@
 .table-col-label {
   max-width: 200px;
   min-width: 100px;
-  word-break: break-word;
+  // Break at spaces first; split a word only when it cannot fit on its own
+  overflow-wrap: break-word;
 }
 
 // Data columns with headers/explanations - medium width
 .table-col-data {
   max-width: 120px;
   min-width: 80px;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 // Pure number/value columns - compact

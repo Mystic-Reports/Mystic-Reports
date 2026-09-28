@@ -589,7 +589,8 @@
 
       // Hide interactive header controls when printing
       button,
-      .o_dashboard_auto_refresh {
+      .o_dashboard_auto_refresh,
+      .o_dashboard_last_updated {
         display: none !important;
       }
     }

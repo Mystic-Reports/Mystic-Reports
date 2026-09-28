@@ -136,6 +136,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         default=False,
         help="Stack series values on top of each other (requires Series field)",
     )
+    show_stacked_100 = fields.Boolean(
+        string="100% Stacked",
+        default=False,
+        help="Show each series as a share of its category, so every bar fills "
+        "the full height (requires Stack Series)",
+    )
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
@@ -229,6 +235,29 @@ class DatavizWidgetMixin(models.AbstractModel):
         string="Show Column Totals",
         default=True,
         help="Display total row summing values down each column",
+    )
+
+    table_header_orientation = fields.Selection(
+        [
+            ("horizontal", "Horizontal"),
+            ("vertical", "Vertical (90°)"),
+        ],
+        default="horizontal",
+        help="Turn column headers to fit more columns on screen. Only headers "
+        "over a single column turn; a header spanning several already has the "
+        "width.",
+    )
+
+    table_row_label_width = fields.Selection(
+        [
+            ("wrap", "Wrap"),
+            ("full", "Full Width"),
+            ("truncate", "Truncate"),
+        ],
+        default="wrap",
+        help="How much room row labels get: wrap them within a capped width, "
+        "let the column grow to the longest label, or keep one line and cut "
+        "what does not fit (the full text stays in the tooltip).",
     )
 
     max_records = fields.Integer(
@@ -335,6 +364,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.legend_position = False
             self.show_grid = False
             self.show_stacked = False
+            self.show_stacked_100 = False
             self.x_axis_label = False
             self.y_axis_label = False
         elif self.widget_type == "chart":
@@ -347,11 +377,14 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.pivot_col_date_granularity = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
+            self.table_header_orientation = "horizontal"
+            self.table_row_label_width = "wrap"
 
     @api.onchange("chart_type")
     def _onchange_chart_type(self):
         if self.chart_type == "pie":
             self.show_stacked = False
+            self.show_stacked_100 = False
             self.series_field_id = False
 
     @api.onchange("table_mode")
@@ -660,6 +693,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                 {
                     "field_id": field.field_id.id,
                     "sequence": field.sequence,
+                    "title": field.title,
                 },
             )
             for field in self.table_field_ids
@@ -690,6 +724,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     ),
                     "date_granularity": dimension.date_granularity,
                     "sequence": dimension.sequence,
+                    "title": dimension.title,
                 },
             )
             for dimension in self.pivot_dimension_ids
@@ -712,6 +747,9 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "field_id": measure.field_id.id,
                     "aggregation": measure.aggregation,
                     "sequence": measure.sequence,
+                    "show_values_as": measure.show_values_as,
+                    "format_as_time": measure.format_as_time,
+                    "title": measure.title,
                 },
             )
             for measure in self.pivot_measure_ids

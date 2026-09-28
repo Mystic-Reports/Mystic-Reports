@@ -240,12 +240,15 @@ class MysticDashboardController(http.Controller):
             "legend_position",
             "show_grid",
             "show_stacked",
+            "show_stacked_100",
             "x_axis_label",
             "y_axis_label",
             "simple_sort_order",
             "max_records",
             "pivot_show_row_totals",
             "pivot_show_col_totals",
+            "table_header_orientation",
+            "table_row_label_width",
         ]
 
         for field in simple_fields:
@@ -302,6 +305,7 @@ class MysticDashboardController(http.Controller):
                                 else dim.get("field_id")
                             ),
                             "sequence": dim.get("sequence", 10),
+                            "title": dim.get("title"),
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:
@@ -321,6 +325,9 @@ class MysticDashboardController(http.Controller):
                             ),
                             "aggregation": measure.get("aggregation", "sum"),
                             "sequence": measure.get("sequence", 10),
+                            "show_values_as": measure.get("show_values_as", "absolute"),
+                            "format_as_time": measure.get("format_as_time", False),
+                            "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
                 if measure_commands:

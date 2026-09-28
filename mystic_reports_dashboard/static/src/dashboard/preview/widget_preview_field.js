@@ -33,6 +33,7 @@ export class WidgetPreviewField extends Component {
             legend_position: data.legend_position,
             show_grid: data.show_grid,
             show_stacked: data.show_stacked,
+            show_stacked_100: data.show_stacked_100,
             x_axis_label: data.x_axis_label,
             y_axis_label: data.y_axis_label,
 
@@ -47,6 +48,8 @@ export class WidgetPreviewField extends Component {
             pivot_col_display_field_id: this._extractId(data.pivot_col_display_field_id),
             pivot_show_row_totals: data.pivot_show_row_totals,
             pivot_show_col_totals: data.pivot_show_col_totals,
+            table_header_orientation: data.table_header_orientation,
+            table_row_label_width: data.table_row_label_width,
             pivot_dimension_ids: this._extractRelatedRecords(data.pivot_dimension_ids),
             pivot_measure_ids: this._extractRelatedRecords(data.pivot_measure_ids),
 
