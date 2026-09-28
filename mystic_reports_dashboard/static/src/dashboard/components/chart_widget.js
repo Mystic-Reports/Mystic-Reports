@@ -208,9 +208,8 @@ export class ChartWidget extends Component {
         };
 
         if (data.value_format === 'percent') {
-            // Every bar spans the full axis. Suggested, not fixed: a measure
-            // summing to less than its parts (negatives) exceeds 100%, and
-            // clipping it would hide data.
+            // Suggested, not fixed: negatives push a share past 100% and
+            // clipping it would hide data
             scales.y.suggestedMax = 100;
             scales.y.ticks.callback = (value) => formatPercentage(value / 100);
         }

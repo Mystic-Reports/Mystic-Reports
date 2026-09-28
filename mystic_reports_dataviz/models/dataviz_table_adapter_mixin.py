@@ -63,37 +63,19 @@ class PivotToListAdapter(models.AbstractModel):
 
         return None
 
-    def _is_empty_group_value(self, value):
-        """Whether a grouped value means "nothing was set".
-
-        Identity checks, not truthiness: a dimension grouped on a number has a
-        legitimate 0, and ``0 == False`` in Python.
-        """
-        return value is False or value is None or value == ""
-
-    def _empty_group_label(self):
-        """Name for a group whose dimension has no value.
-
-        Left blank such a group reads as a rendering fault instead of as
-        records with nothing filled in.
-        """
-        return self.env._("Not set")
-
     def _label_group_value(self, raw_value, label, field_type):
         """Final label for one grouped value.
 
         A boolean is never unset — Odoo reads NULL as False — so its False is
-        "No", not a missing value.
+        "No" rather than a missing value. Emptiness elsewhere is tested by
+        identity, not truthiness: a dimension grouped on a number has a
+        legitimate 0, and ``0 == False`` in Python.
         """
         if field_type == "boolean":
             return self.env._("Yes") if raw_value else self.env._("No")
-        if self._is_empty_group_value(label):
-            return self._empty_group_label()
+        if label is False or label is None or label == "":
+            return self.env._("Not set")
         return label
-
-    def _group_field_type(self, field_name):
-        field = self.env[self.model_name]._fields.get(field_name)
-        return field.type if field else None
 
     def _get_display_value(self, raw_value, config, display_cache=None):
         """
@@ -106,8 +88,6 @@ class PivotToListAdapter(models.AbstractModel):
             return self._label_group_value(
                 raw_value, self._serialize_value(raw_value), None
             )
-
-        field_type = self._group_field_type(config["name"])
 
         # Check cache first
         if display_cache is not None:
@@ -125,7 +105,11 @@ class PivotToListAdapter(models.AbstractModel):
             result = self._get_field_label(
                 self.sudo().model_id.model, config["name"], serialized
             )
-        result = self._label_group_value(raw_value, result, field_type)
+
+        field = self.env[self.model_name]._fields.get(config["name"])
+        result = self._label_group_value(
+            raw_value, result, field.type if field else None
+        )
 
         # Store in cache if provided
         if display_cache is not None:

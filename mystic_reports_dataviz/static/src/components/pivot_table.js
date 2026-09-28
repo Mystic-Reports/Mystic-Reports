@@ -19,24 +19,13 @@ export class PivotTable extends Component {
         );
     }
 
-    /**
-     * Class turning a one-column header, so a dense table fits on screen.
-     * Merged headers keep their horizontal label — they already have the width.
-     *
-     * @returns {String}
-     */
+    // Turns one-column headers only; merged headers already have the width
     get headerClass() {
         return this.props.tableData.header_orientation === "vertical"
             ? "mystic-header-vertical"
             : "";
     }
 
-    /**
-     * Class deciding how much room a row label gets: the default wraps it
-     * within a capped width, the others trade table width for row height.
-     *
-     * @returns {String}
-     */
     get rowLabelClass() {
         const width = this.props.tableData.row_label_width;
         if (width === "full" || width === "truncate") {
@@ -45,12 +34,8 @@ export class PivotTable extends Component {
         return "";
     }
 
-    /**
-     * Full-width labels need the table to size its columns from content, which
-     * the default fixed layout never does.
-     *
-     * @returns {String}
-     */
+    // Full-width labels need column widths to follow content, which the
+    // default fixed layout never does
     get tableLayoutClass() {
         return this.props.tableData.row_label_width === "full"
             ? "mystic-table-content-width"
