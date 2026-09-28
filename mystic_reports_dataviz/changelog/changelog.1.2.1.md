@@ -3,3 +3,6 @@
   squeezing them. Printing still fits the whole table onto the page.
 - [IMP] Turned column headers now pack their columns as tightly as the values
   allow, so a table with many columns fits on screen more often.
+- [FIX] A turned column header that does not fit on one line now wraps onto a
+  second instead of being cut short, and the *Total* column header is turned
+  along with the others.
