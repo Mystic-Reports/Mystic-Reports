@@ -50,6 +50,35 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         help="Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)",
     )
 
+    show_values_as = fields.Selection(
+        [
+            ("absolute", "Absolute Value"),
+            ("pct_col", "% of Column"),
+            ("pct_row", "% of Row"),
+            ("pct_total", "% of Total"),
+        ],
+        default="absolute",
+        required=True,
+        help="Display each value as a share of its column, of its row, or of "
+        "the whole table instead of the absolute aggregate",
+    )
+
+    @api.constrains("aggregation", "show_values_as")
+    def _check_show_values_as(self):
+        """Only additive aggregates can be expressed as a share of a total."""
+        for record in self:
+            if record.show_values_as == "absolute":
+                continue
+            if record.aggregation not in ("count", "sum"):
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Percentages are only available for Count and Sum "
+                        "measures; %(agg)s cannot be expressed as a share of "
+                        "a total.",
+                        agg=record.aggregation,
+                    )
+                )
+
     @api.constrains("aggregation", "field_id")
     def _check_measure_config(self):
         """Validate measure configuration"""
@@ -66,3 +95,5 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         """Clear field when switching to count"""
         if self.aggregation == "count":
             self.field_id = False
+        if self.aggregation not in ("count", "sum"):
+            self.show_values_as = "absolute"

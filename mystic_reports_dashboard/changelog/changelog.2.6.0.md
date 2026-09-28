@@ -1,0 +1,8 @@
+- [ADD] Pivot measures can now be shown as a percentage: as a share of their
+  column, of their row, or of the whole table. Each measure is set separately,
+  so a table can mix absolute and percentage columns, and column headers name
+  the base a share is taken from. Hovering a percentage shows the value it was
+  computed from. Percentages are available for Count and Sum measures.
+- [ADD] Stacked bar charts have a new *100% Stacked* option: every bar fills the
+  full height and each block shows that series' share of the category. The
+  tooltip shows the value with its share, e.g. `100 500 (57,06%)`.

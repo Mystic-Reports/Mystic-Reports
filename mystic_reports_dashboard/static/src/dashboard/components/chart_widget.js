@@ -2,6 +2,7 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
+import {formatFloat, formatInteger, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
 import {getColor} from "@web/core/colors/colors";
@@ -206,7 +207,43 @@ export class ChartWidget extends Component {
             },
         };
 
+        if (data.value_format === 'percent') {
+            // Every bar spans the full axis. Suggested, not fixed: a measure
+            // summing to less than its parts (negatives) exceeds 100%, and
+            // clipping it would hide data.
+            scales.y.suggestedMax = 100;
+            scales.y.ticks.callback = (value) => formatPercentage(value / 100);
+        }
+
         return scales;
+    }
+
+    /**
+     * Format a raw aggregate for display, in the user's locale.
+     *
+     * @param {Number} value
+     * @returns {String}
+     */
+    formatAbsolute(value) {
+        return Number.isInteger(value) ? formatInteger(value) : formatFloat(value);
+    }
+
+    /**
+     * Tooltip line for a normalized (100% stacked) chart. The block shows the
+     * share already, so the absolute value leads.
+     *
+     * @param {Object} context Chart.js tooltip item
+     * @returns {String}
+     */
+    getPercentTooltipLabel(context) {
+        const label = context.dataset.label || '';
+        // Shares travel as 0-100; formatPercentage takes a fraction
+        const share = formatPercentage(context.parsed.y / 100);
+        const absolute = context.dataset.data_absolute?.[context.dataIndex];
+        const value = absolute === undefined
+            ? share
+            : `${this.formatAbsolute(absolute)} (${share})`;
+        return label ? `${label}: ${value}` : value;
     }
 
     getChartConfig() {
@@ -252,6 +289,9 @@ export class ChartWidget extends Component {
                     },
                     tooltip: {
                         enabled: true,
+                        callbacks: data.value_format === 'percent' ? {
+                            label: (context) => this.getPercentTooltipLabel(context),
+                        } : {},
                     },
                 },
                 scales: this.getScaleConfig(chartType, data, theme),

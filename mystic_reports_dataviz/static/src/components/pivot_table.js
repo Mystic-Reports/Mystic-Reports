@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
+import {formatFloat, formatFloatTime, formatInteger, formatPercentage} from "@web/views/fields/formatters";
 import {Component} from "@odoo/owl";
-import {formatFloatTime} from "@web/views/fields/formatters";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class PivotTable extends Component {
@@ -19,21 +19,69 @@ export class PivotTable extends Component {
         );
     }
 
-    _formatValue(value, measureIdx) {
+    _measureConfig(measureIdx) {
         const measureConfigs = this.props.tableData.measure_configs || [];
         if (measureIdx >= 0 && measureIdx < measureConfigs.length) {
-            const measureConfig = measureConfigs[measureIdx];
-            if (measureConfig.format_as_time && typeof value === "number") {
+            return measureConfigs[measureIdx];
+        }
+        return null;
+    }
+
+    _formatValue(value, measureIdx) {
+        const measureConfig = this._measureConfig(measureIdx);
+        if (measureConfig && typeof value === "number") {
+            const showAs = measureConfig.show_values_as;
+            // Checked before format_as_time: a share is never a duration
+            if (showAs && showAs !== "absolute") {
+                // Shares travel as 0-100; formatPercentage takes a fraction
+                return formatPercentage(value / 100);
+            }
+            if (measureConfig.format_as_time) {
                 return formatFloatTime(value);
             }
         }
         return value;
     }
 
-    formatCellValue(value, colIndex) {
+    _formatAbsolute(value, measureIdx) {
+        const measureConfig = this._measureConfig(measureIdx);
+        if (typeof value !== "number") {
+            return value;
+        }
+        if (measureConfig?.format_as_time) {
+            return formatFloatTime(value);
+        }
+        return Number.isInteger(value) ? formatInteger(value) : formatFloat(value);
+    }
+
+    _measureIndex(colIndex) {
         const measureCount = this.props.tableData.measure_count || 1;
-        const measureIdx = colIndex % measureCount;
-        return this._formatValue(value, measureIdx);
+        return colIndex % measureCount;
+    }
+
+    formatCellValue(value, colIndex) {
+        return this._formatValue(value, this._measureIndex(colIndex));
+    }
+
+    /**
+     * Tooltip for a data cell: the value a share was computed from.
+     *
+     * @param {Object} row
+     * @param {Number} colIndex
+     * @returns {String|Number}
+     */
+    formatCellTitle(row, colIndex) {
+        const measureIdx = this._measureIndex(colIndex);
+        const measureConfig = this._measureConfig(measureIdx);
+        const absolute = row.cells_absolute?.[colIndex];
+
+        const isShare =
+            measureConfig?.show_values_as &&
+            measureConfig.show_values_as !== "absolute";
+        if (isShare && absolute !== undefined) {
+            return this._formatAbsolute(absolute, measureIdx);
+        }
+        return this.formatCellValue(row.cells[colIndex], colIndex);
     }
 
     formatTotal(value) {

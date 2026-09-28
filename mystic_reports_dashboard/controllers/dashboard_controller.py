@@ -240,6 +240,7 @@ class MysticDashboardController(http.Controller):
             "legend_position",
             "show_grid",
             "show_stacked",
+            "show_stacked_100",
             "x_axis_label",
             "y_axis_label",
             "simple_sort_order",
@@ -321,6 +322,8 @@ class MysticDashboardController(http.Controller):
                             ),
                             "aggregation": measure.get("aggregation", "sum"),
                             "sequence": measure.get("sequence", 10),
+                            "show_values_as": measure.get("show_values_as", "absolute"),
+                            "format_as_time": measure.get("format_as_time", False),
                         }
                         measure_commands.append((0, 0, measure_vals))
                 if measure_commands:

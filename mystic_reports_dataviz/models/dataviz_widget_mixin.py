@@ -136,6 +136,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         default=False,
         help="Stack series values on top of each other (requires Series field)",
     )
+    show_stacked_100 = fields.Boolean(
+        string="100% Stacked",
+        default=False,
+        help="Show each series as a share of its category, so every bar fills "
+        "the full height (requires Stack Series)",
+    )
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
@@ -335,6 +341,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.legend_position = False
             self.show_grid = False
             self.show_stacked = False
+            self.show_stacked_100 = False
             self.x_axis_label = False
             self.y_axis_label = False
         elif self.widget_type == "chart":
@@ -352,6 +359,7 @@ class DatavizWidgetMixin(models.AbstractModel):
     def _onchange_chart_type(self):
         if self.chart_type == "pie":
             self.show_stacked = False
+            self.show_stacked_100 = False
             self.series_field_id = False
 
     @api.onchange("table_mode")
@@ -712,6 +720,8 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "field_id": measure.field_id.id,
                     "aggregation": measure.aggregation,
                     "sequence": measure.sequence,
+                    "show_values_as": measure.show_values_as,
+                    "format_as_time": measure.format_as_time,
                 },
             )
             for measure in self.pivot_measure_ids

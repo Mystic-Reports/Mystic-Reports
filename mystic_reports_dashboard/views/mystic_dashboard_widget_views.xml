@@ -126,6 +126,11 @@
                                            widget="boolean_toggle"
                                            invisible="not series_field_id"
                                            help="Stack bars on top of each other"/>
+                                    <field name="show_stacked_100"
+                                           string="100% Stacked"
+                                           widget="boolean_toggle"
+                                           invisible="not series_field_id or not show_stacked"
+                                           help="Show each series as a share of its category, so every bar fills the full height"/>
                                 </group>
                             </group>
 
@@ -257,6 +262,9 @@
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
                                                            invisible="field_type != 'float'"/>
+                                                    <field name="show_values_as"
+                                                           readonly="aggregation not in ('count', 'sum')"
+                                                           help="Show the value as a share of its column, its row, or the whole table"/>
                                                 </group>
                                             </form>
                                             <list editable="bottom">
@@ -272,6 +280,9 @@
                                                        widget="boolean_toggle"
                                                        optional="show"
                                                        invisible="field_type != 'float'"/>
+                                                <field name="show_values_as"
+                                                       optional="show"
+                                                       readonly="aggregation not in ('count', 'sum')"/>
                                             </list>
                                         </field>
                                     </group>

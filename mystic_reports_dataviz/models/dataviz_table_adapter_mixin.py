@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from datetime import date, datetime
 
 from odoo import models
@@ -261,6 +262,7 @@ class PivotToListAdapter(models.AbstractModel):
                         {
                             "field_name": "__count",
                             "aggregation": "count",
+                            "show_values_as": measure.show_values_as,
                         }
                     )
                 else:
@@ -275,6 +277,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "field_type": field_obj.ttype,
                             "field_description": field_obj.field_description,
                             "format_as_time": measure.format_as_time,
+                            "show_values_as": measure.show_values_as,
                         }
                     )
         else:
@@ -283,6 +286,7 @@ class PivotToListAdapter(models.AbstractModel):
                 {
                     "field_name": "__count",
                     "aggregation": "count",
+                    "show_values_as": "absolute",
                 }
             )
 
@@ -352,6 +356,42 @@ class PivotToListAdapter(models.AbstractModel):
             col_raw_data,
         )
 
+    def _measure_header_label(self, measure_config):
+        """Column header for one measure: what is aggregated, and how it is shown.
+
+        Measures can repeat the same aggregate over the same field, so a share
+        names the base it is taken from.
+        """
+        if measure_config["aggregation"] == "count":
+            label = self.env._("Count")
+        else:
+            field_name = measure_config["field_name"]
+            try:
+                field_description = self.env[self.model_name].fields_get([field_name])
+                field_label = field_description.get(field_name, {}).get(
+                    "string", field_name
+                )
+            except Exception:
+                field_label = field_name
+
+            agg_labels = {
+                "sum": self.env._("Sum"),
+                "avg": self.env._("Average"),
+                "min": self.env._("Min"),
+                "max": self.env._("Max"),
+            }
+            agg = measure_config["aggregation"]
+            agg_label = agg_labels.get(agg, agg.capitalize())
+            label = f"{agg_label}: {field_label}"
+
+        share_labels = {
+            "pct_col": self.env._("% of column"),
+            "pct_row": self.env._("% of row"),
+            "pct_total": self.env._("% of total"),
+        }
+        share_label = share_labels.get(measure_config.get("show_values_as"))
+        return f"{label} ({share_label})" if share_label else label
+
     def _build_pivot_headers(
         self,
         row_configs,
@@ -372,83 +412,106 @@ class PivotToListAdapter(models.AbstractModel):
         """
         row_headers = [rc["label"] for rc in row_configs]
 
+        measure_labels = [
+            self._measure_header_label(measure_config)
+            for measure_config in measure_configs
+        ]
+
         col_headers = []
         if col_config:
-            # When columns present: create 2-level headers for multiple measures
-            if len(measure_configs) > 1:
-                # Multiple measures: Level 1 = column value (colspan=num_measures), Level 2 = measures
-                target_model = self.env[self.model_name]
+            # A lone absolute measure is implied by its column value; a share
+            # still has to say what it is a share of
+            name_the_measure = len(measure_configs) > 1 or any(
+                config.get("show_values_as", "absolute") != "absolute"
+                for config in measure_configs
+            )
 
-                for col_key in col_keys:
-                    display_val = self._get_display_value(
-                        col_raw_data[col_key], col_config, display_cache
-                    )
-
-                    for measure_config in measure_configs:
-                        if measure_config["aggregation"] == "count":
-                            measure_label = self.env._("Count")
-                        else:
-                            field_name = measure_config["field_name"]
-                            try:
-                                field_description = target_model.fields_get(
-                                    [field_name]
-                                )
-                                field_label = field_description.get(field_name, {}).get(
-                                    "string", field_name
-                                )
-                            except Exception:
-                                field_label = field_name
-
-                            agg = measure_config["aggregation"]
-                            agg_labels = {
-                                "sum": self.env._("Sum"),
-                                "avg": self.env._("Average"),
-                                "min": self.env._("Min"),
-                                "max": self.env._("Max"),
-                            }
-                            agg_label = agg_labels.get(agg, agg.capitalize())
-                            measure_label = f"{agg_label}: {field_label}"
-
-                        # [column_value, measure_label] creates 2-level header
-                        # Frontend should render column_value with colspan=num_measures
-                        col_headers.append([display_val, measure_label])
-            else:
-                # Single measure: just show column value (measure is implicit)
-                for col_key in col_keys:
-                    display_val = self._get_display_value(
-                        col_raw_data[col_key], col_config, display_cache
-                    )
+            for col_key in col_keys:
+                display_val = self._get_display_value(
+                    col_raw_data[col_key], col_config, display_cache
+                )
+                if not name_the_measure:
                     col_headers.append([display_val])
+                    continue
+
+                # [column_value, measure_label] creates 2-level header
+                # Frontend should render column_value with colspan=num_measures
+                for measure_label in measure_labels:
+                    col_headers.append([display_val, measure_label])
         else:
             # No columns: show meaningful measure headers (e.g., "Sum: Amount" or "Count")
-            target_model = self.env[self.model_name]
-            for measure_config in measure_configs:
-                if measure_config["aggregation"] == "count":
-                    col_headers.append([self.env._("Count")])
-                else:
-                    # Get translated field label for the measure
-                    field_name = measure_config["field_name"]
-                    try:
-                        # Get translated field label using get_description
-                        field_description = target_model.fields_get([field_name])
-                        field_label = field_description.get(field_name, {}).get(
-                            "string", field_name
-                        )
-                    except Exception:
-                        field_label = field_name
-
-                    agg = measure_config["aggregation"]
-                    # Translate aggregation labels
-                    agg_labels = {
-                        "sum": self.env._("Sum"),
-                        "avg": self.env._("Average"),
-                        "min": self.env._("Min"),
-                        "max": self.env._("Max"),
-                    }
-                    agg_label = agg_labels.get(agg, agg.capitalize())
-                    col_headers.append([f"{agg_label}: {field_label}"])
+            col_headers = [[measure_label] for measure_label in measure_labels]
 
         return row_headers, col_headers
+
+    def _totals_to_show(self, measure_configs):
+        """Which of the configured totals are meaningful for these measures.
+
+        Summed along its own base a share reads 100%; along the other axis it
+        reads a number that means nothing, so that total is dropped rather than
+        rendered as an authoritative-looking percentage.
+
+        :return: (show_row_totals, show_col_totals)
+        """
+        show_row = self.pivot_show_row_totals
+        show_col = self.pivot_show_col_totals
+
+        modes = {config.get("show_values_as", "absolute") for config in measure_configs}
+        if modes == {"pct_col"}:
+            show_row = False
+        elif modes == {"pct_row"}:
+            show_col = False
+        return show_row, show_col
+
+    def _apply_pivot_percentages(
+        self, matrix_rows, col_keys, measure_configs, data_map
+    ):
+        """Rewrite the cells of percentage measures as a share of their base.
+
+        Denominators are summed from ``data_map``, i.e. over leaf groups only,
+        so a share depends neither on which totals the widget displays nor on
+        subtotal rows. Absolute values stay in ``cells_absolute``.
+
+        Mutates ``matrix_rows`` in place.
+        """
+        modes = [config.get("show_values_as", "absolute") for config in measure_configs]
+        if all(mode == "absolute" for mode in modes):
+            return
+
+        num_measures = len(measure_configs)
+        # Without a column dimension data_map keys the single column as None
+        col_positions = list(col_keys) if col_keys else [None]
+
+        col_denominators = defaultdict(float)
+        total_denominators = defaultdict(float)
+        for (_row_key, col_key, measure_idx), value in data_map.items():
+            col_denominators[(col_key, measure_idx)] += value
+            total_denominators[measure_idx] += value
+
+        for row in matrix_rows:
+            cells = row["cells"]
+            row["cells_absolute"] = list(cells)
+
+            row_denominators = defaultdict(float)
+            for index, value in enumerate(cells):
+                row_denominators[index % num_measures] += value
+
+            for index, value in enumerate(cells):
+                measure_idx = index % num_measures
+                mode = modes[measure_idx]
+                if mode == "absolute":
+                    continue
+                if mode == "pct_col":
+                    col_key = col_positions[index // num_measures]
+                    denominator = col_denominators[(col_key, measure_idx)]
+                elif mode == "pct_row":
+                    denominator = row_denominators[measure_idx]
+                else:
+                    denominator = total_denominators[measure_idx]
+                # An empty base has no share to report
+                cells[index] = (
+                    round(value / denominator * 100, 2) if denominator else 0.0
+                )
 
     # flake8: noqa: C901
     def _pivot_multidim_to_list_data(self):
@@ -525,17 +588,21 @@ class PivotToListAdapter(models.AbstractModel):
             display_cache,
         )
 
+        # Before the totals below, so a total along a share's own base reads 100%
+        self._apply_pivot_percentages(matrix_rows, col_keys, measure_configs, data_map)
+
         # Calculate totals
         row_totals = []
         col_totals = []
         grand_total = 0
+        show_row_totals, show_col_totals = self._totals_to_show(measure_configs)
 
-        if self.pivot_show_row_totals:
+        if show_row_totals:
             # Row total = sum of all cells in that row
             for row in matrix_rows:
                 row_totals.append(round(sum(row["cells"]), 2))
 
-        if self.pivot_show_col_totals:
+        if show_col_totals:
             # Column totals: sum down each column (only data rows, not subtotals)
             num_cols = len(col_headers)
             for col_idx in range(num_cols):
@@ -547,7 +614,7 @@ class PivotToListAdapter(models.AbstractModel):
                 )
                 col_totals.append(round(col_total, 2))
             grand_total = round(sum(col_totals), 2)
-        elif self.pivot_show_row_totals:
+        elif show_row_totals:
             grand_total = round(sum(row_totals), 2)
 
         # Prepare raw column values for drill-down (parallel to col_keys)
@@ -565,8 +632,8 @@ class PivotToListAdapter(models.AbstractModel):
             "row_totals": row_totals,
             "col_totals": col_totals,
             "grand_total": grand_total,
-            "show_row_totals": self.pivot_show_row_totals,
-            "show_col_totals": self.pivot_show_col_totals,
+            "show_row_totals": show_row_totals,
+            "show_col_totals": show_col_totals,
             "has_period_type_mismatch": self.has_period_type_mismatch,
             # Drill-down metadata
             "model_name": self.model_name,

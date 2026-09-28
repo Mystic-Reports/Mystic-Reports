@@ -74,7 +74,7 @@
                             t-on-click="() => this.onCellClick(row_index, cell_index)"
                             t-att-style="!row.hierarchy_meta?.is_subtotal ? 'cursor: pointer;' : ''"
                             t-esc="this.formatCellValue(cell, cell_index)"
-                            t-att-title="this.formatCellValue(cell, cell_index)"/>
+                            t-att-title="this.formatCellTitle(row, cell_index)"/>
                         <td t-if="props.tableData.show_row_totals"
                             class="text-end font-monospace fw-bold mystic-table-row-total-cell table-col-number"
                             t-esc="this.formatTotal(props.tableData.row_totals[row_index])"
