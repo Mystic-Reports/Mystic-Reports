@@ -247,6 +247,7 @@ class MysticDashboardController(http.Controller):
             "max_records",
             "pivot_show_row_totals",
             "pivot_show_col_totals",
+            "table_header_orientation",
         ]
 
         for field in simple_fields:

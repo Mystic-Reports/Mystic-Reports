@@ -182,6 +182,12 @@
                                     Table shows raw records. Pivot table shows aggregated cross-tabulation.
                                 </div>
 
+                                <group colspan="2" string="Column Headers">
+                                    <field name="table_header_orientation"
+                                           string="Orientation"
+                                           help="Turn column headers to fit more columns on screen"/>
+                                </group>
+
                                 <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
                                     <field name="table_field_ids">
                                         <list editable="bottom">

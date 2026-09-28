@@ -204,6 +204,7 @@ class PivotToListAdapter(models.AbstractModel):
             "type": "simple_table",
             "col_headers": col_headers,
             "rows": rows,
+            "header_orientation": self.table_header_orientation,
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
@@ -681,6 +682,7 @@ class PivotToListAdapter(models.AbstractModel):
             "grand_total": grand_total,
             "show_row_totals": show_row_totals,
             "show_col_totals": show_col_totals,
+            "header_orientation": self.table_header_orientation,
             "has_period_type_mismatch": self.has_period_type_mismatch,
             # Drill-down metadata
             "model_name": self.model_name,

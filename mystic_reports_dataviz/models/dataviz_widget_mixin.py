@@ -237,6 +237,17 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Display total row summing values down each column",
     )
 
+    table_header_orientation = fields.Selection(
+        [
+            ("horizontal", "Horizontal"),
+            ("vertical", "Vertical (90°)"),
+        ],
+        default="horizontal",
+        help="Turn column headers to fit more columns on screen. Only headers "
+        "over a single column turn; a header spanning several already has the "
+        "width.",
+    )
+
     max_records = fields.Integer(
         default=10,
         help="Maximum number of records to display in the table view (0 = no limit)",
@@ -354,6 +365,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.pivot_col_date_granularity = False
             self.pivot_show_row_totals = False
             self.pivot_show_col_totals = False
+            self.table_header_orientation = "horizontal"
 
     @api.onchange("chart_type")
     def _onchange_chart_type(self):

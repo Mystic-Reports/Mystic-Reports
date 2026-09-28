@@ -6,6 +6,9 @@
 - [ADD] Table columns can be given a title: pivot measures, pivot row
   dimensions and simple table columns each take an optional header of your own.
   Left empty, the header is built from the field as before.
+- [ADD] Table column headers can be turned vertically, so a table with many
+  narrow columns fits on screen. Headers spanning several columns stay
+  horizontal. Set it per widget under *Column Headers*.
 - [IMP] Rows, columns and chart series that group records with nothing set are
   now labelled *Not set* instead of being left blank.
 - [ADD] Stacked bar charts have a new *100% Stacked* option: every bar fills the

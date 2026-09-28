@@ -44,7 +44,7 @@
                             t-esc="rh"
                             t-att-title="rh"/>
                         <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
-                            class="text-end fw-semibold align-middle mystic-table-col-header table-col-data"
+                            t-att-class="'text-end fw-semibold align-middle mystic-table-col-header table-col-data ' + headerClass"
                             t-att-title="ch.join(' / ')">
                             <t t-if="ch.length > 1">
                                 <!-- Multi-level: show measure label only -->

@@ -19,6 +19,18 @@ export class PivotTable extends Component {
         );
     }
 
+    /**
+     * Class turning a one-column header, so a dense table fits on screen.
+     * Merged headers keep their horizontal label — they already have the width.
+     *
+     * @returns {String}
+     */
+    get headerClass() {
+        return this.props.tableData.header_orientation === "vertical"
+            ? "mystic-header-vertical"
+            : "";
+    }
+
     _measureConfig(measureIdx) {
         const measureConfigs = this.props.tableData.measure_configs || [];
         if (measureIdx >= 0 && measureIdx < measureConfigs.length) {
