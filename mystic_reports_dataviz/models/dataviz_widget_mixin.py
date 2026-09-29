@@ -142,6 +142,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Show each series as a share of its category, so every bar fills "
         "the full height (requires Stack Series)",
     )
+    show_value_labels = fields.Boolean(
+        string="Value Labels",
+        default=False,
+        help="Print each bar's value inside it. A bar too small to hold its "
+        "label is left blank rather than drawn over its neighbours.",
+    )
     x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
     y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
 
@@ -365,6 +371,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.show_grid = False
             self.show_stacked = False
             self.show_stacked_100 = False
+            self.show_value_labels = False
             self.x_axis_label = False
             self.y_axis_label = False
         elif self.widget_type == "chart":
@@ -385,6 +392,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         if self.chart_type == "pie":
             self.show_stacked = False
             self.show_stacked_100 = False
+            self.show_value_labels = False
             self.series_field_id = False
 
     @api.onchange("table_mode")

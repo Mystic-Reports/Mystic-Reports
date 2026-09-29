@@ -34,6 +34,7 @@ export class WidgetPreviewField extends Component {
             show_grid: data.show_grid,
             show_stacked: data.show_stacked,
             show_stacked_100: data.show_stacked_100,
+            show_value_labels: data.show_value_labels,
             x_axis_label: data.x_axis_label,
             y_axis_label: data.y_axis_label,
 

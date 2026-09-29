@@ -243,6 +243,7 @@ class MysticDashboardController(http.Controller):
             "show_grid",
             "show_stacked",
             "show_stacked_100",
+            "show_value_labels",
             "x_axis_label",
             "y_axis_label",
             "simple_sort_order",

@@ -4,3 +4,7 @@
 - [ADD] A dashboard can now set the page orientation used when printing:
   *Automatic* (as before: the page turns only for a wide table), *Portrait* or
   *Landscape*. Set it under *Configuration → Printing* on the dashboard.
+- [ADD] Bar charts can print each bar's value inside it — switch on *Value
+  Labels* under the chart's *Display Options*. On a 100% stacked chart the
+  label is the share. A bar too small to hold its label is left blank rather
+  than having the text spill over its neighbours.

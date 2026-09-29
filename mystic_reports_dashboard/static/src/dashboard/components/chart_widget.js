@@ -7,6 +7,7 @@ import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
 import {getColor} from "@web/core/colors/colors";
 import {loadBundle} from "@web/core/assets";
+import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class ChartWidget extends Component {
@@ -262,6 +263,8 @@ export class ChartWidget extends Component {
         const theme = this.getThemeColors();
         this.applyDatasetColorsAndLabel(data, chartType, theme);
 
+        const showValueLabels = chartType === 'bar' && Boolean(data.show_value_labels);
+
         const config = {
             type: chartType,
             data: data,
@@ -292,6 +295,17 @@ export class ChartWidget extends Component {
                             label: (context) => this.getPercentTooltipLabel(context),
                         } : {},
                     },
+                    mysticBarLabels: {
+                        enabled: showValueLabels,
+                        // Shares travel as 0-100; formatPercentage takes a fraction
+                        format: (value) => data.value_format === 'percent'
+                            ? formatPercentage(value / 100)
+                            : this.formatAbsolute(value),
+                        // Fallback for a bar too narrow for the full label
+                        formatShort: (value) => data.value_format === 'percent'
+                            ? formatPercentage(value / 100, {digits: [false, 0]})
+                            : formatFloat(value, {humanReadable: true, decimals: 1}),
+                    },
                 },
                 scales: this.getScaleConfig(chartType, data, theme),
                 onClick: (event, elements) => this.onChartClick(event, elements),
@@ -309,6 +323,11 @@ export class ChartWidget extends Component {
         if (chartType === 'pie' && !this.pieOutlabelsRegistered) {
             registerPieOutlabelsPlugin();
             this.pieOutlabelsRegistered = true;
+        }
+
+        if (showValueLabels && !this.barLabelsRegistered) {
+            registerBarDatalabelsPlugin();
+            this.barLabelsRegistered = true;
         }
 
         return config;

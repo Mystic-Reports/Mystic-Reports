@@ -164,6 +164,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "datasets": datasets,
             "raw_x_values": raw_x_values,
             "stacked": self.show_stacked,
+            "show_value_labels": self.show_value_labels,
             "record_count": len(groups),
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
