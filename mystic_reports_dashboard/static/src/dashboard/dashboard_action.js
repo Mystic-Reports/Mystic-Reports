@@ -483,9 +483,22 @@ export class MysticDashboardAction extends Component {
         // Allow Chart.js canvases to fully render
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        const landscape = this._hasWideTable();
-        this._setPrintOrientation(landscape);
+        this._setPrintOrientation(this._useLandscape());
         window.print();
+    }
+
+    /**
+     * Landscape when the dashboard asks for it, or, left on automatic, when a
+     * table is too wide to fit the page upright.
+     *
+     * @returns {Boolean}
+     */
+    _useLandscape() {
+        const orientation = this.state.dashboard?.print_orientation || "auto";
+        if (orientation !== "auto") {
+            return orientation === "landscape";
+        }
+        return this._hasWideTable();
     }
 
     /**

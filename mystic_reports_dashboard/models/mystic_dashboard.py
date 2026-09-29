@@ -39,6 +39,17 @@ class MysticDashboard(models.Model):
         default=lambda self: {"period": "this_month", "filterType": "datetime"},
         help="Default dashboard configuration (time period, filters, etc.)",
     )
+    print_orientation = fields.Selection(
+        [
+            ("auto", "Automatic"),
+            ("portrait", "Portrait"),
+            ("landscape", "Landscape"),
+        ],
+        default="auto",
+        required=True,
+        help="Page orientation used when printing this dashboard. Automatic "
+        "turns the page only when a table is too wide to fit it upright.",
+    )
     default_period = fields.Selection(
         [
             ("today", "Today"),
