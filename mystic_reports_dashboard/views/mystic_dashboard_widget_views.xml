@@ -374,6 +374,9 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                             <field name="legend_position" invisible="not show_legend"/>
                                             <field name="show_grid" widget="boolean_toggle"
                                                    invisible="chart_type == 'pie'"/>
+                                            <field name="show_value_labels" widget="boolean_toggle"
+                                                   invisible="chart_type != 'bar'"
+                                                   help="Print each bar's value inside it; a bar too small to hold its label stays blank"/>
                                         </group>
                                         <group>
                                             <field name="x_axis_label" invisible="chart_type == 'pie'"/>

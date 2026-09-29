@@ -114,7 +114,9 @@ class MysticDashboardController(http.Controller):
                 continue
 
         return {
-            "dashboard": dashboard.read(["name", "sequence", "default_config"])[0],
+            "dashboard": dashboard.read(
+                ["name", "sequence", "default_config", "print_orientation"]
+            )[0],
             "widgets": all_widgets,
         }
 
@@ -241,6 +243,7 @@ class MysticDashboardController(http.Controller):
             "show_grid",
             "show_stacked",
             "show_stacked_100",
+            "show_value_labels",
             "x_axis_label",
             "y_axis_label",
             "simple_sort_order",
