@@ -45,3 +45,7 @@
   fit the width the layout gives it. A figure is never shortened to "1...", and
   columns no longer claim a screen's worth of width before anything is drawn in
   them, which is what used to push a wide table off the page.
+- [IMP] The sheet in the print layout editor now shows paper: it is the page at
+  its own size, with its margins, and the widgets on it are drawn as they will
+  be printed — same type size, same columns, same cut where a box ends. A
+  layout can be arranged by what is on the screen rather than by guesswork.

@@ -45,6 +45,14 @@ class TestChromeRenderer(TransactionCase):
         with self.assertRaises(chrome.ChromeError):
             chrome.render_pdf(PAGE, ready_expression="false", timeout=3)
 
+    def test_a_browser_that_will_not_start_says_why(self):
+        """A confined or ancient browser is diagnosed, not merely reported."""
+        with self.assertRaises(chrome.ChromeError) as refused:
+            chrome.render_pdf(PAGE, binary="/bin/ls", timeout=5)
+
+        self.assertIn("/bin/ls", str(refused.exception))
+        self.assertIn("--headless", str(refused.exception))
+
     def test_a_server_without_chrome_says_so_rather_than_failing_oddly(self):
         with self.assertRaises(chrome.ChromeUnavailable):
             chrome.render_pdf(PAGE, binary="/nowhere/chrome")

@@ -1,14 +1,14 @@
 /** @odoo-module **/
 
-import {Component, onWillUnmount, useRef, useState} from "@odoo/owl";
+import {Component, onPatched, onWillUnmount, useRef, useState} from "@odoo/owl";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
+import {fitPaperTables} from "./fit_tables";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
 
 const MIN_CELLS = 1;
 // Matches $spacing-lg, the gap the canvas is laid out with
-const CANVAS_GAP = 16;
 // Enough sweeps to settle a cascade of pushes; a placement only ever moves
 // down, so this only guards against a pathological layout
 const PUSH_SWEEPS = 4;
@@ -115,6 +115,16 @@ export class Dashboard extends Component {
         this.canvasRef = useRef("canvas");
         // Outline of where a widget dragged out of the palette would land
         this.state = useState({ghost: null});
+        // A sheet shows paper, down to the size a table has to be set at
+        onPatched(() => {
+            if (this.onPaper && this.canvasRef.el) {
+                requestAnimationFrame(() => {
+                    if (this.canvasRef.el) {
+                        fitPaperTables(this.canvasRef.el);
+                    }
+                });
+            }
+        });
         this.onPointerMove = this.onPointerMove.bind(this);
         this.onPointerUp = this.onPointerUp.bind(this);
         onWillUnmount(() => this.stopGesture());
@@ -229,18 +239,24 @@ export class Dashboard extends Component {
 
     gridStyle() {
         const layout = this.props.layout;
-        const style = `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         const page = layout.page;
         if (!page || !this.props.editMode) {
-            return style;
+            return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         }
-        // Give the canvas the proportions of the paper, so a widget's share of
-        // the page on screen is the share it will have on paper
-        const rowPitch = layout.row_height + CANVAS_GAP;
-        const pageHeight = page.rows_per_page * rowPitch - CANVAS_GAP;
-        const width =
-            (pageHeight * page.printable_width_mm) / page.printable_height_mm;
-        return `${style} width: ${Math.round(width)}px; max-width: 100%;`;
+        // A print layout is arranged on paper, in the paper's own units: the
+        // sheet is then the page at its own size, and a widget that fits here
+        // is a widget that fits there
+        return [
+            `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
+            `width: ${page.width_mm}mm`,
+            `padding: ${page.margin_mm}mm`,
+            "max-width: 100%",
+        ].join("; ");
+    }
+
+    /** Whether the canvas is showing a page rather than a screen. */
+    get onPaper() {
+        return Boolean(this.props.layout?.page && this.props.editMode);
     }
 
     /**
@@ -302,11 +318,19 @@ export class Dashboard extends Component {
         // added back before dividing
         const columnGap = parseFloat(styles.columnGap) || 0;
         const rowGap = parseFloat(styles.rowGap) || 0;
+        const rowHeight =
+            parseFloat(styles.gridAutoRows) || this.props.layout.row_height;
+        // The rect covers the padding too, which on a sheet is the page margin
+        const width = rect.width - parseFloat(styles.paddingLeft || 0) -
+            parseFloat(styles.paddingRight || 0);
         return {
             rect,
+            // Where the first cell starts, which on a sheet is one margin in
+            left: rect.left + parseFloat(styles.paddingLeft || 0),
+            top: rect.top + parseFloat(styles.paddingTop || 0),
             columns: this.props.layout.columns,
-            cellWidth: (rect.width + columnGap) / this.props.layout.columns,
-            cellHeight: this.props.layout.row_height + rowGap,
+            cellWidth: (width + columnGap) / this.props.layout.columns,
+            cellHeight: rowHeight + rowGap,
         };
     }
 
@@ -409,7 +433,8 @@ export class Dashboard extends Component {
      * @param {PointerEvent} ev
      */
     _trackGhost(ev) {
-        const {rect, columns, cellWidth, cellHeight} = this._canvasMetrics();
+        const {rect, left, top, columns, cellWidth, cellHeight} =
+            this._canvasMetrics();
         const inside =
             ev.clientX >= rect.left &&
             ev.clientX <= rect.right &&
@@ -421,8 +446,8 @@ export class Dashboard extends Component {
         }
         const {w, h} = this.gesture.size;
         this.state.ghost = {
-            x: clamp(Math.floor((ev.clientX - rect.left) / cellWidth), 0, columns - w),
-            y: Math.max(Math.floor((ev.clientY - rect.top) / cellHeight), 0),
+            x: clamp(Math.floor((ev.clientX - left) / cellWidth), 0, columns - w),
+            y: Math.max(Math.floor((ev.clientY - top) / cellHeight), 0),
             w,
             h,
         };

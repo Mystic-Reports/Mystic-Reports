@@ -2,12 +2,10 @@
 
 import {Component, onMounted, useState} from "@odoo/owl";
 import {Dashboard} from "../dashboard/dashboard";
+import {fitPaperTables} from "../dashboard/fit_tables";
 
 /** The flag the printer waits for before it draws the page. */
 export const READY_FLAG = "printReady";
-
-/** Type sizes a printed table is tried at, widest first, in points. */
-const TABLE_TYPE_SIZES = [8, 7, 6];
 
 /**
  * The dashboard on a page of its own.
@@ -72,30 +70,9 @@ export class DashboardPrintPage extends Component {
     _announceWhenDrawn() {
         requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-                this._fitTables();
+                fitPaperTables(document.body);
                 document.body.dataset[READY_FLAG] = "1";
             })
         );
-    }
-
-    /**
-     * Shrink a table's type until its columns stop running over.
-     *
-     * Paper gives a table the width it gives it: there is no scrollbar to
-     * reach for and no column to drag wider, so a table of twenty columns has
-     * to be set smaller than one of four. The page measures rather than
-     * guesses, since how wide a column needs to be is a matter of what is
-     * printed in it.
-     */
-    _fitTables() {
-        for (const table of document.querySelectorAll(".mystic-table")) {
-            const room = table.parentElement;
-            for (const size of TABLE_TYPE_SIZES) {
-                table.style.fontSize = `${size}pt`;
-                if (table.scrollWidth <= room.clientWidth) {
-                    break;
-                }
-            }
-        }
     }
 }

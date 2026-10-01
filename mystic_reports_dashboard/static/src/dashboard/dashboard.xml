@@ -21,7 +21,7 @@
              t-att-class="props.editMode ? 'o_dashboard_layout_editing' : ''"
              t-on-wheel="onWheel">
             <div class="o_dashboard_canvas"
-                 t-att-class="props.editMode and props.layout.page ? 'o_dashboard_sheet' : 'flex-grow-1'"
+                 t-att-class="onPaper ? 'o_dashboard_sheet o_mystic_paper' : 'flex-grow-1'"
                  t-ref="canvas"
                  t-att-style="gridStyle()">
                 <div t-if="props.editMode" t-foreach="editCells" t-as="cell"

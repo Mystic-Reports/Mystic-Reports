@@ -103,10 +103,16 @@ class ChromeSession:
         self.profile = None
         self.process = None
         self.port = None
+        self.log = None
+        self.log_file = None
 
     def __enter__(self):
         self.profile = tempfile.mkdtemp(prefix="report-chrome-")
         self.port = _free_port()
+        # Kept rather than discarded: a browser that will not start says why
+        # here, and "it stopped" on its own is no help to anyone
+        self.log = os.path.join(self.profile, "chrome.log")
+        self.log_file = open(self.log, "wb")
         command = [
             self.binary,
             "--headless=new",
@@ -132,11 +138,13 @@ class ChromeSession:
             env=dict(os.environ, TMPDIR=self.profile, HOME=self.profile),
             start_new_session=True,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=self.log_file,
         )
         return self
 
     def __exit__(self, *exception):
+        if self.log_file:
+            self.log_file.close()
         if self.process:
             try:
                 os.killpg(os.getpgid(self.process.pid), 9)
@@ -152,17 +160,30 @@ class ChromeSession:
         response.raise_for_status()
         return response.json()
 
+    def complaint(self):
+        """The last thing the browser said before it gave up, if anything."""
+        try:
+            with open(self.log, "rb") as log:
+                said = log.read().decode("utf-8", "replace").strip()
+        except OSError:
+            return ""
+        return f": {said[-500:]}" if said else ""
+
     def browser_url(self):
         """Wait for Chrome to open its debugging port and give its address."""
         deadline = time.time() + self.timeout
         while time.time() < deadline:
             if self.process.poll() is not None:
-                raise ChromeError("Chrome stopped before it was ready")
+                raise ChromeError(
+                    f"{self.binary} stopped before it was ready{self.complaint()}"
+                )
             try:
                 return self._devtools_json("version")["webSocketDebuggerUrl"]
             except Exception:
                 time.sleep(0.1)
-        raise ChromeError("Chrome never opened its debugging port")
+        raise ChromeError(
+            f"{self.binary} never opened its debugging port{self.complaint()}"
+        )
 
     def open_page(self, browser):
         """Open a tab and return a conversation with it."""

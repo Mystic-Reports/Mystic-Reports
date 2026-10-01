@@ -317,6 +317,18 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             },
         },
         {
+            content: "and the sheet is measured in paper, not in screen",
+            trigger: ".o_dashboard_canvas.o_mystic_paper",
+            async run() {
+                const canvas = document.querySelector(".o_dashboard_canvas");
+                const rows = parseFloat(getComputedStyle(canvas).gridAutoRows);
+                // A row of a print layout is 10mm of paper, 37.8px at 96dpi
+                if (Math.abs(rows - 37.8) > 1) {
+                    throw new Error(`a row of the sheet is ${rows}px, not 10mm`);
+                }
+            },
+        },
+        {
             content: "A4 portrait holds 21 rows",
             trigger: ".o_dashboard_paper:contains('21 rows to a page')",
         },
