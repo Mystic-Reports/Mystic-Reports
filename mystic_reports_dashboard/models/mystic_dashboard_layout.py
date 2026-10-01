@@ -107,8 +107,6 @@ class MysticDashboardLayout(models.Model):
         """Place every widget this layout can take, full width, in order."""
         self.ensure_one()
         items = self.dashboard_id.item_ids.sorted("sequence")
-        if self.kind == "print":
-            items = items.filtered(lambda item: item.print_support != "none")
 
         y = 0
         values = []
@@ -135,10 +133,6 @@ class MysticDashboardLayout(models.Model):
         """
         self.ensure_one()
         placements = source.placement_ids
-        if self.kind == "print":
-            placements = placements.filtered(
-                lambda p: p.item_id.print_support != "none"
-            )
         self.env["mystic.dashboard.layout.placement"].create(
             [
                 {
@@ -162,6 +156,8 @@ class MysticDashboardLayout(models.Model):
         return {
             "paper": self.paper,
             "orientation": self.orientation,
+            "width_mm": width,
+            "height_mm": height,
             "margin_mm": PAGE_MARGIN_MM,
             "row_height_mm": PRINT_ROW_HEIGHT_MM,
             "rows_per_page": self.rows_per_page,
@@ -324,19 +320,4 @@ class MysticDashboardLayoutPlacement(models.Model):
             if placement.item_id.dashboard_id != placement.layout_id.dashboard_id:
                 raise ValidationError(
                     self.env._("A layout can only place items of its own dashboard.")
-                )
-
-    @api.constrains("layout_id", "item_id")
-    def _check_item_is_printable(self):
-        for placement in self:
-            if (
-                placement.layout_id.kind == "print"
-                and placement.item_id.print_support == "none"
-            ):
-                raise ValidationError(
-                    self.env._(
-                        "%s cannot be printed, so it cannot be placed on a print "
-                        "layout.",
-                        placement.item_id.item_name,
-                    )
                 )

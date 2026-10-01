@@ -316,48 +316,54 @@
 // Landscape orientation is handled dynamically via JS injection in printDashboard().
 
 @media print {
-  // Bootstrap tables - ensure colors and backgrounds print
-  .table {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    // The dashboard's print page shows on screen exactly what it prints,
+    // so nothing may change between the two media there; these rules are
+    // for a view sent to a printer from the browser
+    body:not(.o_mystic_print_body) {
 
-    // Headers repeat on each page
-    thead {
-      display: table-header-group;
-    }
+      // Bootstrap tables - ensure colors and backgrounds print
+      .table {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
 
-    // Prevent row splitting
-    tbody tr {
-      page-break-inside: avoid;
-    }
+        // Headers repeat on each page
+        thead {
+          display: table-header-group;
+        }
 
-    // Optimize for print density
-    &.table-sm {
-      font-size: 0.8rem;
+        // Prevent row splitting
+        tbody tr {
+          page-break-inside: avoid;
+        }
 
-      // Tighter padding for maximum content per page
-      > :not(caption) > * > * {
-        padding: 0.15rem 0.35rem;
+        // Optimize for print density
+        &.table-sm {
+          font-size: 0.8rem;
+
+          // Tighter padding for maximum content per page
+          > :not(caption) > * > * {
+            padding: 0.15rem 0.35rem;
+          }
+        }
+
+        // Tighter line height for print
+        thead th,
+        tbody td,
+        tfoot td {
+          line-height: 1.3;
+        }
+
+        // Smart page breaking
+        page-break-before: auto;
+        page-break-after: auto;
+        page-break-inside: auto;
+      }
+
+      // Responsive wrapper - remove overflow constraints
+      .table-responsive {
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
       }
     }
-
-    // Tighter line height for print
-    thead th,
-    tbody td,
-    tfoot td {
-      line-height: 1.3;
-    }
-
-    // Smart page breaking
-    page-break-before: auto;
-    page-break-after: auto;
-    page-break-inside: auto;
-  }
-
-  // Responsive wrapper - remove overflow constraints
-  .table-responsive {
-    overflow: visible !important;
-    max-height: none !important;
-    height: auto !important;
-  }
 }

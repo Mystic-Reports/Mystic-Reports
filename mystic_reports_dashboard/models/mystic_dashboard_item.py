@@ -157,17 +157,6 @@ class MysticDashboardItem(models.Model):
 
     is_placed = fields.Boolean(compute="_compute_placed_in")
 
-    print_support = fields.Selection(
-        [
-            ("html", "Printed as it is"),
-            ("image", "Printed as a picture"),
-            ("none", "Not printable"),
-        ],
-        compute="_compute_print_support",
-        help="How this widget reaches a printed page. A widget that cannot be "
-        "printed is kept out of print layouts.",
-    )
-
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
@@ -182,35 +171,12 @@ class MysticDashboardItem(models.Model):
                 kinds.get(kind, kind) for kind in sorted(set(layout_kinds))
             )
 
-    @api.depends("item_model", "item_id")
-    def _compute_print_support(self):
-        """What a widget can do on paper, from what it is.
-
-        A table and a piece of text are documents already. A chart is a canvas
-        the server cannot draw yet, so it stays out of print layouts until it
-        can be rendered as a picture.
-        """
-        for item in self:
-            widget = item.item_ref
-            if not widget:
-                item.print_support = "none"
-            elif item.item_model == "mystic.dashboard.static.widget":
-                item.print_support = "html"
-            elif (
-                item.item_model == "mystic.dashboard.widget"
-                and widget.widget_type == "table"
-            ):
-                item.print_support = "html"
-            else:
-                item.print_support = "none"
-
     def layout_hints(self):
         """Sizes the dashboard view needs to place this item on a grid."""
         self.ensure_one()
         min_w, min_h = self.min_layout_size()
         return {
             "item_id": self.id,
-            "print_support": self.print_support,
             "min_w": min_w,
             "min_h": min_h,
             "default_w": self.default_layout_width(),

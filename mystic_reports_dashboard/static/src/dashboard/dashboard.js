@@ -158,15 +158,7 @@ export class Dashboard extends Component {
     /** Widgets the layout does not place: the palette's contents */
     get unplacedWidgets() {
         const placed = new Set(this.placements.map((placement) => placement.item_id));
-        const printing = this.props.layout?.kind === "print";
-        return this.props.widgets
-            .filter((widget) => !placed.has(widget.item_id))
-            .map((widget) => ({
-                widget,
-                // A print layout takes only what the server can put on a page;
-                // the rest is listed, greyed, rather than quietly missing
-                printable: !printing || widget.print_support !== "none",
-            }));
+        return this.props.widgets.filter((widget) => !placed.has(widget.item_id));
     }
 
     /** Smallest placement each widget accepts, by dashboard item */

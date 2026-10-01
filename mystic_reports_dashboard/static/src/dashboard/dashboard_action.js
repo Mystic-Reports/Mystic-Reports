@@ -691,37 +691,51 @@ export class MysticDashboardAction extends Component {
             return;
         }
 
-        // The server draws the document, so it needs the period being read:
-        // that choice lives in this browser, nowhere else
-        const action = await this.orm.call(
-            "mystic.dashboard",
-            "action_print_pdf",
-            [[this.dashboardId]],
-            {context: this._periodContext()}
-        );
+        // The page is drawn again on the server, so it needs the period being
+        // read: that choice lives in this browser, nowhere else
+        const action = await this.orm.call("mystic.dashboard", "action_print_pdf", [
+            [this.dashboardId],
+            this._periodParams(),
+        ]);
         await this.actionService.doAction(action);
     }
 
+    /** Open the page the printed document is drawn from. */
+    previewPrint() {
+        if (!this.dashboardId) {
+            this.notification.add(_t("No dashboard loaded"), {type: "danger"});
+            return;
+        }
+        const query = new URLSearchParams(
+            Object.entries(this._periodParams()).filter(([, value]) => value)
+        );
+        this.actionService.doAction({
+            type: "ir.actions.act_url",
+            url: `/mystic_dashboard/print/${this.dashboardId}?${query}`,
+            target: "new",
+        });
+    }
+
     /**
-     * The period as the widgets are currently reading it.
+     * The period as the printed page's address carries it.
      *
      * @returns {Object}
      */
-    _periodContext() {
+    _periodParams() {
         const config = this.dashboardConfig;
-        const context = {
-            dashboard_period: config.period,
-            dashboard_filter_type: config.filterType || "datetime",
+        const params = {
+            period: config.period,
+            filter_type: config.filterType || "datetime",
         };
         if (config.period === "custom") {
-            context.dashboard_custom_start = config.customStart
+            params.custom_start = config.customStart
                 ? serializeDateTime(config.customStart)
                 : null;
-            context.dashboard_custom_end = config.customEnd
+            params.custom_end = config.customEnd
                 ? serializeDateTime(config.customEnd)
                 : null;
         }
-        return context;
+        return params;
     }
 
 }

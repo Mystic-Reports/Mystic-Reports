@@ -95,6 +95,13 @@
                                         targetRef="dashboardWrapperRef"
                                         fullscreenScope="'page'"/>
 
+                                <button class="btn o_dashboard_print_preview"
+                                        t-on-click="previewPrint"
+                                        title="Open the page this dashboard is printed from">
+                                    <i class="fa fa-file-o"/>
+                                    Print Preview
+                                </button>
+
                                 <button class="btn"
                                         t-on-click="printDashboard"
                                         title="Print dashboard to PDF">

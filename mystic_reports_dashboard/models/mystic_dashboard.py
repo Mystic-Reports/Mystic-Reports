@@ -1,15 +1,20 @@
 import logging
+from urllib.parse import urlencode
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-
-from .mystic_dashboard_layout import LAYOUT_COLUMNS, PRINT_ROW_HEIGHT_MM
 
 _logger = logging.getLogger(__name__)
 
 
 # Feature flags for gradual transition
 # These allow toggling between legacy and new behaviors during rollout
+# Where a widget's data sits in a printed page, as its own loader asks for it
+SNAPSHOT_KEYS = {
+    "mystic.dashboard.widget": "data",
+    "mystic.dashboard.multi.widget": "multi",
+}
+
 FEATURE_FLAGS = {
     # When True, deleting a dashboard item also deletes the underlying widget
     # (temporary behavior for transition period)
@@ -18,89 +23,6 @@ FEATURE_FLAGS = {
     # When False, open item wrapper form first (new architecture)
     "direct_widget_configuration": True,
 }
-
-
-def _col_header_groups(col_headers):
-    """The upper level of two-level column headers, with each one's span.
-
-    A pivot over two dimensions names its columns ``[group, measure]``; printing
-    only the measure leaves a page of identical "Count" headers with nothing to
-    say which group each belongs to.
-
-    :return: list of ``{"label", "span"}``, empty when the headers are flat
-    """
-    groups = []
-    for header in col_headers or []:
-        if not isinstance(header, (list, tuple)) or len(header) < 2:
-            return []
-        if groups and groups[-1]["label"] == header[0]:
-            groups[-1]["span"] += 1
-        else:
-            groups.append({"label": header[0], "span": 1})
-    return groups
-
-
-# What a column of a printed table needs to stay readable, in millimetres
-LABEL_COLUMN_MM = 18
-NUMBER_COLUMN_MM = 9
-# The report's usual type size, and the smallest it shrinks to for a table
-# with more columns than its place on the page can hold
-REPORT_FONT_PT = 9
-MIN_FONT_PT = 5
-
-
-def _print_col_counts(data):
-    """How many columns of names, and how many of figures, a table has."""
-    return (
-        len(data.get("row_headers") or []),
-        len(data.get("col_headers") or []) + (1 if data.get("show_row_totals") else 0),
-    )
-
-
-def _print_width_needed_mm(data):
-    """Width a table needs to be read at the report's usual size."""
-    label_cols, number_cols = _print_col_counts(data)
-    return LABEL_COLUMN_MM * label_cols + NUMBER_COLUMN_MM * number_cols
-
-
-def _print_table_geometry(data, available_mm):
-    """How a table is drawn on paper: its columns, and the size of its type.
-
-    A fixed-layout table splits its width evenly unless told otherwise, which
-    shreds a column of names and leaves a column of figures three times the
-    room it needs. A name is worth three figures, less when the names would
-    take more than two fifths of the table between them, and never less than a
-    figure. A table with more columns than its place on the page can hold is
-    printed in smaller type rather than moved: the layout decides where a
-    widget goes, and small print says to widen it.
-
-    :param data: the widget's data
-    :param available_mm: the width the widget was given, in millimetres
-    :return: dict with ``groups``, ``widths`` (percentages) and ``font_pt``
-    """
-    label_cols, number_cols = _print_col_counts(data)
-    geometry = {
-        "groups": _col_header_groups(data.get("col_headers")),
-        "widths": [],
-        "font_pt": REPORT_FONT_PT,
-    }
-    if not number_cols or not available_mm:
-        return geometry
-
-    needed_mm = _print_width_needed_mm(data)
-    if needed_mm > available_mm:
-        geometry["font_pt"] = max(
-            MIN_FONT_PT,
-            round(REPORT_FONT_PT * available_mm / needed_mm * 2) / 2,
-        )
-
-    if label_cols:
-        name = min(3, max(1, 2 * number_cols / (3 * label_cols)))
-        total = name * label_cols + number_cols
-        geometry["widths"] = [round(name / total * 100, 3)] * label_cols + [
-            round(100 / total, 3)
-        ] * number_cols
-    return geometry
 
 
 class MysticDashboard(models.Model):
@@ -275,106 +197,92 @@ class MysticDashboard(models.Model):
                 layout.seed_from(self.get_layout("screen"))
         return layout.get_layout_data()
 
-    def action_print_pdf(self):
-        """Print this dashboard through the report engine.
+    def action_print_pdf(self, period=None):
+        """Download this dashboard as a PDF.
 
-        The period travels in the context: the one on screen is the reader's
+        The period travels in the address: the one on screen is the reader's
         own choice and the server has no other way to know it.
         """
         self.ensure_one()
-        report = self.env.ref("mystic_reports_dashboard.report_mystic_dashboard")
-        layout = self.get_layout("print")
-        if layout.orientation == "landscape":
-            report = report.with_context(mystic_dashboard_landscape=True)
-        return report.report_action(self)
+        query = urlencode(
+            {key: value for key, value in (period or {}).items() if value}
+        )
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/mystic_dashboard/print_pdf/{self.id}?{query}",
+            "target": "download",
+        }
 
-    def get_print_lines(self):
-        """What the PDF puts on the page, line by line, in reading order.
+    def render_print_pdf(self, period=None):
+        """This dashboard as a PDF, drawn by a browser.
 
-        Widgets that share a row of the layout share a line, which carries the
-        blank rows left above it and whether it opens a page. Each widget keeps
-        the column it was placed in, the width and the height of its box, and
-        says whether it may be split where a page ends. A dashboard with no
-        print layout gets one from its screen arrangement, minus what cannot be
-        printed.
+        The document is the print preview page, printed: the browser that draws
+        a dashboard on screen is the one that puts it on paper, so the two
+        cannot disagree.
 
-        A box taller than what it holds prints as blank paper, the way the
-        layout draws it; one too short is overrun, since how tall a table
-        prints depends on its rows and on how far its labels wrap. Where a page
-        ends is therefore the reader's call, not the grid's.
-
-        :return: list of dicts with ``gap_mm``, ``break_before`` and ``cells``,
-            each cell holding ``indent``, ``w``, ``min_h_mm``, ``keep_whole``,
-            ``name``, ``data`` and ``table``
+        :param period: what the reader is looking at, as the page's address
+            carries it
+        :return: the PDF
         """
         self.ensure_one()
-        if not self.get_layout("print"):
-            self.ensure_layout("print")
         layout = self.get_layout("print")
-        mm_per_col = layout.page_setup()["printable_width_mm"] / LAYOUT_COLUMNS
+        setup = layout.page_setup() if layout else {}
+        query = urlencode(
+            {key: value for key, value in (period or {}).items() if value}
+        )
+        return self.env["report.chrome"].render_path(
+            f"/mystic_dashboard/print/{self.id}?{query}",
+            paper={
+                "width_mm": setup.get("width_mm", 210),
+                "height_mm": setup.get("height_mm", 297),
+                "margin_mm": setup.get("margin_mm", 12),
+            },
+            ready_expression="!!document.body.dataset.printReady",
+        )
 
-        lines = []
-        # Columns taken on the line being filled, and the row the one before it
-        # ended on, which the blank space between the two is measured from
-        cursor = 0
-        previous_bottom = 0
+    def print_snapshot(self, period=None):
+        """Every widget's data, as of one moment.
 
-        for placement in layout.placement_ids.sorted(lambda p: (p.y, p.x)):
-            item = placement.item_id
+        A printed document shows one moment. Widgets that each fetched their
+        own would show several, and the page would have to be waited on; with
+        their data printed into it, the page draws itself and is done.
+
+        :return: dict keyed as the page's widgets ask for their data
+        """
+        self.ensure_one()
+        context = self._period_context(period or {})
+        snapshot = {}
+        for item in self.item_ids:
+            key = SNAPSHOT_KEYS.get(item.item_model)
             widget = item.item_ref
-            # A layout arranged before a widget lost (or never had) a printed
-            # form would otherwise print its title and nothing under it
-            if not widget or item.print_support == "none":
+            if not key or not widget:
                 continue
             try:
-                data = widget.get_widget_data()
+                snapshot[f"{key}_{widget.id}"] = widget.with_context(
+                    **context
+                ).get_widget_data()
             except Exception:
                 _logger.warning(
                     "Could not read widget %s for printing", item.id, exc_info=True
                 )
-                continue
+        return snapshot
 
-            indent = placement.x - cursor
-            if (
-                not lines
-                or placement.page_break_before
-                or indent < 0
-                or cursor + indent + placement.w > LAYOUT_COLUMNS
-            ):
-                # A new page opens a line, and so does a widget that no longer
-                # fits the one being filled -- where its own column is free
-                indent, cursor = placement.x, 0
-                lines.append(
-                    {
-                        "gap_mm": max(0, placement.y - previous_bottom)
-                        * PRINT_ROW_HEIGHT_MM,
-                        # A break before the first line prints a blank page
-                        "break_before": placement.page_break_before and bool(lines),
-                        "cells": [],
-                    }
+    @api.model
+    def _period_context(self, period):
+        """The period a page is drawn for, as the widgets read it."""
+        context = {}
+        if period.get("period"):
+            context["dashboard_period"] = period["period"]
+            context["dashboard_filter_type"] = period.get("filter_type") or "datetime"
+            if period.get("custom_start"):
+                context["dashboard_custom_start"] = fields.Datetime.from_string(
+                    period["custom_start"]
                 )
-                previous_bottom = placement.y
-            cursor += indent + placement.w
-            previous_bottom = max(previous_bottom, placement.y + placement.h)
-
-            lines[-1]["cells"].append(
-                {
-                    "indent": indent,
-                    "w": placement.w,
-                    "min_h_mm": placement.h * PRINT_ROW_HEIGHT_MM,
-                    "keep_whole": not placement.allow_page_break,
-                    "name": item.item_name,
-                    "data": data,
-                    "table": _print_table_geometry(data, placement.w * mm_per_col),
-                }
-            )
-
-        # A widget left alone on its line has nothing to line up with, so it
-        # starts at the margin instead of floating in from the left
-        for line in lines:
-            if len(line["cells"]) == 1:
-                line["cells"][0]["indent"] = 0
-        return lines
+            if period.get("custom_end"):
+                context["dashboard_custom_end"] = fields.Datetime.from_string(
+                    period["custom_end"]
+                )
+        return context
 
     def drop_layout(self, kind="screen"):
         """Delete this dashboard's layout, so its widgets flow again."""

@@ -19,60 +19,29 @@
   bottom can always be reached. A widget with more content than its cell shows
   still scrolls on its own once the dashboard has reached the end, by its
   scrollbar, or in fullscreen.
-- [FIX] Printing a dashboard laid out on a grid no longer cuts its widgets: on
-  paper each row takes the height its content needs, a long table runs onto the
-  next page with its header repeated, and charts are redrawn for the page
-  instead of being stretched to fit it.
 - [ADD] A dashboard can carry a separate print layout, which starts from the
-  screen arrangement and keeps its own paper size and orientation. Printing
-  follows it when it exists.
-- [ADD] A dashboard can be printed to PDF from its *Print* menu. The document
-  carries the dashboard's name, its period and when it was generated, numbers
-  its pages, and lays the widgets out as the print layout places them — a long
-  table running onto the next page keeps its header.
-- [ADD] Each widget states whether it can be printed. Tables and text can;
-  charts cannot yet, so they are left out of print layouts and shown greyed in
-  the layout palette instead of failing quietly on paper.
-- [ADD] The print layout can now be arranged like the screen one. In layout
-  mode, *Screen* and *Print* switch between the two; the print canvas marks
-  where each page ends, outlines any widget that crosses a break, and lets the
-  paper size and orientation be chosen, saying how many rows fit a page.
-- [IMP] *Print Dashboard* now produces the PDF on the server instead of opening
-  the browser's print dialog, and the period you are looking at goes with it.
-- [FIX] A widget that cannot be printed is skipped when the PDF is built, so a
-  print layout arranged before it lost its printed form no longer leaves a
-  title with nothing under it.
-- [IMP] Arranging a print layout now happens on a sheet: the canvas takes the
+  screen arrangement and keeps its own paper size and orientation.
+- [ADD] The print layout can be arranged like the screen one. In layout mode,
+  *Screen* and *Print* switch between the two; the print canvas marks where
+  each page ends, outlines any widget that crosses a break, and lets the paper
+  size and orientation be chosen, saying how many rows fit a page.
+- [IMP] Arranging a print layout happens on a sheet: the canvas takes the
   proportions of the paper it will be printed on, so a widget's share of the
   page on screen is the share it gets on paper.
-- [FIX] A wide table no longer runs off the edge of the printed page — it fits
-  the width it was given, in smaller type when it has many columns — and a
-  widget with nothing to show for the period says so instead of printing an
-  empty title.
-- [FIX] Figures in a printed table no longer run into each other when the table
-  has many columns.
-- [IMP] A printed pivot table now gives its name columns more of the width than
-  its figure columns, instead of splitting the page evenly: long names stay
-  readable rather than wrapping to pieces beside half-empty number columns.
-- [FIX] A printed table had lost its styling altogether: figures printed
-  left-aligned, wide tables ran their columns past the page edge and the header
-  row had no shading.
-- [ADD] A text widget now prints its text instead of an empty box with the
-  widget's name above it, and a page break widget breaks the printed page.
-- [IMP] A printed pivot keeps the group each set of columns belongs to, spanned
-  above them, instead of a page of identical measure names.
-- [IMP] The printed page now follows the print layout: widgets placed side by
-  side print side by side, each keeps the column it was placed in, blank rows
-  left between them print as blank paper, and the box a widget was given is the
-  least room it takes. A widget left alone on a line starts at the margin
-  instead of floating in from the left.
+- [ADD] *Print Dashboard* produces a PDF on the server, and the period you are
+  looking at goes with it. The document is the dashboard itself, drawn by a
+  browser from a page that carries nothing else: every widget prints — charts
+  included — at the size and in the place the print layout gives it, and a row
+  of the layout is a fixed 13mm of paper, so the pages the canvas marks are the
+  pages that come out.
 - [ADD] Each widget on a print layout carries two page rules, as buttons in its
   top-left corner: *start this widget on a new page*, and *keep it whole*
-  instead of letting it run onto the next page. Widgets otherwise flow and fill
-  each page: how tall a table prints depends on its rows and on how far its
-  labels wrap, which the grid cannot know, so where a page ends is yours to
-  say. The page marks on the canvas are a guide to roughly where that falls.
-- [IMP] A table with more columns than its place on the page can hold is now
-  printed in smaller type, down to a floor, rather than moved or widened: where
-  a widget sits on paper is the layout's business. Small print on a printed
-  table means the widget wants more width in the print layout.
+  rather than letting a page break fall inside it.
+- [ADD] *Print Preview* opens the page a dashboard is printed from, on a sheet
+  of its own paper: the margins, the width and the line where each page ends
+  are the ones the document will have.
+- [IMP] A printed table is set for paper rather than for a screen: smaller type
+  to begin with, and smaller still — measured, not guessed — until its columns
+  fit the width the layout gives it. A figure is never shortened to "1...", and
+  columns no longer claim a screen's worth of width before anything is drawn in
+  them, which is what used to push a wide table off the page.

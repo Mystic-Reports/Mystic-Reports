@@ -31,8 +31,12 @@ class MysticDashboardController(http.Controller):
         return context
 
     @http.route("/mystic_dashboard/load", type="json", auth="user")
-    def load_dashboard(self, dashboard_id):
-        """Load dashboard with widgets via dashboard items"""
+    def load_dashboard(self, dashboard_id, layout_kind="screen"):
+        """Load dashboard with widgets via dashboard items
+
+        :param layout_kind: which arrangement to send -- the one on screen, or
+            the one a page is printed from
+        """
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id)
 
         if not dashboard.exists():
@@ -116,7 +120,7 @@ class MysticDashboardController(http.Controller):
                 )
                 continue
 
-        layout = dashboard.get_layout("screen")
+        layout = dashboard.get_layout(layout_kind)
         return {
             "dashboard": dashboard.read(
                 ["name", "sequence", "default_config", "print_orientation"]

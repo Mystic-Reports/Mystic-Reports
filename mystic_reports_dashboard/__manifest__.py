@@ -9,6 +9,7 @@
         "mystic_reports_utils",
         "mystic_reports_design_system",
         "mystic_reports_dataviz",
+        "report_chrome",
     ],
     "data": [
         "security/security.xml",
@@ -21,8 +22,7 @@
         "views/mystic_dashboard_widget_selector_views.xml",
         "views/mystic_dashboard_widget_library_views.xml",
         "views/mystic_dashboard_menus.xml",
-        "report/mystic_dashboard_report.xml",
-        "report/mystic_dashboard_templates.xml",
+        "views/print_templates.xml",
     ],
     "assets": {
         "web.assets_backend": [
@@ -40,8 +40,13 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
         ],
-        "web.report_assets_common": [
-            "mystic_reports_dashboard/static/src/scss/report_dashboard.scss",
+        # The print page carries the dashboard and nothing else, so it takes
+        # the backend assets without the web client that normally boots them
+        "mystic_reports_dashboard.print_assets": [
+            ("include", "web.assets_backend"),
+            "mystic_reports_dashboard/static/src/print/**/*.js",
+            "mystic_reports_dashboard/static/src/print/**/*.xml",
+            "mystic_reports_dashboard/static/src/print/**/*.scss",
         ],
         "web.assets_tests": [
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",

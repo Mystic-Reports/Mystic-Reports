@@ -23,6 +23,15 @@ export function useWidgetData(widgetId) {
     }
 
     async function loadData({silent = false} = {}) {
+        // A page printed from a snapshot carries its data already: every
+        // widget of one document then shows the same moment, and the printer
+        // waits for nothing
+        const printed = component.props.dashboardConfig?.snapshot;
+        if (printed && printed[getLoaderKey()] !== undefined) {
+            state.data = printed[getLoaderKey()];
+            state.loading = false;
+            return;
+        }
         const requestId = ++currentRequestId;
         const config = component.props.dashboardConfig;
         const loaderKey = getLoaderKey();

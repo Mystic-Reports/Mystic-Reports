@@ -50,7 +50,11 @@
                 <t t-foreach="placedWidgets" t-as="placed"
                    t-key="placed.placement.item_id">
                     <div class="o_dashboard_placement"
-                         t-att-class="straddlesPage(placed.placement) ? 'o_dashboard_placement_split' : ''"
+                         t-att-class="{
+                             'o_dashboard_placement_split': straddlesPage(placed.placement),
+                             'o_keep_whole': !placed.placement.allow_page_break,
+                             'o_break_before': placed.placement.page_break_before,
+                         }"
                          t-att-title="straddlesPage(placed.placement) ? 'This widget crosses a page break' : ''"
                          t-att-data-item-id="placed.placement.item_id"
                          t-att-data-x="placed.placement.x"
@@ -125,15 +129,13 @@
                 <p t-else="" class="text-muted small">
                     Drag one onto the grid, or click it to drop it in the first free spot.
                 </p>
-                <div t-foreach="unplacedWidgets" t-as="entry"
-                     t-key="entry.widget.item_id"
+                <div t-foreach="unplacedWidgets" t-as="widget"
+                     t-key="widget.item_id"
                      class="o_dashboard_palette_item d-flex align-items-center gap-2"
-                     t-att-class="entry.printable ? '' : 'o_dashboard_palette_item_disabled'"
-                     t-att-data-item-id="entry.widget.item_id"
-                     t-att-title="entry.printable ? '' : 'This widget cannot be printed yet'"
-                     t-on-pointerdown="(ev) => entry.printable and this.startPaletteDrag(ev, entry.widget)">
+                     t-att-data-item-id="widget.item_id"
+                     t-on-pointerdown="(ev) => this.startPaletteDrag(ev, widget)">
                     <i class="fa fa-arrows text-muted"/>
-                    <span class="text-truncate" t-esc="entry.widget.name || 'Untitled Widget'"/>
+                    <span class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
                 </div>
             </aside>
         </div>
