@@ -247,3 +247,96 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open the dashboards list",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Mystic Dashboards",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+        {
+            content: "Enter layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Switch to the print layout",
+            trigger: ".o_dashboard_layout_kind_print",
+            run: "click",
+        },
+        {
+            content: "Its pages are marked on the canvas",
+            trigger: ".o_dashboard_page_break[data-page='1']",
+        },
+        {
+            content: "Put a printable widget on the sheet",
+            trigger: ".o_dashboard_palette_item:not(.o_dashboard_palette_item_disabled)",
+            run: "click",
+        },
+        {
+            content: "Tell it to stay whole on the printed page",
+            trigger: ".o_dashboard_placement .o_dashboard_page_rule_keep",
+            run: "click",
+        },
+        {
+            content: "The rule sticks to that widget",
+            trigger: ".o_dashboard_placement .o_dashboard_page_rule_keep.o_active",
+        },
+        {
+            content: "and the canvas is a sheet, as wide as the paper is",
+            trigger: ".o_dashboard_canvas.o_dashboard_sheet",
+            async run() {
+                const sheet = document.querySelector(".o_dashboard_sheet");
+                // A sheet takes the width its paper asks for; stretching to
+                // fill the window is what it must not do
+                const available = sheet.parentElement.clientWidth;
+                if (sheet.clientWidth >= available - 20) {
+                    throw new Error(
+                        `the sheet filled its ${available}px container instead of ` +
+                            "taking the width of a page"
+                    );
+                }
+            },
+        },
+        {
+            content: "A4 portrait holds 21 rows",
+            trigger: ".o_dashboard_paper:contains('21 rows to a page')",
+        },
+        {
+            content: "Turn the paper",
+            trigger: ".o_dashboard_paper_orientation",
+            run: "select landscape",
+        },
+        {
+            content: "Landscape holds fewer",
+            trigger: ".o_dashboard_paper:contains('14 rows to a page')",
+        },
+        {
+            content: "Back to the screen layout",
+            trigger: ".o_dashboard_layout_kind .btn:contains('Screen')",
+            run: "click",
+        },
+        {
+            content: "which has no pages",
+            trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_page_break))",
+        },
+    ],
+});

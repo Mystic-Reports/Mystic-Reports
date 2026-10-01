@@ -172,3 +172,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         )
 
         self.start_tour("/odoo", "dashboard_multi_widget_fit_tour", login="admin")
+
+    def test_print_layout_tour(self):
+        """Edit the print layout: pages, paper, and back to the screen one."""
+        self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")

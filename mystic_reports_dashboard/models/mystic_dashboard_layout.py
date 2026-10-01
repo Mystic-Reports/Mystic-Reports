@@ -90,6 +90,43 @@ class MysticDashboardLayout(models.Model):
             usable = height - 2 * PAGE_MARGIN_MM
             layout.rows_per_page = int(usable // PRINT_ROW_HEIGHT_MM)
 
+    def seed_from(self, source):
+        """Fill an empty layout: from another layout, or from the dashboard.
+
+        A print layout opens on the screen arrangement when there is one. A
+        dashboard that has never been laid out has only an order of widgets,
+        so they are stacked full width in that order.
+        """
+        self.ensure_one()
+        if source:
+            self._copy_placements_from(source)
+        else:
+            self._stack_items()
+
+    def _stack_items(self):
+        """Place every widget this layout can take, full width, in order."""
+        self.ensure_one()
+        items = self.dashboard_id.item_ids.sorted("sequence")
+        if self.kind == "print":
+            items = items.filtered(lambda item: item.print_support != "none")
+
+        y = 0
+        values = []
+        for item in items:
+            height = item.default_layout_height()
+            values.append(
+                {
+                    "layout_id": self.id,
+                    "item_id": item.id,
+                    "x": 0,
+                    "y": y,
+                    "w": LAYOUT_COLUMNS,
+                    "h": height,
+                }
+            )
+            y += height
+        self.env["mystic.dashboard.layout.placement"].create(values)
+
     def _copy_placements_from(self, source):
         """Start this layout from another one's placements.
 
@@ -97,6 +134,11 @@ class MysticDashboardLayout(models.Model):
         rearranges for the page.
         """
         self.ensure_one()
+        placements = source.placement_ids
+        if self.kind == "print":
+            placements = placements.filtered(
+                lambda p: p.item_id.print_support != "none"
+            )
         self.env["mystic.dashboard.layout.placement"].create(
             [
                 {
@@ -107,19 +149,25 @@ class MysticDashboardLayout(models.Model):
                     "w": placement.w,
                     "h": placement.h,
                 }
-                for placement in source.placement_ids
+                for placement in placements
             ]
         )
 
     def page_setup(self):
-        """Paper this layout prints on, for the view's ``@page`` rule."""
+        """Paper this layout prints on, and the area it leaves for widgets."""
         self.ensure_one()
+        width, height = PAPER_SIZES[self.paper]
+        if self.orientation == "landscape":
+            width, height = height, width
         return {
             "paper": self.paper,
             "orientation": self.orientation,
             "margin_mm": PAGE_MARGIN_MM,
             "row_height_mm": PRINT_ROW_HEIGHT_MM,
             "rows_per_page": self.rows_per_page,
+            # What is left for widgets once the margins are taken out
+            "printable_width_mm": width - 2 * PAGE_MARGIN_MM,
+            "printable_height_mm": height - 2 * PAGE_MARGIN_MM,
         }
 
     def get_layout_data(self):
@@ -142,6 +190,8 @@ class MysticDashboardLayout(models.Model):
                     "y": placement.y,
                     "w": placement.w,
                     "h": placement.h,
+                    "allow_page_break": placement.allow_page_break,
+                    "page_break_before": placement.page_break_before,
                 }
                 for placement in self.placement_ids
             ],
@@ -153,16 +203,16 @@ class MysticDashboardLayout(models.Model):
         A drag settles the whole grid, not one widget, so they travel together
         rather than one request per widget pushed aside.
 
-        :param placements: list of dicts with ``id``, ``x``, ``y``, ``w``, ``h``
+        :param placements: list of dicts with ``id`` and any of ``x``, ``y``,
+            ``w``, ``h``, ``allow_page_break``, ``page_break_before``
         """
         self.ensure_one()
+        writable = ("x", "y", "w", "h", "allow_page_break", "page_break_before")
         mine = {placement.id: placement for placement in self.placement_ids}
         for values in placements:
             placement = mine.get(values.get("id"))
             if placement:
-                placement.write(
-                    {key: values[key] for key in ("x", "y", "w", "h") if key in values}
-                )
+                placement.write({key: values[key] for key in writable if key in values})
         return True
 
     def place_item(self, item_id, position=None):
@@ -237,6 +287,19 @@ class MysticDashboardLayoutPlacement(models.Model):
     w = fields.Integer(default=6, required=True)
     h = fields.Integer(default=4, required=True)
 
+    # How this widget behaves where a printed page ends. The grid cannot know:
+    # how tall a table prints depends on its rows and on how far its labels
+    # wrap, so the reader says what matters -- a long table may run on, a short
+    # one should stay whole.
+    allow_page_break = fields.Boolean(
+        default=True,
+        help="A widget that may be split across pages; off keeps it whole, "
+        "moving it to the next page when it no longer fits.",
+    )
+    page_break_before = fields.Boolean(
+        help="Start this widget on a new page.",
+    )
+
     _sql_constraints = [
         (
             "layout_item_uniq",
@@ -261,4 +324,19 @@ class MysticDashboardLayoutPlacement(models.Model):
             if placement.item_id.dashboard_id != placement.layout_id.dashboard_id:
                 raise ValidationError(
                     self.env._("A layout can only place items of its own dashboard.")
+                )
+
+    @api.constrains("layout_id", "item_id")
+    def _check_item_is_printable(self):
+        for placement in self:
+            if (
+                placement.layout_id.kind == "print"
+                and placement.item_id.print_support == "none"
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "%s cannot be printed, so it cannot be placed on a print "
+                        "layout.",
+                        placement.item_id.item_name,
+                    )
                 )

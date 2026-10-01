@@ -21,7 +21,9 @@ class TestDashboardPrintLayout(TransactionCase):
                 "table_mode": "simple",
                 "model_id": partner_model.id,
                 "model_name": "res.partner",
-                "table_field_ids": [(0, 0, {"field_id": field_name.id, "sequence": 10})],
+                "table_field_ids": [
+                    (0, 0, {"field_id": field_name.id, "sequence": 10})
+                ],
             }
         )
         cls.item = cls.env["mystic.dashboard.item"].create(
@@ -83,4 +85,3 @@ class TestDashboardPrintLayout(TransactionCase):
     def test_screen_layout_has_no_page(self):
         data = self.dashboard.ensure_layout("screen")
         self.assertIsNone(data["page"])
-        self.assertIsNone(self.dashboard.print_page_setup())

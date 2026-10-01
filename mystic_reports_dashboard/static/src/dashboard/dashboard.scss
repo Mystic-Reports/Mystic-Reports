@@ -759,7 +759,7 @@
 
     // Only the widget fills the cell: stretching the editing chrome too would
     // centre its icon on the widget's edge
-    > *:not(.o_dashboard_unplace):not(.o_dashboard_resize) {
+    > *:not(.o_dashboard_unplace):not(.o_dashboard_resize):not(.o_dashboard_page_rule) {
       height: 100%;
     }
 
@@ -825,6 +825,34 @@
     pointer-events: auto;
   }
 
+  // What a widget does where a printed page ends, set on the print layout
+  .o_dashboard_page_rule {
+    position: absolute;
+    top: 0.25rem;
+    z-index: 3;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    line-height: 1;
+    border-radius: 3px;
+    background: $bg-white;
+    border: 1px solid $neutral-700;
+    pointer-events: auto;
+
+    &.o_dashboard_page_rule_break {
+      left: 0.25rem;
+    }
+
+    &.o_dashboard_page_rule_keep {
+      left: 2rem;
+    }
+
+    &.o_active {
+      background: $neutral-700;
+      color: $bg-white;
+    }
+  }
+
   .o_dashboard_resize {
     position: absolute;
     right: 0;
@@ -872,5 +900,46 @@
 
   &:active {
     cursor: grabbing;
+  }
+}
+
+.o_dashboard_palette .o_dashboard_palette_item_disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// A print canvas is a sheet of paper: white, bounded, and as wide as the page
+// is for its height
+.o_dashboard_layout_editing .o_dashboard_canvas.o_dashboard_sheet {
+  flex: 0 0 auto;
+  padding: $spacing-lg;
+  background: $bg-white;
+  border: 1px solid $neutral-700;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+}
+
+// A print layout shows where its pages end, and what lands across a break
+.o_dashboard_layout_editing {
+  .o_dashboard_page_break {
+    position: relative;
+    height: 0;
+    align-self: start;
+    border-top: 2px dashed $warning;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .o_dashboard_page_label {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    color: $warning;
+    background: $bg-white;
+  }
+
+  .o_dashboard_placement_split {
+    outline: 2px solid $warning;
   }
 }

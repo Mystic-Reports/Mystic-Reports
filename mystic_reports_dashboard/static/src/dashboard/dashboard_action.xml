@@ -111,7 +111,20 @@
                                     <t t-esc="state.layoutMode ? 'Done' : 'Do Layout'"/>
                                 </button>
 
-                                <button t-if="state.layoutMode and state.layout"
+                                <div t-if="state.layoutMode" class="btn-group o_dashboard_layout_kind">
+                                    <button class="btn btn-sm"
+                                            t-att-class="state.layoutKind === 'screen' ? 'btn-primary' : 'btn-secondary'"
+                                            t-on-click="() => this.switchLayoutKind('screen')">
+                                        Screen
+                                    </button>
+                                    <button class="btn btn-sm o_dashboard_layout_kind_print"
+                                            t-att-class="state.layoutKind === 'print' ? 'btn-primary' : 'btn-secondary'"
+                                            t-on-click="() => this.switchLayoutKind('print')">
+                                        Print
+                                    </button>
+                                </div>
+
+                                <button t-if="state.layoutMode and state.layout and state.layoutKind === 'screen'"
                                         class="btn o_dashboard_layout_drop"
                                         t-on-click="dropLayout"
                                         title="Delete the layout and flow the widgets again">
@@ -126,7 +139,8 @@
                                    editMode="state.layoutMode"
                                    onPlacementsChanged.bind="onPlacementsChanged"
                                    onPlaceItem.bind="placeItem"
-                                   onRemovePlacement.bind="removePlacement"/>
+                                   onRemovePlacement.bind="removePlacement"
+                                   onPageSetup.bind="setPageSetup"/>
                     </div>
                 </t>
             </div>

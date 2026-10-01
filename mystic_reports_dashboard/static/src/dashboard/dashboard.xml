@@ -20,7 +20,8 @@
              class="o_mystic_dashboard_widgets o_mystic_dashboard_laid_out p-3 d-flex gap-3"
              t-att-class="props.editMode ? 'o_dashboard_layout_editing' : ''"
              t-on-wheel="onWheel">
-            <div class="o_dashboard_canvas flex-grow-1"
+            <div class="o_dashboard_canvas"
+                 t-att-class="props.editMode and props.layout.page ? 'o_dashboard_sheet' : 'flex-grow-1'"
                  t-ref="canvas"
                  t-att-style="gridStyle()">
                 <div t-if="props.editMode" t-foreach="editCells" t-as="cell"
@@ -30,6 +31,17 @@
                      t-att-data-cell-y="cell.y"
                      t-attf-style="grid-column: {{cell.x + 1}}; grid-row: {{cell.y + 1}};"/>
 
+                <div t-if="props.editMode" t-foreach="pageBoundaries" t-as="boundary"
+                     t-key="boundary.page"
+                     class="o_dashboard_page_break"
+                     title="About where this page ends: how tall a widget prints depends on its contents, so a widget's own page rules decide the real break"
+                     t-att-data-page="boundary.page"
+                     t-attf-style="grid-row: {{boundary.row}}; grid-column: 1 / -1;">
+                    <span class="o_dashboard_page_label">
+                        Page <t t-out="boundary.page"/> ends
+                    </span>
+                </div>
+
                 <div t-if="state.ghost" class="o_dashboard_ghost"
                      t-att-data-x="state.ghost.x"
                      t-att-data-y="state.ghost.y"
@@ -38,6 +50,8 @@
                 <t t-foreach="placedWidgets" t-as="placed"
                    t-key="placed.placement.item_id">
                     <div class="o_dashboard_placement"
+                         t-att-class="straddlesPage(placed.placement) ? 'o_dashboard_placement_split' : ''"
+                         t-att-title="straddlesPage(placed.placement) ? 'This widget crosses a page break' : ''"
                          t-att-data-item-id="placed.placement.item_id"
                          t-att-data-x="placed.placement.x"
                          t-att-data-y="placed.placement.y"
@@ -47,6 +61,23 @@
                          t-on-pointerdown="(ev) => this.startGesture(ev, placed.placement, 'move')">
                         <t t-set="widget" t-value="placed.widget"/>
                         <t t-call="mystic_reports_dashboard.DashboardWidgetBody"/>
+
+                        <t t-if="props.editMode and props.layout.page">
+                            <button class="btn btn-sm o_dashboard_page_rule o_dashboard_page_rule_break"
+                                    t-att-class="placed.placement.page_break_before ? 'o_active' : ''"
+                                    title="Start this widget on a new page"
+                                    t-on-pointerdown.stop=""
+                                    t-on-click.stop="() => this.togglePageRule(placed.placement, 'page_break_before')">
+                                <i class="fa fa-file-o"/>
+                            </button>
+                            <button class="btn btn-sm o_dashboard_page_rule o_dashboard_page_rule_keep"
+                                    t-att-class="placed.placement.allow_page_break ? '' : 'o_active'"
+                                    title="Keep this widget whole instead of letting it run onto the next page"
+                                    t-on-pointerdown.stop=""
+                                    t-on-click.stop="() => this.togglePageRule(placed.placement, 'allow_page_break')">
+                                <i class="fa fa-lock"/>
+                            </button>
+                        </t>
 
                         <t t-if="props.editMode">
                             <button class="btn btn-sm o_dashboard_unplace"
@@ -63,6 +94,24 @@
             </div>
 
             <aside t-if="props.editMode" class="o_dashboard_palette">
+                <div t-if="props.layout.page" class="o_dashboard_paper mb-3">
+                    <label class="small text-muted d-block mb-1">Paper</label>
+                    <select class="form-select form-select-sm mb-2 o_dashboard_paper_size"
+                            t-on-change="(ev) => this.props.onPageSetup({paper: ev.target.value})">
+                        <option value="a4" t-att-selected="props.layout.page.paper === 'a4'">A4</option>
+                        <option value="a3" t-att-selected="props.layout.page.paper === 'a3'">A3</option>
+                        <option value="letter" t-att-selected="props.layout.page.paper === 'letter'">Letter</option>
+                    </select>
+                    <select class="form-select form-select-sm o_dashboard_paper_orientation"
+                            t-on-change="(ev) => this.props.onPageSetup({orientation: ev.target.value})">
+                        <option value="portrait" t-att-selected="props.layout.page.orientation === 'portrait'">Portrait</option>
+                        <option value="landscape" t-att-selected="props.layout.page.orientation === 'landscape'">Landscape</option>
+                    </select>
+                    <p class="small text-muted mt-1 mb-0">
+                        <t t-out="props.layout.page.rows_per_page"/> rows to a page
+                    </p>
+                </div>
+
                 <button class="btn btn-secondary btn-sm w-100 mb-3 o_dashboard_tidy"
                         t-on-click="tidyUp"
                         title="Pull every widget up, closing the gaps">
@@ -76,13 +125,15 @@
                 <p t-else="" class="text-muted small">
                     Drag one onto the grid, or click it to drop it in the first free spot.
                 </p>
-                <div t-foreach="unplacedWidgets" t-as="widget"
-                     t-key="widget.item_id"
+                <div t-foreach="unplacedWidgets" t-as="entry"
+                     t-key="entry.widget.item_id"
                      class="o_dashboard_palette_item d-flex align-items-center gap-2"
-                     t-att-data-item-id="widget.item_id"
-                     t-on-pointerdown="(ev) => this.startPaletteDrag(ev, widget)">
+                     t-att-class="entry.printable ? '' : 'o_dashboard_palette_item_disabled'"
+                     t-att-data-item-id="entry.widget.item_id"
+                     t-att-title="entry.printable ? '' : 'This widget cannot be printed yet'"
+                     t-on-pointerdown="(ev) => entry.printable and this.startPaletteDrag(ev, entry.widget)">
                     <i class="fa fa-arrows text-muted"/>
-                    <span class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
+                    <span class="text-truncate" t-esc="entry.widget.name || 'Untitled Widget'"/>
                 </div>
             </aside>
         </div>

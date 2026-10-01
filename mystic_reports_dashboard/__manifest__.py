@@ -21,6 +21,8 @@
         "views/mystic_dashboard_widget_selector_views.xml",
         "views/mystic_dashboard_widget_library_views.xml",
         "views/mystic_dashboard_menus.xml",
+        "report/mystic_dashboard_report.xml",
+        "report/mystic_dashboard_templates.xml",
     ],
     "assets": {
         "web.assets_backend": [
@@ -37,6 +39,9 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.js",
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
+        ],
+        "web.report_assets_common": [
+            "mystic_reports_dashboard/static/src/scss/report_dashboard.scss",
         ],
         "web.assets_tests": [
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",

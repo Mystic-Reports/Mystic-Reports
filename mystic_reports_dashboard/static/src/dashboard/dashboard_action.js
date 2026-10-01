@@ -83,7 +83,6 @@ export class MysticDashboardAction extends Component {
             // by sequence and size until then
             layout: null,
             layoutMode: false,
-            printPage: null,
             canEdit: false,
             loading: true,
             error: null,
@@ -240,7 +239,6 @@ export class MysticDashboardAction extends Component {
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
             this.state.layout = data.layout;
-            this.state.printPage = data.print_page;
             this.state.canEdit = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
@@ -248,7 +246,7 @@ export class MysticDashboardAction extends Component {
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
         } finally {
-            this.state.loading = false;
+                this.state.loading = false;
         }
     }
 
@@ -329,6 +327,40 @@ export class MysticDashboardAction extends Component {
         // Rearranging while the data reloads under you is not editing
         this.state.autoRefreshEnabled = false;
         this.state.layoutMode = true;
+    }
+
+    /**
+     * Edit the screen layout or the print one.
+     *
+     * @param {String} kind
+     */
+    async switchLayoutKind(kind) {
+        if (kind === this.state.layoutKind) {
+            return;
+        }
+        await this._flushLayout();
+        this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+            [this.dashboardId],
+            kind,
+        ]);
+        this.state.layoutKind = kind;
+        if (kind === "screen") {
+            this._screenLayout = this.state.layout;
+        }
+    }
+
+    /**
+     * Change the paper a print layout is arranged for.
+     *
+     * @param {Object} values
+     */
+    async setPageSetup(values) {
+        await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
+        // Paper decides how many rows fit a page, so the guides come back fresh
+        this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+            [this.dashboardId],
+            "print",
+        ]);
     }
 
     /**
@@ -425,7 +457,15 @@ export class MysticDashboardAction extends Component {
         const values = dirty
             .map((id) => byId.get(id))
             .filter(Boolean)
-            .map(({id, x, y, w, h}) => ({id, x, y, w, h}));
+            .map(({id, x, y, w, h, allow_page_break, page_break_before}) => ({
+                id,
+                x,
+                y,
+                w,
+                h,
+                allow_page_break,
+                page_break_before,
+            }));
         if (values.length) {
             await this.orm.call("mystic.dashboard.layout", "save_placements", [
                 [this.state.layout.id],
@@ -651,61 +691,39 @@ export class MysticDashboardAction extends Component {
             return;
         }
 
-        // Allow Chart.js canvases to fully render
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        this._setPrintOrientation(this._useLandscape());
-        window.print();
+        // The server draws the document, so it needs the period being read:
+        // that choice lives in this browser, nowhere else
+        const action = await this.orm.call(
+            "mystic.dashboard",
+            "action_print_pdf",
+            [[this.dashboardId]],
+            {context: this._periodContext()}
+        );
+        await this.actionService.doAction(action);
     }
 
     /**
-     * Landscape when the dashboard asks for it, or, left on automatic, when a
-     * table is too wide to fit the page upright.
+     * The period as the widgets are currently reading it.
      *
-     * @returns {Boolean}
+     * @returns {Object}
      */
-    _useLandscape() {
-        const orientation = this.state.dashboard?.print_orientation || "auto";
-        if (orientation !== "auto") {
-            return orientation === "landscape";
+    _periodContext() {
+        const config = this.dashboardConfig;
+        const context = {
+            dashboard_period: config.period,
+            dashboard_filter_type: config.filterType || "datetime",
+        };
+        if (config.period === "custom") {
+            context.dashboard_custom_start = config.customStart
+                ? serializeDateTime(config.customStart)
+                : null;
+            context.dashboard_custom_end = config.customEnd
+                ? serializeDateTime(config.customEnd)
+                : null;
         }
-        return this._hasWideTable();
+        return context;
     }
 
-    /**
-     * Check if any table has 8+ columns (landscape threshold).
-     * @returns {Boolean} True if wide table found
-     */
-    _hasWideTable() {
-        const tables = document.querySelectorAll('.o_dashboard_widget_table table');
-        for (const table of tables) {
-            const headerCells = table.querySelectorAll('thead tr:last-child th');
-            if (headerCells.length >= 8) return true;
-        }
-        return false;
-    }
-
-    /**
-     * Inject @page rule for print orientation.
-     * Appended to body to cascade after Odoo's default @page rules.
-     * @param {Boolean} landscape - Use landscape orientation
-     */
-    _setPrintOrientation(landscape) {
-        const STYLE_ID = 'mystic-print-orientation';
-        document.getElementById(STYLE_ID)?.remove();
-
-        // A print layout states its own paper; without one the page is A4 and
-        // the orientation is the dashboard's
-        const page = this.state.printPage;
-        const paper = (page?.paper || "a4").toUpperCase();
-        const orientation = page ? page.orientation : landscape ? "landscape" : "portrait";
-        const margin = page ? `${page.margin_mm}mm` : landscape ? "12mm 15mm" : "15mm 12mm";
-
-        const style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent = `@page { size: ${paper} ${orientation}; margin: ${margin}; }`;
-        document.body.appendChild(style);
-    }
 }
 
 registry.category("actions").add("mystic_dashboard.dashboard_action", MysticDashboardAction);

@@ -7,6 +7,8 @@ import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
 
 const MIN_CELLS = 1;
+// Matches $spacing-lg, the gap the canvas is laid out with
+const CANVAS_GAP = 16;
 // Enough sweeps to settle a cascade of pushes; a placement only ever moves
 // down, so this only guards against a pathological layout
 const PUSH_SWEEPS = 4;
@@ -106,6 +108,7 @@ export class Dashboard extends Component {
         onPlacementsChanged: {type: Function, optional: true},
         onPlaceItem: {type: Function, optional: true},
         onRemovePlacement: {type: Function, optional: true},
+        onPageSetup: {type: Function, optional: true},
     };
 
     setup() {
@@ -155,7 +158,15 @@ export class Dashboard extends Component {
     /** Widgets the layout does not place: the palette's contents */
     get unplacedWidgets() {
         const placed = new Set(this.placements.map((placement) => placement.item_id));
-        return this.props.widgets.filter((widget) => !placed.has(widget.item_id));
+        const printing = this.props.layout?.kind === "print";
+        return this.props.widgets
+            .filter((widget) => !placed.has(widget.item_id))
+            .map((widget) => ({
+                widget,
+                // A print layout takes only what the server can put on a page;
+                // the rest is listed, greyed, rather than quietly missing
+                printable: !printing || widget.print_support !== "none",
+            }));
     }
 
     /** Smallest placement each widget accepts, by dashboard item */
@@ -170,6 +181,41 @@ export class Dashboard extends Component {
 
     areaStyle(area) {
         return `grid-column: ${area.x + 1} / span ${area.w}; grid-row: ${area.y + 1} / span ${area.h};`;
+    }
+
+    /** Rows a page ends on, for the lines drawn across a print layout */
+    get pageBoundaries() {
+        const page = this.props.layout?.page;
+        if (!page?.rows_per_page) {
+            return [];
+        }
+        const used = Math.max(
+            page.rows_per_page,
+            ...this.placements.map((placement) => placement.y + placement.h)
+        );
+        const pages = Math.ceil(used / page.rows_per_page);
+        return Array.from({length: pages}, (_, index) => ({
+            // 1-based grid row of the first row of the next page
+            row: (index + 1) * page.rows_per_page + 1,
+            page: index + 1,
+        }));
+    }
+
+    /**
+     * Does this placement sit across a page break?
+     *
+     * @param {Object} placement
+     * @returns {Boolean}
+     */
+    straddlesPage(placement) {
+        const rows = this.props.layout?.page?.rows_per_page;
+        if (!rows) {
+            return false;
+        }
+        return (
+            Math.floor(placement.y / rows) !==
+            Math.floor((placement.y + placement.h - 1) / rows)
+        );
     }
 
     /** The cells drawn behind the widgets while editing */
@@ -191,7 +237,33 @@ export class Dashboard extends Component {
 
     gridStyle() {
         const layout = this.props.layout;
-        return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
+        const style = `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
+        const page = layout.page;
+        if (!page || !this.props.editMode) {
+            return style;
+        }
+        // Give the canvas the proportions of the paper, so a widget's share of
+        // the page on screen is the share it will have on paper
+        const rowPitch = layout.row_height + CANVAS_GAP;
+        const pageHeight = page.rows_per_page * rowPitch - CANVAS_GAP;
+        const width =
+            (pageHeight * page.printable_width_mm) / page.printable_height_mm;
+        return `${style} width: ${Math.round(width)}px; max-width: 100%;`;
+    }
+
+    /**
+     * Turn one of a placement's page rules on or off.
+     *
+     * Where a page ends cannot be read off the grid -- how tall a table prints
+     * depends on its rows and on how far its labels wrap -- so these are the
+     * reader's to set.
+     *
+     * @param {Object} placement
+     * @param {String} rule "page_break_before" or "allow_page_break"
+     */
+    togglePageRule(placement, rule) {
+        placement[rule] = !placement[rule];
+        this.props.onPlacementsChanged?.([placement]);
     }
 
     /**
