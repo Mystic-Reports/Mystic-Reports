@@ -65,6 +65,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "data"
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
+                        widget_data.update(item.layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.multi.widget":
@@ -87,6 +88,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "multi"
                         widget_data["sequence"] = item.sequence
                         widget_data["size"] = item.size
+                        widget_data.update(item.layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.static.widget":
@@ -105,6 +107,7 @@ class MysticDashboardController(http.Controller):
 
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
+                        widget_data.update(item.layout_hints())
                         all_widgets.append(widget_data)
 
             except Exception as e:
@@ -113,11 +116,16 @@ class MysticDashboardController(http.Controller):
                 )
                 continue
 
+        layout = dashboard.get_layout("screen")
         return {
             "dashboard": dashboard.read(
                 ["name", "sequence", "default_config", "print_orientation"]
             )[0],
             "widgets": all_widgets,
+            # Absent when the dashboard has no layout: the view then flows
+            # its widgets by sequence and size
+            "layout": layout.get_layout_data() if layout else None,
+            "can_edit": dashboard.can_edit,
         }
 
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")

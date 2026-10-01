@@ -39,6 +39,12 @@ class MysticDashboard(models.Model):
         default=lambda self: {"period": "this_month", "filterType": "datetime"},
         help="Default dashboard configuration (time period, filters, etc.)",
     )
+    layout_ids = fields.One2many(
+        "mystic.dashboard.layout",
+        "dashboard_id",
+        string="Layouts",
+    )
+
     print_orientation = fields.Selection(
         [
             ("auto", "Automatic"),
@@ -152,6 +158,31 @@ class MysticDashboard(models.Model):
         compute="_compute_last_item_sequence",
         help="Sequence number of the last item in the dashboard",
     )
+
+    def get_layout(self, kind="screen"):
+        """The layout of this kind, or an empty recordset."""
+        self.ensure_one()
+        return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
+
+    def ensure_layout(self, kind="screen"):
+        """Layout data of the given kind, creating an empty layout if needed.
+
+        Entering layout mode on a dashboard that has none starts from a blank
+        grid: every widget waits in the palette.
+        """
+        self.ensure_one()
+        layout = self.get_layout(kind)
+        if not layout:
+            layout = self.env["mystic.dashboard.layout"].create(
+                {"dashboard_id": self.id, "kind": kind}
+            )
+        return layout.get_layout_data()
+
+    def drop_layout(self, kind="screen"):
+        """Delete this dashboard's layout, so its widgets flow again."""
+        self.ensure_one()
+        self.get_layout(kind).unlink()
+        return True
 
     @api.depends("default_config")
     def _compute_default_period(self):

@@ -136,6 +136,10 @@
                                            decoration-primary="item_model == 'mystic.dashboard.widget'"
                                            decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                                     <field name="size"/>
+                                    <field name="placed_in"
+                                           decoration-muted="is_placed"
+                                           decoration-warning="not is_placed"/>
+                                    <field name="is_placed" column_invisible="1"/>
                                     <field name="item_is_system" column_invisible="1"/>
                                     <button name="action_open_widget"
                                             string="Edit Widget"

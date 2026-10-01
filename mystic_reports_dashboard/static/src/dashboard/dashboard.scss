@@ -704,3 +704,143 @@
     margin-top: $spacing-sm;
   }
 }
+
+// =============================================================================
+// LAYOUT (optional): widgets placed on a grid instead of flowing
+// =============================================================================
+
+.o_mystic_dashboard_laid_out {
+  .o_dashboard_canvas {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: $spacing-lg;
+    // Room under the last row. It belongs to the grid rather than to the
+    // wrapper around it: the wrapper is a flex child that can be shrunk, and
+    // its padding then lands above the rows instead of after them.
+    padding-bottom: 4rem;
+  }
+
+  .o_dashboard_placement {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    // Only the widget fills the cell: stretching the editing chrome too would
+    // centre its icon on the widget's edge
+    > *:not(.o_dashboard_unplace):not(.o_dashboard_resize) {
+      height: 100%;
+    }
+
+    // Flex columns default to min-height auto, which refuses to shrink below
+    // their content: a long table would push past the cell instead of
+    // scrolling inside it. The heights below are written for widgets that
+    // flow, one after another -- here the cell decides. `.card-body` covers
+    // the multi-source widget, whose shell is a Bootstrap card.
+    .o_dashboard_widget,
+    .o_dashboard_widget_content,
+    .o_dashboard_widget_chart,
+    .o_dashboard_widget_loading,
+    .o_dashboard_widget_deleted,
+    .card-body {
+      min-height: 0;
+    }
+  }
+
+  // Too narrow for the grid: one column, in the reading order the placements
+  // are already sorted by (y, then x)
+  @media (max-width: 991.98px) {
+    .o_dashboard_canvas {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .o_dashboard_placement {
+      min-height: 18rem;
+    }
+  }
+}
+
+.o_dashboard_layout_editing {
+  .o_dashboard_cell {
+    border: 1px dashed $neutral-300;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .o_dashboard_placement {
+    cursor: grab;
+    outline: 1px dashed $neutral-700;
+
+    // The widget is scenery while arranging: clicks belong to the gesture
+    .o_dashboard_widget {
+      pointer-events: none;
+    }
+  }
+
+  // Its own backing keeps it readable over whatever the widget draws
+  .o_dashboard_unplace {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 3;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    line-height: 1;
+    border-radius: 3px;
+    background: $bg-white;
+    border: 1px solid $neutral-700;
+    pointer-events: auto;
+  }
+
+  .o_dashboard_resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    z-index: 2;
+    pointer-events: auto;
+    background: linear-gradient(135deg, transparent 50%, $neutral-700 50%);
+  }
+}
+
+.o_dashboard_palette {
+  width: 16rem;
+  flex: 0 0 16rem;
+  padding: $spacing-lg;
+  border: 1px solid $border-color;
+  border-radius: 4px;
+  background: $bg-white;
+  max-height: 80vh;
+  overflow: auto;
+
+  .o_dashboard_palette_item {
+    padding: $spacing-sm 0;
+    border-bottom: 1px solid $neutral-300;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.o_dashboard_layout_editing .o_dashboard_ghost {
+  border: 2px dashed $primary;
+  border-radius: 4px;
+  background: rgba($primary, 0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.o_dashboard_palette .o_dashboard_palette_item {
+  cursor: grab;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}

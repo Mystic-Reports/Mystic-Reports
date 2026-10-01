@@ -101,11 +101,32 @@
                                     <i class="fa fa-print"/>
                                     Print Dashboard
                                 </button>
+
+                                <button t-if="state.canEdit"
+                                        class="btn o_dashboard_layout_toggle"
+                                        t-att-class="state.layoutMode ? 'btn-primary' : ''"
+                                        t-on-click="toggleLayoutMode"
+                                        title="Place widgets on a grid">
+                                    <i class="fa fa-th-large"/>
+                                    <t t-esc="state.layoutMode ? 'Done' : 'Do Layout'"/>
+                                </button>
+
+                                <button t-if="state.layoutMode and state.layout"
+                                        class="btn o_dashboard_layout_drop"
+                                        t-on-click="dropLayout"
+                                        title="Delete the layout and flow the widgets again">
+                                    Remove Layout
+                                </button>
                             </div>
                         </div>
 
                         <Dashboard dashboard="state.dashboard" widgets="state.widgets"
-                                   dashboardConfig="dashboardConfig"/>
+                                   dashboardConfig="dashboardConfig"
+                                   layout="state.layout"
+                                   editMode="state.layoutMode"
+                                   onPlacementsChanged.bind="onPlacementsChanged"
+                                   onPlaceItem.bind="placeItem"
+                                   onRemovePlacement.bind="removePlacement"/>
                     </div>
                 </t>
             </div>

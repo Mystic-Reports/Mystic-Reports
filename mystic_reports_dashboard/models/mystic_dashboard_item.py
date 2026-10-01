@@ -6,6 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .mystic_dashboard import FEATURE_FLAGS
+from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
 
@@ -140,9 +141,82 @@ class MysticDashboardItem(models.Model):
         help="Width of the widget in the dashboard grid",
     )
 
+    placement_ids = fields.One2many(
+        "mystic.dashboard.layout.placement",
+        "item_id",
+        string="Placements",
+    )
+
+    placed_in = fields.Char(
+        string="Layouts",
+        compute="_compute_placed_in",
+        help="Layouts this widget is placed in. A dashboard with a layout "
+        "shows what that layout places, so a widget in none is listed only "
+        "here.",
+    )
+
+    is_placed = fields.Boolean(compute="_compute_placed_in")
+
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
+
+    @api.depends("placement_ids.layout_id.kind")
+    def _compute_placed_in(self):
+        kinds = dict(self.env["mystic.dashboard.layout"]._fields["kind"].selection)
+        for item in self:
+            layout_kinds = item.placement_ids.layout_id.mapped("kind")
+            item.is_placed = bool(layout_kinds)
+            item.placed_in = ", ".join(
+                kinds.get(kind, kind) for kind in sorted(set(layout_kinds))
+            )
+
+    def layout_hints(self):
+        """Sizes the dashboard view needs to place this item on a grid."""
+        self.ensure_one()
+        min_w, min_h = self.min_layout_size()
+        return {
+            "item_id": self.id,
+            "min_w": min_w,
+            "min_h": min_h,
+            "default_w": self.default_layout_width(),
+            "default_h": self.default_layout_height(),
+        }
+
+    def min_layout_size(self):
+        """Smallest placement that still shows something.
+
+        A chart or a table squeezed into a couple of cells is unreadable, so
+        they claim a floor; text and page breaks are happy on one row.
+        """
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget" and widget:
+            if widget.static_type == "page_break":
+                return (LAYOUT_COLUMNS, 1)
+            return (2, 1)
+        return (4, 4)
+
+    def default_layout_width(self):
+        """Cells a freshly placed widget takes, from its flow width."""
+        self.ensure_one()
+        return max(int(self.size or "2") * 3, self.min_layout_size()[0])
+
+    def default_layout_height(self):
+        """Cells a freshly placed widget takes vertically.
+
+        Guessed from what the widget is: a table needs more rows than a chart,
+        and a page break needs one. The user resizes from there.
+        """
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget" and widget:
+            height = 1 if widget.static_type == "page_break" else 2
+        elif self.item_model == "mystic.dashboard.widget" and widget:
+            height = 6 if widget.widget_type == "table" else 4
+        else:
+            height = 4
+        return max(height, self.min_layout_size()[1])
 
     @api.model
     def _selection_item_models(self):

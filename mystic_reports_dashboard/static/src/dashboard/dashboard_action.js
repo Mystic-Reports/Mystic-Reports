@@ -62,6 +62,7 @@ export class MysticDashboardAction extends Component {
     setup() {
         this.actionService = useService("action");
         this.notification = useService("notification");
+        this.orm = useService("orm");
         this.contentRef = useRef("content");
         this.dashboardWrapperRef = useRef("dashboardWrapper");
         this._refreshTimer = null;
@@ -69,9 +70,20 @@ export class MysticDashboardAction extends Component {
         this._pendingWidgetLoads = new Map();
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
+        this._layoutSaveTimer = null;
+        this._dirtyPlacements = new Set();
+        // Layout edits run one after another: a create that overtakes a
+        // delete would trip the one-placement-per-item rule
+        this._layoutQueue = Promise.resolve();
+
         this.state = useState({
             dashboard: null,
             widgets: [],
+            // Absent until a dashboard is laid out; the view flows its widgets
+            // by sequence and size until then
+            layout: null,
+            layoutMode: false,
+            canEdit: false,
             loading: true,
             error: null,
             autoRefreshEnabled: false,
@@ -203,6 +215,8 @@ export class MysticDashboardAction extends Component {
 
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
+            this.state.layout = data.layout;
+            this.state.canEdit = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
@@ -235,6 +249,7 @@ export class MysticDashboardAction extends Component {
             }
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
+            this.state.layout = data.layout;
             // Bump refreshKey so all widget data hooks reload together
             this.dashboardConfig.refreshKey += 1;
             // Text/static-only dashboards never register widget loads
@@ -261,6 +276,137 @@ export class MysticDashboardAction extends Component {
         const value = parseInt(ev.target.value, 10);
         const allowed = AUTO_REFRESH_INTERVALS.some((opt) => opt.value === value);
         this.state.autoRefreshInterval = allowed ? value : DEFAULT_AUTO_REFRESH_SECONDS;
+    }
+
+    // -------------------------------------------------------------------------
+    // Layout mode
+    // -------------------------------------------------------------------------
+
+    /**
+     * Enter or leave layout editing.
+     *
+     * A dashboard with no layout gets an empty one here, so it starts from a
+     * blank grid with every widget waiting in the palette.
+     */
+    async toggleLayoutMode() {
+        if (this.state.layoutMode) {
+            await this._flushLayout();
+            this.state.layoutMode = false;
+            return;
+        }
+        if (!this.state.layout) {
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard",
+                "ensure_layout",
+                [[this.dashboardId], "screen"]
+            );
+        }
+        // Rearranging while the data reloads under you is not editing
+        this.state.autoRefreshEnabled = false;
+        this.state.layoutMode = true;
+    }
+
+    /**
+     * Take a widget out of the palette onto the grid.
+     *
+     * @param {Number} itemId
+     * @param {Object|null} position Cell it was dropped on, if any
+     */
+    async placeItem(itemId, position = null) {
+        await this._queue(async () => {
+            // Without a drop spot the server picks a free one, so it needs the
+            // moves still waiting in the debounce
+            await this._writePlacements();
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "place_item",
+                [[this.state.layout.id], itemId, position]
+            );
+        });
+    }
+
+    /**
+     * Send a widget back to the palette.
+     *
+     * @param {Object} placement
+     */
+    async removePlacement(placement) {
+        this._dirtyPlacements.delete(placement.id);
+        // By id, not by identity: reactivity hands the view its own proxy of
+        // the placement, so indexOf on the state's array would miss it
+        const placements = this.state.layout.placements;
+        const index = placements.findIndex((other) => other.id === placement.id);
+        if (index < 0) {
+            return;
+        }
+        placements.splice(index, 1);
+        await this._queue(() =>
+            this.orm.unlink("mystic.dashboard.layout.placement", [placement.id])
+        );
+    }
+
+    /** Give the dashboard back its flow layout. */
+    async dropLayout() {
+        await this._queue(() =>
+            this.orm.call("mystic.dashboard", "drop_layout", [
+                [this.dashboardId],
+                "screen",
+            ])
+        );
+        this._dirtyPlacements.clear();
+        this.state.layout = null;
+        this.state.layoutMode = false;
+    }
+
+    /**
+     * A gesture ended: remember what moved and save shortly after, so a run of
+     * drags costs one round trip rather than one per drop.
+     *
+     * @param {Object[]} placements
+     */
+    onPlacementsChanged(placements) {
+        for (const placement of placements) {
+            this._dirtyPlacements.add(placement.id);
+        }
+        clearTimeout(this._layoutSaveTimer);
+        this._layoutSaveTimer = setTimeout(() => this._flushLayout(), 400);
+    }
+
+    /**
+     * Run a layout edit after the ones already queued.
+     *
+     * @param {Function} edit
+     * @returns {Promise}
+     */
+    _queue(edit) {
+        this._layoutQueue = this._layoutQueue.then(edit, edit);
+        return this._layoutQueue;
+    }
+
+    _flushLayout() {
+        return this._queue(() => this._writePlacements());
+    }
+
+    async _writePlacements() {
+        clearTimeout(this._layoutSaveTimer);
+        const dirty = [...this._dirtyPlacements];
+        this._dirtyPlacements.clear();
+        if (!dirty.length || !this.state.layout) {
+            return;
+        }
+        const byId = new Map(
+            this.state.layout.placements.map((placement) => [placement.id, placement])
+        );
+        const values = dirty
+            .map((id) => byId.get(id))
+            .filter(Boolean)
+            .map(({id, x, y, w, h}) => ({id, x, y, w, h}));
+        if (values.length) {
+            await this.orm.call("mystic.dashboard.layout", "save_placements", [
+                [this.state.layout.id],
+                values,
+            ]);
+        }
     }
 
     _markUpdated() {
