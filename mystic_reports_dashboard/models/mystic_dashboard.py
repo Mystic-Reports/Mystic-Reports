@@ -168,15 +168,33 @@ class MysticDashboard(models.Model):
         """Layout data of the given kind, creating an empty layout if needed.
 
         Entering layout mode on a dashboard that has none starts from a blank
-        grid: every widget waits in the palette.
+        grid: every widget waits in the palette. A print layout starts from the
+        screen one instead, since arranging the same widgets twice by hand is
+        the thing nobody wants to do.
         """
         self.ensure_one()
         layout = self.get_layout(kind)
         if not layout:
             layout = self.env["mystic.dashboard.layout"].create(
-                {"dashboard_id": self.id, "kind": kind}
+                {
+                    "dashboard_id": self.id,
+                    "kind": kind,
+                    "orientation": (
+                        self.print_orientation
+                        if kind == "print" and self.print_orientation != "auto"
+                        else "portrait"
+                    ),
+                }
             )
+            if kind == "print":
+                layout._copy_placements_from(self.get_layout("screen"))
         return layout.get_layout_data()
+
+    def print_page_setup(self):
+        """Paper the print layout asks for, or nothing to print it screen-wise."""
+        self.ensure_one()
+        layout = self.get_layout("print")
+        return layout.page_setup() if layout else None
 
     def drop_layout(self, kind="screen"):
         """Delete this dashboard's layout, so its widgets flow again."""

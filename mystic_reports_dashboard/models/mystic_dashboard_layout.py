@@ -8,6 +8,16 @@ from odoo.exceptions import ValidationError
 LAYOUT_COLUMNS = 12
 LAYOUT_ROW_HEIGHT = 44
 
+# A print layout measures in millimetres instead: a page holds a whole number
+# of rows, which is what makes page boundaries predictable.
+PAPER_SIZES = {
+    "a4": (210, 297),
+    "a3": (297, 420),
+    "letter": (216, 279),
+}
+PAGE_MARGIN_MM = 12
+PRINT_ROW_HEIGHT_MM = 13
+
 
 class MysticDashboardLayout(models.Model):
     """Where a dashboard's items sit on a grid.
@@ -39,6 +49,30 @@ class MysticDashboardLayout(models.Model):
         "mystic.dashboard.layout.placement",
         "layout_id",
     )
+
+    # Paper only means something to a print layout; a screen one ignores it
+    paper = fields.Selection(
+        [
+            ("a4", "A4"),
+            ("a3", "A3"),
+            ("letter", "Letter"),
+        ],
+        default="a4",
+        required=True,
+    )
+    orientation = fields.Selection(
+        [
+            ("portrait", "Portrait"),
+            ("landscape", "Landscape"),
+        ],
+        default="portrait",
+        required=True,
+    )
+    rows_per_page = fields.Integer(
+        compute="_compute_rows_per_page",
+        help="Rows of the grid that fit on one page, margins taken out",
+    )
+
     _sql_constraints = [
         (
             "dashboard_kind_uniq",
@@ -46,6 +80,47 @@ class MysticDashboardLayout(models.Model):
             "A dashboard has at most one layout of each kind.",
         ),
     ]
+
+    @api.depends("paper", "orientation")
+    def _compute_rows_per_page(self):
+        for layout in self:
+            width, height = PAPER_SIZES[layout.paper]
+            if layout.orientation == "landscape":
+                height = width
+            usable = height - 2 * PAGE_MARGIN_MM
+            layout.rows_per_page = int(usable // PRINT_ROW_HEIGHT_MM)
+
+    def _copy_placements_from(self, source):
+        """Start this layout from another one's placements.
+
+        A print layout begins as the screen arrangement, which the user then
+        rearranges for the page.
+        """
+        self.ensure_one()
+        self.env["mystic.dashboard.layout.placement"].create(
+            [
+                {
+                    "layout_id": self.id,
+                    "item_id": placement.item_id.id,
+                    "x": placement.x,
+                    "y": placement.y,
+                    "w": placement.w,
+                    "h": placement.h,
+                }
+                for placement in source.placement_ids
+            ]
+        )
+
+    def page_setup(self):
+        """Paper this layout prints on, for the view's ``@page`` rule."""
+        self.ensure_one()
+        return {
+            "paper": self.paper,
+            "orientation": self.orientation,
+            "margin_mm": PAGE_MARGIN_MM,
+            "row_height_mm": PRINT_ROW_HEIGHT_MM,
+            "rows_per_page": self.rows_per_page,
+        }
 
     def get_layout_data(self):
         """The layout as the dashboard view consumes it.
@@ -58,6 +133,7 @@ class MysticDashboardLayout(models.Model):
             "kind": self.kind,
             "columns": LAYOUT_COLUMNS,
             "row_height": LAYOUT_ROW_HEIGHT,
+            "page": self.page_setup() if self.kind == "print" else None,
             "placements": [
                 {
                     "id": placement.id,

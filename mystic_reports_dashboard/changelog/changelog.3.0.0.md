@@ -19,3 +19,10 @@
   bottom can always be reached. A widget with more content than its cell shows
   still scrolls on its own once the dashboard has reached the end, by its
   scrollbar, or in fullscreen.
+- [FIX] Printing a dashboard laid out on a grid no longer cuts its widgets: on
+  paper each row takes the height its content needs, a long table runs onto the
+  next page with its header repeated, and charts are redrawn for the page
+  instead of being stretched to fit it.
+- [ADD] A dashboard can carry a separate print layout, which starts from the
+  screen arrangement and keeps its own paper size and orientation. Printing
+  follows it when it exists.

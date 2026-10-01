@@ -606,6 +606,36 @@
         margin: 0;
       }
     }
+
+    // A laid-out dashboard keeps its columns on paper, but its rows take the
+    // height their content needs: a screen cell scrolls what does not fit,
+    // and paper has no scrollbar to offer.
+    .o_mystic_dashboard_laid_out {
+      display: block;
+
+      .o_dashboard_canvas {
+        grid-auto-rows: auto;
+        padding-bottom: 0;
+      }
+
+      .o_dashboard_placement {
+        overflow: visible;
+        break-inside: avoid;
+
+        // The cell's scroller would cut the rows it was hiding
+        .o_dashboard_widget_table,
+        .mystic-table-wrapper {
+          overflow: visible !important;
+          max-height: none !important;
+        }
+      }
+
+      // A table is the one widget worth splitting across pages: its header
+      // repeats on each of them
+      .o_dashboard_placement:has(.o_dashboard_widget_table) {
+        break-inside: auto;
+      }
+    }
   }
 
   // Widget print layout

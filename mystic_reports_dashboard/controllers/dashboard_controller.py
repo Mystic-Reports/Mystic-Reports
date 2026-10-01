@@ -125,6 +125,8 @@ class MysticDashboardController(http.Controller):
             # Absent when the dashboard has no layout: the view then flows
             # its widgets by sequence and size
             "layout": layout.get_layout_data() if layout else None,
+            # Paper the print layout asks for, if the dashboard has one
+            "print_page": dashboard.print_page_setup(),
             "can_edit": dashboard.can_edit,
         }
 

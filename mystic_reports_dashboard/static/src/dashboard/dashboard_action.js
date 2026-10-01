@@ -83,6 +83,7 @@ export class MysticDashboardAction extends Component {
             // by sequence and size until then
             layout: null,
             layoutMode: false,
+            printPage: null,
             canEdit: false,
             loading: true,
             error: null,
@@ -116,6 +117,29 @@ export class MysticDashboardAction extends Component {
                 }
             },
             () => [this.state.loading]
+        );
+
+        // A chart draws a bitmap the size of its container. Paper gives it a
+        // different one, and scaling the bitmap to fit only blurs it, so the
+        // charts are redrawn for the page and again for the screen after.
+        useEffect(
+            () => {
+                const resizeCharts = () => {
+                    for (const canvas of document.querySelectorAll(
+                        ".o_mystic_dashboard canvas"
+                    )) {
+                        window.Chart?.getChart(canvas)?.resize();
+                    }
+                };
+
+                window.addEventListener("beforeprint", resizeCharts);
+                window.addEventListener("afterprint", resizeCharts);
+                return () => {
+                    window.removeEventListener("beforeprint", resizeCharts);
+                    window.removeEventListener("afterprint", resizeCharts);
+                };
+            },
+            () => []
         );
 
         // Marks the page while this dashboard holds fullscreen, so the SCSS
@@ -216,6 +240,7 @@ export class MysticDashboardAction extends Component {
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
             this.state.layout = data.layout;
+            this.state.printPage = data.print_page;
             this.state.canEdit = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
@@ -669,11 +694,16 @@ export class MysticDashboardAction extends Component {
         const STYLE_ID = 'mystic-print-orientation';
         document.getElementById(STYLE_ID)?.remove();
 
+        // A print layout states its own paper; without one the page is A4 and
+        // the orientation is the dashboard's
+        const page = this.state.printPage;
+        const paper = (page?.paper || "a4").toUpperCase();
+        const orientation = page ? page.orientation : landscape ? "landscape" : "portrait";
+        const margin = page ? `${page.margin_mm}mm` : landscape ? "12mm 15mm" : "15mm 12mm";
+
         const style = document.createElement('style');
         style.id = STYLE_ID;
-        style.textContent = landscape
-            ? '@page { size: A4 landscape; margin: 12mm 15mm; }'
-            : '@page { size: A4 portrait; margin: 15mm 12mm; }';
+        style.textContent = `@page { size: ${paper} ${orientation}; margin: ${margin}; }`;
         document.body.appendChild(style);
     }
 }
