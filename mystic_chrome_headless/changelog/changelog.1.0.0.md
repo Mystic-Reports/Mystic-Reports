@@ -7,3 +7,6 @@
 - [ADD] The browser, its deadline and the address it fetches from are set in
   the server's configuration file, under `[mystic_chrome_headless]`, not in the
   database. One that refuses to start says why.
+- [ADD] A page the server would not serve — one it cannot reach, or one it
+  answers with an error — is reported as a failure instead of coming back as a
+  PDF of the browser's own error sheet.

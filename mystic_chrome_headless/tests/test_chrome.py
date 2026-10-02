@@ -1,11 +1,13 @@
 # License OPL-1
 
 import os
+import socket
 import unittest
 
 from odoo.exceptions import AccessError
 from odoo.http import root
-from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
+from odoo.tests.common import HttpCase, TransactionCase
 
 from odoo.addons.mystic_chrome_headless.tools import chrome
 
@@ -133,6 +135,31 @@ class TestChromeRenderer(TransactionCase):
     def test_a_server_without_chrome_says_so(self):
         with self.assertRaises(chrome.ChromeUnavailable):
             chrome.render_pdf(PAGE, binary="/nowhere/chrome")
+
+    def test_a_page_that_cannot_be_reached_is_not_printed(self):
+        """Chrome answers an address that is not listening with a sheet of
+        its own, which is a PDF like any other."""
+        with socket.socket() as bound:
+            bound.bind(("127.0.0.1", 0))
+            nobody = bound.getsockname()[1]
+
+        with self.assertRaises(chrome.ChromeError) as unreachable:
+            chrome.render_pdf(f"http://127.0.0.1:{nobody}/report", timeout=10)
+
+        self.assertIn("could not be loaded", str(unreachable.exception))
+
+
+@unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
+@tagged("-at_install", "post_install")
+class TestWhatTheServerAnswered(HttpCase):
+    """A page the server refused is not a page to print."""
+
+    def test_an_error_page_is_not_printed(self):
+        """It renders like anything else, so only its status tells it apart."""
+        with self.assertRaises(chrome.ChromeError) as refused:
+            self.env["mystic.chrome.headless"]._render_path("/no/such/page")
+
+        self.assertIn("404", str(refused.exception))
 
 
 class TestProtocolPipes(TransactionCase):

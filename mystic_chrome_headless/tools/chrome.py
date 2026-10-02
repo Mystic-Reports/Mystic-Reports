@@ -43,6 +43,10 @@ PRLIMIT = "prlimit"
 # Chrome's own numbers, not a choice made here: it reads requests from 3 and
 # writes answers to 4.
 READ_FD, WRITE_FD = 3, 4
+# What the server answered for the page itself. A sheet comes back either way:
+# Chrome prints its own "cannot be reached" page, and an error page of this
+# server is a page like any other.
+NAVIGATION_STATUS = "performance.getEntriesByType('navigation')[0]?.responseStatus"
 
 
 def _out_of_the_way(fd):
@@ -267,6 +271,17 @@ def _paper_args(paper):
     }
 
 
+def _answered_with(devtools, page):
+    """The status this server gave for the page, or 0 if it never answered."""
+    answered = devtools.call(
+        "Runtime.evaluate",
+        session=page,
+        expression=NAVIGATION_STATUS,
+        returnByValue=True,
+    ).get("result", {})
+    return answered.get("value") or 0
+
+
 def render_pdf(
     url,
     paper=None,
@@ -285,7 +300,8 @@ def render_pdf(
         finished drawing itself, which loading alone does not say
     :return: the PDF
     :raise ChromeUnavailable: Chrome is not installed
-    :raise ChromeError: Chrome failed or the page never became ready
+    :raise ChromeError: the page could not be loaded, Chrome failed, or the
+        page never became ready
     """
     if urlparse(url).scheme not in SCHEMES:
         raise ChromeError(f"a browser prints pages, not {url.split(':')[0]}: {url}")
@@ -307,7 +323,12 @@ def render_pdf(
         devtools.call("Network.enable", session=page)
         for cookie in cookies or []:
             devtools.call("Network.setCookie", session=page, **cookie)
-        devtools.call("Page.navigate", url=url, session=page)
+        navigation = devtools.call("Page.navigate", url=url, session=page)
+        if navigation.get("errorText"):
+            raise ChromeError(f"{url} could not be loaded: {navigation['errorText']}")
+        status = _answered_with(devtools, page)
+        if status >= 400:
+            raise ChromeError(f"{url} answered {status}")
 
         deadline = started + timeout
         while True:

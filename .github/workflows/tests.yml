@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
+      image: ghcr.io/katyukha/odood/odoo-ci/18.0:0.6.4
     steps:
       - uses: actions/checkout@v7
 
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
+      image: ghcr.io/katyukha/odood/odoo-ci/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     steps:
@@ -67,7 +67,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
+      image: ghcr.io/katyukha/odood/odoo-ci/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     # Service containers to run with `container-job`
@@ -114,7 +114,7 @@ jobs:
     strategy:
       fail-fast: true
     container:
-      image: ghcr.io/katyukha/odood/odoo/18.0:0.6.4
+      image: ghcr.io/katyukha/odood/odoo-ci/18.0:0.6.4
       # Disable image healthcheck: it polls /web/health on 8069 and stalls HttpCase test teardown.
       options: --no-healthcheck
     # Service containers to run with `container-job`
