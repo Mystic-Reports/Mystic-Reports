@@ -42,9 +42,11 @@
                     <!-- Second header row: row headers + measure labels (or single row if no multi-level) -->
                     <tr>
                         <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
-                            t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass + ' ' + headerAlignClass"
-                            t-esc="rh"
-                            t-att-title="rh"/>
+                            t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass + ' ' + rowHeaderClass"
+                            t-att-title="rh">
+                            <!-- The turned form needs an element of its own to turn -->
+                            <span class="d-block" t-esc="rh"/>
+                        </th>
                         <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
                             t-att-class="'text-end fw-semibold align-middle mystic-table-col-header table-col-data ' + headerClass"
                             t-att-title="ch.join(' / ')">
