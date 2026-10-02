@@ -5,11 +5,10 @@
 Odoo's own engine is wkhtmltopdf, which runs no JavaScript: a page that draws
 itself cannot be printed that way.
 
-Driven over the DevTools protocol rather than ``--print-to-pdf``, which cannot
-wait for a page to say it is ready and cannot set the paper. The protocol runs
-over a pair of inherited pipes rather than the debugging port: a port is open
-to everything on the host, and would hand whoever found it the browser and the
-session cookie it was lent.
+Driven over the DevTools protocol, which ``--print-to-pdf`` cannot replace: it
+neither waits for a page nor sets the paper. The protocol goes down inherited
+pipes; a debugging port would be reachable by anything on the host, session
+and all.
 """
 
 import base64
@@ -27,28 +26,23 @@ _logger = logging.getLogger(__name__)
 
 MM_PER_INCH = 25.4
 BINARIES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
-# What a browser may be pointed at. Odoo's own engine runs wkhtmltopdf with
-# --disable-local-file-access for the same reason: a renderer that reads
-# file:// turns "print this" into "read any file this server can"
+# A renderer that reads file:// turns "print this page" into "read any file
+# this server can"
 SCHEMES = ("http", "https", "data")
-# Chrome maps far more address space than it uses (some 55GB of it), and dies
-# under the cap a worker inherits from Odoo's limit_memory_hard. Lifting that
-# cap for Odoo itself would take the brake off every worker, so it is lifted
-# for the browser alone.
+# Chrome reserves some 55GB of address space and dies under the cap a worker
+# inherits from limit_memory_hard. Lifting that cap for Odoo would unbrake
+# every worker, so it is lifted for the browser alone.
 PRLIMIT = "prlimit"
-# Where Chrome looks for the protocol. The numbers are fixed in the browser --
-# it reads requests from 3 and writes answers to 4 -- so they are its contract,
-# not a choice made here.
+# Chrome's own numbers, not a choice made here: it reads requests from 3 and
+# writes answers to 4.
 READ_FD, WRITE_FD = 3, 4
 
 
 def _out_of_the_way(fd):
-    """The same pipe, on a descriptor Chrome does not want for itself.
+    """The same pipe, clear of the numbers Chrome wants.
 
-    A pipe handed out as 3 or 4 cannot simply be moved onto 3 or 4: duplicating
-    a descriptor onto itself keeps it close-on-exec, and moving one onto the
-    other's number destroys it. Raising both out of that range first leaves
-    nothing to collide.
+    Moving a descriptor onto itself leaves it close-on-exec, and moving one
+    onto the other's number destroys it.
     """
     raised = fcntl.fcntl(fd, fcntl.F_DUPFD, WRITE_FD + 1)
     os.close(fd)

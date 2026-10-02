@@ -6,11 +6,9 @@ from odoo.tools import config
 
 from ..tools import chrome
 
-# Which browser to run, how long to wait for it and where it fetches from are
-# the server's business, not the database's: a settable binary is a settable
-# command to run, and a settable address is somewhere to send the session
-# cookie this module lends out. They are read from the [mystic_chrome_headless]
-# section of the Odoo configuration file.
+# The server's business, not the database's: a settable binary is a settable
+# command to run, and a settable address is somewhere to send a lent session.
+# Read from this section of the Odoo configuration file.
 SECTION = "mystic_chrome_headless"
 DEFAULT_TIMEOUT = 60
 
@@ -110,9 +108,8 @@ class MysticChromeHeadless(models.AbstractModel):
     def _lend_session(self, user):
         """A session for the browser doing the printing, and nobody else.
 
-        Printing as somebody else is how a report hands out what its reader
-        may not see, so it is left to code running as the system -- a cron
-        sending a document to the person it is for, say.
+        Printing as somebody else hands out what that person can see, so it is
+        left to code running as the system.
         """
         if user != self.env.user and not self.env.su:
             raise AccessError(
@@ -126,8 +123,7 @@ class MysticChromeHeadless(models.AbstractModel):
                 "uid": user.id,
                 "context": dict(self.env["res.users"].with_user(user).context_get()),
                 "session_token": user._compute_session_token(session.sid),
-                # A print is not a sign-in: logging it as a device of the
-                # user's would be evidence of something that never happened
+                # A print is not a sign-in
                 "_trace_disable": True,
             }
         )
