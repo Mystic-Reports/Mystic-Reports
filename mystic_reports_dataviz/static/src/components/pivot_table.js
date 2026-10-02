@@ -28,10 +28,11 @@ export class PivotTable extends Component {
             : "";
     }
 
-    // Row-dimension headers never turn, but they follow the band
-    get headerAlignClass() {
+    // Row-dimension headers turn with the rest but stay at the start of
+    // their column, over the labels they name
+    get rowHeaderClass() {
         return this.props.tableData.header_orientation === "vertical"
-            ? "align-bottom"
+            ? "mystic-header-vertical align-bottom"
             : "";
     }
 
