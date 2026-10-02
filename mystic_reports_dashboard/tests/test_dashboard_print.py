@@ -5,7 +5,7 @@ import unittest
 import odoo.tests
 from odoo.tests.common import HttpCase, TransactionCase
 
-from odoo.addons.report_chrome.tools import chrome
+from odoo.addons.mystic_chrome_headless.tools import chrome
 
 
 class DashboardPrintCase(TransactionCase):

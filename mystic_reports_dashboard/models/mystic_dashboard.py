@@ -230,7 +230,7 @@ class MysticDashboard(models.Model):
         query = urlencode(
             {key: value for key, value in (period or {}).items() if value}
         )
-        return self.env["report.chrome"].render_path(
+        return self.env["mystic.chrome.headless"]._render_path(
             f"/mystic_dashboard/print/{self.id}?{query}",
             paper={
                 "width_mm": setup.get("width_mm", 210),
@@ -238,6 +238,9 @@ class MysticDashboard(models.Model):
                 "margin_mm": setup.get("margin_mm", 12),
             },
             ready_expression="!!document.body.dataset.printReady",
+            # The page sits behind a login, and is drawn from what this
+            # reader may see
+            user=self.env.user,
         )
 
     def print_snapshot(self, period=None):

@@ -9,7 +9,7 @@
         "mystic_reports_utils",
         "mystic_reports_design_system",
         "mystic_reports_dataviz",
-        "report_chrome",
+        "mystic_chrome_headless",
     ],
     "data": [
         "security/security.xml",
