@@ -30,16 +30,12 @@ class TestSettings(TransactionCase):
             "mystic_chrome_headless.binary", "/bin/ls"
         )
 
-        settings = self.env["mystic.chrome.headless"]._settings()
-
-        self.assertNotEqual(settings["binary"], "/bin/ls")
+        self.assertNotEqual(chrome.settings()["binary"], "/bin/ls")
 
     def test_printing_fetches_from_this_server(self):
-        """And not from an address a database could point elsewhere: the
-        browser is lent a session, which would go with it."""
-        settings = self.env["mystic.chrome.headless"]._settings()
-
-        self.assertTrue(settings["base_url"].startswith("http://127.0.0.1:"))
+        """And not an address a database could point elsewhere: the browser is
+        lent a session, which would go with it."""
+        self.assertTrue(chrome.settings()["base_url"].startswith("http://127.0.0.1:"))
 
 
 class TestRenderPath(TransactionCase):
@@ -75,6 +71,19 @@ class TestRenderPath(TransactionCase):
             root.session_store.get(cookie["value"]).uid,
             "and the session is gone once the page is printed",
         )
+
+    def test_only_a_path_of_this_server_may_be_printed(self):
+        """An address is not a path: "@elsewhere/" points at another host."""
+        self._printed()
+        renderer = self.env["mystic.chrome.headless"]
+
+        for elsewhere in (
+            "@evil.example/x",
+            "https://evil.example/x",
+            "//evil.example/x",
+        ):
+            with self.assertRaises(ValueError):
+                renderer._render_path(elsewhere)
 
     def test_printing_is_not_recorded_as_a_sign_in(self):
         """A device log for a render is evidence of something that never was."""

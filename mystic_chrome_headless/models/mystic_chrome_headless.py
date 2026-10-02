@@ -1,16 +1,12 @@
 # License OPL-1
 
+from contextlib import contextmanager
+from urllib.parse import urlparse
+
 from odoo import api, http, models
 from odoo.exceptions import AccessError
-from odoo.tools import config
 
 from ..tools import chrome
-
-# The server's business, not the database's: a settable binary is a settable
-# command to run, and a settable address is somewhere to send a lent session.
-# Read from this section of the Odoo configuration file.
-SECTION = "mystic_chrome_headless"
-DEFAULT_TIMEOUT = 60
 
 
 class MysticChromeHeadless(models.AbstractModel):
@@ -20,89 +16,77 @@ class MysticChromeHeadless(models.AbstractModel):
     _description = "Headless Chrome Rendering"
 
     @api.model
-    def _settings(self):
-        options = config.misc.get(SECTION, {})
-        return {
-            "binary": chrome.find_binary(options.get("binary")),
-            "timeout": int(options.get("timeout") or DEFAULT_TIMEOUT),
-            # Only where the sandbox cannot run, which the browser says when
-            # it refuses to start
-            "no_sandbox": options.get("no_sandbox"),
-            # Itself, over the loopback: the public address may be unreachable
-            # from here, and printing need not go out and back
-            "base_url": (
-                options.get("base_url")
-                or f"http://127.0.0.1:{config.get('http_port') or 8069}"
-            ).rstrip("/"),
-        }
-
-    @api.model
     def _is_available(self):
         """Whether this server can print with Chrome at all."""
-        return bool(self._settings()["binary"])
+        return bool(chrome.settings()["binary"])
 
     @api.model
-    def _render_url(self, url, paper=None, ready_expression=None, cookies=None):
+    def _render_url(self, url, paper=None, ready_expression=None, user=None):
         """Print a page Chrome can reach.
 
         :param paper: dict with ``width_mm``, ``height_mm`` and ``margin_mm``
         :param ready_expression: JavaScript that turns true once the page has
             finished drawing itself
-        :return: the PDF
-        """
-        settings = self._settings()
-        return chrome.render_pdf(
-            url,
-            binary=settings["binary"],
-            paper=paper,
-            ready_expression=ready_expression,
-            timeout=settings["timeout"],
-            cookies=cookies,
-            no_sandbox=settings["no_sandbox"],
-        )
-
-    @api.model
-    def _render_path(
-        self, path, paper=None, ready_expression=None, cookies=None, user=None
-    ):
-        """Print a page of this server.
-
-        Chrome arrives with no session. How the page lets it in is the page's
-        own business: a one-time key in the address asks the least of it, and
-        is what a page should use when it can. Naming a ``user`` instead lends
-        the browser that user's session for the length of the render, which a
-        page needs only if it goes on asking the server for things once it is
-        open.
-
-        :param path: an absolute path of this server, query and all
         :param user: who to lend a session to, or None to let the page say
         :return: the PDF
         """
-        base_url = self._settings()["base_url"]
-        session = self._lend_session(user) if user else None
-        if session:
-            cookies = (cookies or []) + [
-                {
-                    "name": "session_id",
-                    "value": session.sid,
-                    "url": base_url,
-                    # Out of reach of whatever the page runs, and sent nowhere
-                    # but back to the page it was issued for
-                    "httpOnly": True,
-                    "sameSite": "Strict",
-                    "secure": base_url.startswith("https:"),
-                }
-            ]
-        try:
-            return self._render_url(
-                f"{base_url}{path}",
+        with self._lent_session(user, url) as cookies:
+            return chrome.render_pdf(
+                url,
                 paper=paper,
                 ready_expression=ready_expression,
                 cookies=cookies,
             )
+
+    @api.model
+    def _render_path(self, path, paper=None, ready_expression=None, user=None):
+        """Print a page of this server.
+
+        :param path: an absolute path of this server, query and all
+        :return: the PDF
+        """
+        base_url = chrome.settings()["base_url"]
+        url = f"{base_url}{path}"
+        # A path, and nothing that turns into another host: "@elsewhere/" would
+        # read as a password and leave the address pointing anywhere
+        if (
+            not path.startswith("/")
+            or path.startswith("//")
+            or urlparse(url).netloc != urlparse(base_url).netloc
+        ):
+            raise ValueError(f"not a path of this server: {path}")
+        return self._render_url(
+            url, paper=paper, ready_expression=ready_expression, user=user
+        )
+
+    @api.model
+    @contextmanager
+    def _lent_session(self, user, url):
+        """What the browser is let in with, for the length of one render.
+
+        Chrome has no session. A page that carries its own key needs none; one
+        behind a login is lent its reader's, in a cookie that dies with the
+        render.
+        """
+        if not user:
+            yield None
+            return
+        session = self._lend_session(user)
+        try:
+            yield [
+                {
+                    "name": "session_id",
+                    "value": session.sid,
+                    "url": url,
+                    # Out of reach of whatever the page runs, and sent nowhere
+                    # but back to the page it was issued for
+                    "httpOnly": True,
+                    "sameSite": "Strict",
+                    "secure": url.startswith("https:"),
+                }
+            ]
         finally:
-            if session:
-                http.root.session_store.delete(session)
+            http.root.session_store.delete(session)
 
     @api.model
     def _lend_session(self, user):

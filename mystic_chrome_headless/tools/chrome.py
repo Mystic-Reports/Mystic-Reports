@@ -22,8 +22,15 @@ import tempfile
 import time
 from urllib.parse import urlparse
 
+from odoo.tools import config
+
 _logger = logging.getLogger(__name__)
 
+# The server's business, not the database's: a settable binary is a settable
+# command to run, and a settable address is somewhere to send a lent session.
+# Read from this section of the Odoo configuration file.
+SECTION = "mystic_chrome_headless"
+DEFAULT_TIMEOUT = 60
 MM_PER_INCH = 25.4
 BINARIES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 # A renderer that reads file:// turns "print this page" into "read any file
@@ -48,6 +55,24 @@ def _out_of_the_way(fd):
     os.close(fd)
     os.set_inheritable(raised, True)
     return raised
+
+
+def settings():
+    """How to run the browser, and where it fetches from."""
+    options = config.misc.get(SECTION, {})
+    return {
+        "binary": find_binary(options.get("binary")),
+        "timeout": int(options.get("timeout") or DEFAULT_TIMEOUT),
+        # Only where the sandbox cannot run, which the browser says when it
+        # refuses to start
+        "no_sandbox": options.get("no_sandbox"),
+        # Itself, over the loopback: the public address may be unreachable
+        # from here, and printing need not go out and back
+        "base_url": (
+            options.get("base_url")
+            or f"http://127.0.0.1:{config.get('http_port') or 8069}"
+        ).rstrip("/"),
+    }
 
 
 class ChromeError(Exception):
@@ -244,11 +269,11 @@ def _paper_args(paper):
 
 def render_pdf(
     url,
-    binary=None,
     paper=None,
     ready_expression=None,
-    timeout=60,
     cookies=None,
+    binary=None,
+    timeout=None,
     no_sandbox=None,
 ):
     """Load a page in Chrome and print it.
@@ -264,9 +289,13 @@ def render_pdf(
     """
     if urlparse(url).scheme not in SCHEMES:
         raise ChromeError(f"a browser prints pages, not {url.split(':')[0]}: {url}")
-    binary = find_binary(binary)
+    chosen = settings()
+    # Named outright, or whatever the server was configured with
+    binary = find_binary(binary) if binary else chosen["binary"]
     if not binary:
         raise ChromeUnavailable("Chrome is not installed")
+    timeout = chosen["timeout"] if timeout is None else timeout
+    no_sandbox = chosen["no_sandbox"] if no_sandbox is None else no_sandbox
 
     ready_expression = ready_expression or "document.readyState === 'complete'"
     started = time.time()
