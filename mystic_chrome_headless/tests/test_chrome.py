@@ -163,12 +163,11 @@ class TestWhatMayBePrinted(TransactionCase):
 
     def test_printing_as_another_user_needs_the_system(self):
         """Printing as somebody else hands out what they can see."""
-        reader, other = self.env["res.users"].create(
-            [
-                {"name": "Reader", "login": "reader@example.com"},
-                {"name": "Other", "login": "other@example.com"},
-            ]
-        )
+        # Users that are already there: this module loads before the ones
+        # that add required columns to res.users, so a user created here
+        # would be inserted without them
+        reader = self.env.ref("base.user_admin")
+        other = self.env.ref("base.public_user")
         renderer = self.env["mystic.chrome.headless"].with_user(reader)
 
         with self.assertRaises(AccessError):
