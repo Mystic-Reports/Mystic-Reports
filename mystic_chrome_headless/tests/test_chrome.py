@@ -1,5 +1,6 @@
 # License OPL-1
 
+import os
 import unittest
 
 from odoo.exceptions import AccessError
@@ -69,10 +70,20 @@ class TestRenderPath(TransactionCase):
 
         [cookie] = calls[0]["cookies"]
         self.assertEqual(cookie["name"], "session_id")
+        self.assertTrue(cookie["httpOnly"], "or the page could read it")
         self.assertIsNone(
             root.session_store.get(cookie["value"]).uid,
             "and the session is gone once the page is printed",
         )
+
+    def test_printing_is_not_recorded_as_a_sign_in(self):
+        """A device log for a render is evidence of something that never was."""
+        session = self.env["mystic.chrome.headless"]._lend_session(self.env.user)
+
+        try:
+            self.assertTrue(session["_trace_disable"])
+        finally:
+            root.session_store.delete(session)
 
 
 @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
@@ -113,6 +124,25 @@ class TestChromeRenderer(TransactionCase):
     def test_a_server_without_chrome_says_so(self):
         with self.assertRaises(chrome.ChromeUnavailable):
             chrome.render_pdf(PAGE, binary="/nowhere/chrome")
+
+
+class TestProtocolPipes(TransactionCase):
+    """The descriptors the protocol is handed down."""
+
+    def test_a_pipe_is_moved_clear_of_the_numbers_chrome_wants(self):
+        """On 3 or 4 it could not be moved into place without being lost."""
+        readable, writable = os.pipe()
+
+        raised = chrome._out_of_the_way(readable)
+
+        try:
+            self.assertGreater(raised, chrome.WRITE_FD)
+            self.assertTrue(os.get_inheritable(raised), "or it closes at exec")
+            os.write(writable, b"x")
+            self.assertEqual(os.read(raised, 1), b"x", "and it is the same pipe")
+        finally:
+            os.close(raised)
+            os.close(writable)
 
 
 class TestWhatMayBePrinted(TransactionCase):

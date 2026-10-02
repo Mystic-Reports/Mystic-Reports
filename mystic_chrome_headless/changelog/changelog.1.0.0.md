@@ -10,3 +10,6 @@
   from are set in the server's configuration file, under
   `[mystic_chrome_headless]`, rather than in the database. A browser that
   refuses to start says why.
+- [ADD] The browser is driven down a pipe rather than through a debugging port,
+  so nothing on the host can reach it while a document is being printed, and
+  the module needs no Python libraries of its own.

@@ -41,7 +41,7 @@ class MysticChromeHeadless(models.AbstractModel):
     @api.model
     def _is_available(self):
         """Whether this server can print with Chrome at all."""
-        return bool(self._settings()["binary"]) and chrome.websocket is not None
+        return bool(self._settings()["binary"])
 
     @api.model
     def _render_url(self, url, paper=None, ready_expression=None, cookies=None):
@@ -84,7 +84,16 @@ class MysticChromeHeadless(models.AbstractModel):
         session = self._lend_session(user) if user else None
         if session:
             cookies = (cookies or []) + [
-                {"name": "session_id", "value": session.sid, "url": base_url}
+                {
+                    "name": "session_id",
+                    "value": session.sid,
+                    "url": base_url,
+                    # Out of reach of whatever the page runs, and sent nowhere
+                    # but back to the page it was issued for
+                    "httpOnly": True,
+                    "sameSite": "Strict",
+                    "secure": base_url.startswith("https:"),
+                }
             ]
         try:
             return self._render_url(
@@ -117,6 +126,9 @@ class MysticChromeHeadless(models.AbstractModel):
                 "uid": user.id,
                 "context": dict(self.env["res.users"].with_user(user).context_get()),
                 "session_token": user._compute_session_token(session.sid),
+                # A print is not a sign-in: logging it as a device of the
+                # user's would be evidence of something that never happened
+                "_trace_disable": True,
             }
         )
         http.root.session_store.save(session)

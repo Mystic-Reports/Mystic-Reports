@@ -7,8 +7,5 @@
         "base",
         "web",
     ],
-    "external_dependencies": {
-        "python": ["websocket"],
-    },
     "license": "OPL-1",
 }
