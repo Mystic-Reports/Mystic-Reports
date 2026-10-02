@@ -66,30 +66,34 @@
                         <t t-set="widget" t-value="placed.widget"/>
                         <t t-call="mystic_reports_dashboard.DashboardWidgetBody"/>
 
-                        <t t-if="props.editMode and props.layout.page">
-                            <button class="btn btn-sm o_dashboard_page_rule o_dashboard_page_rule_break"
-                                    t-att-class="placed.placement.page_break_before ? 'o_active' : ''"
-                                    title="Start this widget on a new page"
-                                    t-on-pointerdown.stop=""
-                                    t-on-click.stop="() => this.togglePageRule(placed.placement, 'page_break_before')">
-                                <i class="fa fa-file-o"/>
-                            </button>
-                            <button class="btn btn-sm o_dashboard_page_rule o_dashboard_page_rule_keep"
-                                    t-att-class="placed.placement.allow_page_break ? '' : 'o_active'"
-                                    title="Keep this widget whole instead of letting it run onto the next page"
-                                    t-on-pointerdown.stop=""
-                                    t-on-click.stop="() => this.togglePageRule(placed.placement, 'allow_page_break')">
-                                <i class="fa fa-lock"/>
-                            </button>
-                        </t>
-
                         <t t-if="props.editMode">
-                            <button class="btn btn-sm o_dashboard_unplace"
-                                    title="Send back to the palette"
-                                    t-on-pointerdown.stop=""
-                                    t-on-click.stop="() => this.props.onRemovePlacement(placed.placement)">
-                                <i class="fa fa-times"/>
-                            </button>
+                            <!-- A press on a control must not start dragging the widget -->
+                            <div class="o_dashboard_placement_controls" t-on-pointerdown.stop="">
+                                <t t-if="props.layout.page">
+                                    <button class="btn btn-sm"
+                                            t-att-class="placed.placement.page_break_before ? 'o_active' : ''"
+                                            title="Start this widget on a new page"
+                                            t-on-click.stop="() => this.togglePageRule(placed.placement, 'page_break_before')">
+                                        <i class="fa fa-file-o"/>
+                                    </button>
+                                    <button class="btn btn-sm o_dashboard_page_rule_keep"
+                                            t-att-class="placed.placement.allow_page_break ? '' : 'o_active'"
+                                            title="Keep this widget whole instead of letting it run onto the next page"
+                                            t-on-click.stop="() => this.togglePageRule(placed.placement, 'allow_page_break')">
+                                        <i class="fa fa-lock"/>
+                                    </button>
+                                </t>
+                                <button class="btn btn-sm o_dashboard_edit_widget"
+                                        title="Edit Widget"
+                                        t-on-click.stop="() => this.props.onEditWidget(placed.widget)">
+                                    <i class="fa fa-pencil"/>
+                                </button>
+                                <button class="btn btn-sm o_dashboard_unplace"
+                                        title="Send back to the palette"
+                                        t-on-click.stop="() => this.props.onRemovePlacement(placed.placement)">
+                                    <i class="fa fa-times"/>
+                                </button>
+                            </div>
                             <span class="o_dashboard_resize"
                                   t-on-pointerdown.stop="(ev) => this.startGesture(ev, placed.placement, 'resize')"/>
                         </t>

@@ -301,6 +301,25 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             trigger: ".o_dashboard_placement .o_dashboard_page_rule_keep.o_active",
         },
         {
+            content: "Open the widget's form from the sheet",
+            trigger: ".o_dashboard_placement .o_dashboard_edit_widget",
+            run: "click",
+        },
+        {
+            content: "The form opens in a dialog",
+            trigger: ".modal .o_form_view",
+        },
+        {
+            content: "Close it without changes",
+            trigger: ".modal .o_form_button_cancel",
+            run: "click",
+        },
+        {
+            content: "The sheet is still being edited, the widget still on it",
+            trigger:
+                "body:not(.modal-open) .o_dashboard_layout_editing .o_dashboard_sheet .o_dashboard_placement",
+        },
+        {
             content: "and the canvas is a sheet, as wide as the paper is",
             trigger: ".o_dashboard_canvas.o_dashboard_sheet",
             async run() {

@@ -374,6 +374,34 @@ export class MysticDashboardAction extends Component {
         );
     }
 
+    /**
+     * Open a widget's form from the layout editor, where the widget's own
+     * buttons cannot be reached.
+     *
+     * @param {Object} widget
+     */
+    async editWidget(widget) {
+        await this.actionService.doActionButton({
+            type: "object",
+            name: "action_open_widget",
+            resModel: "mystic.dashboard.item",
+            resId: widget.item_id,
+            onClose: () => this._reloadWidgets(),
+        });
+    }
+
+    /** Fetch the widgets again, leaving the layout being edited as it is. */
+    async _reloadWidgets() {
+        const data = await rpc("/mystic_dashboard/load", {
+            dashboard_id: this.dashboardId,
+        });
+        if (!data.error) {
+            this.state.widgets = data.widgets;
+            // Makes the widgets' data hooks reload
+            this.dashboardConfig.refreshKey += 1;
+        }
+    }
+
     /** Give the dashboard back its flow layout. */
     async dropLayout() {
         await this._queue(() =>

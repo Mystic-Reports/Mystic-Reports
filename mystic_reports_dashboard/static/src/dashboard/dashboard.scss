@@ -765,7 +765,7 @@
     overflow: hidden;
 
     // Only the widget fills the cell, not the editing controls
-    > *:not(.o_dashboard_unplace):not(.o_dashboard_resize):not(.o_dashboard_page_rule) {
+    > *:not(.o_dashboard_placement_controls):not(.o_dashboard_resize) {
       height: 100%;
     }
 
@@ -821,40 +821,31 @@
     }
   }
 
-  // Controls on a placement; their own backing keeps them readable over
-  // whatever the widget draws
-  .o_dashboard_unplace,
-  .o_dashboard_page_rule {
+  // In the corner the widget's own buttons take outside layout mode, clear
+  // of its title
+  .o_dashboard_placement_controls {
     position: absolute;
     top: 0.25rem;
-    z-index: 3;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    line-height: 1;
-    border-radius: 3px;
-    background: $bg-white;
-    border: 1px solid $neutral-700;
-    pointer-events: auto;
-  }
-
-  .o_dashboard_unplace {
     right: 0.25rem;
-  }
+    z-index: 3;
+    display: flex;
+    gap: 0.25rem;
+    pointer-events: auto;
 
-  // Page rules of a print layout
-  .o_dashboard_page_rule {
-    &.o_dashboard_page_rule_break {
-      left: 0.25rem;
-    }
+    // Their own backing keeps them readable over whatever the widget draws
+    .btn {
+      width: 1.5rem;
+      height: 1.5rem;
+      padding: 0;
+      line-height: 1;
+      border-radius: 3px;
+      background: $bg-white;
+      border: 1px solid $neutral-700;
 
-    &.o_dashboard_page_rule_keep {
-      left: 2rem;
-    }
-
-    &.o_active {
-      background: $neutral-700;
-      color: $bg-white;
+      &.o_active {
+        background: $neutral-700;
+        color: $bg-white;
+      }
     }
   }
 

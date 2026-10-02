@@ -124,6 +124,8 @@
                                    onPlacementsChanged.bind="onPlacementsChanged"
                                    onPlaceItem.bind="placeItem"
                                    onRemovePlacement.bind="removePlacement"
+                                   onEditWidget.bind="editWidget"
+                                   lastUpdated="state.lastUpdated"
                                    onPageSetup.bind="setPageSetup"/>
                     </div>
                 </t>

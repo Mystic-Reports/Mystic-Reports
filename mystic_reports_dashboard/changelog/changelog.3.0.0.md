@@ -1,9 +1,9 @@
 - [ADD] A dashboard can be laid out on a grid instead of having its widgets
   flow one after another. *Do Layout* opens layout mode: drag widgets from the
   *Not placed* panel onto the grid, move them by dragging and resize them by
-  the bottom-right corner. A widget dropped onto another pushes it down,
-  *Tidy Up* closes the gaps, and *Remove Layout* returns to the flowing
-  arrangement.
+  the bottom-right corner. A widget dropped onto another pushes it down, the
+  pencil on a widget opens its settings, *Tidy Up* closes the gaps, and
+  *Remove Layout* returns to the flowing arrangement.
 - [ADD] A dashboard can have a separate print layout, edited in layout mode
   under *Print*. It starts from the screen arrangement and is arranged on a
   sheet of the chosen paper size and orientation, with page ends marked. Each

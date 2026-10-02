@@ -107,7 +107,11 @@ export class Dashboard extends Component {
         onPlacementsChanged: {type: Function, optional: true},
         onPlaceItem: {type: Function, optional: true},
         onRemovePlacement: {type: Function, optional: true},
+        onEditWidget: {type: Function, optional: true},
         onPageSetup: {type: Function, optional: true},
+        // Changes when the widgets finish loading, so that the sheet's tables
+        // are fitted again
+        lastUpdated: {type: [Date, {value: null}], optional: true},
     };
 
     setup() {
