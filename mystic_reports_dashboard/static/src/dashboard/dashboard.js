@@ -2,13 +2,12 @@
 
 import {Component, onPatched, onWillUnmount, useRef, useState} from "@odoo/owl";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
-import {fitPaperTables} from "./fit_tables";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {fitPaperTables} from "./fit_tables";
 
 const MIN_CELLS = 1;
-// Matches $spacing-lg, the gap the canvas is laid out with
 // Enough sweeps to settle a cascade of pushes; a placement only ever moves
 // down, so this only guards against a pathological layout
 const PUSH_SWEEPS = 4;
@@ -115,9 +114,9 @@ export class Dashboard extends Component {
         this.canvasRef = useRef("canvas");
         // Outline of where a widget dragged out of the palette would land
         this.state = useState({ghost: null});
-        // A sheet shows paper, down to the size a table has to be set at
+        // The sheet sets its tables at the size they print at
         onPatched(() => {
-            if (this.onPaper && this.canvasRef.el) {
+            if (this.onPaper) {
                 requestAnimationFrame(() => {
                     if (this.canvasRef.el) {
                         fitPaperTables(this.canvasRef.el);
@@ -243,9 +242,8 @@ export class Dashboard extends Component {
         if (!page || !this.props.editMode) {
             return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         }
-        // A print layout is arranged on paper, in the paper's own units: the
-        // sheet is then the page at its own size, and a widget that fits here
-        // is a widget that fits there
+        // A print layout is edited on a sheet at the paper's own size; its
+        // rows come from paper.scss
         return [
             `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
             `width: ${page.width_mm}mm`,
@@ -254,17 +252,13 @@ export class Dashboard extends Component {
         ].join("; ");
     }
 
-    /** Whether the canvas is showing a page rather than a screen. */
+    /** Whether the canvas is a sheet of paper being edited */
     get onPaper() {
         return Boolean(this.props.layout?.page && this.props.editMode);
     }
 
     /**
      * Turn one of a placement's page rules on or off.
-     *
-     * Where a page ends cannot be read off the grid -- how tall a table prints
-     * depends on its rows and on how far its labels wrap -- so these are the
-     * reader's to set.
      *
      * @param {Object} placement
      * @param {String} rule "page_break_before" or "allow_page_break"
@@ -277,11 +271,9 @@ export class Dashboard extends Component {
     /**
      * Scroll the dashboard rather than the widget under the pointer.
      *
-     * Every cell has a fixed height, so a long table gets its own scrollbar and
-     * would otherwise swallow the wheel: on a dashboard whose widgets cover the
-     * viewport, the page could then only be scrolled over the gaps. Once the
-     * dashboard has nothing left to scroll the event is left alone, so the
-     * widget under the pointer takes over at the ends.
+     * A widget taller than its cell has its own scrollbar and would swallow
+     * the wheel, leaving the dashboard scrollable only over the gaps. Once the
+     * dashboard has nothing left to scroll, the widget gets the event.
      *
      * @param {WheelEvent} ev
      */
@@ -380,9 +372,8 @@ export class Dashboard extends Component {
             startX: ev.clientX,
             startY: ev.clientY,
             origin: {...placement},
-            // Every move is resolved from the layout as it stood when the drag
-            // started, so widgets pushed aside spring back once the pointer
-            // leaves them again
+            // Moves are resolved from the layout as the drag found it, so
+            // widgets pushed aside spring back when the pointer leaves them
             snapshot: this.placements.map((other) => ({...other})),
         };
 

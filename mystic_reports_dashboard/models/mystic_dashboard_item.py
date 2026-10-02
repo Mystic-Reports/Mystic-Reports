@@ -151,8 +151,7 @@ class MysticDashboardItem(models.Model):
         string="Layouts",
         compute="_compute_placed_in",
         help="Layouts this widget is placed in. A dashboard with a layout "
-        "shows what that layout places, so a widget in none is listed only "
-        "here.",
+        "shows only the widgets that layout places.",
     )
 
     is_placed = fields.Boolean(compute="_compute_placed_in")
@@ -184,11 +183,7 @@ class MysticDashboardItem(models.Model):
         }
 
     def min_layout_size(self):
-        """Smallest placement that still shows something.
-
-        A chart or a table squeezed into a couple of cells is unreadable, so
-        they claim a floor; text and page breaks are happy on one row.
-        """
+        """Smallest placement, as (width, height) in cells, that stays readable."""
         self.ensure_one()
         widget = self.item_ref
         if self.item_model == "mystic.dashboard.static.widget" and widget:
@@ -203,11 +198,7 @@ class MysticDashboardItem(models.Model):
         return max(int(self.size or "2") * 3, self.min_layout_size()[0])
 
     def default_layout_height(self):
-        """Cells a freshly placed widget takes vertically.
-
-        Guessed from what the widget is: a table needs more rows than a chart,
-        and a page break needs one. The user resizes from there.
-        """
+        """Cells a freshly placed widget takes vertically, guessed from its type."""
         self.ensure_one()
         widget = self.item_ref
         if self.item_model == "mystic.dashboard.static.widget" and widget:

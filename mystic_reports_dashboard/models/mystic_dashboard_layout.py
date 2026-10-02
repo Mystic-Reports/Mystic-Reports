@@ -3,19 +3,18 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-# The grid every layout is expressed in. Placements are stored in cells, so the
-# numbers below are the only place that maps them to pixels.
+# The grid every layout is expressed in: placements are stored in cells
 LAYOUT_COLUMNS = 12
 LAYOUT_ROW_HEIGHT = 44
 
-# A print layout measures in millimetres instead: a page holds a whole number
-# of rows, which is what makes page boundaries predictable.
+# A print layout measures in millimetres, so a page holds a whole number of rows
 PAPER_SIZES = {
     "a4": (210, 297),
     "a3": (297, 420),
     "letter": (216, 279),
 }
 PAGE_MARGIN_MM = 12
+# A 10mm row and its 3mm gap, as paper.scss draws them
 PRINT_ROW_HEIGHT_MM = 13
 
 
@@ -50,7 +49,7 @@ class MysticDashboardLayout(models.Model):
         "layout_id",
     )
 
-    # Paper only means something to a print layout; a screen one ignores it
+    # Paper is only used by a print layout
     paper = fields.Selection(
         [
             ("a4", "A4"),
@@ -81,21 +80,25 @@ class MysticDashboardLayout(models.Model):
         ),
     ]
 
+    def _paper_size(self):
+        """Width and height of the sheet in millimetres, as it is turned."""
+        self.ensure_one()
+        width, height = PAPER_SIZES[self.paper]
+        if self.orientation == "landscape":
+            width, height = height, width
+        return width, height
+
     @api.depends("paper", "orientation")
     def _compute_rows_per_page(self):
         for layout in self:
-            width, height = PAPER_SIZES[layout.paper]
-            if layout.orientation == "landscape":
-                height = width
-            usable = height - 2 * PAGE_MARGIN_MM
-            layout.rows_per_page = int(usable // PRINT_ROW_HEIGHT_MM)
+            height = layout._paper_size()[1]
+            layout.rows_per_page = (height - 2 * PAGE_MARGIN_MM) // PRINT_ROW_HEIGHT_MM
 
     def seed_from(self, source):
-        """Fill an empty layout: from another layout, or from the dashboard.
+        """Fill an empty layout from another one.
 
-        A print layout opens on the screen arrangement when there is one. A
-        dashboard that has never been laid out has only an order of widgets,
-        so they are stacked full width in that order.
+        Without a source the dashboard's widgets are stacked full width, in
+        their order.
         """
         self.ensure_one()
         if source:
@@ -104,7 +107,7 @@ class MysticDashboardLayout(models.Model):
             self._stack_items()
 
     def _stack_items(self):
-        """Place every widget this layout can take, full width, in order."""
+        """Place every widget full width, in order."""
         self.ensure_one()
         items = self.dashboard_id.item_ids.sorted("sequence")
 
@@ -126,13 +129,8 @@ class MysticDashboardLayout(models.Model):
         self.env["mystic.dashboard.layout.placement"].create(values)
 
     def _copy_placements_from(self, source):
-        """Start this layout from another one's placements.
-
-        A print layout begins as the screen arrangement, which the user then
-        rearranges for the page.
-        """
+        """Start this layout from another one's placements."""
         self.ensure_one()
-        placements = source.placement_ids
         self.env["mystic.dashboard.layout.placement"].create(
             [
                 {
@@ -143,27 +141,21 @@ class MysticDashboardLayout(models.Model):
                     "w": placement.w,
                     "h": placement.h,
                 }
-                for placement in placements
+                for placement in source.placement_ids
             ]
         )
 
     def page_setup(self):
-        """Paper this layout prints on, and the area it leaves for widgets."""
+        """Paper this layout prints on."""
         self.ensure_one()
-        width, height = PAPER_SIZES[self.paper]
-        if self.orientation == "landscape":
-            width, height = height, width
+        width, height = self._paper_size()
         return {
             "paper": self.paper,
             "orientation": self.orientation,
             "width_mm": width,
             "height_mm": height,
             "margin_mm": PAGE_MARGIN_MM,
-            "row_height_mm": PRINT_ROW_HEIGHT_MM,
             "rows_per_page": self.rows_per_page,
-            # What is left for widgets once the margins are taken out
-            "printable_width_mm": width - 2 * PAGE_MARGIN_MM,
-            "printable_height_mm": height - 2 * PAGE_MARGIN_MM,
         }
 
     def get_layout_data(self):
@@ -194,10 +186,10 @@ class MysticDashboardLayout(models.Model):
         }
 
     def save_placements(self, placements):
-        """Write the geometry of several placements of this layout at once.
+        """Write several placements of this layout at once.
 
-        A drag settles the whole grid, not one widget, so they travel together
-        rather than one request per widget pushed aside.
+        A drag can move every widget it pushes aside, so they are saved in one
+        request.
 
         :param placements: list of dicts with ``id`` and any of ``x``, ``y``,
             ``w``, ``h``, ``allow_page_break``, ``page_break_before``
@@ -214,12 +206,8 @@ class MysticDashboardLayout(models.Model):
     def place_item(self, item_id, position=None):
         """Put an item on the grid and return the whole layout.
 
-        A widget dropped on a spot lands there; released off the grid it takes
-        the first free one. The layout comes back so the view does not have to
-        guess where it went.
-
-        :param position: optional dict with ``x``, ``y`` and, if the view knows
-            them, ``w`` and ``h``
+        :param position: optional dict with ``x``, ``y`` and optionally ``w``
+            and ``h``; without it the item takes the first free spot
         """
         self.ensure_one()
         item = self.env["mystic.dashboard.item"].browse(item_id)
@@ -233,8 +221,8 @@ class MysticDashboardLayout(models.Model):
             x, y = self._first_free_spot(w, h)
 
         values = {"x": x, "y": y, "w": w, "h": h}
-        # Placing an item that is already placed moves it: two drops can race
-        # one round trip, and the second must not trip the one-per-item rule
+        # An item already placed is moved: two drops can race, and the second
+        # must not trip the one-per-item constraint
         placed = self.placement_ids.filtered(lambda p: p.item_id == item)
         if placed:
             placed.write(values)
@@ -263,7 +251,7 @@ class MysticDashboardLayoutPlacement(models.Model):
 
     _name = "mystic.dashboard.layout.placement"
     _description = "Dashboard Layout Placement"
-    # Reading order: the fallback to a single column on a narrow screen keeps it
+    # Reading order, which the single-column fallback on a narrow screen keeps
     _order = "layout_id,y,x,id"
 
     layout_id = fields.Many2one(
@@ -283,10 +271,7 @@ class MysticDashboardLayoutPlacement(models.Model):
     w = fields.Integer(default=6, required=True)
     h = fields.Integer(default=4, required=True)
 
-    # How this widget behaves where a printed page ends. The grid cannot know:
-    # how tall a table prints depends on its rows and on how far its labels
-    # wrap, so the reader says what matters -- a long table may run on, a short
-    # one should stay whole.
+    # What this widget does where a printed page ends
     allow_page_break = fields.Boolean(
         default=True,
         help="A widget that may be split across pages; off keeps it whole, "

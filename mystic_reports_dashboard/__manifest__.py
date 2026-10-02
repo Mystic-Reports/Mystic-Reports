@@ -40,8 +40,7 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
         ],
-        # The print page carries the dashboard and nothing else, so it takes
-        # the backend assets without the web client that normally boots them
+        # The print page mounts the dashboard without the web client
         "mystic_reports_dashboard.print_assets": [
             ("include", "web.assets_backend"),
             "mystic_reports_dashboard/static/src/print/**/*.js",

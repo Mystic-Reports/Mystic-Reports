@@ -5,35 +5,30 @@ from odoo.http import content_disposition, request
 
 from .dashboard_controller import MysticDashboardController
 
-# What the page passes on to the widgets, straight from the address
 PERIOD_PARAMS = ("period", "filter_type", "custom_start", "custom_end")
 
 
-class MysticDashboardPrintController(http.Controller):
-    """The dashboard alone on a page: what a reader previews, and what the
-    printer draws from.
+def _period(params):
+    return {key: params[key] for key in PERIOD_PARAMS if params.get(key)}
 
-    The printed document is this page, rather than a second rendering of it in
-    a report template -- the browser that draws a dashboard on screen is the
-    one that puts it on paper.
+
+class MysticDashboardPrintController(http.Controller):
+    """The dashboard alone on a page, for previewing and for printing.
+
+    The PDF is this page printed by a browser, so preview and paper cannot
+    disagree.
     """
 
     @http.route("/mystic_dashboard/print/<int:dashboard_id>", type="http", auth="user")
     def print_preview(self, dashboard_id, **params):
-        """The page itself, for a reader or for the printer.
-
-        An ordinary page behind an ordinary login: the browser that prints it
-        is lent a session of its own for the one page it draws.
-        """
+        """The print page, with everything it draws embedded in it."""
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id).exists()
         if not dashboard:
             raise request.not_found()
         dashboard.check_access("read")
 
-        period = {key: params.get(key) for key in PERIOD_PARAMS if params.get(key)}
+        period = _period(params)
         layout = dashboard.get_layout("print") or dashboard.get_layout("screen")
-        # The page asks the server for nothing once it has this: one moment's
-        # data, drawn once, with nothing left to wait for
         payload = MysticDashboardController().load_dashboard(
             dashboard.id, layout_kind=layout.kind if layout else "screen"
         )
@@ -57,13 +52,11 @@ class MysticDashboardPrintController(http.Controller):
         "/mystic_dashboard/print_pdf/<int:dashboard_id>", type="http", auth="user"
     )
     def print_pdf(self, dashboard_id, **params):
-        """The same page, printed."""
+        """The print page as a PDF."""
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id).exists()
         if not dashboard:
             raise request.not_found()
-        pdf = dashboard.render_print_pdf(
-            {key: params[key] for key in PERIOD_PARAMS if params.get(key)}
-        )
+        pdf = dashboard.render_print_pdf(_period(params))
         return request.make_response(
             pdf,
             headers=[

@@ -287,8 +287,8 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             trigger: ".o_dashboard_page_break[data-page='1']",
         },
         {
-            content: "Put a printable widget on the sheet",
-            trigger: ".o_dashboard_palette_item:not(.o_dashboard_palette_item_disabled)",
+            content: "Put a widget on the sheet",
+            trigger: ".o_dashboard_palette_item",
             run: "click",
         },
         {
@@ -349,6 +349,25 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         {
             content: "which has no pages",
             trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_page_break))",
+        },
+        {
+            content: "Edit the print layout again",
+            trigger: ".o_dashboard_layout_kind_print",
+            run: "click",
+        },
+        {
+            content: "It still places the widget",
+            trigger: ".o_dashboard_sheet .o_dashboard_placement",
+        },
+        {
+            content: "Leave layout mode from the print layout",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "The dashboard shows its screen layout, which places nothing",
+            trigger:
+                ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
         },
     ],
 });

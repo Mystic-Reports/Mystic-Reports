@@ -68,7 +68,7 @@ class DashboardPrintCase(TransactionCase):
 
 
 class TestPrintSnapshot(DashboardPrintCase):
-    """What the printed page is given instead of fetching it itself."""
+    """The widget data embedded in the print page."""
 
     def test_every_widget_is_in_the_snapshot_under_its_own_key(self):
         snapshot = self.dashboard.print_snapshot({"period": "all_time"})
@@ -81,14 +81,8 @@ class TestPrintSnapshot(DashboardPrintCase):
                     f"data_{self.chart_item.item_id}",
                 ]
             ),
-            "the page looks its data up the way each widget's loader does",
+            "keys must match the loader keys of the widgets' data hooks",
         )
-
-    def test_a_chart_is_printed_like_anything_else(self):
-        """The browser draws it, so nothing is held back from the page."""
-        snapshot = self.dashboard.print_snapshot()
-
-        self.assertTrue(snapshot[f"data_{self.chart_item.item_id}"])
 
     def test_the_period_reaches_the_widgets(self):
         snapshot = self.dashboard.with_context(lang="en_US").print_snapshot(

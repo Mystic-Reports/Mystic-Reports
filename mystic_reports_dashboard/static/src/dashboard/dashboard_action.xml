@@ -1,29 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!--
-        =============================================================================
-        MYSTIC DASHBOARD ACTION TEMPLATE
-        =============================================================================
-
-        PHASE 1 (CURRENT): Quick Print
-          - Simple header with print button
-          - Direct window.print() call
-          - @media print CSS handles layout
-
-        PHASE 2 (FUTURE): Report Entity
-          - Add "Generate Report" button
-          - Opens separate report action
-          - Server-side PDF generation
-
-        PHASE 3 (FUTURE): Canvas Builder
-          - Add "Design Report" button
-          - Opens report designer
-          - Drag-and-drop layout builder
-
-        =============================================================================
-    -->
-
     <t t-name="mystic_reports_dashboard.DashboardAction">
         <Layout display="display" className="'o_mystic_dashboard h-100'">
             <div class="o_content o_mystic_dashboard_content" t-ref="content">

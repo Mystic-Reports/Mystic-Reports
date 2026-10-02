@@ -23,9 +23,7 @@ export function useMultiWidgetData(widgetId) {
     }
 
     async function loadData({silent = false} = {}) {
-        // A page printed from a snapshot carries its data already: every
-        // widget of one document then shows the same moment, and the printer
-        // waits for nothing
+        // The print page embeds every widget's data: nothing to fetch
         const printed = component.props.dashboardConfig?.snapshot;
         if (printed && printed[getLoaderKey()] !== undefined) {
             state.data = printed[getLoaderKey()];

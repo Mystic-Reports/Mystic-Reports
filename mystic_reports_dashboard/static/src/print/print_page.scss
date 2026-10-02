@@ -1,15 +1,12 @@
-// The page a dashboard is printed from. What a dashboard looks like on paper
-// is in paper.scss, which the print layout editor's sheet wears too; what is
-// left here belongs to the page itself.
+// The page a dashboard is printed from. How the dashboard itself looks on
+// paper is in paper.scss.
 .o_mystic_print_body {
   margin: 0;
   background: #fff;
 }
 
-// On screen the page is a sheet of its own paper, on a backdrop, with a line
-// where each printed page ends: a preview that fills the window tells you
-// nothing about what comes out. Printing throws all of this away -- the paper
-// is then the paper, and its margins are the printer's business.
+// The on-screen preview: a sheet of the page's paper on a backdrop, with a
+// line where each printed page ends
 @media screen {
   .o_mystic_print_body {
     background: #e9e9e9;

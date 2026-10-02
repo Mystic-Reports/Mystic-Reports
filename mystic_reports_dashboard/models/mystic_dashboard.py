@@ -7,14 +7,14 @@ from odoo.exceptions import UserError, ValidationError
 _logger = logging.getLogger(__name__)
 
 
-# Feature flags for gradual transition
-# These allow toggling between legacy and new behaviors during rollout
-# Where a widget's data sits in a printed page, as its own loader asks for it
+# Prefix of a widget's key in a print snapshot, matching its data hook's loader key
 SNAPSHOT_KEYS = {
     "mystic.dashboard.widget": "data",
     "mystic.dashboard.multi.widget": "multi",
 }
 
+# Feature flags for gradual transition
+# These allow toggling between legacy and new behaviors during rollout
 FEATURE_FLAGS = {
     # When True, deleting a dashboard item also deletes the underlying widget
     # (temporary behavior for transition period)
@@ -172,12 +172,10 @@ class MysticDashboard(models.Model):
         return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
 
     def ensure_layout(self, kind="screen"):
-        """Layout data of the given kind, creating an empty layout if needed.
+        """Layout data of the given kind, creating the layout if needed.
 
-        Entering layout mode on a dashboard that has none starts from a blank
-        grid: every widget waits in the palette. A print layout starts from the
-        screen one instead, since arranging the same widgets twice by hand is
-        the thing nobody wants to do.
+        A new screen layout is empty; a new print layout starts from the
+        screen arrangement.
         """
         self.ensure_one()
         layout = self.get_layout(kind)
@@ -200,57 +198,50 @@ class MysticDashboard(models.Model):
     def action_print_pdf(self, period=None):
         """Download this dashboard as a PDF.
 
-        The period travels in the address: the one on screen is the reader's
-        own choice and the server has no other way to know it.
+        :param period: the period shown on screen, which only the browser knows
         """
         self.ensure_one()
-        query = urlencode(
-            {key: value for key, value in (period or {}).items() if value}
-        )
         return {
             "type": "ir.actions.act_url",
-            "url": f"/mystic_dashboard/print_pdf/{self.id}?{query}",
+            "url": self._print_url("print_pdf", period),
             "target": "download",
         }
 
+    def _print_url(self, route, period):
+        """Address of a print route of this dashboard, period included."""
+        query = urlencode(
+            {key: value for key, value in (period or {}).items() if value}
+        )
+        return f"/mystic_dashboard/{route}/{self.id}?{query}"
+
     def render_print_pdf(self, period=None):
-        """This dashboard as a PDF, drawn by a browser.
+        """This dashboard as a PDF: its print preview page, printed by Chrome.
 
-        The document is the print preview page, printed: the browser that draws
-        a dashboard on screen is the one that puts it on paper, so the two
-        cannot disagree.
-
-        :param period: what the reader is looking at, as the page's address
-            carries it
+        :param period: dict of the print page's period parameters
         :return: the PDF
         """
         self.ensure_one()
         layout = self.get_layout("print")
         setup = layout.page_setup() if layout else {}
-        query = urlencode(
-            {key: value for key, value in (period or {}).items() if value}
-        )
         return self.env["mystic.chrome.headless"]._render_path(
-            f"/mystic_dashboard/print/{self.id}?{query}",
+            self._print_url("print", period),
             paper={
                 "width_mm": setup.get("width_mm", 210),
                 "height_mm": setup.get("height_mm", 297),
                 "margin_mm": setup.get("margin_mm", 12),
             },
             ready_expression="!!document.body.dataset.printReady",
-            # The page sits behind a login, and is drawn from what this
-            # reader may see
+            # The page is behind a login and shows what this user may see
             user=self.env.user,
         )
 
     def print_snapshot(self, period=None):
-        """Every widget's data, as of one moment.
+        """Every widget's data, read at once.
 
-        A printed document shows one moment. Widgets that each fetched their
-        own would show several, and the page would have to be waited on; with
-        their data printed into it, the page draws itself and is done.
+        Embedded in the print page, so its widgets show one moment and fetch
+        nothing.
 
-        :return: dict keyed as the page's widgets ask for their data
+        :return: dict keyed by the widgets' loader keys
         """
         self.ensure_one()
         context = self._period_context(period or {})
@@ -272,7 +263,11 @@ class MysticDashboard(models.Model):
 
     @api.model
     def _period_context(self, period):
-        """The period a page is drawn for, as the widgets read it."""
+        """Context keys the widgets read their period from.
+
+        :param period: dict with ``period`` and optionally ``filter_type``,
+            ``custom_start``, ``custom_end``
+        """
         context = {}
         if period.get("period"):
             context["dashboard_period"] = period["period"]

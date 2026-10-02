@@ -4,18 +4,10 @@ import {Component, onMounted, useState} from "@odoo/owl";
 import {Dashboard} from "../dashboard/dashboard";
 import {fitPaperTables} from "../dashboard/fit_tables";
 
-/** The flag the printer waits for before it draws the page. */
-export const READY_FLAG = "printReady";
-
 /**
- * The dashboard on a page of its own.
- *
- * Nothing here belongs to the web client: no navigation, no action, no editing
- * chrome. The page is what a reader previews and what the printer draws from,
- * so the two can never disagree.
- *
- * Its data arrives with it, printed into the page: one moment for every
- * widget, and nothing to ask the server for once it is open.
+ * The dashboard alone on a page, without the web client: what Print Preview
+ * shows and what the PDF is printed from. Its data is embedded in the page,
+ * so every widget shows the same moment and nothing is fetched.
  */
 export class DashboardPrintPage extends Component {
     static template = "mystic_reports_dashboard.PrintPage";
@@ -43,12 +35,7 @@ export class DashboardPrintPage extends Component {
         onMounted(() => this._announceWhenDrawn());
     }
 
-    /**
-     * The paper this page prints on, for the preview to draw a sheet of it.
-     *
-     * Printed, the paper is the paper and these do nothing; on screen they are
-     * the difference between a document and a wall of table.
-     */
+    /** The paper's measures, for the on-screen preview to draw a sheet */
     get sheetStyle() {
         const page = this.info.page;
         if (!page) {
@@ -62,16 +49,14 @@ export class DashboardPrintPage extends Component {
     }
 
     /**
-     * Say the page is drawn, so the printer stops waiting.
-     *
-     * Printing on `load` alone catches the charts before they are drawn; a
-     * fixed wait catches them at whatever they happen to be doing.
+     * Set the flag the server waits for before printing: `load` alone fires
+     * before the charts are drawn.
      */
     _announceWhenDrawn() {
         requestAnimationFrame(() =>
             requestAnimationFrame(() => {
                 fitPaperTables(document.body);
-                document.body.dataset[READY_FLAG] = "1";
+                document.body.dataset.printReady = "1";
             })
         );
     }

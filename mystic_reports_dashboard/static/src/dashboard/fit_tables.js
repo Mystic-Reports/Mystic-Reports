@@ -1,15 +1,11 @@
 /** @odoo-module **/
 
-/** Type sizes a table on paper is tried at, widest first, in points. */
+/** Type sizes a table on paper is tried at, largest first, in points. */
 const TYPE_SIZES = [8, 7, 6];
 
 /**
- * Shrink every table under `root` until its columns stop running over.
- *
- * Paper gives a table the width it gives it: there is no scrollbar to reach
- * for and no column to drag wider, so a table of twenty columns has to be set
- * smaller than one of four. Measured rather than guessed, since how wide a
- * column needs to be is a matter of what is printed in it.
+ * Shrink the type of every table under `root` until it fits its container:
+ * paper has no scrollbar for what does not fit.
  *
  * @param {HTMLElement} root
  */

@@ -489,11 +489,8 @@
 
 // Hide skeleton placeholders in print mode
 @media print {
-  // The print page draws the dashboard itself and prints what the preview
-  // shows; these rules are for a dashboard sent to a printer from its own
-  // view, and would make the two disagree
+  // Not on the print page, which prints exactly what it shows on screen
   body:not(.o_mystic_print_body) {
-
     .o_dashboard_widget_loading {
       display: none;
     }
@@ -539,11 +536,8 @@
 
 // Hide deleted widgets in print mode
 @media print {
-  // The print page draws the dashboard itself and prints what the preview
-  // shows; these rules are for a dashboard sent to a printer from its own
-  // view, and would make the two disagree
+  // Not on the print page, which prints exactly what it shows on screen
   body:not(.o_mystic_print_body) {
-
     .o_dashboard_widget_deleted {
       display: none;
     }
@@ -564,11 +558,8 @@
 // =============================================================================
 
 @media print {
-  // The print page draws the dashboard itself and prints what the preview
-  // shows; these rules are for a dashboard sent to a printer from its own
-  // view, and would make the two disagree
+  // Not on the print page, which prints exactly what it shows on screen
   body:not(.o_mystic_print_body) {
-
     // Remove Odoo Layout height constraints
     .o_action_manager,
     .o_action,
@@ -624,9 +615,8 @@
         }
       }
 
-      // A laid-out dashboard keeps its columns on paper, but its rows take the
-      // height their content needs: a screen cell scrolls what does not fit,
-      // and paper has no scrollbar to offer.
+      // A laid-out dashboard keeps its columns on paper, but its rows take
+      // the height their content needs: paper cannot scroll
       .o_mystic_dashboard_laid_out {
         display: block;
 
@@ -647,8 +637,7 @@
           }
         }
 
-        // A table is the one widget worth splitting across pages: its header
-        // repeats on each of them
+        // A table may split across pages: its header repeats on each
         .o_dashboard_placement:has(.o_dashboard_widget_table) {
           break-inside: auto;
         }
@@ -660,7 +649,7 @@
       width: 100%;
       box-shadow: none;
       page-break-inside: avoid;
-      // NOTE: Removed automatic page breaks - now controlled by explicit page break widgets
+      // Page breaks come from explicit page break widgets
       margin-bottom: 0;
       border: none;
 
@@ -763,9 +752,9 @@
     flex: 1 1 auto;
     min-width: 0;
     gap: $spacing-lg;
-    // Room under the last row. It belongs to the grid rather than to the
-    // wrapper around it: the wrapper is a flex child that can be shrunk, and
-    // its padding then lands above the rows instead of after them.
+    // Room under the last row. On the grid, not on its wrapper: the wrapper
+    // is a flex child that can shrink, which would put its padding above the
+    // rows instead of after them.
     padding-bottom: 4rem;
   }
 
@@ -775,17 +764,14 @@
     min-height: 0;
     overflow: hidden;
 
-    // Only the widget fills the cell: stretching the editing chrome too would
-    // centre its icon on the widget's edge
+    // Only the widget fills the cell, not the editing controls
     > *:not(.o_dashboard_unplace):not(.o_dashboard_resize):not(.o_dashboard_page_rule) {
       height: 100%;
     }
 
-    // Flex columns default to min-height auto, which refuses to shrink below
-    // their content: a long table would push past the cell instead of
-    // scrolling inside it. The heights below are written for widgets that
-    // flow, one after another -- here the cell decides. `.card-body` covers
-    // the multi-source widget, whose shell is a Bootstrap card.
+    // Flex columns default to min-height: auto and refuse to shrink below
+    // their content, so a long table would push past the cell instead of
+    // scrolling inside it. `.card-body` is the multi-source widget's shell.
     .o_dashboard_widget,
     .o_dashboard_widget_content,
     .o_dashboard_widget_chart,
@@ -796,8 +782,8 @@
     }
   }
 
-  // Too narrow for the grid: one column, in the reading order the placements
-  // are already sorted by (y, then x)
+  // Too narrow for the grid: one column, in the order the placements are
+  // sorted by (y, then x)
   @media (max-width: 991.98px) {
     .o_dashboard_canvas {
       display: flex;
@@ -817,6 +803,14 @@
     pointer-events: none;
   }
 
+  .o_dashboard_ghost {
+    border: 2px dashed $primary;
+    border-radius: 4px;
+    background: rgba($primary, 0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
   .o_dashboard_placement {
     cursor: grab;
     outline: 1px dashed $neutral-700;
@@ -827,23 +821,9 @@
     }
   }
 
-  // Its own backing keeps it readable over whatever the widget draws
-  .o_dashboard_unplace {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    z-index: 3;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    line-height: 1;
-    border-radius: 3px;
-    background: $bg-white;
-    border: 1px solid $neutral-700;
-    pointer-events: auto;
-  }
-
-  // What a widget does where a printed page ends, set on the print layout
+  // Controls on a placement; their own backing keeps them readable over
+  // whatever the widget draws
+  .o_dashboard_unplace,
   .o_dashboard_page_rule {
     position: absolute;
     top: 0.25rem;
@@ -856,7 +836,14 @@
     background: $bg-white;
     border: 1px solid $neutral-700;
     pointer-events: auto;
+  }
 
+  .o_dashboard_unplace {
+    right: 0.25rem;
+  }
+
+  // Page rules of a print layout
+  .o_dashboard_page_rule {
     &.o_dashboard_page_rule_break {
       left: 0.25rem;
     }
@@ -882,59 +869,18 @@
     pointer-events: auto;
     background: linear-gradient(135deg, transparent 50%, $neutral-700 50%);
   }
-}
 
-.o_dashboard_palette {
-  width: 16rem;
-  flex: 0 0 16rem;
-  padding: $spacing-lg;
-  border: 1px solid $border-color;
-  border-radius: 4px;
-  background: $bg-white;
-  max-height: 80vh;
-  overflow: auto;
-
-  .o_dashboard_palette_item {
-    padding: $spacing-sm 0;
-    border-bottom: 1px solid $neutral-300;
-
-    &:last-child {
-      border-bottom: none;
-    }
+  // A print layout is edited on a sheet of its paper
+  .o_dashboard_canvas.o_dashboard_sheet {
+    flex: 0 0 auto;
+    margin-inline: auto;
+    padding: $spacing-lg;
+    background: $bg-white;
+    border: 1px solid $neutral-700;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
   }
-}
 
-.o_dashboard_layout_editing .o_dashboard_ghost {
-  border: 2px dashed $primary;
-  border-radius: 4px;
-  background: rgba($primary, 0.08);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.o_dashboard_palette .o_dashboard_palette_item {
-  cursor: grab;
-  user-select: none;
-
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-// A print canvas is a sheet of paper: white, bounded, and as wide as the page
-// is for its height
-.o_dashboard_layout_editing .o_dashboard_canvas.o_dashboard_sheet {
-  flex: 0 0 auto;
-  // A sheet narrower than the room beside the palette sits in the middle of it
-  margin-inline: auto;
-  padding: $spacing-lg;
-  background: $bg-white;
-  border: 1px solid $neutral-700;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
-}
-
-// A print layout shows where its pages end, and what lands across a break
-.o_dashboard_layout_editing {
+  // Where the pages of a print layout end, and what crosses a break
   .o_dashboard_page_break {
     position: relative;
     height: 0;
@@ -956,5 +902,31 @@
 
   .o_dashboard_placement_split {
     outline: 2px solid $warning;
+  }
+}
+
+.o_dashboard_palette {
+  width: 16rem;
+  flex: 0 0 16rem;
+  padding: $spacing-lg;
+  border: 1px solid $border-color;
+  border-radius: 4px;
+  background: $bg-white;
+  max-height: 80vh;
+  overflow: auto;
+
+  .o_dashboard_palette_item {
+    padding: $spacing-sm 0;
+    border-bottom: 1px solid $neutral-300;
+    cursor: grab;
+    user-select: none;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 }

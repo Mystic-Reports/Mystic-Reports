@@ -1,29 +1,4 @@
 /** @odoo-module **/
-//
-// =============================================================================
-// MYSTIC DASHBOARD ACTION
-// =============================================================================
-//
-// Architecture Overview:
-// ----------------------
-// This component supports three phases of dashboard printing:
-//
-// PHASE 1 (CURRENT): Quick Print
-//   - Direct browser print dialog (window.print())
-//   - Uses @print CSS for layout
-//   - No preview mode needed
-//
-// PHASE 2 (FUTURE): Report Entity
-//   - Separate action for report generation
-//   - Server-side PDF rendering
-//   - Custom report templates
-//
-// PHASE 3 (FUTURE): Canvas Builder
-//   - Drag-and-drop report designer
-//   - Layout customization
-//   - Multiple export formats
-//
-// =============================================================================
 
 import {Component, markRaw, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
@@ -79,10 +54,12 @@ export class MysticDashboardAction extends Component {
         this.state = useState({
             dashboard: null,
             widgets: [],
-            // Absent until a dashboard is laid out; the view flows its widgets
-            // by sequence and size until then
+            // Null until the dashboard is laid out: its widgets flow until then
             layout: null,
             layoutMode: false,
+            // Which layout is being edited; outside layout mode it is the
+            // screen one that is shown
+            layoutKind: "screen",
             canEdit: false,
             loading: true,
             error: null,
@@ -118,9 +95,8 @@ export class MysticDashboardAction extends Component {
             () => [this.state.loading]
         );
 
-        // A chart draws a bitmap the size of its container. Paper gives it a
-        // different one, and scaling the bitmap to fit only blurs it, so the
-        // charts are redrawn for the page and again for the screen after.
+        // A chart is a bitmap sized to its container: printed from the
+        // browser it is redrawn for the page, and for the screen after
         useEffect(
             () => {
                 const resizeCharts = () => {
@@ -246,7 +222,7 @@ export class MysticDashboardAction extends Component {
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
         } finally {
-                this.state.loading = false;
+            this.state.loading = false;
         }
     }
 
@@ -306,13 +282,12 @@ export class MysticDashboardAction extends Component {
     // -------------------------------------------------------------------------
 
     /**
-     * Enter or leave layout editing.
-     *
-     * A dashboard with no layout gets an empty one here, so it starts from a
-     * blank grid with every widget waiting in the palette.
+     * Enter or leave layout editing. A dashboard without a layout gets an
+     * empty one, with every widget waiting in the palette.
      */
     async toggleLayoutMode() {
         if (this.state.layoutMode) {
+            await this.switchLayoutKind("screen");
             await this._flushLayout();
             this.state.layoutMode = false;
             return;
@@ -344,9 +319,6 @@ export class MysticDashboardAction extends Component {
             kind,
         ]);
         this.state.layoutKind = kind;
-        if (kind === "screen") {
-            this._screenLayout = this.state.layout;
-        }
     }
 
     /**
@@ -356,7 +328,7 @@ export class MysticDashboardAction extends Component {
      */
     async setPageSetup(values) {
         await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
-        // Paper decides how many rows fit a page, so the guides come back fresh
+        // Paper decides how many rows fit a page
         this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
             [this.dashboardId],
             "print",
@@ -371,8 +343,8 @@ export class MysticDashboardAction extends Component {
      */
     async placeItem(itemId, position = null) {
         await this._queue(async () => {
-            // Without a drop spot the server picks a free one, so it needs the
-            // moves still waiting in the debounce
+            // The server picks a free spot when none is given, so it needs
+            // the moves still waiting to be saved
             await this._writePlacements();
             this.state.layout = await this.orm.call(
                 "mystic.dashboard.layout",
@@ -389,8 +361,8 @@ export class MysticDashboardAction extends Component {
      */
     async removePlacement(placement) {
         this._dirtyPlacements.delete(placement.id);
-        // By id, not by identity: reactivity hands the view its own proxy of
-        // the placement, so indexOf on the state's array would miss it
+        // By id: the view holds a reactive proxy of the placement, which
+        // indexOf on the state's array would not find
         const placements = this.state.layout.placements;
         const index = placements.findIndex((other) => other.id === placement.id);
         if (index < 0) {
@@ -416,8 +388,7 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * A gesture ended: remember what moved and save shortly after, so a run of
-     * drags costs one round trip rather than one per drop.
+     * Save what a gesture moved, debounced so a run of drags is one request.
      *
      * @param {Object[]} placements
      */
@@ -681,18 +652,14 @@ export class MysticDashboardAction extends Component {
         }
     }
 
-    /**
-     * Opens browser print dialog with auto-detected orientation.
-     * Wide tables (8+ columns marked with .print-landscape) trigger landscape mode.
-     */
+    /** Download the dashboard as a PDF rendered on the server. */
     async printDashboard() {
         if (!this.dashboardId) {
             this.notification.add(_t("No dashboard loaded"), {type: "danger"});
             return;
         }
 
-        // The page is drawn again on the server, so it needs the period being
-        // read: that choice lives in this browser, nowhere else
+        // The selected period is only known to this browser
         const action = await this.orm.call("mystic.dashboard", "action_print_pdf", [
             [this.dashboardId],
             this._periodParams(),
@@ -700,7 +667,7 @@ export class MysticDashboardAction extends Component {
         await this.actionService.doAction(action);
     }
 
-    /** Open the page the printed document is drawn from. */
+    /** Open the page the PDF is printed from. */
     previewPrint() {
         if (!this.dashboardId) {
             this.notification.add(_t("No dashboard loaded"), {type: "danger"});
@@ -717,9 +684,7 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * The period as the printed page's address carries it.
-     *
-     * @returns {Object}
+     * @returns {Object} the selected period, as the print routes take it
      */
     _periodParams() {
         const config = this.dashboardConfig;
@@ -737,7 +702,6 @@ export class MysticDashboardAction extends Component {
         }
         return params;
     }
-
 }
 
 registry.category("actions").add("mystic_dashboard.dashboard_action", MysticDashboardAction);

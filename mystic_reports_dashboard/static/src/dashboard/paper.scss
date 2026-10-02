@@ -1,9 +1,6 @@
-// What a dashboard looks like on paper.
-//
-// Used by the page a dashboard is printed from and by the sheet in the print
-// layout editor, so that arranging a page and printing it cannot disagree. A
-// row of a print layout is 13mm of paper -- 10mm of widget and 3mm of air --
-// and what a widget cannot fit in the box it was given is cut, here as there.
+// A dashboard on paper: shared by the print page and by the sheet of the print
+// layout editor, so the two cannot disagree. A row is 10mm and its gap 3mm
+// (PRINT_ROW_HEIGHT_MM), and what does not fit a widget's box is cut.
 .o_mystic_paper {
   padding: 0;
 
@@ -16,19 +13,15 @@
     gap: 3mm !important;
     grid-auto-rows: 10mm !important;
     padding-bottom: 0 !important;
-    // minmax(0, ...) rather than 1fr: a track as wide as the widest table in
-    // it would push the page past its own margin
+    // minmax(0, ...), not 1fr: a track must not grow to the widest table in it
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
   }
 
-  // A printed table is read closer than a screen one, and has no scrollbar or
-  // pointer to make up for what does not fit: it takes a smaller type, keeps
-  // its padding modest, and never cuts a value short
+  // Paper has no scrollbar: smaller type, tight padding, and no value cut short
   .mystic-table {
     font-size: 8pt;
 
-    // Headers carry a size of their own, which would stay put while the
-    // figures shrank: on paper a table is set at one size throughout
+    // One size throughout, so headers shrink with the figures
     th,
     td,
     th *,
@@ -43,14 +36,13 @@
       overflow: visible !important;
     }
 
-    // A figure printed as "1..." is worth nothing; wrapped, it can be read
+    // A number is wrapped rather than cut to "1..."
     .table-col-number,
     .mystic-table-value-cell {
       white-space: normal !important;
     }
 
-    // Columns claim a screen's worth of width before anything is drawn in
-    // them -- twenty of those do not fit a page, whatever the type size
+    // The screen's per-column minimum widths do not fit a page
     .table-col-number,
     .table-col-data,
     .table-col-label {
@@ -62,7 +54,7 @@
     min-width: 0 !important;
     overflow: hidden !important;
 
-    // What a widget does where a page ends, as its print layout says
+    // Page rules of the print layout
     &.o_keep_whole {
       break-inside: avoid;
     }
@@ -73,8 +65,8 @@
   }
 }
 
-// Paper is never "a narrow screen": the dashboard falls back to a single
-// column below 992px, and an A4 page laid out at 96dpi is narrower than that
+// An A4 page is narrower than the 992px below which the screen layout falls
+// back to a single column; paper keeps its grid
 @media (max-width: 991.98px) {
   .o_mystic_paper {
     &.o_dashboard_canvas,

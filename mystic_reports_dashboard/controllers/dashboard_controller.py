@@ -1,6 +1,6 @@
 import logging
 
-from odoo import fields, http
+from odoo import http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -16,26 +16,20 @@ class MysticDashboardController(http.Controller):
         Reusable helper to avoid duplication across widget_data, cell_drilldown,
         and chart_drilldown endpoints.
         """
-        context = {}
-        if period:
-            context["dashboard_period"] = period
-            context["dashboard_filter_type"] = filter_type or "datetime"
-            if custom_start:
-                context["dashboard_custom_start"] = fields.Datetime.from_string(
-                    custom_start
-                )
-            if custom_end:
-                context["dashboard_custom_end"] = fields.Datetime.from_string(
-                    custom_end
-                )
-        return context
+        return request.env["mystic.dashboard"]._period_context(
+            {
+                "period": period,
+                "filter_type": filter_type,
+                "custom_start": custom_start,
+                "custom_end": custom_end,
+            }
+        )
 
     @http.route("/mystic_dashboard/load", type="json", auth="user")
     def load_dashboard(self, dashboard_id, layout_kind="screen"):
         """Load dashboard with widgets via dashboard items
 
-        :param layout_kind: which arrangement to send -- the one on screen, or
-            the one a page is printed from
+        :param layout_kind: which layout to send, "screen" or "print"
         """
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id)
 
@@ -126,8 +120,7 @@ class MysticDashboardController(http.Controller):
                 ["name", "sequence", "default_config", "print_orientation"]
             )[0],
             "widgets": all_widgets,
-            # Absent when the dashboard has no layout: the view then flows
-            # its widgets by sequence and size
+            # None when the dashboard has no layout: its widgets then flow
             "layout": layout.get_layout_data() if layout else None,
             "can_edit": dashboard.can_edit,
         }

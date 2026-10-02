@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
 
-    <!-- The dashboard on a page of its own: no navigation, no chrome, nothing
-         the printer would have to be told to leave out -->
+    <!-- The dashboard alone on a page, without the web client -->
     <template id="print_page" name="Dashboard Print Page">
         <t t-call="web.layout">
             <t t-set="head">
