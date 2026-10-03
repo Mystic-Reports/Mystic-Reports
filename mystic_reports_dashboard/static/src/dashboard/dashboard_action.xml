@@ -44,6 +44,7 @@
                                                class="form-check-input"
                                                id="o_dashboard_auto_refresh"
                                                t-att-checked="state.autoRefreshEnabled"
+                                               t-att-disabled="state.layoutMode"
                                                t-on-change="onAutoRefreshToggle"/>
                                         <label class="form-check-label small"
                                                for="o_dashboard_auto_refresh">

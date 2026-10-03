@@ -232,7 +232,8 @@ export class MysticDashboardAction extends Component {
      * Next interval starts only after all widgets finish loading.
      */
     async refreshDashboard() {
-        if (this._refreshInProgress || !this.dashboardId || document.hidden) {
+        // A refresh would replace the layout being edited with the saved one
+        if (this._refreshInProgress || !this.dashboardId || document.hidden || this.state.layoutMode) {
             return;
         }
         this._refreshInProgress = true;
@@ -327,12 +328,16 @@ export class MysticDashboardAction extends Component {
      * @param {Object} values
      */
     async setPageSetup(values) {
-        await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
-        // Paper decides how many rows fit a page
-        this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
-            [this.dashboardId],
-            "print",
-        ]);
+        await this._queue(async () => {
+            // The layout comes back whole, so moves still waiting go first
+            await this._writePlacements();
+            await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
+            // Paper decides how many rows fit a page
+            this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+                [this.dashboardId],
+                "print",
+            ]);
+        });
     }
 
     /**

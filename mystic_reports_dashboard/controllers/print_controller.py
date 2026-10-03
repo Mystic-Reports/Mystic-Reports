@@ -56,6 +56,7 @@ class MysticDashboardPrintController(http.Controller):
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id).exists()
         if not dashboard:
             raise request.not_found()
+        dashboard.check_access("read")
         pdf = dashboard.render_print_pdf(_period(params))
         return request.make_response(
             pdf,

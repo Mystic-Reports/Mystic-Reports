@@ -2,7 +2,7 @@ import logging
 from urllib.parse import urlencode
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -165,6 +165,19 @@ class MysticDashboard(models.Model):
         compute="_compute_last_item_sequence",
         help="Sequence number of the last item in the dashboard",
     )
+
+    def _check_layout_editable(self):
+        """Raise unless the current user may edit these dashboards' layouts."""
+        if self.env.su:
+            return
+        for dashboard in self:
+            if not dashboard.can_edit:
+                raise AccessError(
+                    self.env._(
+                        "You are not allowed to change the layout of %s.",
+                        dashboard.name,
+                    )
+                )
 
     def get_layout(self, kind="screen"):
         """The layout of this kind, or an empty recordset."""

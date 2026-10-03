@@ -80,6 +80,22 @@ class MysticDashboardLayout(models.Model):
         ),
     ]
 
+    # Layouts are edited over RPC by whoever may edit the dashboard: the
+    # access rules only say who may read it
+    @api.model_create_multi
+    def create(self, vals_list):
+        layouts = super().create(vals_list)
+        layouts.dashboard_id._check_layout_editable()
+        return layouts
+
+    def write(self, vals):
+        self.dashboard_id._check_layout_editable()
+        return super().write(vals)
+
+    def unlink(self):
+        self.dashboard_id._check_layout_editable()
+        return super().unlink()
+
     def _paper_size(self):
         """Width and height of the sheet in millimetres, as it is turned."""
         self.ensure_one()
@@ -212,8 +228,11 @@ class MysticDashboardLayout(models.Model):
         self.ensure_one()
         item = self.env["mystic.dashboard.item"].browse(item_id)
         position = position or {}
-        w = position.get("w") or item.default_layout_width()
-        h = position.get("h") or item.default_layout_height()
+        # A width past the grid would never find a free spot
+        w = max(
+            1, min(position.get("w") or item.default_layout_width(), LAYOUT_COLUMNS)
+        )
+        h = max(1, position.get("h") or item.default_layout_height())
         if "x" in position:
             x = max(0, min(position["x"], LAYOUT_COLUMNS - w))
             y = max(0, position["y"])
@@ -298,6 +317,20 @@ class MysticDashboardLayoutPlacement(models.Model):
             "A placement stays within the grid.",
         ),
     ]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        placements = super().create(vals_list)
+        placements.layout_id.dashboard_id._check_layout_editable()
+        return placements
+
+    def write(self, vals):
+        self.layout_id.dashboard_id._check_layout_editable()
+        return super().write(vals)
+
+    def unlink(self):
+        self.layout_id.dashboard_id._check_layout_editable()
+        return super().unlink()
 
     @api.constrains("layout_id", "item_id")
     def _check_item_belongs_to_dashboard(self):
