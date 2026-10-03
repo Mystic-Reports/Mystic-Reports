@@ -24,7 +24,7 @@ function openLayoutTourDashboard() {
         },
         {
             content: "Open the tour dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
+            trigger: '.o_kanban_record:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
     ];
@@ -38,7 +38,7 @@ function editLayoutTourDashboard() {
     const steps = openLayoutTourDashboard();
     steps[steps.length - 1] = {
         content: "Edit the tour dashboard's layout from the list",
-        trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_edit_layout"]',
+        trigger: '.o_kanban_record:contains("Layout Tour Dashboard") button[name="action_edit_layout"]',
         run: "click",
     };
     return steps;

@@ -10,3 +10,6 @@
 - [ADD] Dashboard managers can arrange a system dashboard's widgets, on
   screen and for print, though not change which widgets it has.
 - [FIX] Copying a dashboard copies its layouts too.
+- [ADD] The *Dashboards* menu opens on cards, grouped by visibility. A card
+  shows the dashboard's picture, set on its form, or an outline of its
+  layout, and opens the dashboard or its layout editor.

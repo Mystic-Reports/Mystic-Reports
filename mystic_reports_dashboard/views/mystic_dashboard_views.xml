@@ -16,6 +16,54 @@
         <field name="params">{"pdf_mode": True}</field>
     </record>
 
+    <record id="mystic_dashboard_view_kanban" model="ir.ui.view">
+        <field name="name">mystic.dashboard.view.kanban</field>
+        <field name="model">mystic.dashboard</field>
+        <field name="arch" type="xml">
+            <!-- Not draggable: a drag between columns would change who sees
+                 the dashboard -->
+            <kanban records_draggable="0" sample="1">
+                <field name="system"/>
+                <field name="can_edit_layout"/>
+                <field name="image"/>
+                <field name="has_print_layout"/>
+                <templates>
+                    <t t-name="card" class="o_mystic_dashboard_card">
+                        <div class="o_mystic_dashboard_card_thumb mb-2">
+                            <t t-if="record.image.raw_value">
+                                <field name="image" widget="image"/>
+                            </t>
+                            <t t-else="">
+                                <field name="layout_sketch" widget="dashboard_sketch"/>
+                            </t>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <field name="name" class="fw-bold text-truncate flex-grow-1"/>
+                            <span t-if="record.system.raw_value"
+                                  class="badge rounded-pill text-bg-secondary">System</span>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="widget_count"/> widgets
+                            · <field name="visibility"/>
+                            <t t-if="record.has_print_layout.raw_value"> · <i class="fa fa-print" title="Has a print layout"/></t>
+                        </div>
+                        <footer class="pt-2">
+                            <button name="action_view_dashboard" type="object"
+                                    class="btn btn-primary btn-sm">
+                                <i class="fa fa-eye"/> View
+                            </button>
+                            <button name="action_edit_layout" type="object"
+                                    class="btn btn-secondary btn-sm ms-1"
+                                    t-if="record.can_edit_layout.raw_value">
+                                <i class="fa fa-th-large"/> Edit layout
+                            </button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="mystic_dashboard_view_list" model="ir.ui.view">
         <field name="name">mystic.dashboard.view.list</field>
         <field name="model">mystic.dashboard</field>
@@ -95,6 +143,8 @@
                             invisible="not can_edit_layout"/>
                 </header>
                 <sheet>
+                    <field name="image" widget="dashboard_image" class="oe_avatar"
+                           readonly="system == True"/>
                     <field name="system" invisible="1"/>
                     <field name="active" invisible="1"/>
                     <field name="is_owner" invisible="1"/>
@@ -166,7 +216,8 @@
     <record id="mystic_dashboard_action" model="ir.actions.act_window">
         <field name="name">Dashboards</field>
         <field name="res_model">mystic.dashboard</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_group_by_visibility': 1}</field>
     </record>
 
 </odoo>

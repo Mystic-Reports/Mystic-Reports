@@ -22,16 +22,28 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
             run: "click",
         },
         {
-            content: "Wait for dashboard list to load",
-            trigger: ".o_list_view",
+            content: "The dashboards are cards, drawn with their layout's outline",
+            trigger: '.o_kanban_record:contains("Tour Test Dashboard") .o_dashboard_sketch rect',
+            async run() {
+                // The outline fills its box, whatever the layout's proportions
+                const svg = this.anchor.closest(".o_dashboard_sketch");
+                const box = svg.closest(".o_mystic_dashboard_card_thumb").getBoundingClientRect();
+                const drawn = svg.getBoundingClientRect();
+                if (Math.abs(drawn.height - box.height) > 1 || Math.abs(drawn.width - box.width) > 1) {
+                    throw new Error(
+                        `the outline is ${Math.round(drawn.width)}x${Math.round(drawn.height)} ` +
+                            `in a ${Math.round(box.width)}x${Math.round(box.height)} box`
+                    );
+                }
+            },
         },
         {
-            content: "Find and verify Tour Test Dashboard exists",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard")',
+            content: "and a dashboard with nothing on it with the placeholder",
+            trigger: '.o_kanban_record:contains("Empty Tour Dashboard") img.o_dashboard_sketch_empty',
         },
         {
             content: "Click View button for Tour Test Dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
+            trigger: '.o_kanban_record:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {
@@ -158,7 +170,7 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
         },
         {
             content: "Open the dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
+            trigger: '.o_kanban_record:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {

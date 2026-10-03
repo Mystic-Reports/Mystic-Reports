@@ -38,6 +38,10 @@ class TestDashboardTour(odoo.tests.HttpCase):
                 "active": True,
             }
         )
+        # Nothing to outline on its card
+        cls.env["mystic.dashboard"].create(
+            {"name": "Empty Tour Dashboard", "visibility": "public"}
+        )
 
         # Create chart widget (bar chart)
         chart_widget = cls.env["mystic.dashboard.widget"].create(

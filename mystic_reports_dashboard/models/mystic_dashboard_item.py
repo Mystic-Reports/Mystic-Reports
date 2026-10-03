@@ -202,6 +202,22 @@ class MysticDashboardItem(models.Model):
             "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
 
+    def sketch_kind(self):
+        """What a sketch of the dashboard draws this item as: "bar", "line",
+        "table" or "text"."""
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget":
+            return "text"
+        if not widget:
+            return "bar"
+        if (
+            self.item_model == "mystic.dashboard.widget"
+            and widget.widget_type == "table"
+        ):
+            return "table"
+        return "line" if widget.chart_type == "line" else "bar"
+
     def min_layout_size(self):
         """Smallest placement, as (width, height) in cells, that stays readable."""
         self.ensure_one()

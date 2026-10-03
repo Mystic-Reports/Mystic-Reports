@@ -163,6 +163,17 @@ class MysticDashboard(models.Model):
     widget_count = fields.Integer(
         compute="_compute_widget_count",
     )
+    image = fields.Image(
+        max_width=1024,
+        max_height=1024,
+        help="Shown on the dashboard's card. Without one the card shows an "
+        "outline of the dashboard's layout.",
+    )
+    layout_sketch = fields.Json(
+        compute="_compute_layout_sketch",
+        help="The screen layout's boxes, drawn on the dashboard's card",
+    )
+    has_print_layout = fields.Boolean(compute="_compute_has_print_layout")
     last_item_sequence = fields.Integer(
         compute="_compute_last_item_sequence",
         help="Sequence number of the last item in the dashboard",
@@ -315,6 +326,39 @@ class MysticDashboard(models.Model):
     def _compute_widget_count(self):
         for dashboard in self:
             dashboard.widget_count = len(dashboard.item_ids)
+
+    @api.depends("layout_ids.placement_ids", "item_ids")
+    def _compute_layout_sketch(self):
+        """The screen layout, or the flow until there is one, as boxes with
+        the kind of widget in each."""
+        for dashboard in self:
+            layout = dashboard.get_layout("screen")
+            if layout:
+                placements = [
+                    {
+                        "item_id": p.item_id.id,
+                        "x": p.x,
+                        "y": p.y,
+                        "w": p.w,
+                        "h": p.h,
+                    }
+                    for p in layout.placement_ids
+                ]
+            else:
+                placements = dashboard._flow_placements()
+            kinds = {item.id: item.sketch_kind() for item in dashboard.item_ids}
+            dashboard.layout_sketch = {
+                "columns": LAYOUT_COLUMNS,
+                "placements": [
+                    {**placement, "kind": kinds.get(placement["item_id"], "other")}
+                    for placement in placements
+                ],
+            }
+
+    @api.depends("layout_ids.kind")
+    def _compute_has_print_layout(self):
+        for dashboard in self:
+            dashboard.has_print_layout = bool(dashboard.get_layout("print"))
 
     @api.depends("item_ids.sequence")
     def _compute_last_item_sequence(self):
