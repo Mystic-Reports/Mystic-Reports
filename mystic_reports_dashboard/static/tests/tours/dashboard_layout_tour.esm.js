@@ -2,10 +2,11 @@
 
 import {registry} from "@web/core/registry";
 
-registry.category("web_tour.tours").add("dashboard_layout_tour", {
-    test: true,
-    url: "/odoo",
-    steps: () => [
+/**
+ * @returns {Object[]} steps from the home menu to the tours' dashboard
+ */
+function openLayoutTourDashboard() {
+    return [
         {
             content: "Open the dashboards list",
             trigger: ".o_navbar_apps_menu button",
@@ -26,6 +27,14 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
+    ];
+}
+
+registry.category("web_tour.tours").add("dashboard_layout_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
         {
             content: "Widgets flow until a layout exists",
             trigger: ".o_mystic_dashboard_widgets:not(.o_mystic_dashboard_laid_out)",
@@ -146,26 +155,7 @@ registry.category("web_tour.tours").add("dashboard_layout_scroll_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
-        {
-            content: "Open the dashboards list",
-            trigger: ".o_navbar_apps_menu button",
-            run: "click",
-        },
-        {
-            content: "Mystic Dashboards",
-            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
-            run: "click",
-        },
-        {
-            content: "Dashboards submenu",
-            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
-            run: "click",
-        },
-        {
-            content: "Open the tall dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
-            run: "click",
-        },
+        ...openLayoutTourDashboard(),
         {
             content: "The bottom widget is on the grid",
             trigger: ".o_dashboard_placement[data-y='35']",
@@ -262,26 +252,7 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
-        {
-            content: "Open the dashboards list",
-            trigger: ".o_navbar_apps_menu button",
-            run: "click",
-        },
-        {
-            content: "Mystic Dashboards",
-            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
-            run: "click",
-        },
-        {
-            content: "Dashboards submenu",
-            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
-            run: "click",
-        },
-        {
-            content: "Open the dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
-            run: "click",
-        },
+        ...openLayoutTourDashboard(),
         {
             content: "The multi-source widget is on the grid",
             trigger: ".o_dashboard_placement .o_dashboard_widget.card",
@@ -311,26 +282,7 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
-        {
-            content: "Open the dashboards list",
-            trigger: ".o_navbar_apps_menu button",
-            run: "click",
-        },
-        {
-            content: "Mystic Dashboards",
-            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
-            run: "click",
-        },
-        {
-            content: "Dashboards submenu",
-            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
-            run: "click",
-        },
-        {
-            content: "Open the dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
-            run: "click",
-        },
+        ...openLayoutTourDashboard(),
         {
             content: "Enter layout mode",
             trigger: ".o_dashboard_layout_toggle",
@@ -466,26 +418,7 @@ registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
-        {
-            content: "Open the dashboards list",
-            trigger: ".o_navbar_apps_menu button",
-            run: "click",
-        },
-        {
-            content: "Mystic Dashboards",
-            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
-            run: "click",
-        },
-        {
-            content: "Dashboards submenu",
-            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
-            run: "click",
-        },
-        {
-            content: "Open the tour dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
-            run: "click",
-        },
+        ...openLayoutTourDashboard(),
         {
             content: "Switch to layout mode",
             trigger: ".o_dashboard_layout_toggle",

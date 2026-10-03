@@ -52,17 +52,6 @@ class MysticDashboard(models.Model):
         string="Layouts",
     )
 
-    print_orientation = fields.Selection(
-        [
-            ("auto", "Automatic"),
-            ("portrait", "Portrait"),
-            ("landscape", "Landscape"),
-        ],
-        default="auto",
-        required=True,
-        help="Page orientation used when printing this dashboard. Automatic "
-        "turns the page only when a table is too wide to fit it upright.",
-    )
     default_period = fields.Selection(
         [
             ("today", "Today"),
@@ -195,41 +184,14 @@ class MysticDashboard(models.Model):
         layout = self.get_layout(kind)
         if not layout:
             layout = self.env["mystic.dashboard.layout"].create(
-                {
-                    "dashboard_id": self.id,
-                    "kind": kind,
-                    "orientation": (
-                        self.print_orientation
-                        if kind == "print" and self.print_orientation != "auto"
-                        else "portrait"
-                    ),
-                }
+                {"dashboard_id": self.id, "kind": kind}
             )
             if kind == "print":
-                layout.seed_from(self.get_layout("screen"))
+                layout.copy_placements_from(self.get_layout("screen"))
         return layout.get_layout_data()
 
-    def action_print_pdf(self, period=None):
-        """Download this dashboard as a PDF.
-
-        :param period: the period shown on screen, which only the browser knows
-        """
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_url",
-            "url": self._print_url("print_pdf", period),
-            "target": "download",
-        }
-
-    def _print_url(self, route, period):
-        """Address of a print route of this dashboard, period included."""
-        query = urlencode(
-            {key: value for key, value in (period or {}).items() if value}
-        )
-        return f"/mystic_dashboard/{route}/{self.id}?{query}"
-
     def render_print_pdf(self, period=None):
-        """This dashboard as a PDF: its print preview page, printed by Chrome.
+        """This dashboard as a PDF: its print page, printed by Chrome.
 
         :param period: dict of the print page's period parameters
         :return: the PDF
@@ -237,8 +199,11 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         layout = self.get_layout("print")
         setup = layout.page_setup() if layout else {}
+        query = urlencode(
+            {key: value for key, value in (period or {}).items() if value}
+        )
         return self.env["mystic.chrome.headless"]._render_path(
-            self._print_url("print", period),
+            f"/mystic_dashboard/print/{self.id}?{query}",
             paper={
                 "width_mm": setup.get("width_mm", 210),
                 "height_mm": setup.get("height_mm", 297),

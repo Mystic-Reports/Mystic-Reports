@@ -77,11 +77,6 @@ class TestDashboardPrintLayout(TransactionCase):
         self.dashboard.get_layout("print").placement_ids.x = 0
         self.assertEqual(screen.placement_ids.x, 3)
 
-    def test_print_layout_takes_the_dashboard_orientation(self):
-        self.dashboard.print_orientation = "landscape"
-        data = self.dashboard.ensure_layout("print")
-        self.assertEqual(data["page"]["orientation"], "landscape")
-
     def test_screen_layout_has_no_page(self):
         data = self.dashboard.ensure_layout("screen")
         self.assertIsNone(data["page"])

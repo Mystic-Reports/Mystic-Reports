@@ -2,24 +2,9 @@
 // MYSTIC REPORTS DASHBOARD STYLES
 // =============================================================================
 //
-// Architecture Overview:
-// ----------------------
-// This implementation supports three phases of dashboard printing:
-//
-// PHASE 1 (CURRENT): Quick Print
-//   - Simple @print CSS wrapper
-//   - Each widget → 100% width + page break after
-//   - Uses browser's native print dialog
-//
-// PHASE 2 (FUTURE): Report Entity
-//   - Standalone rendering page with fine-tuned document layout
-//   - Independent from dashboard view
-//   - Custom PDF generation pipeline
-//
-// PHASE 3 (FUTURE): Canvas Builder
-//   - Gridstack-powered layout builder
-//   - Drag-and-drop report designer
-//   - Custom templates and layouts
+// The dashboard on screen, its optional grid layout and its layout editor.
+// Printing from the browser's own dialog is covered by the @media print block;
+// the PDF is printed from the print page (print_page.scss, paper.scss).
 //
 // =============================================================================
 
@@ -545,15 +530,11 @@
 }
 
 // =============================================================================
-// PRINT STYLES (PHASE 1: QUICK PRINT)
+// PRINT STYLES: the dashboard printed from the browser's own dialog
 // =============================================================================
 //
-// Simple, clean print layout:
-// - Each widget at 100% width
-// - Page break after each widget
-// - Minimal styling for document clarity
-//
-// Future phases will use separate report entities with custom layouts.
+// Widgets flow at full width, one column; a laid-out dashboard keeps its
+// columns. The print page (print_page.scss) is not styled here.
 //
 // =============================================================================
 
@@ -797,6 +778,17 @@
 }
 
 .o_dashboard_layout_editing {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  .o_dashboard_scroll {
+    overflow-y: auto;
+    align-self: stretch;
+    // The canvas is as tall as its rows, not as the box it scrolls in: a
+    // sheet stretched to the box would end above its own last rows
+    align-items: flex-start;
+  }
+
   .o_dashboard_cell {
     border: 1px dashed $neutral-300;
     border-radius: 2px;
@@ -897,9 +889,9 @@
 }
 
 // While editing, the page itself stops scrolling: the canvas scrolls in its
-// own box and the panel stands beside it at full height
-// Sized by flex down the chain rather than by h-100, whose percentage has
-// nothing definite to resolve against here
+// own box and the panel stands beside it at full height. Sized by flex down
+// the chain rather than by h-100, whose percentage has nothing definite to
+// resolve against here.
 .o_mystic_dashboard_content.o_mystic_dashboard_editing {
   display: flex;
   flex-direction: column;
@@ -916,19 +908,6 @@
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.o_dashboard_layout_editing {
-  flex: 1 1 auto;
-  min-height: 0;
-
-  .o_dashboard_scroll {
-    overflow-y: auto;
-    align-self: stretch;
-    // The canvas is as tall as its rows, not as the box it scrolls in: a
-    // sheet stretched to the box would end above its own last rows
-    align-items: flex-start;
-  }
 }
 
 .o_dashboard_palette {

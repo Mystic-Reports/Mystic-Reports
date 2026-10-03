@@ -36,7 +36,7 @@
                 <div t-if="props.editMode" t-foreach="pageBoundaries" t-as="boundary"
                      t-key="boundary.page"
                      class="o_dashboard_page_break"
-                     title="About where this page ends: how tall a widget prints depends on its contents, so a widget's own page rules decide the real break"
+                     title="Where this page ends"
                      t-att-data-page="boundary.page"
                      t-attf-style="grid-row: {{boundary.row}}; grid-column: 1 / -1;">
                     <span class="o_dashboard_page_label">

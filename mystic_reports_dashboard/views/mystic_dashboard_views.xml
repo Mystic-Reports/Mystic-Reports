@@ -142,9 +142,8 @@
                                            decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                                     <field name="size"/>
                                     <field name="placed_in"
-                                           decoration-muted="is_placed"
-                                           decoration-warning="not is_placed"/>
-                                    <field name="is_placed" column_invisible="1"/>
+                                           decoration-muted="placed_in"
+                                           decoration-warning="not placed_in"/>
                                     <field name="item_is_system" column_invisible="1"/>
                                     <button name="action_open_widget"
                                             string="Edit Widget"
@@ -203,13 +202,6 @@
                                     <field name="default_period" readonly="system == True"/>
                                     <div class="text-muted">
                                         Default time period when opening this dashboard.
-                                    </div>
-                                </group>
-                                <group string="Printing">
-                                    <field name="print_orientation" readonly="system == True"/>
-                                    <div class="text-muted">
-                                        Automatic turns the page only when a table is too
-                                        wide to fit it upright.
                                     </div>
                                 </group>
                             </group>

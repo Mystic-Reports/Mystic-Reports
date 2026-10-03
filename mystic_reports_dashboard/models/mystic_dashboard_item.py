@@ -154,8 +154,6 @@ class MysticDashboardItem(models.Model):
         "shows only the widgets that layout places.",
     )
 
-    is_placed = fields.Boolean(compute="_compute_placed_in")
-
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
@@ -164,10 +162,9 @@ class MysticDashboardItem(models.Model):
     def _compute_placed_in(self):
         kinds = dict(self.env["mystic.dashboard.layout"]._fields["kind"].selection)
         for item in self:
-            layout_kinds = item.placement_ids.layout_id.mapped("kind")
-            item.is_placed = bool(layout_kinds)
             item.placed_in = ", ".join(
-                kinds.get(kind, kind) for kind in sorted(set(layout_kinds))
+                kinds[kind]
+                for kind in sorted(set(item.placement_ids.layout_id.mapped("kind")))
             )
 
     @api.model

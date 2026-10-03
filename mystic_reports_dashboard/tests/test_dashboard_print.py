@@ -94,13 +94,6 @@ class TestPrintSnapshot(DashboardPrintCase):
 
         self.assertTrue(snapshot, "a period the reader chose, not the default")
 
-    def test_printing_asks_for_the_page_with_the_period_in_it(self):
-        action = self.dashboard.action_print_pdf({"period": "this_week"})
-
-        self.assertEqual(action["type"], "ir.actions.act_url")
-        self.assertIn(f"/mystic_dashboard/print_pdf/{self.dashboard.id}", action["url"])
-        self.assertIn("period=this_week", action["url"])
-
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestPrintPage(HttpCase, DashboardPrintCase):

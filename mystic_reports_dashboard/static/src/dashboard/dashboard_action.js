@@ -38,7 +38,6 @@ export class MysticDashboardAction extends Component {
     setup() {
         this.actionService = useService("action");
         this.dialog = useService("dialog");
-        this.notification = useService("notification");
         this.orm = useService("orm");
         this.contentRef = useRef("content");
         this.dashboardWrapperRef = useRef("dashboardWrapper");
@@ -59,9 +58,6 @@ export class MysticDashboardAction extends Component {
             // Null until the dashboard is laid out: its widgets flow until then
             layout: null,
             layoutMode: false,
-            // Which layout is being edited; outside layout mode it is the
-            // screen one that is shown
-            layoutKind: "screen",
             canEdit: false,
             loading: true,
             error: null,
@@ -320,7 +316,7 @@ export class MysticDashboardAction extends Component {
      * @param {String} kind
      */
     async switchLayoutKind(kind) {
-        if (kind === this.state.layoutKind) {
+        if (kind === this.state.layout.kind) {
             return;
         }
         await this._flushLayout();
@@ -328,7 +324,6 @@ export class MysticDashboardAction extends Component {
             [this.dashboardId],
             kind,
         ]);
-        this.state.layoutKind = kind;
         // The palette says where else each widget is placed, and the layout
         // just left may have changed that
         await this._reloadWidgets({refresh: false});
@@ -753,40 +748,29 @@ export class MysticDashboardAction extends Component {
     }
 
     /** Download the dashboard as a PDF rendered on the server. */
-    async printDashboard() {
-        if (!this.dashboardId) {
-            this.notification.add(_t("No dashboard loaded"), {type: "danger"});
-            return;
-        }
-
-        // The selected period is only known to this browser
-        const action = await this.orm.call("mystic.dashboard", "action_print_pdf", [
-            [this.dashboardId],
-            this._periodParams(),
-        ]);
-        await this.actionService.doAction(action);
+    printDashboard() {
+        this.actionService.doAction({
+            type: "ir.actions.act_url",
+            url: this._printUrl("print_pdf"),
+            target: "download",
+        });
     }
 
     /** Open the page the PDF is printed from. */
     previewPrint() {
-        if (!this.dashboardId) {
-            this.notification.add(_t("No dashboard loaded"), {type: "danger"});
-            return;
-        }
-        const query = new URLSearchParams(
-            Object.entries(this._periodParams()).filter(([, value]) => value)
-        );
         this.actionService.doAction({
             type: "ir.actions.act_url",
-            url: `/mystic_dashboard/print/${this.dashboardId}?${query}`,
+            url: this._printUrl("print"),
             target: "new",
         });
     }
 
     /**
-     * @returns {Object} the selected period, as the print routes take it
+     * @param {String} route "print" or "print_pdf"
+     * @returns {String} the route's address for the period on screen, which
+     *   only this browser knows
      */
-    _periodParams() {
+    _printUrl(route) {
         const config = this.dashboardConfig;
         const params = {
             period: config.period,
@@ -800,7 +784,10 @@ export class MysticDashboardAction extends Component {
                 ? serializeDateTime(config.customEnd)
                 : null;
         }
-        return params;
+        const query = new URLSearchParams(
+            Object.entries(params).filter(([, value]) => value)
+        );
+        return `/mystic_dashboard/${route}/${this.dashboardId}?${query}`;
     }
 }
 

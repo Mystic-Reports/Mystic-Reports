@@ -110,42 +110,8 @@ class MysticDashboardLayout(models.Model):
             height = layout._paper_size()[1]
             layout.rows_per_page = (height - 2 * PAGE_MARGIN_MM) // PRINT_ROW_HEIGHT_MM
 
-    def seed_from(self, source):
-        """Fill an empty layout from another one.
-
-        Without a source the dashboard's widgets are stacked full width, in
-        their order.
-        """
-        self.ensure_one()
-        if source:
-            self._copy_placements_from(source)
-        else:
-            self._stack_items()
-
-    def _stack_items(self):
-        """Place every widget full width, in order."""
-        self.ensure_one()
-        items = self.dashboard_id.item_ids.sorted("sequence")
-
-        y = 0
-        values = []
-        for item in items:
-            height = item.default_layout_height()
-            values.append(
-                {
-                    "layout_id": self.id,
-                    "item_id": item.id,
-                    "x": 0,
-                    "y": y,
-                    "w": LAYOUT_COLUMNS,
-                    "h": height,
-                }
-            )
-            y += height
-        self.env["mystic.dashboard.layout.placement"].create(values)
-
-    def _copy_placements_from(self, source):
-        """Start this layout from another one's placements."""
+    def copy_placements_from(self, source):
+        """Start this layout from another one's placements, if it has any."""
         self.ensure_one()
         self.env["mystic.dashboard.layout.placement"].create(
             [
