@@ -219,6 +219,9 @@ export class MysticDashboardAction extends Component {
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
+            if (this.props.action.params?.layout_mode && this.state.canEdit) {
+                await this.toggleLayoutMode();
+            }
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
         } finally {
@@ -359,6 +362,30 @@ export class MysticDashboardAction extends Component {
         });
     }
 
+    /** Put every widget still in the palette onto the grid. */
+    async placeAll() {
+        await this._queue(async () => {
+            await this._writePlacements();
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "place_all_items",
+                [[this.state.layout.id]]
+            );
+        });
+    }
+
+    /** Send every widget back to the palette. */
+    async clearPlacements() {
+        this._dirtyPlacements.clear();
+        await this._queue(async () => {
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "clear_placements",
+                [[this.state.layout.id]]
+            );
+        });
+    }
+
     /**
      * Send a widget back to the palette.
      *
@@ -395,6 +422,22 @@ export class MysticDashboardAction extends Component {
         });
     }
 
+    /**
+     * Add a widget to the dashboard from the layout editor; it then waits in
+     * the palette.
+     *
+     * @param {String} method one of the dashboard's ``action_add_*`` methods
+     */
+    async addItem(method) {
+        await this.actionService.doActionButton({
+            type: "object",
+            name: method,
+            resModel: "mystic.dashboard",
+            resId: this.dashboardId,
+            onClose: () => this._reloadWidgets(),
+        });
+    }
+
     /** Fetch the widgets again, leaving the layout being edited as it is. */
     async _reloadWidgets() {
         const data = await rpc("/mystic_dashboard/load", {
@@ -405,19 +448,6 @@ export class MysticDashboardAction extends Component {
             // Makes the widgets' data hooks reload
             this.dashboardConfig.refreshKey += 1;
         }
-    }
-
-    /** Give the dashboard back its flow layout. */
-    async dropLayout() {
-        await this._queue(() =>
-            this.orm.call("mystic.dashboard", "drop_layout", [
-                [this.dashboardId],
-                "screen",
-            ])
-        );
-        this._dirtyPlacements.clear();
-        this.state.layout = null;
-        this.state.layoutMode = false;
     }
 
     /**

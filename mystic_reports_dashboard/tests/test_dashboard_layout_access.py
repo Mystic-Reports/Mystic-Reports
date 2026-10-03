@@ -81,7 +81,7 @@ class TestDashboardLayoutAccess(TransactionCase):
         with self.assertRaises(AccessError):
             placement.with_user(self.reader).unlink()
         with self.assertRaises(AccessError):
-            self.dashboard.with_user(self.reader).drop_layout("screen")
+            layout.with_user(self.reader).clear_placements()
 
     def test_an_editor_lays_out_the_dashboard(self):
         dashboard = self.dashboard.with_user(self.editor)
@@ -91,8 +91,8 @@ class TestDashboardLayoutAccess(TransactionCase):
         layout.with_user(self.editor).place_item(self.item.id, {"x": 2, "y": 1})
         self.assertEqual(layout.placement_ids.x, 2)
 
-        dashboard.drop_layout("screen")
-        self.assertFalse(dashboard.get_layout("screen"))
+        layout.with_user(self.editor).clear_placements()
+        self.assertFalse(layout.placement_ids)
 
     def test_a_placement_wider_than_the_grid_is_clamped(self):
         """A width past the grid has no free spot, so it must not be searched for."""
@@ -105,3 +105,19 @@ class TestDashboardLayoutAccess(TransactionCase):
             (layout.placement_ids.x, layout.placement_ids.w, layout.placement_ids.h),
             (0, LAYOUT_COLUMNS, 1),
         )
+
+    def test_place_all_fills_the_free_spots_in_order(self):
+        """Items already on the grid stay put; the rest go where there is room."""
+        self.item.sequence = 10
+        second = self.item.copy({"sequence": 20})
+        third = self.item.copy({"sequence": 30})
+        data = self.dashboard.ensure_layout("screen")
+        layout = self.env["mystic.dashboard.layout"].browse(data["id"])
+        layout.place_item(second.id, {"x": 0, "y": 0, "w": 6, "h": 4})
+
+        layout.place_all_items()
+
+        by_item = {p.item_id: (p.x, p.y) for p in layout.placement_ids}
+        self.assertEqual(by_item[second], (0, 0), "a placed item is not moved")
+        self.assertEqual(by_item[self.item], (6, 0), "the first free spot is beside it")
+        self.assertEqual(by_item[third], (0, 4), "the next one goes to the next row")

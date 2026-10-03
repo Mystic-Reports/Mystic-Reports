@@ -81,6 +81,11 @@
                             type="object"
                             class="oe_highlight"
                             icon="fa-eye"/>
+                    <button name="action_edit_layout"
+                            string="Edit Layout"
+                            type="object"
+                            icon="fa-th-large"
+                            invisible="not can_edit"/>
                     <button name="action_add_widget"
                             string="Add Widget"
                             type="object"

@@ -104,6 +104,28 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             trigger: ".o_dashboard_placement[data-x='6'][data-y='0'][data-h='4']",
         },
         {
+            content: "Clear the grid",
+            trigger: ".o_dashboard_clear",
+            run: "click",
+        },
+        {
+            content: "Every widget waits in the palette again",
+            trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+        },
+        {
+            content: "Add them all back",
+            trigger: ".o_dashboard_place_all",
+            run: "click",
+        },
+        {
+            content: "They take the free spots in order, the chart first",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+        },
+        {
+            content: "and the table beside it, taller",
+            trigger: ".o_dashboard_placement[data-x='6'][data-y='0'][data-h='6']",
+        },
+        {
             content: "Leave layout mode",
             trigger: ".o_dashboard_layout_toggle",
             run: "click",
@@ -362,7 +384,7 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         },
         {
             content: "Back to the screen layout",
-            trigger: ".o_dashboard_layout_kind .btn:contains('Screen')",
+            trigger: ".o_dashboard_layout_kind_screen",
             run: "click",
         },
         {

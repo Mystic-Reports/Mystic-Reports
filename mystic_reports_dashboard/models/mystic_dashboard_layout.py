@@ -251,6 +251,20 @@ class MysticDashboardLayout(models.Model):
             )
         return self.get_layout_data()
 
+    def place_all_items(self):
+        """Put every item not yet on the grid in the first free spot, in order."""
+        self.ensure_one()
+        placed = self.placement_ids.item_id
+        for item in self.dashboard_id.item_ids.sorted("sequence") - placed:
+            self.place_item(item.id)
+        return self.get_layout_data()
+
+    def clear_placements(self):
+        """Send every item back to the palette."""
+        self.ensure_one()
+        self.placement_ids.unlink()
+        return self.get_layout_data()
+
     def _first_free_spot(self, w, h):
         """Scan the grid row by row for a spot of this size that is free."""
         taken = [(p.x, p.y, p.w, p.h) for p in self.placement_ids]

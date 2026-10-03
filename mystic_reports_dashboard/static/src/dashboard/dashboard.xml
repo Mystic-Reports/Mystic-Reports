@@ -101,47 +101,17 @@
                 </t>
             </div>
 
-            <aside t-if="props.editMode" class="o_dashboard_palette">
-                <div t-if="props.layout.page" class="o_dashboard_paper mb-3">
-                    <label class="small text-muted d-block mb-1">Paper</label>
-                    <select class="form-select form-select-sm mb-2 o_dashboard_paper_size"
-                            t-on-change="(ev) => this.props.onPageSetup({paper: ev.target.value})">
-                        <option value="a4" t-att-selected="props.layout.page.paper === 'a4'">A4</option>
-                        <option value="a3" t-att-selected="props.layout.page.paper === 'a3'">A3</option>
-                        <option value="letter" t-att-selected="props.layout.page.paper === 'letter'">Letter</option>
-                    </select>
-                    <select class="form-select form-select-sm o_dashboard_paper_orientation"
-                            t-on-change="(ev) => this.props.onPageSetup({orientation: ev.target.value})">
-                        <option value="portrait" t-att-selected="props.layout.page.orientation === 'portrait'">Portrait</option>
-                        <option value="landscape" t-att-selected="props.layout.page.orientation === 'landscape'">Landscape</option>
-                    </select>
-                    <p class="small text-muted mt-1 mb-0">
-                        <t t-out="props.layout.page.rows_per_page"/> rows to a page
-                    </p>
-                </div>
-
-                <button class="btn btn-secondary btn-sm w-100 mb-3 o_dashboard_tidy"
-                        t-on-click="tidyUp"
-                        title="Pull every widget up, closing the gaps">
-                    Tidy Up
-                </button>
-
-                <h6 class="mb-2">Not placed</h6>
-                <p t-if="!unplacedWidgets.length" class="text-muted small mb-0">
-                    Every widget is on the grid.
-                </p>
-                <p t-else="" class="text-muted small">
-                    Drag one onto the grid, or click it to drop it in the first free spot.
-                </p>
-                <div t-foreach="unplacedWidgets" t-as="widget"
-                     t-key="widget.item_id"
-                     class="o_dashboard_palette_item d-flex align-items-center gap-2"
-                     t-att-data-item-id="widget.item_id"
-                     t-on-pointerdown="(ev) => this.startPaletteDrag(ev, widget)">
-                    <i class="fa fa-arrows text-muted"/>
-                    <span class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
-                </div>
-            </aside>
+            <DashboardLayoutPanel t-if="props.editMode"
+                                  layout="props.layout"
+                                  showWidgetLibrary="!!props.dashboard.show_widget_library"
+                                  unplacedWidgets="unplacedWidgets"
+                                  onSwitchLayoutKind="props.onSwitchLayoutKind"
+                                  onPageSetup="props.onPageSetup"
+                                  onTidyUp.bind="tidyUp"
+                                  onClearPlacements="props.onClearPlacements"
+                                  onPlaceAll="props.onPlaceAll"
+                                  onAddItem="props.onAddItem"
+                                  onPaletteDrag.bind="startPaletteDrag"/>
         </div>
     </t>
 

@@ -117,7 +117,13 @@ class MysticDashboardController(http.Controller):
         layout = dashboard.get_layout(layout_kind)
         return {
             "dashboard": dashboard.read(
-                ["name", "sequence", "default_config", "print_orientation"]
+                [
+                    "name",
+                    "sequence",
+                    "default_config",
+                    "print_orientation",
+                    "show_widget_library",
+                ]
             )[0],
             "widgets": all_widgets,
             # None when the dashboard has no layout: its widgets then flow

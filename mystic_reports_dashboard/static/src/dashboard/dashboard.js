@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {Component, onPatched, onWillUnmount, useRef, useState} from "@odoo/owl";
+import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
@@ -97,17 +98,28 @@ function wheelPixels(ev) {
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
-    static components = {DashboardWidget, DashboardMultiWidget, DashboardTextWidget, DashboardPageBreakWidget};
+    static components = {
+        DashboardWidget,
+        DashboardMultiWidget,
+        DashboardTextWidget,
+        DashboardPageBreakWidget,
+        DashboardLayoutPanel,
+    };
     static props = {
         dashboard: Object,
         widgets: Array,
         dashboardConfig: Object,
         layout: {type: [Object, {value: null}], optional: true},
         editMode: {type: Boolean, optional: true},
+        // The editor's callbacks, only given along with editMode
         onPlacementsChanged: {type: Function, optional: true},
         onPlaceItem: {type: Function, optional: true},
+        onPlaceAll: {type: Function, optional: true},
         onRemovePlacement: {type: Function, optional: true},
+        onClearPlacements: {type: Function, optional: true},
         onEditWidget: {type: Function, optional: true},
+        onAddItem: {type: Function, optional: true},
+        onSwitchLayoutKind: {type: Function, optional: true},
         onPageSetup: {type: Function, optional: true},
         // Changes when the widgets finish loading, so that the sheet's tables
         // are fitted again

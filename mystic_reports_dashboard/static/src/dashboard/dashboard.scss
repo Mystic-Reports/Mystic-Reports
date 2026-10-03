@@ -906,6 +906,57 @@
   max-height: 80vh;
   overflow: auto;
 
+  .o_dashboard_panel_section {
+    margin-bottom: $spacing-xl;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    h6 {
+      margin-bottom: $spacing-sm;
+      padding-bottom: $spacing-xs;
+      border-bottom: 1px solid $neutral-300;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: $text-muted;
+    }
+  }
+
+  // One line of a section, styled as a list entry rather than a button
+  .o_dashboard_panel_entry {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    width: 100%;
+    padding: $spacing-xs $spacing-sm;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    text-align: left;
+
+    &:hover:not(:disabled) {
+      background: $neutral-100;
+    }
+
+    &:disabled {
+      color: $text-muted;
+      cursor: default;
+    }
+
+    &.o_active {
+      background: $primary;
+      color: $bg-white;
+    }
+  }
+
+  .o_dashboard_paper {
+    margin: $spacing-sm 0 $spacing-md $spacing-xl;
+  }
+
   .o_dashboard_palette_item {
     padding: $spacing-sm 0;
     border-bottom: 1px solid $neutral-300;

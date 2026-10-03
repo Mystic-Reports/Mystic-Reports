@@ -295,12 +295,6 @@ class MysticDashboard(models.Model):
                 )
         return context
 
-    def drop_layout(self, kind="screen"):
-        """Delete this dashboard's layout, so its widgets flow again."""
-        self.ensure_one()
-        self.get_layout(kind).unlink()
-        return True
-
     @api.depends("default_config")
     def _compute_default_period(self):
         """Extract period from default_config JSON for form display."""
@@ -565,6 +559,12 @@ class MysticDashboard(models.Model):
             "target": "current",
             "name": self.name,
         }
+
+    def action_edit_layout(self):
+        """Open the dashboard with its layout editor already open."""
+        action = self.action_view_dashboard()
+        action["params"] = {"layout_mode": True}
+        return action
 
     def copy(self, default=None):
         """Override copy to handle dashboard cloning with full item and widget preservation.

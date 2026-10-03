@@ -74,7 +74,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.assertEqual(len(placements), 2)
         self.assertEqual(
             [(p.x, p.y, p.w, p.h) for p in placements],
-            [(0, 0, 6, 6), (6, 0, 6, 4)],
+            [(0, 0, 6, 4), (6, 0, 6, 6)],
         )
 
     def test_layout_taller_than_the_viewport_scrolls(self):
