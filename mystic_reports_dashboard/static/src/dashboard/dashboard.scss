@@ -999,6 +999,16 @@
     margin: $spacing-sm 0 $spacing-md $spacing-xl;
   }
 
+  .o_dashboard_palette_badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    border: 1px solid $neutral-300;
+
+    .fa {
+      margin-right: 0.2em;
+    }
+  }
+
   .o_dashboard_palette_item {
     padding: $spacing-sm 0;
     border-bottom: 1px solid $neutral-300;

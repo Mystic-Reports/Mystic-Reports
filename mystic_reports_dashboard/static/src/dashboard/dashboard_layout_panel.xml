@@ -75,16 +75,20 @@
                      t-att-data-item-id="widget.item_id"
                      t-on-pointerdown="(ev) => this.props.onPaletteDrag(ev, widget)">
                     <i class="fa fa-arrows text-muted"/>
-                    <span class="text-truncate flex-grow-1" t-esc="widget.name || 'Untitled Widget'"/>
                     <t t-set="others" t-value="otherLayouts(widget)"/>
-                    <t t-if="others.length">
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
                         <!-- Where else it is placed -->
-                        <i t-foreach="others" t-as="other" t-key="other.kind"
-                           class="fa text-muted o_dashboard_palette_placed"
-                           t-att-class="other.icon"
-                           t-att-title="other.label"/>
-                    </t>
-                    <button t-else=""
+                        <div t-if="others.length" class="d-flex gap-1 o_dashboard_palette_placed">
+                            <span t-foreach="others" t-as="other" t-key="other.kind"
+                                  class="badge rounded-pill text-bg-light o_dashboard_palette_badge"
+                                  t-att-title="other.label">
+                                <i class="fa" t-att-class="other.icon"/>
+                                <t t-esc="other.label"/>
+                            </span>
+                        </div>
+                    </div>
+                    <button t-if="!others.length"
                             class="btn btn-sm btn-link text-danger p-0 o_dashboard_remove_item"
                             title="In no layout: remove it from the dashboard"
                             t-on-pointerdown.stop=""

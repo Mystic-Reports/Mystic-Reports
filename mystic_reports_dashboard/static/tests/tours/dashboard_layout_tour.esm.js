@@ -431,7 +431,7 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         {
             content: "The palette marks the widget as placed on paper, so it cannot be removed",
             trigger:
-                ".o_dashboard_palette_item:has(.o_dashboard_palette_placed.fa-print):not(:has(.o_dashboard_remove_item))",
+                ".o_dashboard_palette_item:has(.o_dashboard_palette_placed:contains('Print')):not(:has(.o_dashboard_remove_item))",
         },
         {
             content: "Edit the print layout again",
