@@ -143,6 +143,20 @@ class GoogleAPI:
             operation="read",
         )
 
+    def get_sheet_grid_data(self, data_range=None, sheet_name=None):
+        if sheet_name:
+            range_param = f"{sheet_name}!{data_range}" if data_range else sheet_name
+        else:
+            range_param = data_range
+        return self._execute_request(
+            self.sheet.get(
+                spreadsheetId=self.spreadsheet_id,
+                ranges=[range_param] if range_param else None,
+                includeGridData=True,
+            ).execute,
+            operation="read_grid_data",
+        )
+
     def get_sheet_info(self):
         return self._execute_request(
             self.sheet.get(spreadsheetId=self.spreadsheet_id).execute, operation="read"
