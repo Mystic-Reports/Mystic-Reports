@@ -1,11 +1,14 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import unittest
+from unittest.mock import patch
 
 import odoo.tests
 from odoo.tests.common import HttpCase, TransactionCase
 
 from odoo.addons.mystic_chrome_headless.tools import chrome
+
+from ..models.mystic_dashboard import MysticDashboard
 
 
 class DashboardPrintCase(TransactionCase):
@@ -119,6 +122,40 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
 
         self.assertIn(page.status_code, (302, 303))
         self.assertIn("/web/login", page.headers.get("Location", ""))
+
+    def test_the_page_is_ready_only_once_every_widget_has_its_data(self):
+        """A widget the snapshot could not read fetches its own; the flag the
+        printer waits for must not be raised before that fetch is back."""
+        # Nothing embedded: every widget fetches
+        with patch.object(MysticDashboard, "print_snapshot", return_value={}):
+            self.browser_js(
+                f"/mystic_dashboard/print/{self.dashboard.id}",
+                """
+                const started = Date.now();
+                (function check() {
+                    if (!document.body.dataset.printReady) {
+                        if (Date.now() - started > 20000) {
+                            throw new Error("the page never became ready");
+                        }
+                        return setTimeout(check, 50);
+                    }
+                    const loading = document.querySelectorAll(
+                        ".o_dashboard_widget_loading"
+                    ).length;
+                    if (loading) {
+                        throw new Error(`ready with ${loading} widget(s) still loading`);
+                    }
+                    if (!document.querySelector(".o_dashboard_widget_chart canvas")) {
+                        throw new Error("the chart is not drawn");
+                    }
+                    if (!document.querySelector(".o_dashboard_widget_table table")) {
+                        throw new Error("the table is not drawn");
+                    }
+                    console.log("test successful");
+                })();
+                """,
+                login="admin",
+            )
 
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):

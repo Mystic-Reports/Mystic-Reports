@@ -30,3 +30,5 @@
 - [IMP] A dashboard's widgets and layout are changed only by those who may
   edit the dashboard; a widget on no dashboard only by whoever created it, or
   a manager.
+- [FIX] A printed dashboard no longer shows a widget still loading: the
+  page waits for every widget to be drawn before it is printed.
