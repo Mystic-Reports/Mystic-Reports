@@ -85,15 +85,15 @@ class MysticDashboardLayout(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         layouts = super().create(vals_list)
-        layouts.dashboard_id._check_editable()
+        layouts.dashboard_id._check_editable("can_edit_layout")
         return layouts
 
     def write(self, vals):
-        self.dashboard_id._check_editable()
+        self.dashboard_id._check_editable("can_edit_layout")
         return super().write(vals)
 
     def unlink(self):
-        self.dashboard_id._check_editable()
+        self.dashboard_id._check_editable("can_edit_layout")
         return super().unlink()
 
     def _paper_size(self):
@@ -110,20 +110,37 @@ class MysticDashboardLayout(models.Model):
             height = layout._paper_size()[1]
             layout.rows_per_page = (height - 2 * PAGE_MARGIN_MM) // PRINT_ROW_HEIGHT_MM
 
-    def copy_placements_from(self, source):
-        """Start this layout from another one's placements, if it has any."""
+    def copy_placements_from(self, source, items=None):
+        """Start this layout from another one's placements, if it has any.
+
+        :param items: dict mapping the source's items to this dashboard's,
+            when the layouts belong to different dashboards
+        """
         self.ensure_one()
+        items = items or {}
         self.env["mystic.dashboard.layout.placement"].create(
             [
                 {
                     "layout_id": self.id,
-                    "item_id": placement.item_id.id,
+                    "item_id": items.get(placement.item_id, placement.item_id).id,
                     "x": placement.x,
                     "y": placement.y,
                     "w": placement.w,
                     "h": placement.h,
+                    "allow_page_break": placement.allow_page_break,
+                    "page_break_before": placement.page_break_before,
                 }
                 for placement in source.placement_ids
+            ]
+        )
+
+    def place_items_as_flow(self):
+        """Start this layout from the dashboard's flow."""
+        self.ensure_one()
+        self.env["mystic.dashboard.layout.placement"].create(
+            [
+                {"layout_id": self.id, **placement}
+                for placement in self.dashboard_id._flow_placements()
             ]
         )
 
@@ -164,6 +181,30 @@ class MysticDashboardLayout(models.Model):
                     "page_break_before": placement.page_break_before,
                 }
                 for placement in self.placement_ids
+            ],
+        }
+
+    @api.model
+    def flow_layout_data(self, dashboard):
+        """The dashboard's flow as a layout the view consumes, stored nowhere.
+
+        What a dashboard shows until someone edits its layout: computed from
+        its items on every load, so a widget added or removed shows at once.
+        """
+        return {
+            "id": False,
+            "kind": "screen",
+            "columns": LAYOUT_COLUMNS,
+            "row_height": LAYOUT_ROW_HEIGHT,
+            "page": None,
+            "placements": [
+                {
+                    "id": False,
+                    "allow_page_break": True,
+                    "page_break_before": False,
+                    **placement,
+                }
+                for placement in dashboard._flow_placements()
             ],
         }
 
@@ -301,15 +342,15 @@ class MysticDashboardLayoutPlacement(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         placements = super().create(vals_list)
-        placements.layout_id.dashboard_id._check_editable()
+        placements.layout_id.dashboard_id._check_editable("can_edit_layout")
         return placements
 
     def write(self, vals):
-        self.layout_id.dashboard_id._check_editable()
+        self.layout_id.dashboard_id._check_editable("can_edit_layout")
         return super().write(vals)
 
     def unlink(self):
-        self.layout_id.dashboard_id._check_editable()
+        self.layout_id.dashboard_id._check_editable("can_edit_layout")
         return super().unlink()
 
     @api.constrains("layout_id", "item_id")

@@ -74,14 +74,15 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.assertEqual(len(placements), 2)
         self.assertEqual(
             [(p.x, p.y, p.w, p.h) for p in placements],
-            [(0, 0, 6, 4), (6, 0, 6, 6)],
+            [(0, 0, 6, 7), (6, 0, 6, 6)],
         )
 
     def test_a_widget_in_no_layout_can_be_removed(self):
         self.start_tour("/odoo", "dashboard_layout_remove_tour", login="admin")
 
         self.assertEqual(
-            self.dashboard.item_ids.mapped("item_name"), ["Partners by Country"]
+            sorted(self.dashboard.item_ids.mapped("item_name")),
+            ["Partners by Country", "Partners by Country copy"],
         )
 
     def test_layout_taller_than_the_viewport_scrolls(self):

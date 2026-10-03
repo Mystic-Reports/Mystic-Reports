@@ -2,22 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.Dashboard">
-        <!-- Without a layout, widgets flow by sequence and size -->
-        <div t-if="!props.layout" class="o_mystic_dashboard_widgets container-fluid p-3">
-            <div class="row g-3">
-                <t t-foreach="props.widgets" t-as="widget"
-                   t-key="widget.item_id">
-                    <div t-attf-class="{{getWidgetSizeClass(widget.size)}}">
-                        <t t-call="mystic_reports_dashboard.DashboardWidgetBody"/>
-                    </div>
-                </t>
-                <!-- Spacer to prevent the last widget (especially charts) from being cut off -->
-                <div class="col-12 d-print-none" style="height: 4rem;"/>
-            </div>
-        </div>
-
-        <div t-else=""
-             class="o_mystic_dashboard_widgets o_mystic_dashboard_laid_out p-3 d-flex gap-3"
+        <div class="o_mystic_dashboard_widgets p-3 d-flex gap-3"
              t-att-class="props.editMode ? 'o_dashboard_layout_editing' : ''"
              t-on-wheel="onWheel">
             <!-- While editing, the canvas scrolls here and the panel stays put -->
@@ -90,6 +75,12 @@
                                         t-on-click.stop="() => this.props.onEditWidget(placed.widget)">
                                     <i class="fa fa-pencil"/>
                                 </button>
+                                <button t-if="props.editContent"
+                                        class="btn btn-sm o_dashboard_duplicate_item"
+                                        title="Duplicate: the copy waits in the palette"
+                                        t-on-click.stop="() => this.props.onDuplicateItem(placed.widget)">
+                                    <i class="fa fa-copy"/>
+                                </button>
                                 <button class="btn btn-sm o_dashboard_unplace"
                                         title="Send back to the palette"
                                         t-on-click.stop="() => this.props.onRemovePlacement(placed.placement)">
@@ -106,6 +97,7 @@
 
             <DashboardLayoutPanel t-if="props.editMode"
                                   layout="props.layout"
+                                  editContent="!!props.editContent"
                                   showWidgetLibrary="!!props.dashboard.show_widget_library"
                                   unplacedWidgets="unplacedWidgets"
                                   onSwitchLayoutKind="props.onSwitchLayoutKind"
@@ -116,11 +108,13 @@
                                   onAddItem="props.onAddItem"
                                   onSave="props.onSave"
                                   onRemoveItem="props.onRemoveItem"
+                                  onEditWidget="props.onEditWidget"
+                                  onDuplicateItem="props.onDuplicateItem"
                                   onPaletteDrag.bind="startPaletteDrag"/>
         </div>
     </t>
 
-    <!-- The widget itself, wrapped by either layout -->
+    <!-- The widget itself, in its cell -->
     <t t-name="mystic_reports_dashboard.DashboardWidgetBody">
         <t t-if="widget.widget_type === 'deleted'">
             <div class="o_dashboard_widget_deleted">

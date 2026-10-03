@@ -4,6 +4,8 @@ from urllib.parse import urlencode
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .mystic_dashboard_layout import LAYOUT_COLUMNS
+
 _logger = logging.getLogger(__name__)
 
 
@@ -124,12 +126,23 @@ class MysticDashboard(models.Model):
     )
 
     # Computed access helpers
+    # Per user: without depends_context one user's answer would be served
+    # from the cache to the next in the same transaction
     can_edit = fields.Boolean(
         compute="_compute_can_edit",
+        depends_context=("uid",),
         help="Whether the current user can edit this dashboard",
+    )
+    can_edit_layout = fields.Boolean(
+        compute="_compute_can_edit",
+        depends_context=("uid",),
+        help="Whether the current user can arrange this dashboard's widgets. "
+        "A system dashboard's content comes from code, but its arrangement "
+        "is the deployment's: managers lay it out.",
     )
     is_owner = fields.Boolean(
         compute="_compute_is_owner",
+        depends_context=("uid",),
         help="Whether the current user is the owner of this dashboard",
     )
 
@@ -155,16 +168,17 @@ class MysticDashboard(models.Model):
         help="Sequence number of the last item in the dashboard",
     )
 
-    def _check_editable(self):
+    def _check_editable(self, field="can_edit"):
         """Raise unless the current user may edit these dashboards.
 
-        Guards what the record rules do not reach: the layouts, items and
-        widgets of a dashboard, edited over RPC by whoever may edit it.
+        Guards what the record rules do not reach: the items and widgets of a
+        dashboard, and with ``field="can_edit_layout"`` its layouts, edited
+        over RPC by whoever may edit it.
         """
         if self.env.su:
             return
         for dashboard in self:
-            if not dashboard.can_edit:
+            if not dashboard[field]:
                 raise AccessError(
                     self.env._("You are not allowed to change %s.", dashboard.name)
                 )
@@ -177,8 +191,9 @@ class MysticDashboard(models.Model):
     def ensure_layout(self, kind="screen"):
         """Layout data of the given kind, creating the layout if needed.
 
-        A new screen layout is empty; a new print layout starts from the
-        screen arrangement.
+        A new screen layout starts from the dashboard's flow, which is what
+        the dashboard showed until now; a new print layout from the screen
+        one.
         """
         self.ensure_one()
         layout = self.get_layout(kind)
@@ -187,8 +202,29 @@ class MysticDashboard(models.Model):
                 {"dashboard_id": self.id, "kind": kind}
             )
             if kind == "print":
+                self.ensure_layout("screen")
                 layout.copy_placements_from(self.get_layout("screen"))
+            else:
+                layout.place_items_as_flow()
         return layout.get_layout_data()
+
+    def _flow_placements(self):
+        """Where the widgets sit when they flow: left to right in sequence
+        order, wrapping at the right edge, each row as tall as its tallest.
+
+        :return: list of placement values, keyed by item
+        """
+        self.ensure_one()
+        x = y = row_height = 0
+        placements = []
+        for item in self.item_ids.sorted("sequence"):
+            w, h = item.default_layout_width(), item.default_layout_height()
+            if x + w > LAYOUT_COLUMNS:
+                x, y, row_height = 0, y + row_height, 0
+            placements.append({"item_id": item.id, "x": x, "y": y, "w": w, "h": h})
+            x += w
+            row_height = max(row_height, h)
+        return placements
 
     def render_print_pdf(self, period=None):
         """This dashboard as a PDF: its print page, printed by Chrome.
@@ -410,32 +446,22 @@ class MysticDashboard(models.Model):
             },
         }
 
-    @api.depends("create_uid", "system")
+    @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):
-        """Determine if current user can edit this dashboard"""
+        user = self.env.user
+        # Managers can edit everything, as the record rules let them
+        manager = user.has_group(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
         for dashboard in self:
-            # System dashboards cannot be edited
-            if dashboard.system:
-                dashboard.can_edit = False
-                continue
-
-            user = self.env.user
-            # Managers can edit everything, as the record rules let them
-            if user.has_group(
-                "mystic_reports_dashboard.group_mystic_dashboard_manager"
-            ):
-                dashboard.can_edit = True
-            # Owner can always edit
-            elif dashboard.create_uid == user:
-                dashboard.can_edit = True
-            # Users in editor_user_ids can edit
-            elif user in dashboard.editor_user_ids:
-                dashboard.can_edit = True
-            # Users in groups from editor_group_ids can edit
-            elif dashboard.editor_group_ids & user.groups_id:
-                dashboard.can_edit = True
-            else:
-                dashboard.can_edit = False
+            editor = (
+                manager
+                or dashboard.create_uid == user
+                or user in dashboard.editor_user_ids
+                or bool(dashboard.editor_group_ids & user.groups_id)
+            )
+            dashboard.can_edit = editor and not dashboard.system
+            dashboard.can_edit_layout = editor and (manager or not dashboard.system)
 
     @api.depends("create_uid")
     def _compute_is_owner(self):
@@ -568,6 +594,7 @@ class MysticDashboard(models.Model):
         new_dashboard = super().copy(default)
 
         # Copy items and their underlying widgets
+        new_items = {}
         for item in self.item_ids:
             if not item.item_model or not item.item_id:
                 continue
@@ -580,7 +607,7 @@ class MysticDashboard(models.Model):
             new_widget = widget.with_context(from_dashboard_copy=True).copy()
 
             # Create new item linking to the new widget
-            self.env["mystic.dashboard.item"].create(
+            new_items[item] = self.env["mystic.dashboard.item"].create(
                 {
                     "dashboard_id": new_dashboard.id,
                     "sequence": item.sequence,
@@ -590,5 +617,16 @@ class MysticDashboard(models.Model):
                     "active": item.active,
                 }
             )
+
+        # The arrangement goes with the dashboard
+        for layout in self.layout_ids:
+            self.env["mystic.dashboard.layout"].create(
+                {
+                    "dashboard_id": new_dashboard.id,
+                    "kind": layout.kind,
+                    "paper": layout.paper,
+                    "orientation": layout.orientation,
+                }
+            ).copy_placements_from(layout, new_items)
 
         return new_dashboard

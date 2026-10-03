@@ -147,25 +147,9 @@ class MysticDashboardItem(models.Model):
         string="Placements",
     )
 
-    placed_in = fields.Char(
-        string="Layouts",
-        compute="_compute_placed_in",
-        help="Layouts this widget is placed in. A dashboard with a layout "
-        "shows only the widgets that layout places.",
-    )
-
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
-
-    @api.depends("placement_ids.layout_id.kind")
-    def _compute_placed_in(self):
-        kinds = dict(self.env["mystic.dashboard.layout"]._fields["kind"].selection)
-        for item in self:
-            item.placed_in = ", ".join(
-                kinds[kind]
-                for kind in sorted(set(item.placement_ids.layout_id.mapped("kind")))
-            )
 
     @api.model
     def _check_widgets_editable(self, widgets):
@@ -239,10 +223,16 @@ class MysticDashboardItem(models.Model):
         widget = self.item_ref
         if self.item_model == "mystic.dashboard.static.widget" and widget:
             height = 1 if widget.static_type == "page_break" else 2
-        elif self.item_model == "mystic.dashboard.widget" and widget:
-            height = 6 if widget.widget_type == "table" else 4
+        elif (
+            self.item_model == "mystic.dashboard.widget"
+            and widget
+            and widget.widget_type == "table"
+        ):
+            height = 6
         else:
-            height = 4
+            # A chart as tall as it was when widgets flowed: 300px, plus 100px
+            # per quarter of width, in rows of 44px with 16px between them
+            height = -(-(300 + 100 * (int(self.size or "2") - 1) + 16) // 60)
         return max(height, self.min_layout_size()[1])
 
     @api.model
@@ -472,68 +462,27 @@ class MysticDashboardItem(models.Model):
             "target": "new",
         }
 
-    def action_clone_widget(self):
-        """Clone the referenced widget and create new item in same dashboard.
+    def clone_widget(self):
+        """Copy the widget onto the same dashboard, right after this item.
 
-        Note: Cloning system widgets is allowed - the copy will be
-        a regular (non-system) widget.
-        This is prevented at the dashboard item level for system dashboards.
+        A system widget's copy is a regular one; the dashboard itself must
+        not be a system one.
 
-        :return: Notification action with success/error message
-        :rtype: dict
+        :return: the new item
         """
         self.ensure_one()
-        if not self.item_model or not self.item_id:
-            return self._notification_action(
-                self.env._("Error"),
-                self.env._("Cannot clone widget: widget reference is missing"),
-                "warning",
-            )
-
-        try:
-            widget = self.env[self.item_model].browse(self.item_id)
-            if not widget.exists():
-                return self._notification_action(
-                    self.env._("Error"),
-                    self.env._("Cannot clone widget: widget no longer exists"),
-                    "warning",
-                )
-
-            # Clone the widget (copy() will create a non-system widget)
-            new_widget = widget.copy()
-
-            # Create new dashboard item for the cloned widget
-            self.create(
-                {
-                    "dashboard_id": self.dashboard_id.id,
-                    "sequence": self.sequence + 1,
-                    "item_model": self.item_model,
-                    "item_id": new_widget.id,
-                    "size": self.size,
-                }
-            )
-
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": self.env._("Widget Cloned"),
-                    "message": self.env._(
-                        "Widget '%s' has been created", new_widget.name
-                    ),
-                    "type": "success",
-                    "sticky": False,
-                    "next": {"type": "ir.actions.client", "tag": "reload"},
-                },
+        widget = self.item_ref
+        if not widget:
+            raise UserError(self.env._("The widget no longer exists."))
+        return self.create(
+            {
+                "dashboard_id": self.dashboard_id.id,
+                "sequence": self.sequence + 1,
+                "item_model": self.item_model,
+                "item_id": widget.copy().id,
+                "size": self.size,
             }
-
-        except Exception as e:
-            _logger.error("Error cloning widget: %s", e)
-            return self._notification_action(
-                self.env._("Error"),
-                self.env._("Failed to clone widget: %s", str(e)),
-                "danger",
-            )
+        )
 
     # -------------------------------------------------------------------------
     # HELPER METHODS
@@ -560,28 +509,3 @@ class MysticDashboardItem(models.Model):
         elif self.item_model == "mystic.dashboard.multi.widget":
             return MULTI_CHART_TYPE_DISPLAY.get(widget.chart_type, "Multi-Source Chart")
         return "Unknown"
-
-    def _notification_action(self, title, message, notification_type):
-        """Build notification action dictionary.
-
-        :param str title: Notification title
-        :param str message: Notification message
-        :param str notification_type: Type (success, warning, danger, info)
-        :return: Client notification action
-        :rtype: dict
-        """
-        action = {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "title": title,
-                "message": message,
-                "type": notification_type,
-            },
-        }
-
-        # Only add sticky flag for success notifications
-        if notification_type == "success":
-            action["params"]["sticky"] = False
-
-        return action

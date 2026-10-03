@@ -94,7 +94,7 @@
                                     Print Dashboard
                                 </button>
 
-                                <button t-if="state.canEdit and !state.layoutMode"
+                                <button t-if="state.canEditLayout and !state.layoutMode"
                                         class="btn o_dashboard_layout_toggle"
                                         t-on-click="enterLayoutMode"
                                         title="Place widgets on a grid">
@@ -108,6 +108,7 @@
                                    dashboardConfig="dashboardConfig"
                                    layout="state.layout"
                                    editMode="state.layoutMode"
+                                   editContent="state.canEditContent"
                                    onPlacementsChanged.bind="onPlacementsChanged"
                                    onPlaceItem.bind="placeItem"
                                    onPlaceAll.bind="placeAll"
@@ -118,6 +119,7 @@
                                    onSwitchLayoutKind.bind="switchLayoutKind"
                                    onSave.bind="saveLayout"
                                    onRemoveItem.bind="removeItem"
+                                   onDuplicateItem.bind="duplicateItem"
                                    lastUpdated="state.lastUpdated"
                                    onPageSetup.bind="setPageSetup"/>
                     </div>

@@ -120,9 +120,14 @@ class MysticDashboardController(http.Controller):
                 ["name", "sequence", "default_config", "show_widget_library"]
             )[0],
             "widgets": all_widgets,
-            # None when the dashboard has no layout: its widgets then flow
-            "layout": layout.get_layout_data() if layout else None,
+            # Until a layout is edited the dashboard shows its flow
+            "layout": (
+                layout.get_layout_data()
+                if layout
+                else request.env["mystic.dashboard.layout"].flow_layout_data(dashboard)
+            ),
             "can_edit": dashboard.can_edit,
+            "can_edit_layout": dashboard.can_edit_layout,
         }
 
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")

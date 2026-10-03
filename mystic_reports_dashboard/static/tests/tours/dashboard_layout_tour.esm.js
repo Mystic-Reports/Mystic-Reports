@@ -30,14 +30,29 @@ function openLayoutTourDashboard() {
     ];
 }
 
+/**
+ * @returns {Object[]} steps from the home menu into the tours' dashboard's
+ *   layout editor, by the list's own button
+ */
+function editLayoutTourDashboard() {
+    const steps = openLayoutTourDashboard();
+    steps[steps.length - 1] = {
+        content: "Edit the tour dashboard's layout from the list",
+        trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_edit_layout"]',
+        run: "click",
+    };
+    return steps;
+}
+
 registry.category("web_tour.tours").add("dashboard_layout_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
         ...openLayoutTourDashboard(),
         {
-            content: "Widgets flow until a layout exists",
-            trigger: ".o_mystic_dashboard_widgets:not(.o_mystic_dashboard_laid_out)",
+            content: "The dashboard opens laid out as its widgets flowed: the chart, then the table beside it",
+            trigger:
+                ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='7'] ~ .o_dashboard_placement[data-x='6'][data-y='0'][data-w='6'][data-h='6']",
         },
         {
             content: "Switch to layout mode",
@@ -45,8 +60,13 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             run: "click",
         },
         {
-            content: "The grid is empty and every widget waits in the palette",
-            trigger: ".o_dashboard_layout_editing .o_dashboard_palette_item",
+            content: "Clear the grid",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_clear",
+            run: "click",
+        },
+        {
+            content: "Every widget waits in the palette",
+            trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_placement))",
         },
         {
             content: "Drag the first widget onto the top-left cell",
@@ -60,13 +80,13 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "It lands where it was dropped",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='4']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='7']",
         },
         {
             content: "Drag the second widget well below it, leaving a gap",
             trigger: ".o_dashboard_palette_item:first",
             async run(helpers) {
-                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='6']", {
+                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='9']", {
                     position: {left: 10, top: 10},
                     relative: true,
                 });
@@ -74,11 +94,11 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "The empty rows between them are kept",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='6']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='9'][data-h='6']",
         },
         {
             content: "Drag it onto the first widget",
-            trigger: ".o_dashboard_placement[data-y='6']",
+            trigger: ".o_dashboard_placement[data-y='9']",
             run: "drag_and_drop [data-cell-x='0'][data-cell-y='0']",
         },
         {
@@ -87,7 +107,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "and pushed the widget that was there below it",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='4']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='7']",
         },
         {
             content: "Send the pushed widget back to the palette",
@@ -111,11 +131,11 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "It lands where it was dropped",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='7']",
         },
         {
             content: "and pushed the one that was there below, not under, it",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='4'][data-h='6']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='7'][data-h='6']",
         },
         {
             content: "Clear the grid",
@@ -133,7 +153,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "They take the free spots in order, the chart first",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='7']",
         },
         {
             content: "and the table beside it, taller",
@@ -146,7 +166,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "The dashboard is laid out now",
-            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing)",
         },
     ],
 });
@@ -243,7 +263,7 @@ registry.category("web_tour.tours").add("dashboard_layout_scroll_tour", {
         },
         {
             content: "The dashboard is shown again",
-            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing)",
         },
     ],
 });
@@ -286,6 +306,11 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         {
             content: "Enter layout mode",
             trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Clear the screen layout, so the print one starts empty",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_clear",
             run: "click",
         },
         {
@@ -409,7 +434,7 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         {
             content: "The dashboard shows its screen layout, which places nothing",
             trigger:
-                ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+                ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
         },
     ],
 });
@@ -418,10 +443,10 @@ registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
     test: true,
     url: "/odoo",
     steps: () => [
-        ...openLayoutTourDashboard(),
+        ...editLayoutTourDashboard(),
         {
-            content: "Switch to layout mode",
-            trigger: ".o_dashboard_layout_toggle",
+            content: "Clear the grid",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_clear",
             run: "click",
         },
         {
@@ -440,13 +465,36 @@ registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
                 "body:not(.modal-open) .o_dashboard_palette:not(:has(.o_dashboard_palette_item:contains('Partner List'))) .o_dashboard_palette_item:contains('Partners by Country')",
         },
         {
+            content: "Duplicate the one left from the palette",
+            trigger: ".o_dashboard_palette_item:contains('Partners by Country') .o_dashboard_duplicate_item",
+            run: "click",
+        },
+        {
+            content: "The copy waits beside it",
+            trigger: ".o_dashboard_palette_item:contains('Partners by Country copy')",
+        },
+        {
+            content: "Open the copy's form from the palette",
+            trigger: ".o_dashboard_palette_item:contains('Partners by Country copy') .o_dashboard_edit_widget",
+            run: "click",
+        },
+        {
+            content: "The form opens in a dialog",
+            trigger: ".modal .o_form_view",
+        },
+        {
+            content: "Close it",
+            trigger: ".modal .o_form_button_cancel",
+            run: "click",
+        },
+        {
             content: "Leave layout mode",
             trigger: ".o_dashboard_layout_save",
             run: "click",
         },
         {
             content: "The dashboard is shown again",
-            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing)",
         },
     ],
 });

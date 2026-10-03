@@ -53,12 +53,14 @@
                     <i class="fa fa-fw fa-th"/>
                     Add all
                 </button>
-                <button t-foreach="addActions" t-as="action" t-key="action.method"
-                        t-attf-class="o_dashboard_panel_entry o_dashboard_{{action.method}}"
-                        t-on-click="() => this.props.onAddItem(action.method)">
-                    <i class="fa fa-fw" t-att-class="action.icon"/>
-                    <t t-esc="action.label"/>
-                </button>
+                <t t-if="props.editContent">
+                    <button t-foreach="addActions" t-as="action" t-key="action.method"
+                            t-attf-class="o_dashboard_panel_entry o_dashboard_{{action.method}}"
+                            t-on-click="() => this.props.onAddItem(action.method)">
+                        <i class="fa fa-fw" t-att-class="action.icon"/>
+                        <t t-esc="action.label"/>
+                    </button>
+                </t>
             </section>
 
             <section class="o_dashboard_panel_section o_dashboard_panel_widgets">
@@ -88,13 +90,26 @@
                             </span>
                         </div>
                     </div>
-                    <button t-if="!others.length"
-                            class="btn btn-sm btn-link text-danger p-0 o_dashboard_remove_item"
-                            title="In no layout: remove it from the dashboard"
-                            t-on-pointerdown.stop=""
-                            t-on-click.stop="() => this.props.onRemoveItem(widget)">
-                        <i class="fa fa-trash-o"/>
-                    </button>
+                    <!-- A press on a button must not start dragging the widget -->
+                    <div class="o_dashboard_palette_actions d-flex gap-1" t-on-pointerdown.stop="">
+                        <button class="btn btn-sm btn-link p-0 o_dashboard_edit_widget"
+                                title="Edit Widget"
+                                t-on-click.stop="() => this.props.onEditWidget(widget)">
+                            <i class="fa fa-pencil"/>
+                        </button>
+                        <button t-if="props.editContent"
+                                class="btn btn-sm btn-link p-0 o_dashboard_duplicate_item"
+                                title="Duplicate"
+                                t-on-click.stop="() => this.props.onDuplicateItem(widget)">
+                            <i class="fa fa-copy"/>
+                        </button>
+                        <button t-if="props.editContent and !others.length"
+                                class="btn btn-sm btn-link text-danger p-0 o_dashboard_remove_item"
+                                title="In no layout: remove it from the dashboard"
+                                t-on-click.stop="() => this.props.onRemoveItem(widget)">
+                            <i class="fa fa-trash-o"/>
+                        </button>
+                    </div>
                 </div>
             </section>
 

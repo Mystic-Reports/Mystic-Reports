@@ -2,7 +2,7 @@
 // MYSTIC REPORTS DASHBOARD STYLES
 // =============================================================================
 //
-// The dashboard on screen, its optional grid layout and its layout editor.
+// The dashboard on screen, its grid and its layout editor.
 // Printing from the browser's own dialog is covered by the @media print block;
 // the PDF is printed from the print page (print_page.scss, paper.scss).
 //
@@ -166,12 +166,6 @@
     }
   }
 
-  .o_mystic_dashboard_widgets {
-    .row {
-      margin-left: 0;
-      margin-right: 0;
-    }
-  }
 }
 
 // =============================================================================
@@ -361,40 +355,6 @@
 }
 
 // =============================================================================
-// RESPONSIVE CHART HEIGHTS (GRID-BASED)
-// =============================================================================
-//
-// Chart height scales proportionally with widget column width:
-// - col-3 (25% width) → 300px height
-// - col-6 (50% width) → 425px height
-// - col-9 (75% width) → 550px height
-// - col-12 (100% width) → 600px height
-//
-// =============================================================================
-
-.o_mystic_dashboard_widgets {
-  // Size '1' → col-3 (25% width)
-  .col-3 .o_dashboard_widget .o_dashboard_widget_chart {
-    min-height: 300px;
-  }
-
-  // Size '2' → col-6 (50% width)
-  .col-6 .o_dashboard_widget .o_dashboard_widget_chart {
-    min-height: 400px;
-  }
-
-  // Size '3' → col-9 (75% width)
-  .col-9 .o_dashboard_widget .o_dashboard_widget_chart {
-    min-height: 500px;
-  }
-
-  // Size '4' → col-12 (100% width)
-  .col-12 .o_dashboard_widget .o_dashboard_widget_chart {
-    min-height: 600px;
-  }
-}
-
-// =============================================================================
 // SKELETON LOADING UI (ASYNC WIDGET LOADING)
 // =============================================================================
 
@@ -577,29 +537,12 @@
         }
       }
 
+      // The grid keeps its columns on paper, but its rows take the height
+      // their content needs: paper cannot scroll
       .o_mystic_dashboard_widgets {
+        display: block;
         padding: 0;
         overflow: visible !important;
-
-        // Force single column layout
-        .row {
-          display: block;
-        }
-
-        // Each widget takes full width
-        [class*="col-"] {
-          width: 100%;
-          max-width: 100%;
-          flex: none;
-          padding: 0;
-          margin: 0;
-        }
-      }
-
-      // A laid-out dashboard keeps its columns on paper, but its rows take
-      // the height their content needs: paper cannot scroll
-      .o_mystic_dashboard_laid_out {
-        display: block;
 
         .o_dashboard_canvas {
           grid-auto-rows: auto;
@@ -724,10 +667,10 @@
 }
 
 // =============================================================================
-// LAYOUT (optional): widgets placed on a grid instead of flowing
+// THE GRID
 // =============================================================================
 
-.o_mystic_dashboard_laid_out {
+.o_mystic_dashboard_widgets {
   .o_dashboard_canvas {
     display: grid;
     flex: 1 1 auto;

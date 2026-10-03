@@ -39,6 +39,7 @@ export class DashboardLayoutPanel extends Component {
     static template = "mystic_reports_dashboard.DashboardLayoutPanel";
     static props = {
         layout: Object,
+        editContent: Boolean,
         showWidgetLibrary: {type: Boolean, optional: true},
         unplacedWidgets: Array,
         onSwitchLayoutKind: Function,
@@ -50,6 +51,8 @@ export class DashboardLayoutPanel extends Component {
         onSave: Function,
         onPaletteDrag: Function,
         onRemoveItem: Function,
+        onEditWidget: Function,
+        onDuplicateItem: Function,
     };
 
     setup() {

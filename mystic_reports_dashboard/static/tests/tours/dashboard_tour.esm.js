@@ -157,13 +157,18 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
             run: "click",
         },
         {
-            content: "Open the dashboard form",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") .o_data_cell[name="name"]',
+            content: "Open the dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {
-            content: "Open the pivot widget's form",
-            trigger: '.o_form_view .o_data_row:contains("Quarter") button[name="action_open_widget"]',
+            content: "Open the layout editor",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Open the pivot widget's form from its cell",
+            trigger: ".o_dashboard_placement:has(h6:contains('Quarter')) .o_dashboard_edit_widget",
             run: "click",
         },
         {
@@ -194,8 +199,8 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
             run: "click",
         },
         {
-            content: "The dialog is closed",
-            trigger: "body:not(.modal-open) .o_form_view",
+            content: "The dialog is closed, the editor still open",
+            trigger: "body:not(.modal-open) .o_dashboard_layout_editing",
         },
     ],
 });
