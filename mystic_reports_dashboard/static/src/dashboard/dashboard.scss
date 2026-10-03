@@ -925,6 +925,9 @@
   .o_dashboard_scroll {
     overflow-y: auto;
     align-self: stretch;
+    // The canvas is as tall as its rows, not as the box it scrolls in: a
+    // sheet stretched to the box would end above its own last rows
+    align-items: flex-start;
   }
 }
 

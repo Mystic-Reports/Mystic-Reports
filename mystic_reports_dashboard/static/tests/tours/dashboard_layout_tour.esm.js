@@ -392,6 +392,13 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
                             "taking the width of a page"
                     );
                 }
+                // And as tall as its rows, a whole page at least
+                if (sheet.scrollHeight > sheet.clientHeight + 1) {
+                    throw new Error(
+                        `the sheet is ${sheet.clientHeight}px tall but its rows ` +
+                            `run on to ${sheet.scrollHeight}px`
+                    );
+                }
             },
         },
         {
