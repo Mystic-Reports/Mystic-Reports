@@ -73,24 +73,28 @@
 // Paper cannot scroll: a table sized to its content is cut off at the sheet
 // edge, losing the right-hand columns. Printing falls back to wrapping.
 @media print {
-    .mystic-table-wrapper .mystic-table {
-        table-layout: fixed;
+    // Not on the dashboard's print page, which prints exactly what it shows
+    // on screen
+    body:not(.o_mystic_print_body) {
+        .mystic-table-wrapper .mystic-table {
+            table-layout: fixed;
 
-        // Overflowing digits would print over the next column
-        .table-col-number {
-            overflow: hidden;
+            // Overflowing digits would print over the next column
+            .table-col-number {
+                overflow: hidden;
+            }
         }
-    }
 
-    .mystic-table.mystic-table-content-width {
-        width: 100%;
-        min-width: 0;
-    }
+        .mystic-table.mystic-table-content-width {
+            width: 100%;
+            min-width: 0;
+        }
 
-    .mystic-table .mystic-row-label-full {
-        min-width: 0;
-        max-width: 200px;
-        overflow: hidden;
-        white-space: normal;
+        .mystic-table .mystic-row-label-full {
+            min-width: 0;
+            max-width: 200px;
+            overflow: hidden;
+            white-space: normal;
+        }
     }
 }

@@ -170,8 +170,6 @@ class TestDashboardController(HttpCase):
         # Verify dashboard data
         self.assertIn("dashboard", data)
         self.assertEqual(data["dashboard"]["name"], "Test Dashboard")
-        # The dashboard view reads this to pick the print orientation
-        self.assertEqual(data["dashboard"]["print_orientation"], "auto")
 
         # Verify widgets loaded
         self.assertIn("widgets", data)

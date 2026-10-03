@@ -1,32 +1,8 @@
 /** @odoo-module **/
-//
-// =============================================================================
-// MYSTIC DASHBOARD ACTION
-// =============================================================================
-//
-// Architecture Overview:
-// ----------------------
-// This component supports three phases of dashboard printing:
-//
-// PHASE 1 (CURRENT): Quick Print
-//   - Direct browser print dialog (window.print())
-//   - Uses @print CSS for layout
-//   - No preview mode needed
-//
-// PHASE 2 (FUTURE): Report Entity
-//   - Separate action for report generation
-//   - Server-side PDF rendering
-//   - Custom report templates
-//
-// PHASE 3 (FUTURE): Canvas Builder
-//   - Drag-and-drop report designer
-//   - Layout customization
-//   - Multiple export formats
-//
-// =============================================================================
 
 import {Component, markRaw, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
+import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
@@ -61,7 +37,8 @@ export class MysticDashboardAction extends Component {
 
     setup() {
         this.actionService = useService("action");
-        this.notification = useService("notification");
+        this.dialog = useService("dialog");
+        this.orm = useService("orm");
         this.contentRef = useRef("content");
         this.dashboardWrapperRef = useRef("dashboardWrapper");
         this._refreshTimer = null;
@@ -69,9 +46,19 @@ export class MysticDashboardAction extends Component {
         this._pendingWidgetLoads = new Map();
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
+        this._layoutSaveTimer = null;
+        this._dirtyPlacements = new Set();
+        // Layout edits run one after another: a create that overtakes a
+        // delete would trip the one-placement-per-item rule
+        this._layoutQueue = Promise.resolve();
+
         this.state = useState({
             dashboard: null,
             widgets: [],
+            // Null until the dashboard is laid out: its widgets flow until then
+            layout: null,
+            layoutMode: false,
+            canEdit: false,
             loading: true,
             error: null,
             autoRefreshEnabled: false,
@@ -104,6 +91,28 @@ export class MysticDashboardAction extends Component {
                 }
             },
             () => [this.state.loading]
+        );
+
+        // A chart is a bitmap sized to its container: printed from the
+        // browser it is redrawn for the page, and for the screen after
+        useEffect(
+            () => {
+                const resizeCharts = () => {
+                    for (const canvas of document.querySelectorAll(
+                        ".o_mystic_dashboard canvas"
+                    )) {
+                        window.Chart?.getChart(canvas)?.resize();
+                    }
+                };
+
+                window.addEventListener("beforeprint", resizeCharts);
+                window.addEventListener("afterprint", resizeCharts);
+                return () => {
+                    window.removeEventListener("beforeprint", resizeCharts);
+                    window.removeEventListener("afterprint", resizeCharts);
+                };
+            },
+            () => []
         );
 
         // Marks the page while this dashboard holds fullscreen, so the SCSS
@@ -203,9 +212,14 @@ export class MysticDashboardAction extends Component {
 
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
+            this.state.layout = data.layout;
+            this.state.canEdit = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
+            if (this.props.action.params?.layout_mode && this.state.canEdit) {
+                await this.enterLayoutMode();
+            }
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
         } finally {
@@ -219,7 +233,8 @@ export class MysticDashboardAction extends Component {
      * Next interval starts only after all widgets finish loading.
      */
     async refreshDashboard() {
-        if (this._refreshInProgress || !this.dashboardId || document.hidden) {
+        // A refresh would replace the layout being edited with the saved one
+        if (this._refreshInProgress || !this.dashboardId || document.hidden || this.state.layoutMode) {
             return;
         }
         this._refreshInProgress = true;
@@ -235,6 +250,7 @@ export class MysticDashboardAction extends Component {
             }
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
+            this.state.layout = data.layout;
             // Bump refreshKey so all widget data hooks reload together
             this.dashboardConfig.refreshKey += 1;
             // Text/static-only dashboards never register widget loads
@@ -261,6 +277,267 @@ export class MysticDashboardAction extends Component {
         const value = parseInt(ev.target.value, 10);
         const allowed = AUTO_REFRESH_INTERVALS.some((opt) => opt.value === value);
         this.state.autoRefreshInterval = allowed ? value : DEFAULT_AUTO_REFRESH_SECONDS;
+    }
+
+    // -------------------------------------------------------------------------
+    // Layout mode
+    // -------------------------------------------------------------------------
+
+    /**
+     * Start editing the layout. A dashboard without a layout gets an empty
+     * one, with every widget waiting in the palette.
+     */
+    async enterLayoutMode() {
+        if (!this.state.layout) {
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard",
+                "ensure_layout",
+                [[this.dashboardId], "screen"]
+            );
+        }
+        // Rearranging while the data reloads under you is not editing
+        this.state.autoRefreshEnabled = false;
+        this.state.layoutMode = true;
+    }
+
+    /**
+     * Leave the editor, showing the screen layout. Every edit is already
+     * saved as it is made; this only waits for the last ones.
+     */
+    async saveLayout() {
+        await this.switchLayoutKind("screen");
+        await this._flushLayout();
+        this.state.layoutMode = false;
+    }
+
+    /**
+     * Edit the screen layout or the print one.
+     *
+     * @param {String} kind
+     */
+    async switchLayoutKind(kind) {
+        if (kind === this.state.layout.kind) {
+            return;
+        }
+        await this._flushLayout();
+        this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+            [this.dashboardId],
+            kind,
+        ]);
+        // The palette says where else each widget is placed, and the layout
+        // just left may have changed that
+        await this._reloadWidgets({refresh: false});
+    }
+
+    /**
+     * Change the paper a print layout is arranged for.
+     *
+     * @param {Object} values
+     */
+    async setPageSetup(values) {
+        await this._queue(async () => {
+            // The layout comes back whole, so moves still waiting go first
+            await this._writePlacements();
+            await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
+            // Paper decides how many rows fit a page
+            this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+                [this.dashboardId],
+                "print",
+            ]);
+        });
+    }
+
+    /**
+     * Take a widget out of the palette onto the grid.
+     *
+     * @param {Number} itemId
+     * @param {Object|null} position Cell it was dropped on, if any
+     */
+    async placeItem(itemId, position = null) {
+        await this._queue(async () => {
+            // The server picks a free spot when none is given, so it needs
+            // the moves still waiting to be saved
+            await this._writePlacements();
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "place_item",
+                [[this.state.layout.id], itemId, position]
+            );
+        });
+    }
+
+    /** Put every widget still in the palette onto the grid. */
+    async placeAll() {
+        await this._queue(async () => {
+            await this._writePlacements();
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "place_all_items",
+                [[this.state.layout.id]]
+            );
+        });
+    }
+
+    /** Send every widget back to the palette. */
+    async clearPlacements() {
+        this._dirtyPlacements.clear();
+        await this._queue(async () => {
+            this.state.layout = await this.orm.call(
+                "mystic.dashboard.layout",
+                "clear_placements",
+                [[this.state.layout.id]]
+            );
+        });
+    }
+
+    /**
+     * Send a widget back to the palette.
+     *
+     * @param {Object} placement
+     */
+    async removePlacement(placement) {
+        this._dirtyPlacements.delete(placement.id);
+        // By id: the view holds a reactive proxy of the placement, which
+        // indexOf on the state's array would not find
+        const placements = this.state.layout.placements;
+        const index = placements.findIndex((other) => other.id === placement.id);
+        if (index < 0) {
+            return;
+        }
+        placements.splice(index, 1);
+        await this._queue(() =>
+            this.orm.unlink("mystic.dashboard.layout.placement", [placement.id])
+        );
+    }
+
+    /**
+     * Open a widget's form from the layout editor, where the widget's own
+     * buttons cannot be reached.
+     *
+     * @param {Object} widget
+     */
+    async editWidget(widget) {
+        await this.actionService.doActionButton({
+            type: "object",
+            name: "action_open_widget",
+            resModel: "mystic.dashboard.item",
+            resId: widget.item_id,
+            onClose: () => this._reloadWidgets(),
+        });
+    }
+
+    /**
+     * Add a widget to the dashboard from the layout editor; it then waits in
+     * the palette.
+     *
+     * @param {String} method one of the dashboard's ``action_add_*`` methods
+     */
+    async addItem(method) {
+        await this.actionService.doActionButton({
+            type: "object",
+            name: method,
+            resModel: "mystic.dashboard",
+            resId: this.dashboardId,
+            onClose: () => this._reloadWidgets(),
+        });
+    }
+
+    /**
+     * Take a widget off the dashboard. Offered for a widget no layout places,
+     * so nothing on screen or on paper loses it.
+     *
+     * @param {Object} widget
+     */
+    removeItem(widget) {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Remove Widget"),
+            body: _t(
+                'Remove "%s" from this dashboard? The widget itself is deleted with it.',
+                widget.name || _t("Untitled Widget")
+            ),
+            confirmLabel: _t("Remove"),
+            confirm: async () => {
+                await this.orm.unlink("mystic.dashboard.item", [widget.item_id]);
+                await this._reloadWidgets({refresh: false});
+            },
+        });
+    }
+
+    /**
+     * Fetch the widgets again, leaving the layout being edited as it is.
+     *
+     * @param {Object} [options]
+     * @param {Boolean} [options.refresh=true] make the widgets' data hooks
+     *   reload too; off when only the list of widgets changed
+     */
+    async _reloadWidgets({refresh = true} = {}) {
+        const data = await rpc("/mystic_dashboard/load", {
+            dashboard_id: this.dashboardId,
+        });
+        if (!data.error) {
+            this.state.widgets = data.widgets;
+            if (refresh) {
+                this.dashboardConfig.refreshKey += 1;
+            }
+        }
+    }
+
+    /**
+     * Save what a gesture moved, debounced so a run of drags is one request.
+     *
+     * @param {Object[]} placements
+     */
+    onPlacementsChanged(placements) {
+        for (const placement of placements) {
+            this._dirtyPlacements.add(placement.id);
+        }
+        clearTimeout(this._layoutSaveTimer);
+        this._layoutSaveTimer = setTimeout(() => this._flushLayout(), 400);
+    }
+
+    /**
+     * Run a layout edit after the ones already queued.
+     *
+     * @param {Function} edit
+     * @returns {Promise}
+     */
+    _queue(edit) {
+        this._layoutQueue = this._layoutQueue.then(edit, edit);
+        return this._layoutQueue;
+    }
+
+    _flushLayout() {
+        return this._queue(() => this._writePlacements());
+    }
+
+    async _writePlacements() {
+        clearTimeout(this._layoutSaveTimer);
+        const dirty = [...this._dirtyPlacements];
+        this._dirtyPlacements.clear();
+        if (!dirty.length || !this.state.layout) {
+            return;
+        }
+        const byId = new Map(
+            this.state.layout.placements.map((placement) => [placement.id, placement])
+        );
+        const values = dirty
+            .map((id) => byId.get(id))
+            .filter(Boolean)
+            .map(({id, x, y, w, h, allow_page_break, page_break_before}) => ({
+                id,
+                x,
+                y,
+                w,
+                h,
+                allow_page_break,
+                page_break_before,
+            }));
+        if (values.length) {
+            await this.orm.call("mystic.dashboard.layout", "save_placements", [
+                [this.state.layout.id],
+                values,
+            ]);
+        }
     }
 
     _markUpdated() {
@@ -470,65 +747,47 @@ export class MysticDashboardAction extends Component {
         }
     }
 
-    /**
-     * Opens browser print dialog with auto-detected orientation.
-     * Wide tables (8+ columns marked with .print-landscape) trigger landscape mode.
-     */
-    async printDashboard() {
-        if (!this.dashboardId) {
-            this.notification.add(_t("No dashboard loaded"), {type: "danger"});
-            return;
-        }
+    /** Download the dashboard as a PDF rendered on the server. */
+    printDashboard() {
+        this.actionService.doAction({
+            type: "ir.actions.act_url",
+            url: this._printUrl("print_pdf"),
+            target: "download",
+        });
+    }
 
-        // Allow Chart.js canvases to fully render
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        this._setPrintOrientation(this._useLandscape());
-        window.print();
+    /** Open the page the PDF is printed from. */
+    previewPrint() {
+        this.actionService.doAction({
+            type: "ir.actions.act_url",
+            url: this._printUrl("print"),
+            target: "new",
+        });
     }
 
     /**
-     * Landscape when the dashboard asks for it, or, left on automatic, when a
-     * table is too wide to fit the page upright.
-     *
-     * @returns {Boolean}
+     * @param {String} route "print" or "print_pdf"
+     * @returns {String} the route's address for the period on screen, which
+     *   only this browser knows
      */
-    _useLandscape() {
-        const orientation = this.state.dashboard?.print_orientation || "auto";
-        if (orientation !== "auto") {
-            return orientation === "landscape";
+    _printUrl(route) {
+        const config = this.dashboardConfig;
+        const params = {
+            period: config.period,
+            filter_type: config.filterType || "datetime",
+        };
+        if (config.period === "custom") {
+            params.custom_start = config.customStart
+                ? serializeDateTime(config.customStart)
+                : null;
+            params.custom_end = config.customEnd
+                ? serializeDateTime(config.customEnd)
+                : null;
         }
-        return this._hasWideTable();
-    }
-
-    /**
-     * Check if any table has 8+ columns (landscape threshold).
-     * @returns {Boolean} True if wide table found
-     */
-    _hasWideTable() {
-        const tables = document.querySelectorAll('.o_dashboard_widget_table table');
-        for (const table of tables) {
-            const headerCells = table.querySelectorAll('thead tr:last-child th');
-            if (headerCells.length >= 8) return true;
-        }
-        return false;
-    }
-
-    /**
-     * Inject @page rule for print orientation.
-     * Appended to body to cascade after Odoo's default @page rules.
-     * @param {Boolean} landscape - Use landscape orientation
-     */
-    _setPrintOrientation(landscape) {
-        const STYLE_ID = 'mystic-print-orientation';
-        document.getElementById(STYLE_ID)?.remove();
-
-        const style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent = landscape
-            ? '@page { size: A4 landscape; margin: 12mm 15mm; }'
-            : '@page { size: A4 portrait; margin: 15mm 12mm; }';
-        document.body.appendChild(style);
+        const query = new URLSearchParams(
+            Object.entries(params).filter(([, value]) => value)
+        );
+        return `/mystic_dashboard/${route}/${this.dashboardId}?${query}`;
     }
 }
 

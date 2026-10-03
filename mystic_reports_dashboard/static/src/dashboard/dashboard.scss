@@ -2,24 +2,9 @@
 // MYSTIC REPORTS DASHBOARD STYLES
 // =============================================================================
 //
-// Architecture Overview:
-// ----------------------
-// This implementation supports three phases of dashboard printing:
-//
-// PHASE 1 (CURRENT): Quick Print
-//   - Simple @print CSS wrapper
-//   - Each widget → 100% width + page break after
-//   - Uses browser's native print dialog
-//
-// PHASE 2 (FUTURE): Report Entity
-//   - Standalone rendering page with fine-tuned document layout
-//   - Independent from dashboard view
-//   - Custom PDF generation pipeline
-//
-// PHASE 3 (FUTURE): Canvas Builder
-//   - Gridstack-powered layout builder
-//   - Drag-and-drop report designer
-//   - Custom templates and layouts
+// The dashboard on screen, its optional grid layout and its layout editor.
+// Printing from the browser's own dialog is covered by the @media print block;
+// the PDF is printed from the print page (print_page.scss, paper.scss).
 //
 // =============================================================================
 
@@ -489,8 +474,11 @@
 
 // Hide skeleton placeholders in print mode
 @media print {
-  .o_dashboard_widget_loading {
-    display: none;
+  // Not on the print page, which prints exactly what it shows on screen
+  body:not(.o_mystic_print_body) {
+    .o_dashboard_widget_loading {
+      display: none;
+    }
   }
 }
 
@@ -533,121 +521,151 @@
 
 // Hide deleted widgets in print mode
 @media print {
-  .o_dashboard_widget_deleted {
-    display: none;
+  // Not on the print page, which prints exactly what it shows on screen
+  body:not(.o_mystic_print_body) {
+    .o_dashboard_widget_deleted {
+      display: none;
+    }
   }
 }
 
 // =============================================================================
-// PRINT STYLES (PHASE 1: QUICK PRINT)
+// PRINT STYLES: the dashboard printed from the browser's own dialog
 // =============================================================================
 //
-// Simple, clean print layout:
-// - Each widget at 100% width
-// - Page break after each widget
-// - Minimal styling for document clarity
-//
-// Future phases will use separate report entities with custom layouts.
+// Widgets flow at full width, one column; a laid-out dashboard keeps its
+// columns. The print page (print_page.scss) is not styled here.
 //
 // =============================================================================
 
 @media print {
-  // Remove Odoo Layout height constraints
-  .o_action_manager,
-  .o_action,
-  .o_view_controller {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  // Clean document background
-  .o_mystic_dashboard {
-    background-color: white;
-    height: auto !important;
-    max-height: none !important;
-
-    .o_mystic_dashboard_content {
-      overflow: visible !important;
-      padding: 0;
+  // Not on the print page, which prints exactly what it shows on screen
+  body:not(.o_mystic_print_body) {
+    // Remove Odoo Layout height constraints
+    .o_action_manager,
+    .o_action,
+    .o_view_controller {
       height: auto !important;
       max-height: none !important;
+      overflow: visible !important;
     }
 
-    .o_mystic_dashboard_header {
-      background: white;
-      border: none;
-      page-break-after: avoid;
-      margin-bottom: $spacing-lg;
+    // Clean document background
+    .o_mystic_dashboard {
+      background-color: white;
+      height: auto !important;
+      max-height: none !important;
 
-      // Hide interactive header controls when printing
-      button,
-      .o_dashboard_auto_refresh,
-      .o_dashboard_last_updated {
+      .o_mystic_dashboard_content {
+        overflow: visible !important;
+        padding: 0;
+        height: auto !important;
+        max-height: none !important;
+      }
+
+      .o_mystic_dashboard_header {
+        background: white;
+        border: none;
+        page-break-after: avoid;
+        margin-bottom: $spacing-lg;
+
+        // Hide interactive header controls when printing
+        button,
+        .o_dashboard_auto_refresh,
+        .o_dashboard_last_updated {
+          display: none !important;
+        }
+      }
+
+      .o_mystic_dashboard_widgets {
+        padding: 0;
+        overflow: visible !important;
+
+        // Force single column layout
+        .row {
+          display: block;
+        }
+
+        // Each widget takes full width
+        [class*="col-"] {
+          width: 100%;
+          max-width: 100%;
+          flex: none;
+          padding: 0;
+          margin: 0;
+        }
+      }
+
+      // A laid-out dashboard keeps its columns on paper, but its rows take
+      // the height their content needs: paper cannot scroll
+      .o_mystic_dashboard_laid_out {
+        display: block;
+
+        .o_dashboard_canvas {
+          grid-auto-rows: auto;
+          padding-bottom: 0;
+        }
+
+        .o_dashboard_placement {
+          overflow: visible;
+          break-inside: avoid;
+
+          // The cell's scroller would cut the rows it was hiding
+          .o_dashboard_widget_table,
+          .mystic-table-wrapper {
+            overflow: visible !important;
+            max-height: none !important;
+          }
+        }
+
+        // A table may split across pages: its header repeats on each
+        .o_dashboard_placement:has(.o_dashboard_widget_table) {
+          break-inside: auto;
+        }
+      }
+    }
+
+    // Widget print layout
+    .o_dashboard_widget {
+      width: 100%;
+      box-shadow: none;
+      page-break-inside: avoid;
+      // Page breaks come from explicit page break widgets
+      margin-bottom: 0;
+      border: none;
+
+      // Remove hover effects
+      &:hover {
+        transform: none;
+      }
+
+      // Hide action buttons in print
+      .o_widget_actions_panel {
         display: none !important;
       }
-    }
 
-    .o_mystic_dashboard_widgets {
-      padding: 0;
-      overflow: visible !important;
+      .o_dashboard_widget_chart {
+        height: auto;
+        min-height: 250px;
+        max-height: none;
+        page-break-inside: avoid;
 
-      // Force single column layout
-      .row {
-        display: block;
+        canvas {
+          max-width: 100% !important;
+          width: 100% !important;
+          height: auto !important;
+        }
       }
 
-      // Each widget takes full width
-      [class*="col-"] {
+      // Tables should flow naturally without constraints
+      .o_dashboard_widget_table {
         width: 100%;
-        max-width: 100%;
-        flex: none;
-        padding: 0;
-        margin: 0;
+        overflow: visible;
       }
     }
-  }
-
-  // Widget print layout
-  .o_dashboard_widget {
-    width: 100%;
-    box-shadow: none;
-    page-break-inside: avoid;
-    // NOTE: Removed automatic page breaks - now controlled by explicit page break widgets
-    margin-bottom: 0;
-    border: none;
-
-    // Remove hover effects
-    &:hover {
-      transform: none;
-    }
-
-    // Hide action buttons in print
-    .o_widget_actions_panel {
+    .o_control_panel {
       display: none !important;
     }
-
-    .o_dashboard_widget_chart {
-      height: auto;
-      min-height: 250px;
-      max-height: none;
-      page-break-inside: avoid;
-
-      canvas {
-        max-width: 100% !important;
-        width: 100% !important;
-        height: auto !important;
-      }
-    }
-
-    // Tables should flow naturally without constraints
-    .o_dashboard_widget_table {
-      width: 100%;
-      overflow: visible;
-    }
-  }
-  .o_control_panel {
-    display: none !important;
   }
 }
 
@@ -702,5 +720,289 @@
     border-radius: $border-radius-base;
     padding: $spacing-md;
     margin-top: $spacing-sm;
+  }
+}
+
+// =============================================================================
+// LAYOUT (optional): widgets placed on a grid instead of flowing
+// =============================================================================
+
+.o_mystic_dashboard_laid_out {
+  .o_dashboard_canvas {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: $spacing-lg;
+    // Room under the last row. On the grid, not on its wrapper: the wrapper
+    // is a flex child that can shrink, which would put its padding above the
+    // rows instead of after them.
+    padding-bottom: 4rem;
+  }
+
+  .o_dashboard_placement {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    // Only the widget fills the cell, not the editing controls
+    > *:not(.o_dashboard_placement_controls):not(.o_dashboard_resize) {
+      height: 100%;
+    }
+
+    // Flex columns default to min-height: auto and refuse to shrink below
+    // their content, so a long table would push past the cell instead of
+    // scrolling inside it. `.card-body` is the multi-source widget's shell.
+    .o_dashboard_widget,
+    .o_dashboard_widget_content,
+    .o_dashboard_widget_chart,
+    .o_dashboard_widget_loading,
+    .o_dashboard_widget_deleted,
+    .card-body {
+      min-height: 0;
+    }
+  }
+
+  // Too narrow for the grid: one column, in the order the placements are
+  // sorted by (y, then x)
+  @media (max-width: 991.98px) {
+    .o_dashboard_canvas {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .o_dashboard_placement {
+      min-height: 18rem;
+    }
+  }
+}
+
+.o_dashboard_layout_editing {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  .o_dashboard_scroll {
+    overflow-y: auto;
+    align-self: stretch;
+    // The canvas is as tall as its rows, not as the box it scrolls in: a
+    // sheet stretched to the box would end above its own last rows
+    align-items: flex-start;
+  }
+
+  .o_dashboard_cell {
+    border: 1px dashed $neutral-300;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .o_dashboard_ghost {
+    border: 2px dashed $primary;
+    border-radius: 4px;
+    background: rgba($primary, 0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .o_dashboard_placement {
+    cursor: grab;
+    outline: 1px dashed $neutral-700;
+
+    // The widget is scenery while arranging: clicks belong to the gesture
+    .o_dashboard_widget {
+      pointer-events: none;
+    }
+  }
+
+  // In the corner the widget's own buttons take outside layout mode, clear
+  // of its title
+  .o_dashboard_placement_controls {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 3;
+    display: flex;
+    gap: 0.25rem;
+    pointer-events: auto;
+
+    // Their own backing keeps them readable over whatever the widget draws
+    .btn {
+      width: 1.5rem;
+      height: 1.5rem;
+      padding: 0;
+      line-height: 1;
+      border-radius: 3px;
+      background: $bg-white;
+      border: 1px solid $neutral-700;
+
+      &.o_active {
+        background: $neutral-700;
+        color: $bg-white;
+      }
+    }
+  }
+
+  .o_dashboard_resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    z-index: 2;
+    pointer-events: auto;
+    background: linear-gradient(135deg, transparent 50%, $neutral-700 50%);
+  }
+
+  // A print layout is edited on a sheet of its paper
+  .o_dashboard_canvas.o_dashboard_sheet {
+    flex: 0 0 auto;
+    margin-inline: auto;
+    padding: $spacing-lg;
+    background: $bg-white;
+    border: 1px solid $neutral-700;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  // Where the pages of a print layout end, and what crosses a break
+  .o_dashboard_page_break {
+    position: relative;
+    height: 0;
+    align-self: start;
+    border-top: 2px dashed $warning;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .o_dashboard_page_label {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    color: $warning;
+    background: $bg-white;
+  }
+
+  .o_dashboard_placement_split {
+    outline: 2px solid $warning;
+  }
+}
+
+// While editing, the page itself stops scrolling: the canvas scrolls in its
+// own box and the panel stands beside it at full height. Sized by flex down
+// the chain rather than by h-100, whose percentage has nothing definite to
+// resolve against here.
+.o_mystic_dashboard_content.o_mystic_dashboard_editing {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+
+  .o_mystic_dashboard_body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.o_dashboard_scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.o_dashboard_palette {
+  width: 16rem;
+  flex: 0 0 16rem;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding: $spacing-lg;
+  border: 1px solid $border-color;
+  border-radius: 4px;
+  background: $bg-white;
+
+  // The palette takes the room left and scrolls on its own
+  .o_dashboard_panel_widgets {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .o_dashboard_layout_save {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+
+  .o_dashboard_panel_section {
+    flex: 0 0 auto;
+    margin-bottom: $spacing-xl;
+
+    h6 {
+      margin-bottom: $spacing-sm;
+      padding-bottom: $spacing-xs;
+      border-bottom: 1px solid $neutral-300;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: $text-muted;
+    }
+  }
+
+  // One line of a section, styled as a list entry rather than a button
+  .o_dashboard_panel_entry {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    width: 100%;
+    padding: $spacing-xs $spacing-sm;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    text-align: left;
+
+    &:hover:not(:disabled) {
+      background: $neutral-100;
+    }
+
+    &:disabled {
+      color: $text-muted;
+      cursor: default;
+    }
+
+    &.o_active {
+      background: $primary;
+      color: $bg-white;
+    }
+  }
+
+  .o_dashboard_paper {
+    margin: $spacing-sm 0 $spacing-md $spacing-xl;
+  }
+
+  .o_dashboard_palette_badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    border: 1px solid $neutral-300;
+
+    .fa {
+      margin-right: 0.2em;
+    }
+  }
+
+  .o_dashboard_palette_item {
+    padding: $spacing-sm 0;
+    border-bottom: 1px solid $neutral-300;
+    cursor: grab;
+    user-select: none;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 }

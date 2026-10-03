@@ -1,25 +1,151 @@
 /** @odoo-module **/
 
-import {Component} from "@odoo/owl";
+import {Component, onPatched, onWillUnmount, useRef, useState} from "@odoo/owl";
+import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {fitPaperTables} from "./fit_tables";
+
+const MIN_CELLS = 1;
+// Enough sweeps to settle a cascade of pushes; a placement only ever moves
+// down, so this only guards against a pathological layout
+const PUSH_SWEEPS = 4;
+
+/**
+ * @param {Object} a
+ * @param {Object} b
+ * @returns {Boolean} whether two placements share a cell
+ */
+function overlaps(a, b) {
+    return (
+        a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+    );
+}
+
+/**
+ * Push whatever the moved placement lands on downwards, cascading to whatever
+ * those in turn land on.
+ *
+ * @param {Object[]} placements
+ * @param {Object} moved
+ */
+function pushDown(placements, moved) {
+    let front = [moved];
+    for (let sweep = 0; sweep < PUSH_SWEEPS && front.length; sweep++) {
+        const pushed = [];
+        for (const current of front) {
+            for (const other of placements) {
+                if (other.id !== current.id && overlaps(current, other)) {
+                    other.y = current.y + current.h;
+                    pushed.push(other);
+                }
+            }
+        }
+        front = pushed;
+    }
+}
+
+/**
+ * Pull every placement up until it rests on another or on the top edge.
+ * Placements settle top-down, so one never lands on another still to move.
+ *
+ * @param {Object[]} placements
+ */
+function compact(placements) {
+    const settled = [];
+    for (const placement of [...placements].sort((a, b) => a.y - b.y || a.x - b.x)) {
+        let y = placement.y;
+        while (
+            y > 0 &&
+            !settled.some((other) => overlaps({...placement, y: y - 1}, other))
+        ) {
+            y -= 1;
+        }
+        placement.y = y;
+        settled.push(placement);
+    }
+}
+
+function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+
+// A wheel reports lines or pages as readily as pixels
+const LINE_HEIGHT = 16;
+const PAGE_HEIGHT = 400;
+
+/**
+ * @param {WheelEvent} ev
+ * @returns {Number} the event's scroll distance in pixels
+ */
+function wheelPixels(ev) {
+    if (ev.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+        return ev.deltaY * LINE_HEIGHT;
+    }
+    if (ev.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+        return ev.deltaY * PAGE_HEIGHT;
+    }
+    return ev.deltaY;
+}
 
 /**
  * Dashboard component for rendering widget grid.
  *
- * Handles widget layout and type dispatch.
- * Parent component is responsible for data loading and actions.
+ * Handles widget layout and type dispatch. Parent component is responsible for
+ * data loading and actions.
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
-    static components = {DashboardWidget, DashboardMultiWidget, DashboardTextWidget, DashboardPageBreakWidget};
+    static components = {
+        DashboardWidget,
+        DashboardMultiWidget,
+        DashboardTextWidget,
+        DashboardPageBreakWidget,
+        DashboardLayoutPanel,
+    };
     static props = {
         dashboard: Object,
         widgets: Array,
         dashboardConfig: Object,
+        layout: {type: [Object, {value: null}], optional: true},
+        editMode: {type: Boolean, optional: true},
+        // The editor's callbacks, only given along with editMode
+        onPlacementsChanged: {type: Function, optional: true},
+        onPlaceItem: {type: Function, optional: true},
+        onPlaceAll: {type: Function, optional: true},
+        onRemovePlacement: {type: Function, optional: true},
+        onClearPlacements: {type: Function, optional: true},
+        onEditWidget: {type: Function, optional: true},
+        onAddItem: {type: Function, optional: true},
+        onSwitchLayoutKind: {type: Function, optional: true},
+        onSave: {type: Function, optional: true},
+        onRemoveItem: {type: Function, optional: true},
+        onPageSetup: {type: Function, optional: true},
+        // Changes when the widgets finish loading, so that the sheet's tables
+        // are fitted again
+        lastUpdated: {type: [Date, {value: null}], optional: true},
     };
+
+    setup() {
+        this.canvasRef = useRef("canvas");
+        // Outline of where a widget dragged out of the palette would land
+        this.state = useState({ghost: null});
+        // The sheet sets its tables at the size they print at
+        onPatched(() => {
+            if (this.onPaper) {
+                requestAnimationFrame(() => {
+                    if (this.canvasRef.el) {
+                        fitPaperTables(this.canvasRef.el);
+                    }
+                });
+            }
+        });
+        this.onPointerMove = this.onPointerMove.bind(this);
+        this.onPointerUp = this.onPointerUp.bind(this);
+        onWillUnmount(() => this.stopGesture());
+    }
 
     /**
      * Get Bootstrap grid class for widget size.
@@ -36,5 +162,342 @@ export class Dashboard extends Component {
             '4': 'col-12',
         };
         return sizeMap[size] || 'col-6';
+    }
+
+    // -------------------------------------------------------------------------
+    // Grid
+    // -------------------------------------------------------------------------
+
+    get placements() {
+        return this.props.layout ? this.props.layout.placements : [];
+    }
+
+    /** Placements paired with the widget they place, skipping any gone stale */
+    get placedWidgets() {
+        const byItem = new Map(
+            this.props.widgets.map((widget) => [widget.item_id, widget])
+        );
+        return this.placements
+            .filter((placement) => byItem.has(placement.item_id))
+            .map((placement) => ({placement, widget: byItem.get(placement.item_id)}));
+    }
+
+    /** Widgets the layout does not place: the palette's contents */
+    get unplacedWidgets() {
+        const placed = new Set(this.placements.map((placement) => placement.item_id));
+        return this.props.widgets.filter((widget) => !placed.has(widget.item_id));
+    }
+
+    /** Smallest placement each widget accepts, by dashboard item */
+    get minSizes() {
+        return new Map(
+            this.props.widgets.map((widget) => [
+                widget.item_id,
+                {w: widget.min_w || MIN_CELLS, h: widget.min_h || MIN_CELLS},
+            ])
+        );
+    }
+
+    areaStyle(area) {
+        return `grid-column: ${area.x + 1} / span ${area.w}; grid-row: ${area.y + 1} / span ${area.h};`;
+    }
+
+    /** Rows a page ends on, for the lines drawn across a print layout */
+    get pageBoundaries() {
+        const page = this.props.layout?.page;
+        if (!page?.rows_per_page) {
+            return [];
+        }
+        const used = Math.max(
+            page.rows_per_page,
+            ...this.placements.map((placement) => placement.y + placement.h)
+        );
+        const pages = Math.ceil(used / page.rows_per_page);
+        return Array.from({length: pages}, (_, index) => ({
+            // 1-based grid row of the first row of the next page
+            row: (index + 1) * page.rows_per_page + 1,
+            page: index + 1,
+        }));
+    }
+
+    /**
+     * Does this placement sit across a page break?
+     *
+     * @param {Object} placement
+     * @returns {Boolean}
+     */
+    straddlesPage(placement) {
+        const rows = this.props.layout?.page?.rows_per_page;
+        if (!rows) {
+            return false;
+        }
+        return (
+            Math.floor(placement.y / rows) !==
+            Math.floor((placement.y + placement.h - 1) / rows)
+        );
+    }
+
+    /** The cells drawn behind the widgets while editing */
+    get editCells() {
+        const columns = this.props.layout.columns;
+        const used = Math.max(
+            0,
+            ...this.placements.map((placement) => placement.y + placement.h)
+        );
+        const rows = used + 4;
+        const cells = [];
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < columns; x++) {
+                cells.push({x, y});
+            }
+        }
+        return cells;
+    }
+
+    gridStyle() {
+        const layout = this.props.layout;
+        const page = layout.page;
+        if (!page || !this.props.editMode) {
+            return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
+        }
+        // A print layout is edited on a sheet at the paper's own size; its
+        // rows come from paper.scss
+        return [
+            `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
+            `width: ${page.width_mm}mm`,
+            `padding: ${page.margin_mm}mm`,
+            "max-width: 100%",
+        ].join("; ");
+    }
+
+    /** Whether the canvas is a sheet of paper being edited */
+    get onPaper() {
+        return Boolean(this.props.layout?.page && this.props.editMode);
+    }
+
+    /**
+     * Turn one of a placement's page rules on or off.
+     *
+     * @param {Object} placement
+     * @param {String} rule "page_break_before" or "allow_page_break"
+     */
+    togglePageRule(placement, rule) {
+        placement[rule] = !placement[rule];
+        this.props.onPlacementsChanged?.([placement]);
+    }
+
+    /**
+     * Scroll the dashboard rather than the widget under the pointer.
+     *
+     * A widget taller than its cell has its own scrollbar and would swallow
+     * the wheel, leaving the dashboard scrollable only over the gaps. Once the
+     * dashboard has nothing left to scroll, the widget gets the event.
+     *
+     * @param {WheelEvent} ev
+     */
+    onWheel(ev) {
+        // The nearer one scrolls while editing, the farther one otherwise
+        const content = this.canvasRef.el?.closest(
+            ".o_dashboard_layout_editing .o_dashboard_scroll, .o_mystic_dashboard_content"
+        );
+        if (!content) {
+            return;
+        }
+        const room =
+            ev.deltaY > 0
+                ? content.scrollHeight - content.clientHeight - content.scrollTop
+                : content.scrollTop;
+        if (room < 1) {
+            return;
+        }
+        content.scrollTop += wheelPixels(ev);
+        ev.preventDefault();
+    }
+
+    // -------------------------------------------------------------------------
+    // Gestures
+    // -------------------------------------------------------------------------
+
+    /**
+     * Cell geometry of the canvas, measured per gesture: it is fluid.
+     *
+     * @returns {Object} the canvas rect, its column count and its cell pitch
+     */
+    _canvasMetrics() {
+        const canvas = this.canvasRef.el;
+        const rect = canvas.getBoundingClientRect();
+        const styles = getComputedStyle(canvas);
+        // A cell's pitch includes the gap after it, which is why the gap is
+        // added back before dividing
+        const columnGap = parseFloat(styles.columnGap) || 0;
+        const rowGap = parseFloat(styles.rowGap) || 0;
+        const rowHeight =
+            parseFloat(styles.gridAutoRows) || this.props.layout.row_height;
+        // The rect covers the padding too, which on a sheet is the page margin
+        const width = rect.width - parseFloat(styles.paddingLeft || 0) -
+            parseFloat(styles.paddingRight || 0);
+        return {
+            rect,
+            // Where the first cell starts, which on a sheet is one margin in
+            left: rect.left + parseFloat(styles.paddingLeft || 0),
+            top: rect.top + parseFloat(styles.paddingTop || 0),
+            columns: this.props.layout.columns,
+            cellWidth: (width + columnGap) / this.props.layout.columns,
+            cellHeight: rowHeight + rowGap,
+        };
+    }
+
+    /**
+     * Drag a widget out of the palette. Dropped on the canvas it lands where it
+     * hovers; released anywhere else it goes to the first free spot, so a plain
+     * click places it too.
+     *
+     * @param {PointerEvent} ev
+     * @param {Object} widget
+     */
+    startPaletteDrag(ev, widget) {
+        if (!this.props.editMode || ev.button !== 0) {
+            return;
+        }
+        ev.preventDefault();
+        const min = this.minSizes.get(widget.item_id) || {w: MIN_CELLS, h: MIN_CELLS};
+        this.gesture = {
+            mode: "create",
+            widget,
+            size: {
+                w: widget.default_w || min.w,
+                h: widget.default_h || min.h,
+            },
+        };
+        window.addEventListener("pointermove", this.onPointerMove);
+        window.addEventListener("pointerup", this.onPointerUp);
+    }
+
+    /**
+     * @param {PointerEvent} ev
+     * @param {Object} placement
+     * @param {"move"|"resize"} mode
+     */
+    startGesture(ev, placement, mode) {
+        if (!this.props.editMode || ev.button !== 0) {
+            return;
+        }
+        ev.preventDefault();
+
+        const min = this.minSizes.get(placement.item_id) || {w: MIN_CELLS, h: MIN_CELLS};
+        this.gesture = {
+            ...this._canvasMetrics(),
+            mode,
+            placement,
+            min,
+            startX: ev.clientX,
+            startY: ev.clientY,
+            origin: {...placement},
+            // Moves are resolved from the layout as the drag found it, so
+            // widgets pushed aside spring back when the pointer leaves them
+            snapshot: this.placements.map((other) => ({...other})),
+        };
+
+        window.addEventListener("pointermove", this.onPointerMove);
+        window.addEventListener("pointerup", this.onPointerUp);
+    }
+
+    onPointerMove(ev) {
+        if (!this.gesture) {
+            return;
+        }
+        if (this.gesture.mode === "create") {
+            this._trackGhost(ev);
+            return;
+        }
+
+        const {mode, placement, startX, startY, origin, columns, min, cellWidth, cellHeight} =
+            this.gesture;
+        const dx = Math.round((ev.clientX - startX) / cellWidth);
+        const dy = Math.round((ev.clientY - startY) / cellHeight);
+
+        const candidate =
+            mode === "move"
+                ? {
+                      x: clamp(origin.x + dx, 0, columns - origin.w),
+                      y: Math.max(origin.y + dy, 0),
+                      w: origin.w,
+                      h: origin.h,
+                  }
+                : {
+                      x: origin.x,
+                      y: origin.y,
+                      w: clamp(origin.w + dx, min.w, columns - origin.x),
+                      h: Math.max(origin.h + dy, min.h),
+                  };
+
+        const byId = new Map(this.placements.map((other) => [other.id, other]));
+        for (const saved of this.gesture.snapshot) {
+            Object.assign(byId.get(saved.id), saved);
+        }
+        Object.assign(placement, candidate);
+        pushDown(this.placements, placement);
+    }
+
+    /**
+     * Follow the pointer with the outline of a widget being placed.
+     *
+     * @param {PointerEvent} ev
+     */
+    _trackGhost(ev) {
+        const {rect, left, top, columns, cellWidth, cellHeight} =
+            this._canvasMetrics();
+        const inside =
+            ev.clientX >= rect.left &&
+            ev.clientX <= rect.right &&
+            ev.clientY >= rect.top &&
+            ev.clientY <= rect.bottom;
+        if (!inside) {
+            this.state.ghost = null;
+            return;
+        }
+        const {w, h} = this.gesture.size;
+        this.state.ghost = {
+            x: clamp(Math.floor((ev.clientX - left) / cellWidth), 0, columns - w),
+            y: Math.max(Math.floor((ev.clientY - top) / cellHeight), 0),
+            w,
+            h,
+        };
+    }
+
+    onPointerUp() {
+        if (!this.gesture) {
+            return;
+        }
+        const {mode, widget} = this.gesture;
+        const ghost = this.state.ghost;
+        this.stopGesture();
+
+        if (mode === "create") {
+            if (ghost) {
+                // Dropped onto other widgets, it pushes them down as a move
+                // would; they are saved before the new placement asks the
+                // server for its spot
+                pushDown(this.placements, {id: null, ...ghost});
+                this.props.onPlacementsChanged?.(this.placements);
+            }
+            this.props.onPlaceItem?.(widget.item_id, ghost);
+            return;
+        }
+        // No gravity: a widget stays where it was dropped, gaps and all
+        this.props.onPlacementsChanged?.(this.placements);
+    }
+
+    /** Pull every widget up to the top, closing the gaps between them */
+    tidyUp() {
+        compact(this.placements);
+        this.props.onPlacementsChanged?.(this.placements);
+    }
+
+    stopGesture() {
+        this.gesture = null;
+        this.state.ghost = null;
+        window.removeEventListener("pointermove", this.onPointerMove);
+        window.removeEventListener("pointerup", this.onPointerUp);
     }
 }

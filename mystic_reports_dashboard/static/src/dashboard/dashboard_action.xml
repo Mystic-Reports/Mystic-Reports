@@ -1,32 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!--
-        =============================================================================
-        MYSTIC DASHBOARD ACTION TEMPLATE
-        =============================================================================
-
-        PHASE 1 (CURRENT): Quick Print
-          - Simple header with print button
-          - Direct window.print() call
-          - @media print CSS handles layout
-
-        PHASE 2 (FUTURE): Report Entity
-          - Add "Generate Report" button
-          - Opens separate report action
-          - Server-side PDF generation
-
-        PHASE 3 (FUTURE): Canvas Builder
-          - Add "Design Report" button
-          - Opens report designer
-          - Drag-and-drop layout builder
-
-        =============================================================================
-    -->
-
     <t t-name="mystic_reports_dashboard.DashboardAction">
+        <!-- The action manager's class makes this a column of control panel
+             and content sized to the window, as every view's root is -->
+        <div t-att-class="props.className">
         <Layout display="display" className="'o_mystic_dashboard h-100'">
-            <div class="o_content o_mystic_dashboard_content" t-ref="content">
+            <div class="o_content o_mystic_dashboard_content" t-ref="content"
+                 t-att-class="state.layoutMode ? 'o_mystic_dashboard_editing' : ''">
                 <t t-if="state.loading">
                     <div class="o_mystic_dashboard_loading">
                         <i class="fa fa-spinner fa-spin fa-3x"/>
@@ -50,7 +31,7 @@
                 </t>
 
                 <t t-else="">
-                    <div class="d-flex flex-column h-100" t-ref="dashboardWrapper">
+                    <div class="o_mystic_dashboard_body d-flex flex-column h-100" t-ref="dashboardWrapper">
                         <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="d-flex flex-column gap-1 min-w-0">
                                 <h2 t-esc="state.dashboard.name" class="mb-0"/>
@@ -61,12 +42,14 @@
                             </div>
 
                             <div class="d-flex gap-2 align-items-center flex-wrap">
-                                <div class="o_dashboard_auto_refresh d-flex align-items-center gap-2">
+                                <div t-if="!state.layoutMode"
+                                     class="o_dashboard_auto_refresh d-flex align-items-center gap-2">
                                     <div class="form-check form-switch mb-0">
                                         <input type="checkbox"
                                                class="form-check-input"
                                                id="o_dashboard_auto_refresh"
                                                t-att-checked="state.autoRefreshEnabled"
+                                               t-att-disabled="state.layoutMode"
                                                t-on-change="onAutoRefreshToggle"/>
                                         <label class="form-check-label small"
                                                for="o_dashboard_auto_refresh">
@@ -95,21 +78,53 @@
                                         targetRef="dashboardWrapperRef"
                                         fullscreenScope="'page'"/>
 
-                                <button class="btn"
+                                <button t-if="!state.layoutMode"
+                                        class="btn o_dashboard_print_preview"
+                                        t-on-click="previewPrint"
+                                        title="Open the page this dashboard is printed from">
+                                    <i class="fa fa-file-o"/>
+                                    Print Preview
+                                </button>
+
+                                <button t-if="!state.layoutMode"
+                                        class="btn"
                                         t-on-click="printDashboard"
                                         title="Print dashboard to PDF">
                                     <i class="fa fa-print"/>
                                     Print Dashboard
                                 </button>
+
+                                <button t-if="state.canEdit and !state.layoutMode"
+                                        class="btn o_dashboard_layout_toggle"
+                                        t-on-click="enterLayoutMode"
+                                        title="Place widgets on a grid">
+                                    <i class="fa fa-th-large"/>
+                                    Edit
+                                </button>
                             </div>
                         </div>
 
                         <Dashboard dashboard="state.dashboard" widgets="state.widgets"
-                                   dashboardConfig="dashboardConfig"/>
+                                   dashboardConfig="dashboardConfig"
+                                   layout="state.layout"
+                                   editMode="state.layoutMode"
+                                   onPlacementsChanged.bind="onPlacementsChanged"
+                                   onPlaceItem.bind="placeItem"
+                                   onPlaceAll.bind="placeAll"
+                                   onRemovePlacement.bind="removePlacement"
+                                   onClearPlacements.bind="clearPlacements"
+                                   onEditWidget.bind="editWidget"
+                                   onAddItem.bind="addItem"
+                                   onSwitchLayoutKind.bind="switchLayoutKind"
+                                   onSave.bind="saveLayout"
+                                   onRemoveItem.bind="removeItem"
+                                   lastUpdated="state.lastUpdated"
+                                   onPageSetup.bind="setPageSetup"/>
                     </div>
                 </t>
             </div>
         </Layout>
+        </div>
     </t>
 
 </templates>

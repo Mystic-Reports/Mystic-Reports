@@ -1,0 +1,81 @@
+// A dashboard on paper: shared by the print page and by the sheet of the print
+// layout editor, so the two cannot disagree. A row is 10mm and its gap 3mm
+// (PRINT_ROW_HEIGHT_MM), and what does not fit a widget's box is cut.
+.o_mystic_paper {
+  padding: 0;
+
+  .o_mystic_dashboard_widgets {
+    padding: 0 !important;
+  }
+
+  &.o_dashboard_canvas,
+  .o_dashboard_canvas {
+    gap: 3mm !important;
+    grid-auto-rows: 10mm !important;
+    padding-bottom: 0 !important;
+    // minmax(0, ...), not 1fr: a track must not grow to the widest table in it
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  // Paper has no scrollbar: smaller type, tight padding, and no value cut short
+  .mystic-table {
+    font-size: 8pt;
+
+    // One size throughout, so headers shrink with the figures
+    th,
+    td,
+    th *,
+    td * {
+      font-size: inherit !important;
+    }
+
+    th,
+    td {
+      padding: 0.6mm 1mm !important;
+      text-overflow: clip !important;
+      overflow: visible !important;
+    }
+
+    // A number is wrapped rather than cut to "1..."
+    .table-col-number,
+    .mystic-table-value-cell {
+      white-space: normal !important;
+    }
+
+    // The screen's per-column minimum widths do not fit a page
+    .table-col-number,
+    .table-col-data,
+    .table-col-label {
+      min-width: 0 !important;
+    }
+  }
+
+  .o_dashboard_placement {
+    min-width: 0 !important;
+    overflow: hidden !important;
+
+    // Page rules of the print layout
+    &.o_keep_whole {
+      break-inside: avoid;
+    }
+
+    &.o_break_before {
+      break-before: page;
+    }
+  }
+}
+
+// An A4 page is narrower than the 992px below which the screen layout falls
+// back to a single column; paper keeps its grid
+@media (max-width: 991.98px) {
+  .o_mystic_paper {
+    &.o_dashboard_canvas,
+    .o_dashboard_canvas {
+      display: grid !important;
+    }
+
+    .o_dashboard_placement {
+      min-height: 0 !important;
+    }
+  }
+}

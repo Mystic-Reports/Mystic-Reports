@@ -1,10 +1,17 @@
 import logging
+from urllib.parse import urlencode
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
+
+# Prefix of a widget's key in a print snapshot, matching its data hook's loader key
+SNAPSHOT_KEYS = {
+    "mystic.dashboard.widget": "data",
+    "mystic.dashboard.multi.widget": "multi",
+}
 
 # Feature flags for gradual transition
 # These allow toggling between legacy and new behaviors during rollout
@@ -39,17 +46,12 @@ class MysticDashboard(models.Model):
         default=lambda self: {"period": "this_month", "filterType": "datetime"},
         help="Default dashboard configuration (time period, filters, etc.)",
     )
-    print_orientation = fields.Selection(
-        [
-            ("auto", "Automatic"),
-            ("portrait", "Portrait"),
-            ("landscape", "Landscape"),
-        ],
-        default="auto",
-        required=True,
-        help="Page orientation used when printing this dashboard. Automatic "
-        "turns the page only when a table is too wide to fit it upright.",
+    layout_ids = fields.One2many(
+        "mystic.dashboard.layout",
+        "dashboard_id",
+        string="Layouts",
     )
+
     default_period = fields.Selection(
         [
             ("today", "Today"),
@@ -152,6 +154,112 @@ class MysticDashboard(models.Model):
         compute="_compute_last_item_sequence",
         help="Sequence number of the last item in the dashboard",
     )
+
+    def _check_editable(self):
+        """Raise unless the current user may edit these dashboards.
+
+        Guards what the record rules do not reach: the layouts, items and
+        widgets of a dashboard, edited over RPC by whoever may edit it.
+        """
+        if self.env.su:
+            return
+        for dashboard in self:
+            if not dashboard.can_edit:
+                raise AccessError(
+                    self.env._("You are not allowed to change %s.", dashboard.name)
+                )
+
+    def get_layout(self, kind="screen"):
+        """The layout of this kind, or an empty recordset."""
+        self.ensure_one()
+        return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
+
+    def ensure_layout(self, kind="screen"):
+        """Layout data of the given kind, creating the layout if needed.
+
+        A new screen layout is empty; a new print layout starts from the
+        screen arrangement.
+        """
+        self.ensure_one()
+        layout = self.get_layout(kind)
+        if not layout:
+            layout = self.env["mystic.dashboard.layout"].create(
+                {"dashboard_id": self.id, "kind": kind}
+            )
+            if kind == "print":
+                layout.copy_placements_from(self.get_layout("screen"))
+        return layout.get_layout_data()
+
+    def render_print_pdf(self, period=None):
+        """This dashboard as a PDF: its print page, printed by Chrome.
+
+        :param period: dict of the print page's period parameters
+        :return: the PDF
+        """
+        self.ensure_one()
+        layout = self.get_layout("print")
+        setup = layout.page_setup() if layout else {}
+        query = urlencode(
+            {key: value for key, value in (period or {}).items() if value}
+        )
+        return self.env["mystic.chrome.headless"]._render_path(
+            f"/mystic_dashboard/print/{self.id}?{query}",
+            paper={
+                "width_mm": setup.get("width_mm", 210),
+                "height_mm": setup.get("height_mm", 297),
+                "margin_mm": setup.get("margin_mm", 12),
+            },
+            ready_expression="!!document.body.dataset.printReady",
+            # The page is behind a login and shows what this user may see
+            user=self.env.user,
+        )
+
+    def print_snapshot(self, period=None):
+        """Every widget's data, read at once.
+
+        Embedded in the print page, so its widgets show one moment and fetch
+        nothing.
+
+        :return: dict keyed by the widgets' loader keys
+        """
+        self.ensure_one()
+        context = self._period_context(period or {})
+        snapshot = {}
+        for item in self.item_ids:
+            key = SNAPSHOT_KEYS.get(item.item_model)
+            widget = item.item_ref
+            if not key or not widget:
+                continue
+            try:
+                snapshot[f"{key}_{widget.id}"] = widget.with_context(
+                    **context
+                ).get_widget_data()
+            except Exception:
+                _logger.warning(
+                    "Could not read widget %s for printing", item.id, exc_info=True
+                )
+        return snapshot
+
+    @api.model
+    def _period_context(self, period):
+        """Context keys the widgets read their period from.
+
+        :param period: dict with ``period`` and optionally ``filter_type``,
+            ``custom_start``, ``custom_end``
+        """
+        context = {}
+        if period.get("period"):
+            context["dashboard_period"] = period["period"]
+            context["dashboard_filter_type"] = period.get("filter_type") or "datetime"
+            if period.get("custom_start"):
+                context["dashboard_custom_start"] = fields.Datetime.from_string(
+                    period["custom_start"]
+                )
+            if period.get("custom_end"):
+                context["dashboard_custom_end"] = fields.Datetime.from_string(
+                    period["custom_end"]
+                )
+        return context
 
     @api.depends("default_config")
     def _compute_default_period(self):
@@ -312,9 +420,13 @@ class MysticDashboard(models.Model):
                 continue
 
             user = self.env.user
-            # Managers can edit everything (handled by record rules)
+            # Managers can edit everything, as the record rules let them
+            if user.has_group(
+                "mystic_reports_dashboard.group_mystic_dashboard_manager"
+            ):
+                dashboard.can_edit = True
             # Owner can always edit
-            if dashboard.create_uid == user:
+            elif dashboard.create_uid == user:
                 dashboard.can_edit = True
             # Users in editor_user_ids can edit
             elif user in dashboard.editor_user_ids:
@@ -417,6 +529,12 @@ class MysticDashboard(models.Model):
             "target": "current",
             "name": self.name,
         }
+
+    def action_edit_layout(self):
+        """Open the dashboard with its layout editor already open."""
+        action = self.action_view_dashboard()
+        action["params"] = {"layout_mode": True}
+        return action
 
     def copy(self, default=None):
         """Override copy to handle dashboard cloning with full item and widget preservation.

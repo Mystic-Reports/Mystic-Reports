@@ -1,10 +1,9 @@
 /** @odoo-module **/
 
-import {Component, onWillStart} from "@odoo/owl";
 import {ChartWidget} from "../components/chart_widget";
+import {Component} from "@odoo/owl";
 import {StatCardWidget} from "../components/stat_card_widget";
 import {TableWidget} from "../components/table_widget";
-import {loadBundle} from "@web/core/assets";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
 
 export class WidgetPreview extends Component {
@@ -32,12 +31,5 @@ export class WidgetPreview extends Component {
 
     setup() {
         this.preview = useWidgetPreview(() => this.props.widgetConfig);
-
-        // Load Chart.js if needed for chart previews
-        onWillStart(async () => {
-            if (this.props.widgetConfig.widget_type === 'chart') {
-                await loadBundle("web.chartjs_lib");
-            }
-        });
     }
 }

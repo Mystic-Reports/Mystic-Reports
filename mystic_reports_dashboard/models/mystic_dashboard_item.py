@@ -3,9 +3,10 @@
 import logging
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .mystic_dashboard import FEATURE_FLAGS
+from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
 
@@ -140,9 +141,109 @@ class MysticDashboardItem(models.Model):
         help="Width of the widget in the dashboard grid",
     )
 
+    placement_ids = fields.One2many(
+        "mystic.dashboard.layout.placement",
+        "item_id",
+        string="Placements",
+    )
+
+    placed_in = fields.Char(
+        string="Layouts",
+        compute="_compute_placed_in",
+        help="Layouts this widget is placed in. A dashboard with a layout "
+        "shows only the widgets that layout places.",
+    )
+
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
+
+    @api.depends("placement_ids.layout_id.kind")
+    def _compute_placed_in(self):
+        kinds = dict(self.env["mystic.dashboard.layout"]._fields["kind"].selection)
+        for item in self:
+            item.placed_in = ", ".join(
+                kinds[kind]
+                for kind in sorted(set(item.placement_ids.layout_id.mapped("kind")))
+            )
+
+    @api.model
+    def _check_widgets_editable(self, widgets):
+        """Raise unless the current user may edit these widgets.
+
+        A widget on a dashboard is edited by whoever may edit that dashboard
+        (any of them, when it is on several); one on no dashboard by whoever
+        created it, or a manager.
+        """
+        if self.env.su:
+            return
+        items = self.sudo().search(
+            [("item_model", "=", widgets._name), ("item_id", "in", widgets.ids)]
+        )
+        dashboards_of = {}
+        for item in items:
+            dashboards_of.setdefault(item.item_id, self.env["mystic.dashboard"])
+            dashboards_of[item.item_id] |= item.dashboard_id
+        user = self.env.user
+        manager = user.has_group(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
+        for widget in widgets:
+            dashboards = dashboards_of.get(widget.id)
+            # can_edit is computed for this user; sudo only lifts the read
+            # rules on dashboards the user cannot see
+            allowed = (
+                any(dashboard.sudo().can_edit for dashboard in dashboards)
+                if dashboards
+                else manager or widget.create_uid == user
+            )
+            if not allowed:
+                raise AccessError(
+                    self.env._(
+                        "You are not allowed to change the widget %s.", widget.name
+                    )
+                )
+
+    def layout_hints(self):
+        """What the dashboard view needs to place this item on a grid: its
+        sizes, and the layouts it is already placed in."""
+        self.ensure_one()
+        min_w, min_h = self.min_layout_size()
+        return {
+            "item_id": self.id,
+            "min_w": min_w,
+            "min_h": min_h,
+            "default_w": self.default_layout_width(),
+            "default_h": self.default_layout_height(),
+            "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
+        }
+
+    def min_layout_size(self):
+        """Smallest placement, as (width, height) in cells, that stays readable."""
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget" and widget:
+            if widget.static_type == "page_break":
+                return (LAYOUT_COLUMNS, 1)
+            return (2, 1)
+        return (4, 4)
+
+    def default_layout_width(self):
+        """Cells a freshly placed widget takes, from its flow width."""
+        self.ensure_one()
+        return max(int(self.size or "2") * 3, self.min_layout_size()[0])
+
+    def default_layout_height(self):
+        """Cells a freshly placed widget takes vertically, guessed from its type."""
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget" and widget:
+            height = 1 if widget.static_type == "page_break" else 2
+        elif self.item_model == "mystic.dashboard.widget" and widget:
+            height = 6 if widget.widget_type == "table" else 4
+        else:
+            height = 4
+        return max(height, self.min_layout_size()[1])
 
     @api.model
     def _selection_item_models(self):
@@ -240,10 +341,15 @@ class MysticDashboardItem(models.Model):
                     vals["item_id"] = widget.id
                     vals.setdefault("size", "4")
 
-        return super().create(vals_list)
+        items = super().create(vals_list)
+        items.dashboard_id._check_editable()
+        return items
 
     def write(self, vals):
         """Prevent modification of items in system dashboards or referencing system widgets"""
+        self.dashboard_id._check_editable()
+        if vals.get("dashboard_id"):
+            self.env["mystic.dashboard"].browse(vals["dashboard_id"])._check_editable()
         for item in self:
             # Check if dashboard is system
             if item.dashboard_id.system and not self.env.su:
@@ -274,6 +380,7 @@ class MysticDashboardItem(models.Model):
         When enabled, deleting a dashboard item also deletes the referenced widget.
         This provides cleaner UX during transition when widgets aren't exposed separately.
         """
+        self.dashboard_id._check_editable()
         # Check system protection before deletion
         for item in self:
             # Check if dashboard is system
@@ -308,9 +415,11 @@ class MysticDashboardItem(models.Model):
 
             result = super().unlink()
 
-            # Delete underlying widgets after item deletion
+            # Delete underlying widgets after item deletion. Taking the item
+            # off its dashboard was allowed above; the widget, now on no
+            # dashboard, would answer to its creator alone
             for model, res_id in widgets_to_delete:
-                widget = self.env[model].browse(res_id)
+                widget = self.env[model].sudo().browse(res_id)
                 if widget.exists():
                     widget.unlink()
 

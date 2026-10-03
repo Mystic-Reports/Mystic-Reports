@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Nothing above the dashboard: a heading would push the layout's last
+         row off its page -->
+    <t t-name="mystic_reports_dashboard.PrintPage">
+        <div class="o_mystic_print_page o_mystic_paper" t-att-style="sheetStyle">
+            <div t-if="state.error" class="alert alert-danger" t-esc="state.error"/>
+            <Dashboard t-else=""
+                       dashboard="state.dashboard"
+                       widgets="state.widgets"
+                       dashboardConfig="dashboardConfig"
+                       layout="state.layout"
+                       editMode="false"/>
+        </div>
+    </t>
+
+</templates>

@@ -2,13 +2,14 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.2.7.0",
+    "version": "18.0.3.0.0",
     "depends": [
         "web",
         "mail",
         "mystic_reports_utils",
         "mystic_reports_design_system",
         "mystic_reports_dataviz",
+        "mystic_chrome_headless",
     ],
     "data": [
         "security/security.xml",
@@ -21,6 +22,7 @@
         "views/mystic_dashboard_widget_selector_views.xml",
         "views/mystic_dashboard_widget_library_views.xml",
         "views/mystic_dashboard_menus.xml",
+        "views/print_templates.xml",
     ],
     "assets": {
         "web.assets_backend": [
@@ -37,6 +39,13 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.js",
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
+        ],
+        # The print page mounts the dashboard without the web client
+        "mystic_reports_dashboard.print_assets": [
+            ("include", "web.assets_backend"),
+            "mystic_reports_dashboard/static/src/print/**/*.js",
+            "mystic_reports_dashboard/static/src/print/**/*.xml",
+            "mystic_reports_dashboard/static/src/print/**/*.scss",
         ],
         "web.assets_tests": [
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {onWillUnmount, useEffect, useState} from "@odoo/owl";
+import {loadBundle} from "@web/core/assets";
 import {rpc} from "@web/core/network/rpc";
 
 /**
@@ -10,7 +11,8 @@ import {rpc} from "@web/core/network/rpc";
 
 /**
  * @typedef {Object} PreviewState
- * @property {Object|null} data - Preview data from server
+ * @property {Object|null} data - Preview data from server, only while it is
+ *   data of the kind the current config asks for
  * @property {boolean} loading - Whether preview is being fetched
  * @property {string|null} error - Error message if fetch failed
  * @property {'empty'|'partial'|'complete'} configStatus - Current config completeness
@@ -89,6 +91,10 @@ export function useWidgetPreview(getConfig, options = {}) {
 
     const state = useState({
         data: null, loading: false, error: null, configStatus: 'empty',
+        // The kind of widget the data was fetched for: the form re-renders
+        // with a new widget type before the data for it arrives, and a chart
+        // handed a table's data crashes
+        dataType: null,
     });
 
     let debounceTimer = null;
@@ -107,9 +113,13 @@ export function useWidgetPreview(getConfig, options = {}) {
         state.error = null;
 
         try {
-            const data = await rpc('/mystic_dashboard/widget_preview', {
-                widget_config: config
-            });
+            const widgetType = getWidgetType(config);
+            const [data] = await Promise.all([
+                rpc('/mystic_dashboard/widget_preview', {widget_config: config}),
+                // A form opened on a table has no Chart.js until it is turned
+                // into a chart
+                widgetType === 'chart' ? loadBundle("web.chartjs_lib") : null,
+            ]);
 
             // Only update if this is still the latest request
             if (requestId === currentRequestId) {
@@ -118,6 +128,7 @@ export function useWidgetPreview(getConfig, options = {}) {
                     state.data = null;
                 } else {
                     state.data = data;
+                    state.dataType = widgetType;
                     state.error = null;
                 }
             }
@@ -162,7 +173,7 @@ export function useWidgetPreview(getConfig, options = {}) {
 
     return {
         get data() {
-            return state.data;
+            return state.dataType === getWidgetType(getConfig()) ? state.data : null;
         }, get loading() {
             return state.loading;
         }, get error() {

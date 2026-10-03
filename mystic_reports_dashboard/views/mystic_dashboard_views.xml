@@ -81,6 +81,11 @@
                             type="object"
                             class="oe_highlight"
                             icon="fa-eye"/>
+                    <button name="action_edit_layout"
+                            string="Edit Layout"
+                            type="object"
+                            icon="fa-th-large"
+                            invisible="not can_edit"/>
                     <button name="action_add_widget"
                             string="Add Widget"
                             type="object"
@@ -136,6 +141,9 @@
                                            decoration-primary="item_model == 'mystic.dashboard.widget'"
                                            decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
                                     <field name="size"/>
+                                    <field name="placed_in"
+                                           decoration-muted="placed_in"
+                                           decoration-warning="not placed_in"/>
                                     <field name="item_is_system" column_invisible="1"/>
                                     <button name="action_open_widget"
                                             string="Edit Widget"
@@ -194,13 +202,6 @@
                                     <field name="default_period" readonly="system == True"/>
                                     <div class="text-muted">
                                         Default time period when opening this dashboard.
-                                    </div>
-                                </group>
-                                <group string="Printing">
-                                    <field name="print_orientation" readonly="system == True"/>
-                                    <div class="text-muted">
-                                        Automatic turns the page only when a table is too
-                                        wide to fit it upright.
                                     </div>
                                 </group>
                             </group>

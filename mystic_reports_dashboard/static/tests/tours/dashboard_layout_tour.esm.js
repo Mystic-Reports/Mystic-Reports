@@ -1,0 +1,452 @@
+/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
+
+import {registry} from "@web/core/registry";
+
+/**
+ * @returns {Object[]} steps from the home menu to the tours' dashboard
+ */
+function openLayoutTourDashboard() {
+    return [
+        {
+            content: "Open the dashboards list",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Mystic Dashboards",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the tour dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+    ];
+}
+
+registry.category("web_tour.tours").add("dashboard_layout_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "Widgets flow until a layout exists",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_mystic_dashboard_laid_out)",
+        },
+        {
+            content: "Switch to layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "The grid is empty and every widget waits in the palette",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_palette_item",
+        },
+        {
+            content: "Drag the first widget onto the top-left cell",
+            trigger: ".o_dashboard_palette_item:first",
+            async run(helpers) {
+                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='0']", {
+                    position: {left: 10, top: 10},
+                    relative: true,
+                });
+            },
+        },
+        {
+            content: "It lands where it was dropped",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='4']",
+        },
+        {
+            content: "Drag the second widget well below it, leaving a gap",
+            trigger: ".o_dashboard_palette_item:first",
+            async run(helpers) {
+                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='6']", {
+                    position: {left: 10, top: 10},
+                    relative: true,
+                });
+            },
+        },
+        {
+            content: "The empty rows between them are kept",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='6']",
+        },
+        {
+            content: "Drag it onto the first widget",
+            trigger: ".o_dashboard_placement[data-y='6']",
+            run: "drag_and_drop [data-cell-x='0'][data-cell-y='0']",
+        },
+        {
+            content: "It took the spot",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='6']",
+        },
+        {
+            content: "and pushed the widget that was there below it",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='4']",
+        },
+        {
+            content: "Send the pushed widget back to the palette",
+            trigger: ".o_dashboard_placement[data-y='6'] .o_dashboard_unplace",
+            run: "click",
+        },
+        {
+            content: "It waits in the palette again, and in no layout at all it can be removed",
+            trigger:
+                ".o_dashboard_palette_item:contains('Partners by Country') .o_dashboard_remove_item",
+        },
+        {
+            content: "Drop it from the palette onto the one on the grid",
+            trigger: ".o_dashboard_palette_item:first",
+            async run(helpers) {
+                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='0']", {
+                    position: {left: 10, top: 10},
+                    relative: true,
+                });
+            },
+        },
+        {
+            content: "It lands where it was dropped",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+        },
+        {
+            content: "and pushed the one that was there below, not under, it",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='4'][data-h='6']",
+        },
+        {
+            content: "Clear the grid",
+            trigger: ".o_dashboard_clear",
+            run: "click",
+        },
+        {
+            content: "Every widget waits in the palette again",
+            trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+        },
+        {
+            content: "Add them all back",
+            trigger: ".o_dashboard_place_all",
+            run: "click",
+        },
+        {
+            content: "They take the free spots in order, the chart first",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+        },
+        {
+            content: "and the table beside it, taller",
+            trigger: ".o_dashboard_placement[data-x='6'][data-y='0'][data-h='6']",
+        },
+        {
+            content: "Leave layout mode",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard is laid out now",
+            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_layout_scroll_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "The bottom widget is on the grid",
+            trigger: ".o_dashboard_placement[data-y='35']",
+        },
+        {
+            content: "and the whole grid can be scrolled to",
+            trigger: ".o_mystic_dashboard_content",
+            async run() {
+                const content = document.querySelector(".o_mystic_dashboard_content");
+                const last = document.querySelector(
+                    ".o_dashboard_placement[data-y='35']"
+                );
+                const bottom =
+                    last.getBoundingClientRect().bottom -
+                    content.getBoundingClientRect().top +
+                    content.scrollTop;
+                if (content.scrollHeight + 1 < bottom) {
+                    throw new Error(
+                        `content stops at ${content.scrollHeight}px but the last ` +
+                            `widget ends at ${Math.round(bottom)}px`
+                    );
+                }
+                for (const placement of document.querySelectorAll(
+                    ".o_dashboard_placement"
+                )) {
+                    const widget = placement.firstElementChild;
+                    if (widget.offsetHeight > placement.clientHeight + 1) {
+                        throw new Error(
+                            `a widget is ${widget.offsetHeight}px tall in a ` +
+                                `${placement.clientHeight}px cell`
+                        );
+                    }
+                }
+            },
+        },
+        {
+            content: "A wheel over a widget scrolls the dashboard, not the widget",
+            trigger: ".o_dashboard_placement",
+            async run() {
+                const content = document.querySelector(".o_mystic_dashboard_content");
+                content.scrollTop = 0;
+                document
+                    .querySelector(".o_dashboard_placement .o_dashboard_widget")
+                    .dispatchEvent(
+                        new WheelEvent("wheel", {
+                            deltaY: 240,
+                            bubbles: true,
+                            cancelable: true,
+                        })
+                    );
+                if (content.scrollTop < 1) {
+                    throw new Error(
+                        "the wheel was swallowed by the widget under the pointer"
+                    );
+                }
+            },
+        },
+        {
+            content: "Open the editor on the tall dashboard",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "The panel stands within the window, Save at its foot, while the canvas scrolls",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_layout_save",
+            async run() {
+                const save = document.querySelector(".o_dashboard_layout_save");
+                const bottom = save.getBoundingClientRect().bottom;
+                if (bottom > window.innerHeight) {
+                    throw new Error(
+                        `Save ends at ${Math.round(bottom)}px in a ` +
+                            `${window.innerHeight}px window`
+                    );
+                }
+                const scroll = document.querySelector(".o_dashboard_scroll");
+                if (scroll.scrollHeight <= scroll.clientHeight) {
+                    throw new Error("the canvas does not scroll on its own");
+                }
+            },
+        },
+        {
+            content: "Leave the editor",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard is shown again",
+            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "The multi-source widget is on the grid",
+            trigger: ".o_dashboard_placement .o_dashboard_widget.card",
+        },
+        {
+            content: "and it fits the cell it was given",
+            trigger: ".o_dashboard_placement .o_dashboard_widget.card",
+            async run() {
+                const card = document.querySelector(
+                    ".o_dashboard_placement .o_dashboard_widget.card"
+                );
+                const cell = card.closest(".o_dashboard_placement");
+                if (card.offsetHeight > cell.clientHeight + 1) {
+                    const body = card.querySelector(".card-body");
+                    throw new Error(
+                        `card=${card.offsetHeight} cell=${cell.clientHeight} ` +
+                            `body=${body.offsetHeight}/${body.scrollHeight} ` +
+                            `view=${body.firstElementChild?.offsetHeight}`
+                    );
+                }
+            },
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "Enter layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Switch to the print layout",
+            trigger: ".o_dashboard_layout_kind_print",
+            run: "click",
+        },
+        {
+            content: "Its pages are marked on the canvas",
+            trigger: ".o_dashboard_page_break[data-page='1']",
+        },
+        {
+            content: "Put a widget on the sheet",
+            trigger: ".o_dashboard_palette_item",
+            run: "click",
+        },
+        {
+            content: "Tell it to stay whole on the printed page",
+            trigger: ".o_dashboard_placement .o_dashboard_page_rule_keep",
+            run: "click",
+        },
+        {
+            content: "The rule sticks to that widget",
+            trigger: ".o_dashboard_placement .o_dashboard_page_rule_keep.o_active",
+        },
+        {
+            content: "Open the widget's form from the sheet",
+            trigger: ".o_dashboard_placement .o_dashboard_edit_widget",
+            run: "click",
+        },
+        {
+            content: "The form opens in a dialog",
+            trigger: ".modal .o_form_view",
+        },
+        {
+            content: "Close it without changes",
+            trigger: ".modal .o_form_button_cancel",
+            run: "click",
+        },
+        {
+            content: "The sheet is still being edited, the widget still on it",
+            trigger:
+                "body:not(.modal-open) .o_dashboard_layout_editing .o_dashboard_sheet .o_dashboard_placement",
+        },
+        {
+            content: "and the canvas is a sheet, as wide as the paper is",
+            trigger: ".o_dashboard_canvas.o_dashboard_sheet",
+            async run() {
+                const sheet = document.querySelector(".o_dashboard_sheet");
+                // A sheet takes the width its paper asks for; stretching to
+                // fill the window is what it must not do
+                const available = sheet.parentElement.clientWidth;
+                if (sheet.clientWidth >= available - 20) {
+                    throw new Error(
+                        `the sheet filled its ${available}px container instead of ` +
+                            "taking the width of a page"
+                    );
+                }
+                // And as tall as its rows, a whole page at least
+                if (sheet.scrollHeight > sheet.clientHeight + 1) {
+                    throw new Error(
+                        `the sheet is ${sheet.clientHeight}px tall but its rows ` +
+                            `run on to ${sheet.scrollHeight}px`
+                    );
+                }
+            },
+        },
+        {
+            content: "and the sheet is measured in paper, not in screen",
+            trigger: ".o_dashboard_canvas.o_mystic_paper",
+            async run() {
+                const canvas = document.querySelector(".o_dashboard_canvas");
+                const rows = parseFloat(getComputedStyle(canvas).gridAutoRows);
+                // A row of a print layout is 10mm of paper, 37.8px at 96dpi
+                if (Math.abs(rows - 37.8) > 1) {
+                    throw new Error(`a row of the sheet is ${rows}px, not 10mm`);
+                }
+            },
+        },
+        {
+            content: "A4 portrait holds 21 rows",
+            trigger: ".o_dashboard_paper:contains('21 rows to a page')",
+        },
+        {
+            content: "Turn the paper",
+            trigger: ".o_dashboard_paper_orientation",
+            run: "select landscape",
+        },
+        {
+            content: "Landscape holds fewer",
+            trigger: ".o_dashboard_paper:contains('14 rows to a page')",
+        },
+        {
+            content: "Back to the screen layout",
+            trigger: ".o_dashboard_layout_kind_screen",
+            run: "click",
+        },
+        {
+            content: "which has no pages",
+            trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_page_break))",
+        },
+        {
+            content: "The palette marks the widget as placed on paper, so it cannot be removed",
+            trigger:
+                ".o_dashboard_palette_item:has(.o_dashboard_palette_placed:contains('Print')):not(:has(.o_dashboard_remove_item))",
+        },
+        {
+            content: "Edit the print layout again",
+            trigger: ".o_dashboard_layout_kind_print",
+            run: "click",
+        },
+        {
+            content: "It still places the widget",
+            trigger: ".o_dashboard_sheet .o_dashboard_placement",
+        },
+        {
+            content: "Leave layout mode from the print layout",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard shows its screen layout, which places nothing",
+            trigger:
+                ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "Switch to layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Remove the table, which no layout places",
+            trigger: ".o_dashboard_palette_item:contains('Partner List') .o_dashboard_remove_item",
+            run: "click",
+        },
+        {
+            content: "Confirm",
+            trigger: ".modal .btn-primary:contains('Remove')",
+            run: "click",
+        },
+        {
+            content: "It is gone from the palette, the other widget still waits",
+            trigger:
+                "body:not(.modal-open) .o_dashboard_palette:not(:has(.o_dashboard_palette_item:contains('Partner List'))) .o_dashboard_palette_item:contains('Partners by Country')",
+        },
+        {
+            content: "Leave layout mode",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard is shown again",
+            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
+        },
+    ],
+});

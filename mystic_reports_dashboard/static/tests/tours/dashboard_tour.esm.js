@@ -136,3 +136,66 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open apps menu dropdown",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Click Mystic Dashboards app",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Click on Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the dashboard form",
+            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") .o_data_cell[name="name"]',
+            run: "click",
+        },
+        {
+            content: "Open the pivot widget's form",
+            trigger: '.o_form_view .o_data_row:contains("Quarter") button[name="action_open_widget"]',
+            run: "click",
+        },
+        {
+            content: "The preview shows the pivot",
+            trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
+        },
+        {
+            content: "Turn the widget into a chart",
+            trigger: '.modal .o_field_radio[name="widget_type"] input[data-value="chart"]',
+            run: "click",
+        },
+        {
+            content: "A chart has no axis yet, so the preview asks for settings",
+            trigger: ".modal .o_widget_preview .o_preview_placeholder",
+        },
+        {
+            content: "Turn it back into a table",
+            trigger: '.modal .o_field_radio[name="widget_type"] input[data-value="table"]',
+            run: "click",
+        },
+        {
+            content: "The pivot comes back as it was",
+            trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
+        },
+        {
+            content: "Leave the widget as it was",
+            trigger: ".modal .o_form_button_cancel",
+            run: "click",
+        },
+        {
+            content: "The dialog is closed",
+            trigger: "body:not(.modal-open) .o_form_view",
+        },
+    ],
+});

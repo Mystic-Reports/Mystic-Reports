@@ -312,52 +312,54 @@
 // PRINT STYLES
 // =============================================================================
 // A4-optimized table printing with maximum content density
-// NOTE: @page rules are managed in dashboard.scss to avoid conflicts with Odoo core.
-// Landscape orientation is handled dynamically via JS injection in printDashboard().
 
 @media print {
-  // Bootstrap tables - ensure colors and backgrounds print
-  .table {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  // Not on the dashboard's print page, which prints exactly what it shows
+  // on screen
+  body:not(.o_mystic_print_body) {
+    // Bootstrap tables - ensure colors and backgrounds print
+    .table {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
 
-    // Headers repeat on each page
-    thead {
-      display: table-header-group;
-    }
-
-    // Prevent row splitting
-    tbody tr {
-      page-break-inside: avoid;
-    }
-
-    // Optimize for print density
-    &.table-sm {
-      font-size: 0.8rem;
-
-      // Tighter padding for maximum content per page
-      > :not(caption) > * > * {
-        padding: 0.15rem 0.35rem;
+      // Headers repeat on each page
+      thead {
+        display: table-header-group;
       }
+
+      // Prevent row splitting
+      tbody tr {
+        page-break-inside: avoid;
+      }
+
+      // Optimize for print density
+      &.table-sm {
+        font-size: 0.8rem;
+
+        // Tighter padding for maximum content per page
+        > :not(caption) > * > * {
+          padding: 0.15rem 0.35rem;
+        }
+      }
+
+      // Tighter line height for print
+      thead th,
+      tbody td,
+      tfoot td {
+        line-height: 1.3;
+      }
+
+      // Smart page breaking
+      page-break-before: auto;
+      page-break-after: auto;
+      page-break-inside: auto;
     }
 
-    // Tighter line height for print
-    thead th,
-    tbody td,
-    tfoot td {
-      line-height: 1.3;
+    // Responsive wrapper - remove overflow constraints
+    .table-responsive {
+      overflow: visible !important;
+      max-height: none !important;
+      height: auto !important;
     }
-
-    // Smart page breaking
-    page-break-before: auto;
-    page-break-after: auto;
-    page-break-inside: auto;
-  }
-
-  // Responsive wrapper - remove overflow constraints
-  .table-responsive {
-    overflow: visible !important;
-    max-height: none !important;
-    height: auto !important;
   }
 }

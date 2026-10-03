@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!-- The dashboard alone on a page, without the web client -->
+    <template id="print_page" name="Dashboard Print Page">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <script type="text/javascript">
+                    odoo.__session_info__ = <t t-out="json.dumps(session_info)"/>;
+                    odoo.__mystic_print__ = <t t-out="json.dumps(print_info)"/>;
+                </script>
+                <t t-call-assets="mystic_reports_dashboard.print_assets"/>
+            </t>
+            <t t-set="body_classname" t-value="'o_mystic_print_body'"/>
+        </t>
+    </template>
+
+</odoo>

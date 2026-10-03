@@ -23,6 +23,13 @@ export function useWidgetData(widgetId) {
     }
 
     async function loadData({silent = false} = {}) {
+        // The print page embeds every widget's data: nothing to fetch
+        const printed = component.props.dashboardConfig?.snapshot;
+        if (printed && printed[getLoaderKey()] !== undefined) {
+            state.data = printed[getLoaderKey()];
+            state.loading = false;
+            return;
+        }
         const requestId = ++currentRequestId;
         const config = component.props.dashboardConfig;
         const loaderKey = getLoaderKey();

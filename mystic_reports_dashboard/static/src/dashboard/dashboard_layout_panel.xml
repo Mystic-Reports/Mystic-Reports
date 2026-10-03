@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardLayoutPanel">
+        <aside class="o_dashboard_palette">
+            <section class="o_dashboard_panel_section o_dashboard_layout_kind">
+                <h6>Layouts</h6>
+                <t t-foreach="layoutKinds" t-as="item" t-key="item.kind">
+                    <button t-attf-class="o_dashboard_panel_entry o_dashboard_layout_kind_{{item.kind}} {{props.layout.kind === item.kind ? 'o_active' : ''}}"
+                            t-on-click="() => this.props.onSwitchLayoutKind(item.kind)">
+                        <i class="fa fa-fw" t-att-class="item.icon"/>
+                        <t t-esc="item.label"/>
+                    </button>
+                    <div t-if="item.kind === 'print' and props.layout.page"
+                         class="o_dashboard_paper">
+                        <label class="small text-muted d-block mb-1">Paper</label>
+                        <select class="form-select form-select-sm mb-2 o_dashboard_paper_size"
+                                t-on-change="(ev) => this.props.onPageSetup({paper: ev.target.value})">
+                            <option value="a4" t-att-selected="props.layout.page.paper === 'a4'">A4</option>
+                            <option value="a3" t-att-selected="props.layout.page.paper === 'a3'">A3</option>
+                            <option value="letter" t-att-selected="props.layout.page.paper === 'letter'">Letter</option>
+                        </select>
+                        <select class="form-select form-select-sm o_dashboard_paper_orientation"
+                                t-on-change="(ev) => this.props.onPageSetup({orientation: ev.target.value})">
+                            <option value="portrait" t-att-selected="props.layout.page.orientation === 'portrait'">Portrait</option>
+                            <option value="landscape" t-att-selected="props.layout.page.orientation === 'landscape'">Landscape</option>
+                        </select>
+                        <p class="small text-muted mt-1 mb-0">
+                            <t t-out="props.layout.page.rows_per_page"/> rows to a page
+                        </p>
+                    </div>
+                </t>
+            </section>
+
+            <section class="o_dashboard_panel_section">
+                <h6>Manage</h6>
+                <button class="o_dashboard_panel_entry o_dashboard_tidy"
+                        t-on-click="props.onTidyUp"
+                        title="Pull every widget up, closing the gaps">
+                    <i class="fa fa-fw fa-compress"/>
+                    Tidy up
+                </button>
+                <button class="o_dashboard_panel_entry o_dashboard_clear"
+                        t-on-click="props.onClearPlacements"
+                        title="Send every widget back to the palette">
+                    <i class="fa fa-fw fa-eraser"/>
+                    Clear
+                </button>
+                <button class="o_dashboard_panel_entry o_dashboard_place_all"
+                        t-att-disabled="!props.unplacedWidgets.length"
+                        t-on-click="props.onPlaceAll"
+                        title="Put every waiting widget in the first free spot">
+                    <i class="fa fa-fw fa-th"/>
+                    Add all
+                </button>
+                <button t-foreach="addActions" t-as="action" t-key="action.method"
+                        t-attf-class="o_dashboard_panel_entry o_dashboard_{{action.method}}"
+                        t-on-click="() => this.props.onAddItem(action.method)">
+                    <i class="fa fa-fw" t-att-class="action.icon"/>
+                    <t t-esc="action.label"/>
+                </button>
+            </section>
+
+            <section class="o_dashboard_panel_section o_dashboard_panel_widgets">
+                <h6>Widgets</h6>
+                <p t-if="!props.unplacedWidgets.length" class="text-muted small mb-0">
+                    Every widget is on the grid.
+                </p>
+                <p t-else="" class="text-muted small">
+                    Drag one onto the grid, or click it to drop it in the first free spot.
+                </p>
+                <div t-foreach="props.unplacedWidgets" t-as="widget"
+                     t-key="widget.item_id"
+                     class="o_dashboard_palette_item d-flex align-items-center gap-2"
+                     t-att-data-item-id="widget.item_id"
+                     t-on-pointerdown="(ev) => this.props.onPaletteDrag(ev, widget)">
+                    <i class="fa fa-arrows text-muted"/>
+                    <t t-set="others" t-value="otherLayouts(widget)"/>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
+                        <!-- Where else it is placed -->
+                        <div t-if="others.length" class="d-flex gap-1 o_dashboard_palette_placed">
+                            <span t-foreach="others" t-as="other" t-key="other.kind"
+                                  class="badge rounded-pill text-bg-light o_dashboard_palette_badge"
+                                  t-att-title="other.label">
+                                <i class="fa" t-att-class="other.icon"/>
+                                <t t-esc="other.label"/>
+                            </span>
+                        </div>
+                    </div>
+                    <button t-if="!others.length"
+                            class="btn btn-sm btn-link text-danger p-0 o_dashboard_remove_item"
+                            title="In no layout: remove it from the dashboard"
+                            t-on-pointerdown.stop=""
+                            t-on-click.stop="() => this.props.onRemoveItem(widget)">
+                        <i class="fa fa-trash-o"/>
+                    </button>
+                </div>
+            </section>
+
+            <button class="btn btn-primary w-100 o_dashboard_layout_save"
+                    t-on-click="props.onSave"
+                    title="Leave the editor and show the dashboard">
+                <i class="fa fa-check"/>
+                Save
+            </button>
+        </aside>
+    </t>
+
+</templates>

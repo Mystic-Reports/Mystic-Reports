@@ -1,0 +1,185 @@
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+
+import odoo.tests
+
+
+@odoo.tests.tagged("post_install", "-at_install")
+class TestDashboardLayoutTour(odoo.tests.HttpCase):
+    """Drive layout mode in a real browser: place, move, remove, place again."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        partner_model = cls.env["ir.model"].search([("model", "=", "res.partner")])
+        field_country = cls.env["ir.model.fields"].search(
+            [("model_id", "=", partner_model.id), ("name", "=", "country_id")]
+        )
+        field_name = cls.env["ir.model.fields"].search(
+            [("model_id", "=", partner_model.id), ("name", "=", "name")]
+        )
+
+        # can_edit shows the layout button, and asks for ownership or an
+        # explicit editor rather than the manager group
+        cls.dashboard = cls.env["mystic.dashboard"].create(
+            {
+                "name": "Layout Tour Dashboard",
+                "visibility": "public",
+                "editor_user_ids": [(6, 0, [cls.env.ref("base.user_admin").id])],
+            }
+        )
+
+        chart = cls.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Partners by Country",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": partner_model.id,
+                "model_name": "res.partner",
+                "x_axis_field_id": field_country.id,
+                "y_axis_aggregation": "count",
+            }
+        )
+        table = cls.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Partner List",
+                "widget_type": "table",
+                "table_mode": "simple",
+                "model_id": partner_model.id,
+                "model_name": "res.partner",
+                "table_field_ids": [
+                    (0, 0, {"field_id": field_name.id, "sequence": 10})
+                ],
+            }
+        )
+
+        for sequence, widget in enumerate([chart, table], start=1):
+            cls.env["mystic.dashboard.item"].create(
+                {
+                    "dashboard_id": cls.dashboard.id,
+                    "sequence": sequence * 10,
+                    "item_model": "mystic.dashboard.widget",
+                    "item_id": widget.id,
+                    "size": "2",
+                }
+            )
+
+    def test_dashboard_layout_tour(self):
+        self.start_tour("/odoo", "dashboard_layout_tour", login="admin")
+
+        # What the browser arranged has to be what the database holds
+        layout = self.dashboard.get_layout("screen")
+        self.assertTrue(layout, "layout mode should have created a layout")
+        placements = layout.placement_ids.sorted(lambda p: (p.y, p.x))
+        self.assertEqual(len(placements), 2)
+        self.assertEqual(
+            [(p.x, p.y, p.w, p.h) for p in placements],
+            [(0, 0, 6, 4), (6, 0, 6, 6)],
+        )
+
+    def test_a_widget_in_no_layout_can_be_removed(self):
+        self.start_tour("/odoo", "dashboard_layout_remove_tour", login="admin")
+
+        self.assertEqual(
+            self.dashboard.item_ids.mapped("item_name"), ["Partners by Country"]
+        )
+
+    def test_layout_taller_than_the_viewport_scrolls(self):
+        """A grid taller than the screen must scroll to its last widget.
+
+        The geometry mirrors a real dashboard: two tall columns, two widgets
+        under them and a full-width one at the bottom, 46 rows in all.
+        """
+        geometry = [
+            (0, 0, 6, 23),
+            (6, 0, 6, 25),
+            (0, 23, 6, 12),
+            (6, 25, 6, 10),
+            (0, 35, 12, 11),
+        ]
+        widgets = self.dashboard.item_ids
+        items = widgets + self.env["mystic.dashboard.item"].create(
+            [
+                {
+                    "dashboard_id": self.dashboard.id,
+                    "sequence": 30 + index * 10,
+                    "item_model": widgets[index % len(widgets)].item_model,
+                    "item_id": widgets[index % len(widgets)].item_id,
+                    "size": "2",
+                }
+                for index in range(len(geometry) - len(widgets))
+            ]
+        )
+
+        layout = self.env["mystic.dashboard.layout"].create(
+            {"dashboard_id": self.dashboard.id, "kind": "screen"}
+        )
+        for item, (x, y, w, h) in zip(items, geometry, strict=True):
+            self.env["mystic.dashboard.layout.placement"].create(
+                {
+                    "layout_id": layout.id,
+                    "item_id": item.id,
+                    "x": x,
+                    "y": y,
+                    "w": w,
+                    "h": h,
+                }
+            )
+
+        self.start_tour("/odoo", "dashboard_layout_scroll_tour", login="admin")
+
+    def test_multi_source_widget_fits_its_cell(self):
+        """The multi-source widget's shell is a card: it must fit its cell too."""
+        partner_model = self.env["ir.model"].search([("model", "=", "res.partner")])
+        create_date = self.env["ir.model.fields"].search(
+            [("model_id", "=", partner_model.id), ("name", "=", "create_date")]
+        )
+        multi = self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "Partners over time",
+                "chart_type": "bar",
+                "x_axis_interval": "month",
+                "data_source_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "label": "Partners",
+                            "model_id": partner_model.id,
+                            "model_name": "res.partner",
+                            "date_field_id": create_date.id,
+                            "aggregation": "count",
+                            "chart_type": "bar",
+                        },
+                    )
+                ],
+            }
+        )
+        item = self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": self.dashboard.id,
+                "sequence": 30,
+                "item_model": "mystic.dashboard.multi.widget",
+                "item_id": multi.id,
+                "size": "4",
+            }
+        )
+        layout = self.env["mystic.dashboard.layout"].create(
+            {"dashboard_id": self.dashboard.id, "kind": "screen"}
+        )
+        self.env["mystic.dashboard.layout.placement"].create(
+            {
+                "layout_id": layout.id,
+                "item_id": item.id,
+                "x": 0,
+                "y": 0,
+                "w": 12,
+                "h": 6,
+            }
+        )
+
+        self.start_tour("/odoo", "dashboard_multi_widget_fit_tour", login="admin")
+
+    def test_print_layout_tour(self):
+        """Edit the print layout: pages, paper, and back to the screen one."""
+        self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")
