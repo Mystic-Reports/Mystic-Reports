@@ -85,15 +85,15 @@ class MysticDashboardLayout(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         layouts = super().create(vals_list)
-        layouts.dashboard_id._check_layout_editable()
+        layouts.dashboard_id._check_editable()
         return layouts
 
     def write(self, vals):
-        self.dashboard_id._check_layout_editable()
+        self.dashboard_id._check_editable()
         return super().write(vals)
 
     def unlink(self):
-        self.dashboard_id._check_layout_editable()
+        self.dashboard_id._check_editable()
         return super().unlink()
 
     def _paper_size(self):
@@ -335,15 +335,15 @@ class MysticDashboardLayoutPlacement(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         placements = super().create(vals_list)
-        placements.layout_id.dashboard_id._check_layout_editable()
+        placements.layout_id.dashboard_id._check_editable()
         return placements
 
     def write(self, vals):
-        self.layout_id.dashboard_id._check_layout_editable()
+        self.layout_id.dashboard_id._check_editable()
         return super().write(vals)
 
     def unlink(self):
-        self.layout_id.dashboard_id._check_layout_editable()
+        self.layout_id.dashboard_id._check_editable()
         return super().unlink()
 
     @api.constrains("layout_id", "item_id")

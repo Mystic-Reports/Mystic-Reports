@@ -166,17 +166,18 @@ class MysticDashboard(models.Model):
         help="Sequence number of the last item in the dashboard",
     )
 
-    def _check_layout_editable(self):
-        """Raise unless the current user may edit these dashboards' layouts."""
+    def _check_editable(self):
+        """Raise unless the current user may edit these dashboards.
+
+        Guards what the record rules do not reach: the layouts, items and
+        widgets of a dashboard, edited over RPC by whoever may edit it.
+        """
         if self.env.su:
             return
         for dashboard in self:
             if not dashboard.can_edit:
                 raise AccessError(
-                    self.env._(
-                        "You are not allowed to change the layout of %s.",
-                        dashboard.name,
-                    )
+                    self.env._("You are not allowed to change %s.", dashboard.name)
                 )
 
     def get_layout(self, kind="screen"):
@@ -454,9 +455,13 @@ class MysticDashboard(models.Model):
                 continue
 
             user = self.env.user
-            # Managers can edit everything (handled by record rules)
+            # Managers can edit everything, as the record rules let them
+            if user.has_group(
+                "mystic_reports_dashboard.group_mystic_dashboard_manager"
+            ):
+                dashboard.can_edit = True
             # Owner can always edit
-            if dashboard.create_uid == user:
+            elif dashboard.create_uid == user:
                 dashboard.can_edit = True
             # Users in editor_user_ids can edit
             elif user in dashboard.editor_user_ids:

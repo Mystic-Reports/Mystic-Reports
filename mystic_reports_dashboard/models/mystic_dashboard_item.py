@@ -3,7 +3,7 @@
 import logging
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .mystic_dashboard import FEATURE_FLAGS
 from .mystic_dashboard_layout import LAYOUT_COLUMNS
@@ -170,6 +170,43 @@ class MysticDashboardItem(models.Model):
                 kinds.get(kind, kind) for kind in sorted(set(layout_kinds))
             )
 
+    @api.model
+    def _check_widgets_editable(self, widgets):
+        """Raise unless the current user may edit these widgets.
+
+        A widget on a dashboard is edited by whoever may edit that dashboard
+        (any of them, when it is on several); one on no dashboard by whoever
+        created it, or a manager.
+        """
+        if self.env.su:
+            return
+        items = self.sudo().search(
+            [("item_model", "=", widgets._name), ("item_id", "in", widgets.ids)]
+        )
+        dashboards_of = {}
+        for item in items:
+            dashboards_of.setdefault(item.item_id, self.env["mystic.dashboard"])
+            dashboards_of[item.item_id] |= item.dashboard_id
+        user = self.env.user
+        manager = user.has_group(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
+        for widget in widgets:
+            dashboards = dashboards_of.get(widget.id)
+            # can_edit is computed for this user; sudo only lifts the read
+            # rules on dashboards the user cannot see
+            allowed = (
+                any(dashboard.sudo().can_edit for dashboard in dashboards)
+                if dashboards
+                else manager or widget.create_uid == user
+            )
+            if not allowed:
+                raise AccessError(
+                    self.env._(
+                        "You are not allowed to change the widget %s.", widget.name
+                    )
+                )
+
     def layout_hints(self):
         """What the dashboard view needs to place this item on a grid: its
         sizes, and the layouts it is already placed in."""
@@ -307,10 +344,15 @@ class MysticDashboardItem(models.Model):
                     vals["item_id"] = widget.id
                     vals.setdefault("size", "4")
 
-        return super().create(vals_list)
+        items = super().create(vals_list)
+        items.dashboard_id._check_editable()
+        return items
 
     def write(self, vals):
         """Prevent modification of items in system dashboards or referencing system widgets"""
+        self.dashboard_id._check_editable()
+        if vals.get("dashboard_id"):
+            self.env["mystic.dashboard"].browse(vals["dashboard_id"])._check_editable()
         for item in self:
             # Check if dashboard is system
             if item.dashboard_id.system and not self.env.su:
@@ -341,6 +383,7 @@ class MysticDashboardItem(models.Model):
         When enabled, deleting a dashboard item also deletes the referenced widget.
         This provides cleaner UX during transition when widgets aren't exposed separately.
         """
+        self.dashboard_id._check_editable()
         # Check system protection before deletion
         for item in self:
             # Check if dashboard is system
@@ -375,9 +418,11 @@ class MysticDashboardItem(models.Model):
 
             result = super().unlink()
 
-            # Delete underlying widgets after item deletion
+            # Delete underlying widgets after item deletion. Taking the item
+            # off its dashboard was allowed above; the widget, now on no
+            # dashboard, would answer to its creator alone
             for model, res_id in widgets_to_delete:
-                widget = self.env[model].browse(res_id)
+                widget = self.env[model].sudo().browse(res_id)
                 if widget.exists():
                     widget.unlink()
 

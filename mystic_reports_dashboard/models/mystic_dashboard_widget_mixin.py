@@ -117,6 +117,7 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     def write(self, vals):
         """Prevent modification of system widgets"""
+        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         for widget in self:
             if widget.system and not self.env.su:
                 raise UserError(self.env._("System widgets cannot be modified."))
@@ -124,6 +125,7 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     def unlink(self):
         """Prevent deletion of system widgets"""
+        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         for widget in self:
             if widget.system:
                 # pylint: disable=no-raise-unlink

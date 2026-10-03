@@ -15,7 +15,10 @@ class TestDashboardLayoutAccess(TransactionCase):
         viewer_group = cls.env.ref(
             "mystic_reports_dashboard.group_mystic_dashboard_viewer"
         )
-        cls.reader, cls.editor = cls.env["res.users"].create(
+        manager_group = cls.env.ref(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
+        cls.reader, cls.editor, cls.manager = cls.env["res.users"].create(
             [
                 {
                     "name": "Reader",
@@ -26,6 +29,11 @@ class TestDashboardLayoutAccess(TransactionCase):
                     "name": "Editor",
                     "login": "layout_editor",
                     "groups_id": [(6, 0, [viewer_group.id])],
+                },
+                {
+                    "name": "Manager",
+                    "login": "layout_manager",
+                    "groups_id": [(6, 0, [manager_group.id])],
                 },
             ]
         )
@@ -40,7 +48,7 @@ class TestDashboardLayoutAccess(TransactionCase):
         field_country = cls.env["ir.model.fields"].search(
             [("model_id", "=", partner_model.id), ("name", "=", "country_id")]
         )
-        widget = cls.env["mystic.dashboard.widget"].create(
+        cls.widget = widget = cls.env["mystic.dashboard.widget"].create(
             {
                 "name": "Partners",
                 "widget_type": "chart",
@@ -121,3 +129,59 @@ class TestDashboardLayoutAccess(TransactionCase):
         self.assertEqual(by_item[second], (0, 0), "a placed item is not moved")
         self.assertEqual(by_item[self.item], (6, 0), "the first free spot is beside it")
         self.assertEqual(by_item[third], (0, 4), "the next one goes to the next row")
+
+    def test_a_manager_edits_any_layout(self):
+        """Managers may edit every dashboard, so its layout too."""
+        dashboard = self.dashboard.with_user(self.manager)
+        self.assertTrue(dashboard.can_edit)
+        data = dashboard.ensure_layout("screen")
+        layout = self.env["mystic.dashboard.layout"].browse(data["id"])
+
+        layout.with_user(self.manager).place_item(self.item.id)
+
+        self.assertEqual(len(layout.placement_ids), 1)
+
+    def test_items_follow_the_dashboard(self):
+        """Items are changed by whoever may edit the dashboard, and nobody else."""
+        with self.assertRaises(AccessError):
+            self.item.with_user(self.reader).write({"size": "4"})
+        with self.assertRaises(AccessError):
+            self.item.with_user(self.reader).unlink()
+        with self.assertRaises(AccessError):
+            self.env["mystic.dashboard.item"].with_user(self.reader).create(
+                {
+                    "dashboard_id": self.dashboard.id,
+                    "item_model": "mystic.dashboard.widget",
+                    "item_id": self.widget.id,
+                }
+            )
+
+        self.item.with_user(self.editor).write({"size": "4"})
+        self.assertEqual(self.item.size, "4")
+
+    def test_a_widget_is_edited_with_the_dashboard_it_is_on(self):
+        with self.assertRaises(AccessError):
+            self.widget.with_user(self.reader).write({"name": "Mine now"})
+
+        self.widget.with_user(self.editor).write({"name": "Partners by country"})
+        self.assertEqual(self.widget.name, "Partners by country")
+
+    def test_a_widget_on_no_dashboard_answers_to_its_creator(self):
+        orphan = (
+            self.env["mystic.dashboard.static.widget"]
+            .with_user(self.editor)
+            .create({"name": "Orphan", "static_type": "text", "text_content": "<p/>"})
+        )
+        with self.assertRaises(AccessError):
+            orphan.with_user(self.reader).write({"name": "Taken"})
+
+        orphan.write({"name": "Still mine"})
+        orphan.with_user(self.manager).write({"name": "Managed"})
+        self.assertEqual(orphan.name, "Managed")
+
+    def test_removing_an_item_deletes_its_widget_for_an_editor(self):
+        """The widget goes with the item, although the editor did not create it."""
+        widget = self.widget
+        self.item.with_user(self.editor).unlink()
+
+        self.assertFalse(widget.exists())

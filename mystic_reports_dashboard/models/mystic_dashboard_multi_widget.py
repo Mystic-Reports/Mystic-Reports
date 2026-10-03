@@ -126,6 +126,14 @@ class MysticDashboardMultiWidget(models.Model):
 
         return records
 
+    def write(self, vals):
+        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
+        return super().write(vals)
+
+    def unlink(self):
+        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
+        return super().unlink()
+
     def copy(self, default=None):
         """Override copy to ensure system flag is not propagated.
 

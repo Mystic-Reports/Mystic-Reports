@@ -25,3 +25,8 @@
   is placed in, and marks the widgets placed in none.
 - [FIX] Turning a table widget into a chart on its form no longer crashes the
   preview, which also works for a form opened on a table rather than a chart.
+- [FIX] Dashboard managers can edit the layout of every dashboard, as they
+  can edit everything else about it.
+- [IMP] A dashboard's widgets and layout are changed only by those who may
+  edit the dashboard; a widget on no dashboard only by whoever created it, or
+  a manager.
