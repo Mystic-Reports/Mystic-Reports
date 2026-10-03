@@ -453,8 +453,7 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
 msgid "Header for this column. Leave empty to use the field name."
-msgstr ""
-"Заголовок цього стовпця. Залиште порожнім, щоб використати назву поля."
+msgstr "Заголовок цього стовпця. Залиште порожнім, щоб використати назву поля."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__title
@@ -469,8 +468,8 @@ msgid ""
 "Header for this measure's column. Leave empty to build one from the "
 "aggregation and the field."
 msgstr ""
-"Заголовок стовпця цього вимірювання. Залиште порожнім, щоб сформувати його з"
-" агрегування та поля."
+"Заголовок стовпця цього вимірювання. Залиште порожнім, щоб сформувати його з "
+"агрегування та поля."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__horizontal
@@ -733,6 +732,13 @@ msgid "Primary grouping dimension (categories, dates, or numeric values)"
 msgstr "Основний вимір для групування"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
+msgid ""
+"Print each bar's value inside it. A bar too small to hold its label is left "
+"blank rather than drawn over its neighbours."
+msgstr "Писати значення кожного стовпчика всередині нього. Стовпчик, замалий для підпису, лишається порожнім, а не перекриває сусідні."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
@@ -803,8 +809,8 @@ msgid ""
 "Show each series as a share of its category, so every bar fills the full "
 "height (requires Stack Series)"
 msgstr ""
-"Показувати кожну серію як частку її категорії, щоб кожен стовпчик заповнював"
-" усю висоту (потребує «Скласти групи»)"
+"Показувати кожну серію як частку її категорії, щоб кожен стовпчик заповнював "
+"усю висоту (потребує «Скласти групи»)"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -934,6 +940,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_display_name
 msgid "Type"
 msgstr "Тип"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
+msgid "Value Labels"
+msgstr "Підписи значень"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__vertical
