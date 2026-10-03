@@ -4,7 +4,10 @@
   the grid, move them by dragging and resize them by the bottom-right corner.
   A widget dropped onto another pushes it down and the pencil on a widget
   opens its settings. The *Manage* panel tidies the grid up, clears it, adds
-  every waiting widget at once, and adds new widgets to the dashboard.
+  every waiting widget at once, and adds new widgets to the dashboard; *Save*
+  at the foot of the panel closes the editor. A waiting widget shows which
+  other layout places it, and one placed nowhere can be removed from the
+  dashboard there.
 - [ADD] A dashboard can have a separate print layout, chosen under *Layouts*
   in the editor. It starts from the screen arrangement and is arranged on a
   sheet of the chosen paper size and orientation, with page ends marked. Each

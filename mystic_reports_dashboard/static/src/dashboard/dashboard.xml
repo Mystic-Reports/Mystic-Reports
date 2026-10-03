@@ -20,6 +20,8 @@
              class="o_mystic_dashboard_widgets o_mystic_dashboard_laid_out p-3 d-flex gap-3"
              t-att-class="props.editMode ? 'o_dashboard_layout_editing' : ''"
              t-on-wheel="onWheel">
+            <!-- While editing, the canvas scrolls here and the panel stays put -->
+            <div class="o_dashboard_scroll">
             <div class="o_dashboard_canvas"
                  t-att-class="onPaper ? 'o_dashboard_sheet o_mystic_paper' : 'flex-grow-1'"
                  t-ref="canvas"
@@ -100,6 +102,7 @@
                     </div>
                 </t>
             </div>
+            </div>
 
             <DashboardLayoutPanel t-if="props.editMode"
                                   layout="props.layout"
@@ -111,6 +114,8 @@
                                   onClearPlacements="props.onClearPlacements"
                                   onPlaceAll="props.onPlaceAll"
                                   onAddItem="props.onAddItem"
+                                  onSave="props.onSave"
+                                  onRemoveItem="props.onRemoveItem"
                                   onPaletteDrag.bind="startPaletteDrag"/>
         </div>
     </t>

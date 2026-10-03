@@ -61,7 +61,7 @@
                 </button>
             </section>
 
-            <section class="o_dashboard_panel_section">
+            <section class="o_dashboard_panel_section o_dashboard_panel_widgets">
                 <h6>Widgets</h6>
                 <p t-if="!props.unplacedWidgets.length" class="text-muted small mb-0">
                     Every widget is on the grid.
@@ -75,9 +75,31 @@
                      t-att-data-item-id="widget.item_id"
                      t-on-pointerdown="(ev) => this.props.onPaletteDrag(ev, widget)">
                     <i class="fa fa-arrows text-muted"/>
-                    <span class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
+                    <span class="text-truncate flex-grow-1" t-esc="widget.name || 'Untitled Widget'"/>
+                    <t t-set="others" t-value="otherLayouts(widget)"/>
+                    <t t-if="others.length">
+                        <!-- Where else it is placed -->
+                        <i t-foreach="others" t-as="other" t-key="other.kind"
+                           class="fa text-muted o_dashboard_palette_placed"
+                           t-att-class="other.icon"
+                           t-att-title="other.label"/>
+                    </t>
+                    <button t-else=""
+                            class="btn btn-sm btn-link text-danger p-0 o_dashboard_remove_item"
+                            title="In no layout: remove it from the dashboard"
+                            t-on-pointerdown.stop=""
+                            t-on-click.stop="() => this.props.onRemoveItem(widget)">
+                        <i class="fa fa-trash-o"/>
+                    </button>
                 </div>
             </section>
+
+            <button class="btn btn-primary w-100 o_dashboard_layout_save"
+                    t-on-click="props.onSave"
+                    title="Leave the editor and show the dashboard">
+                <i class="fa fa-check"/>
+                Save
+            </button>
         </aside>
     </t>
 

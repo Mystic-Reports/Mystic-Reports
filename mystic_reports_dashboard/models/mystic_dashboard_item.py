@@ -171,7 +171,8 @@ class MysticDashboardItem(models.Model):
             )
 
     def layout_hints(self):
-        """Sizes the dashboard view needs to place this item on a grid."""
+        """What the dashboard view needs to place this item on a grid: its
+        sizes, and the layouts it is already placed in."""
         self.ensure_one()
         min_w, min_h = self.min_layout_size()
         return {
@@ -180,6 +181,7 @@ class MysticDashboardItem(models.Model):
             "min_h": min_h,
             "default_w": self.default_layout_width(),
             "default_h": self.default_layout_height(),
+            "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
 
     def min_layout_size(self):

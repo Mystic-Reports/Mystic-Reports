@@ -86,22 +86,27 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             run: "click",
         },
         {
-            content: "It waits in the palette again",
-            trigger: ".o_dashboard_palette_item:contains('Partners by Country')",
+            content: "It waits in the palette again, and in no layout at all it can be removed",
+            trigger:
+                ".o_dashboard_palette_item:contains('Partners by Country') .o_dashboard_remove_item",
         },
         {
-            content: "Place it once more, beside the other one",
+            content: "Drop it from the palette onto the one on the grid",
             trigger: ".o_dashboard_palette_item:first",
             async run(helpers) {
-                await helpers.drag_and_drop("[data-cell-x='6'][data-cell-y='0']", {
+                await helpers.drag_and_drop("[data-cell-x='0'][data-cell-y='0']", {
                     position: {left: 10, top: 10},
                     relative: true,
                 });
             },
         },
         {
-            content: "Placing a widget that was removed works",
-            trigger: ".o_dashboard_placement[data-x='6'][data-y='0'][data-h='4']",
+            content: "It lands where it was dropped",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='4']",
+        },
+        {
+            content: "and pushed the one that was there below, not under, it",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='4'][data-h='6']",
         },
         {
             content: "Clear the grid",
@@ -127,7 +132,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "Leave layout mode",
-            trigger: ".o_dashboard_layout_toggle",
+            trigger: ".o_dashboard_layout_save",
             run: "click",
         },
         {
@@ -217,6 +222,38 @@ registry.category("web_tour.tours").add("dashboard_layout_scroll_tour", {
                     );
                 }
             },
+        },
+        {
+            content: "Open the editor on the tall dashboard",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "The panel stands within the window, Save at its foot, while the canvas scrolls",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_layout_save",
+            async run() {
+                const save = document.querySelector(".o_dashboard_layout_save");
+                const bottom = save.getBoundingClientRect().bottom;
+                if (bottom > window.innerHeight) {
+                    throw new Error(
+                        `Save ends at ${Math.round(bottom)}px in a ` +
+                            `${window.innerHeight}px window`
+                    );
+                }
+                const scroll = document.querySelector(".o_dashboard_scroll");
+                if (scroll.scrollHeight <= scroll.clientHeight) {
+                    throw new Error("the canvas does not scroll on its own");
+                }
+            },
+        },
+        {
+            content: "Leave the editor",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard is shown again",
+            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
         },
     ],
 });
@@ -392,6 +429,11 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             trigger: ".o_dashboard_canvas:not(:has(.o_dashboard_page_break))",
         },
         {
+            content: "The palette marks the widget as placed on paper, so it cannot be removed",
+            trigger:
+                ".o_dashboard_palette_item:has(.o_dashboard_palette_placed.fa-print):not(:has(.o_dashboard_remove_item))",
+        },
+        {
             content: "Edit the print layout again",
             trigger: ".o_dashboard_layout_kind_print",
             run: "click",
@@ -402,13 +444,69 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
         },
         {
             content: "Leave layout mode from the print layout",
-            trigger: ".o_dashboard_layout_toggle",
+            trigger: ".o_dashboard_layout_save",
             run: "click",
         },
         {
             content: "The dashboard shows its screen layout, which places nothing",
             trigger:
                 ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open the dashboards list",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Mystic Dashboards",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the tour dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Layout Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+        {
+            content: "Switch to layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Remove the table, which no layout places",
+            trigger: ".o_dashboard_palette_item:contains('Partner List') .o_dashboard_remove_item",
+            run: "click",
+        },
+        {
+            content: "Confirm",
+            trigger: ".modal .btn-primary:contains('Remove')",
+            run: "click",
+        },
+        {
+            content: "It is gone from the palette, the other widget still waits",
+            trigger:
+                "body:not(.modal-open) .o_dashboard_palette:not(:has(.o_dashboard_palette_item:contains('Partner List'))) .o_dashboard_palette_item:contains('Partners by Country')",
+        },
+        {
+            content: "Leave layout mode",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The dashboard is shown again",
+            trigger: ".o_mystic_dashboard_laid_out:not(.o_dashboard_layout_editing)",
         },
     ],
 });

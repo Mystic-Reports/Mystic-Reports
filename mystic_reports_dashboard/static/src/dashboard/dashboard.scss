@@ -896,22 +896,64 @@
   }
 }
 
+// While editing, the page itself stops scrolling: the canvas scrolls in its
+// own box and the panel stands beside it at full height
+// Sized by flex down the chain rather than by h-100, whose percentage has
+// nothing definite to resolve against here
+.o_mystic_dashboard_content.o_mystic_dashboard_editing {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+
+  .o_mystic_dashboard_body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.o_dashboard_scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.o_dashboard_layout_editing {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  .o_dashboard_scroll {
+    overflow-y: auto;
+    align-self: stretch;
+  }
+}
+
 .o_dashboard_palette {
   width: 16rem;
   flex: 0 0 16rem;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   padding: $spacing-lg;
   border: 1px solid $border-color;
   border-radius: 4px;
   background: $bg-white;
-  max-height: 80vh;
-  overflow: auto;
+
+  // The palette takes the room left and scrolls on its own
+  .o_dashboard_panel_widgets {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .o_dashboard_layout_save {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
 
   .o_dashboard_panel_section {
+    flex: 0 0 auto;
     margin-bottom: $spacing-xl;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
 
     h6 {
       margin-bottom: $spacing-sm;

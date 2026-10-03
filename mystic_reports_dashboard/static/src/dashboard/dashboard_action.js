@@ -2,6 +2,7 @@
 
 import {Component, markRaw, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
+import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
@@ -36,6 +37,7 @@ export class MysticDashboardAction extends Component {
 
     setup() {
         this.actionService = useService("action");
+        this.dialog = useService("dialog");
         this.notification = useService("notification");
         this.orm = useService("orm");
         this.contentRef = useRef("content");
@@ -220,7 +222,7 @@ export class MysticDashboardAction extends Component {
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
             if (this.props.action.params?.layout_mode && this.state.canEdit) {
-                await this.toggleLayoutMode();
+                await this.enterLayoutMode();
             }
         } catch (error) {
             this.state.error = `Failed to load dashboard: ${error.message}`;
@@ -286,16 +288,10 @@ export class MysticDashboardAction extends Component {
     // -------------------------------------------------------------------------
 
     /**
-     * Enter or leave layout editing. A dashboard without a layout gets an
-     * empty one, with every widget waiting in the palette.
+     * Start editing the layout. A dashboard without a layout gets an empty
+     * one, with every widget waiting in the palette.
      */
-    async toggleLayoutMode() {
-        if (this.state.layoutMode) {
-            await this.switchLayoutKind("screen");
-            await this._flushLayout();
-            this.state.layoutMode = false;
-            return;
-        }
+    async enterLayoutMode() {
         if (!this.state.layout) {
             this.state.layout = await this.orm.call(
                 "mystic.dashboard",
@@ -306,6 +302,16 @@ export class MysticDashboardAction extends Component {
         // Rearranging while the data reloads under you is not editing
         this.state.autoRefreshEnabled = false;
         this.state.layoutMode = true;
+    }
+
+    /**
+     * Leave the editor, showing the screen layout. Every edit is already
+     * saved as it is made; this only waits for the last ones.
+     */
+    async saveLayout() {
+        await this.switchLayoutKind("screen");
+        await this._flushLayout();
+        this.state.layoutMode = false;
     }
 
     /**
@@ -323,6 +329,9 @@ export class MysticDashboardAction extends Component {
             kind,
         ]);
         this.state.layoutKind = kind;
+        // The palette says where else each widget is placed, and the layout
+        // just left may have changed that
+        await this._reloadWidgets({refresh: false});
     }
 
     /**
@@ -438,15 +447,43 @@ export class MysticDashboardAction extends Component {
         });
     }
 
-    /** Fetch the widgets again, leaving the layout being edited as it is. */
-    async _reloadWidgets() {
+    /**
+     * Take a widget off the dashboard. Offered for a widget no layout places,
+     * so nothing on screen or on paper loses it.
+     *
+     * @param {Object} widget
+     */
+    removeItem(widget) {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Remove Widget"),
+            body: _t(
+                'Remove "%s" from this dashboard? The widget itself is deleted with it.',
+                widget.name || _t("Untitled Widget")
+            ),
+            confirmLabel: _t("Remove"),
+            confirm: async () => {
+                await this.orm.unlink("mystic.dashboard.item", [widget.item_id]);
+                await this._reloadWidgets({refresh: false});
+            },
+        });
+    }
+
+    /**
+     * Fetch the widgets again, leaving the layout being edited as it is.
+     *
+     * @param {Object} [options]
+     * @param {Boolean} [options.refresh=true] make the widgets' data hooks
+     *   reload too; off when only the list of widgets changed
+     */
+    async _reloadWidgets({refresh = true} = {}) {
         const data = await rpc("/mystic_dashboard/load", {
             dashboard_id: this.dashboardId,
         });
         if (!data.error) {
             this.state.widgets = data.widgets;
-            // Makes the widgets' data hooks reload
-            this.dashboardConfig.refreshKey += 1;
+            if (refresh) {
+                this.dashboardConfig.refreshKey += 1;
+            }
         }
     }
 

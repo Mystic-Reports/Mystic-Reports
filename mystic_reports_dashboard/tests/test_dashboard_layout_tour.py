@@ -77,6 +77,13 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
             [(0, 0, 6, 4), (6, 0, 6, 6)],
         )
 
+    def test_a_widget_in_no_layout_can_be_removed(self):
+        self.start_tour("/odoo", "dashboard_layout_remove_tour", login="admin")
+
+        self.assertEqual(
+            self.dashboard.item_ids.mapped("item_name"), ["Partners by Country"]
+        )
+
     def test_layout_taller_than_the_viewport_scrolls(self):
         """A grid taller than the screen must scroll to its last widget.
 

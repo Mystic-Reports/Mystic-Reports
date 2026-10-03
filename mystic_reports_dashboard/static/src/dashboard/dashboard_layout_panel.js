@@ -47,11 +47,28 @@ export class DashboardLayoutPanel extends Component {
         onClearPlacements: Function,
         onPlaceAll: Function,
         onAddItem: Function,
+        onSave: Function,
         onPaletteDrag: Function,
+        onRemoveItem: Function,
     };
 
     setup() {
         this.layoutKinds = LAYOUT_KINDS;
+    }
+
+    /**
+     * The other layouts a waiting widget is placed in; a widget in none can
+     * be removed from the dashboard.
+     *
+     * @param {Object} widget
+     * @returns {Object[]} entries of LAYOUT_KINDS
+     */
+    otherLayouts(widget) {
+        return LAYOUT_KINDS.filter(
+            (item) =>
+                item.kind !== this.props.layout.kind &&
+                (widget.placed_in || []).includes(item.kind)
+        );
     }
 
     get addActions() {

@@ -120,6 +120,8 @@ export class Dashboard extends Component {
         onEditWidget: {type: Function, optional: true},
         onAddItem: {type: Function, optional: true},
         onSwitchLayoutKind: {type: Function, optional: true},
+        onSave: {type: Function, optional: true},
+        onRemoveItem: {type: Function, optional: true},
         onPageSetup: {type: Function, optional: true},
         // Changes when the widgets finish loading, so that the sheet's tables
         // are fitted again
@@ -294,7 +296,10 @@ export class Dashboard extends Component {
      * @param {WheelEvent} ev
      */
     onWheel(ev) {
-        const content = this.canvasRef.el?.closest(".o_mystic_dashboard_content");
+        // The nearer one scrolls while editing, the farther one otherwise
+        const content = this.canvasRef.el?.closest(
+            ".o_dashboard_layout_editing .o_dashboard_scroll, .o_mystic_dashboard_content"
+        );
         if (!content) {
             return;
         }
@@ -469,6 +474,13 @@ export class Dashboard extends Component {
         this.stopGesture();
 
         if (mode === "create") {
+            if (ghost) {
+                // Dropped onto other widgets, it pushes them down as a move
+                // would; they are saved before the new placement asks the
+                // server for its spot
+                pushDown(this.placements, {id: null, ...ghost});
+                this.props.onPlacementsChanged?.(this.placements);
+            }
             this.props.onPlaceItem?.(widget.item_id, ghost);
             return;
         }
