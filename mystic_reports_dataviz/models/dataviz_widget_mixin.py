@@ -355,38 +355,9 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
 
-    @api.onchange("widget_type")
-    def _onchange_widget_type(self):
-        """Clear type-specific configuration when switching widget types"""
-        if self.widget_type == "table":
-            self.chart_type = False
-            self.x_axis_field_id = False
-            self.x_axis_type = False
-            self.x_axis_interval = False
-            self.y_axis_measure_id = False
-            self.y_axis_aggregation = False
-            self.series_field_id = False
-            self.show_legend = False
-            self.legend_position = False
-            self.show_grid = False
-            self.show_stacked = False
-            self.show_stacked_100 = False
-            self.show_value_labels = False
-            self.x_axis_label = False
-            self.y_axis_label = False
-        elif self.widget_type == "chart":
-            self.table_mode = False
-            self.table_field_ids = [Command.clear()]
-            self.simple_sort_field_id = False
-            self.simple_sort_order = False
-            self.pivot_col_field_id = False
-            self.pivot_col_display_field_id = False
-            self.pivot_col_date_granularity = False
-            self.pivot_show_row_totals = False
-            self.pivot_show_col_totals = False
-            self.table_header_orientation = "horizontal"
-            self.table_row_label_width = "wrap"
-
+    # Switching widget type or table mode keeps the other configuration: the
+    # form hides it, validation only checks the active one, and a switch is
+    # often made just to compare, then undone
     @api.onchange("chart_type")
     def _onchange_chart_type(self):
         if self.chart_type == "pie":
@@ -394,28 +365,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             self.show_stacked_100 = False
             self.show_value_labels = False
             self.series_field_id = False
-
-    @api.onchange("table_mode")
-    def _onchange_table_mode(self):
-        """Clear mode-specific fields when switching table modes"""
-        if self.table_mode == "simple":
-            # Clear pivot fields
-            self.pivot_col_field_id = False
-            self.pivot_col_display_field_id = False
-            self.pivot_col_date_granularity = False
-            self.pivot_show_row_totals = False
-            self.pivot_show_col_totals = False
-
-            # Clear multi-dimensional pivot fields
-            if hasattr(self, "pivot_dimension_ids"):
-                self.pivot_dimension_ids = [Command.clear()]
-            if hasattr(self, "pivot_measure_ids"):
-                self.pivot_measure_ids = [Command.clear()]
-
-        elif self.table_mode == "pivot":
-            self.table_field_ids = [Command.clear()]
-            self.simple_sort_field_id = False
-            self.simple_sort_order = False
 
     @api.onchange("pivot_col_field_id")
     def _onchange_pivot_col_field_id(self):

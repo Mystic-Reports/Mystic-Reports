@@ -6,3 +6,4 @@ from . import test_dashboard_print_layout
 from . import test_dashboard_layout_access
 from . import test_dashboard_print
 from . import test_dashboard_tour
+from . import test_widget_type_switch

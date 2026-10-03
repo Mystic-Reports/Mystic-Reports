@@ -162,3 +162,11 @@ class TestDashboardTour(odoo.tests.HttpCase):
     def test_dashboard_render_tour(self):
         """Test dashboard rendering and basic interactions."""
         self.start_tour("/web", "dashboard_render_tour", login="admin")
+
+    def test_widget_type_switch_tour(self):
+        """The preview survives a pivot turned into a chart and back.
+
+        The form re-renders with the new widget type before the preview's
+        data for it arrives, and a chart handed a pivot's data crashed.
+        """
+        self.start_tour("/odoo", "dashboard_widget_type_switch_tour", login="admin")

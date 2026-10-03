@@ -20,3 +20,5 @@
   wide for its widget, and numbers are wrapped instead of cut short.
 - [IMP] The widget list on the dashboard form shows which layouts each widget
   is placed in, and marks the widgets placed in none.
+- [FIX] Turning a table widget into a chart on its form no longer crashes the
+  preview, which also works for a form opened on a table rather than a chart.
