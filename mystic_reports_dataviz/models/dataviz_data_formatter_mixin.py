@@ -54,8 +54,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         )
 
         try:
-            # TODO: Optionally apply sudo here.
-            #       By default show only data that user has access to
+            # As the user: the chart shows what they may see, never more
             groups = self.env[self.model_name].read_group(
                 domain, fields, groupby, orderby=orderby, lazy=False
             )
