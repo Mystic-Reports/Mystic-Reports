@@ -14,7 +14,8 @@ PAPER_SIZES = {
     "letter": (216, 279),
 }
 PAGE_MARGIN_MM = 12
-# A 10mm row and its 3mm gap, as paper.scss draws them
+# The pitch a page's content is divided by; paper.scss then stretches the rows
+# so that a page holds exactly this many of them
 PRINT_ROW_HEIGHT_MM = 13
 
 

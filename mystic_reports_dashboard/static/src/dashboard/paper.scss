@@ -1,6 +1,8 @@
 // A dashboard on paper: shared by the print page and by the sheet of the print
-// layout editor, so the two cannot disagree. A row is 10mm and its gap 3mm
-// (PRINT_ROW_HEIGHT_MM), and what does not fit a widget's box is cut.
+// layout editor, so the two cannot disagree. A page's content is divided into
+// the rows the server counted for it (rows_per_page, at a 13mm pitch), so a
+// page ends exactly on a row: the gap is 3mm and the row takes the rest.
+// What does not fit a widget's box is cut.
 .o_mystic_paper {
   padding: 0;
 
@@ -11,7 +13,9 @@
   &.o_dashboard_canvas,
   .o_dashboard_canvas {
     gap: 3mm !important;
-    grid-auto-rows: 10mm !important;
+    grid-auto-rows: calc(
+      var(--mystic-page-content, 273mm) / var(--mystic-rows-per-page, 21) - 3mm
+    ) !important;
     padding-bottom: 0 !important;
     // minmax(0, ...), not 1fr: a track must not grow to the widest table in it
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;

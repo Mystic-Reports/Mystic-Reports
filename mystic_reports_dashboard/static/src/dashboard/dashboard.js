@@ -10,9 +10,6 @@ import {_t} from "@web/core/l10n/translation";
 import {fitPaperTables} from "./fit_tables";
 
 const MIN_CELLS = 1;
-// Enough sweeps to settle a cascade of pushes; a placement only ever moves
-// down, so this only guards against a pathological layout
-const PUSH_SWEEPS = 4;
 
 /**
  * @param {Object} a
@@ -34,7 +31,9 @@ function overlaps(a, b) {
  */
 function pushDown(placements, moved) {
     let front = [moved];
-    for (let sweep = 0; sweep < PUSH_SWEEPS && front.length; sweep++) {
+    // A placement only ever moves down, so the cascade ends by itself; the
+    // cap only guards against a cycle in a corrupt layout
+    for (let sweep = 0; sweep <= placements.length && front.length; sweep++) {
         const pushed = [];
         for (const current of front) {
             for (const other of placements) {
@@ -46,6 +45,22 @@ function pushDown(placements, moved) {
         }
         front = pushed;
     }
+}
+
+/**
+ * @param {Object[]} placements
+ * @param {Object[]} before copies of the same placements, as they were
+ * @returns {Object[]} the placements whose cell changed since
+ */
+function changedSince(placements, before) {
+    const was = new Map(before.map((placement) => [placement.id, placement]));
+    return placements.filter((placement) => {
+        const old = was.get(placement.id);
+        return (
+            !old ||
+            ["x", "y", "w", "h"].some((key) => old[key] !== placement[key])
+        );
+    });
 }
 
 /**
@@ -105,7 +120,6 @@ export class Dashboard extends Component {
         DashboardLayoutPanel,
     };
     static props = {
-        dashboard: Object,
         widgets: Array,
         dashboardConfig: Object,
         layout: Object,
@@ -275,12 +289,14 @@ export class Dashboard extends Component {
             return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         }
         // A print layout is edited on a sheet at the paper's own size; its
-        // rows come from paper.scss
+        // rows come from paper.scss, which divides a page into them
         return [
             `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
             `width: ${page.width_mm}mm`,
             `padding: ${page.margin_mm}mm`,
             "max-width: 100%",
+            `--mystic-page-content: ${page.height_mm - 2 * page.margin_mm}mm`,
+            `--mystic-rows-per-page: ${page.rows_per_page}`,
         ].join("; ");
     }
 
@@ -310,11 +326,16 @@ export class Dashboard extends Component {
      * @param {WheelEvent} ev
      */
     onWheel(ev) {
+        // Zooming and sideways scrolling are the browser's
+        if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
+            return;
+        }
         // The nearer one scrolls while editing, the farther one otherwise
         const content = this.canvasRef.el?.closest(
             ".o_dashboard_layout_editing .o_dashboard_scroll, .o_mystic_dashboard_content"
         );
-        if (!content) {
+        // The panel beside the canvas scrolls its own lists
+        if (!content?.contains(ev.target)) {
             return;
         }
         const room =
@@ -483,7 +504,7 @@ export class Dashboard extends Component {
         if (!this.gesture) {
             return;
         }
-        const {mode, widget} = this.gesture;
+        const {mode, widget, snapshot} = this.gesture;
         const ghost = this.state.ghost;
         this.stopGesture();
 
@@ -492,20 +513,35 @@ export class Dashboard extends Component {
                 // Dropped onto other widgets, it pushes them down as a move
                 // would; they are saved before the new placement asks the
                 // server for its spot
+                const before = this.placements.map((other) => ({...other}));
                 pushDown(this.placements, {id: null, ...ghost});
-                this.props.onPlacementsChanged?.(this.placements);
+                this._placementsChanged(before);
             }
             this.props.onPlaceItem?.(widget.item_id, ghost);
             return;
         }
         // No gravity: a widget stays where it was dropped, gaps and all
-        this.props.onPlacementsChanged?.(this.placements);
+        this._placementsChanged(snapshot);
     }
 
     /** Pull every widget up to the top, closing the gaps between them */
     tidyUp() {
+        const before = this.placements.map((other) => ({...other}));
         compact(this.placements);
-        this.props.onPlacementsChanged?.(this.placements);
+        this._placementsChanged(before);
+    }
+
+    /**
+     * Report the placements a gesture moved, and only those: each one
+     * reported is a write on the server.
+     *
+     * @param {Object[]} before copies of the placements as the gesture found them
+     */
+    _placementsChanged(before) {
+        const changed = changedSince(this.placements, before);
+        if (changed.length) {
+            this.props.onPlacementsChanged?.(changed);
+        }
     }
 
     stopGesture() {

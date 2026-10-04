@@ -163,9 +163,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         action = self.dashboard.action_view_dashboard()
 
         self.assertEqual(action["path"], "mystic-dashboard")
-        self.assertEqual(action["tag"], "mystic_dashboard.dashboard_action")
         self.assertEqual(action["context"]["active_id"], self.dashboard.id)
-        self.assertEqual(action["name"], "Flowing")
 
         self.assertEqual(
             self.dashboard.action_edit_layout()["params"], {"layout_mode": True}

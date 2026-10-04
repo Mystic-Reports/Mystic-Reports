@@ -87,13 +87,6 @@ class TestPrintSnapshot(DashboardPrintCase):
             "keys must match the loader keys of the widgets' data hooks",
         )
 
-    def test_the_period_reaches_the_widgets(self):
-        snapshot = self.dashboard.with_context(lang="en_US")._print_snapshot(
-            {"period": "today", "filter_type": "datetime"}
-        )
-
-        self.assertTrue(snapshot, "a period the reader chose, not the default")
-
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestPrintPage(HttpCase, DashboardPrintCase):

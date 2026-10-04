@@ -7,8 +7,8 @@ import {TableWidgetView} from "./components/table_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
+import {periodParams} from "./periods";
 import {rpc} from "@web/core/network/rpc";
-import {serializeDateTime} from "@web/core/l10n/dates";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
 
@@ -275,21 +275,10 @@ export class DashboardWidget extends Component {
 
         this.state.exportingExcel = true;
         try {
-            const config = this.props.dashboardConfig;
-            const params = {widget_id: this.props.widget.id};
-            if (config) {
-                params.dashboard_period = config.period;
-                params.dashboard_filter_type = config.filterType || "datetime";
-                if (config.period === "custom") {
-                    params.dashboard_custom_start = config.customStart
-                        ? serializeDateTime(config.customStart)
-                        : null;
-                    params.dashboard_custom_end = config.customEnd
-                        ? serializeDateTime(config.customEnd)
-                        : null;
-                }
-            }
-
+            const params = {
+                widget_id: this.props.widget.id,
+                ...periodParams(this.props.dashboardConfig),
+            };
             const tableData = await rpc("/mystic_dashboard/widget_data", params);
             if (tableData?.error) {
                 this.notification.add(tableData.error, {type: "danger"});

@@ -5,12 +5,11 @@
          row off its page -->
     <t t-name="mystic_reports_dashboard.PrintPage">
         <div class="o_mystic_print_page o_mystic_paper" t-att-style="sheetStyle">
-            <div t-if="state.error" class="alert alert-danger" t-esc="state.error"/>
+            <div t-if="payload.error" class="alert alert-danger" t-esc="payload.error"/>
             <Dashboard t-else=""
-                       dashboard="state.dashboard"
-                       widgets="state.widgets"
+                       widgets="payload.widgets"
                        dashboardConfig="dashboardConfig"
-                       layout="state.layout"
+                       layout="payload.layout"
                        editMode="false"/>
         </div>
     </t>

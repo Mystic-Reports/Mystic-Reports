@@ -94,7 +94,6 @@ class MysticDashboardItem(models.Model):
         string="Widget",
         model_field="item_model",
         required=True,
-        ondelete="cascade",
         help="Reference to the actual widget record",
     )
 
@@ -244,8 +243,8 @@ class MysticDashboardItem(models.Model):
         ):
             height = 6
         else:
-            # A chart as tall as it was when widgets flowed: 300px, plus 100px
-            # per quarter of width, in rows of 44px with 12px between them
+            # A chart's flow height, 300px plus 100px per quarter of width, in
+            # rows of 44px with 12px between them
             height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
         return max(height, self._min_layout_size()[1])
 
@@ -312,8 +311,20 @@ class MysticDashboardItem(models.Model):
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
 
+    def _check_widget_linkable(self, item_model, item_id):
+        """Raise unless the current user may edit the widget an item is about
+        to point at: linking it to an editable dashboard would otherwise make
+        them its editor."""
+        if item_model and item_id:
+            # A missing widget is for the existence constraint to report
+            widget = self.env[item_model].browse(item_id).exists()
+            if widget:
+                self._check_widgets_editable(widget)
+
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self._check_widget_linkable(vals.get("item_model"), vals.get("item_id"))
         items = super().create(vals_list)
         items.dashboard_id._check_editable()
         return items
@@ -323,26 +334,21 @@ class MysticDashboardItem(models.Model):
         self.dashboard_id._check_editable()
         if vals.get("dashboard_id"):
             self.env["mystic.dashboard"].browse(vals["dashboard_id"])._check_editable()
+        if "item_model" in vals or "item_id" in vals:
+            for item in self:
+                self._check_widget_linkable(
+                    vals.get("item_model", item.item_model),
+                    vals.get("item_id", item.item_id),
+                )
         for item in self:
-            # Check if dashboard is system
-            if item.dashboard_id.system and not self.env.su:
+            widget = item.item_ref
+            if widget and widget.system and not self.env.su:
                 raise UserError(
                     self.env._(
-                        "Cannot modify items in system dashboard '%s'",
-                        item.dashboard_id.name,
+                        "Cannot modify item: widget '%s' is a system widget",
+                        widget.name,
                     )
                 )
-
-            # Check if widget is system
-            if item.item_model and item.item_id:
-                widget = self.env[item.item_model].browse(item.item_id)
-                if widget.exists() and widget.system and not self.env.su:
-                    raise UserError(
-                        self.env._(
-                            "Cannot modify item: widget '%s' is a system widget",
-                            widget.name,
-                        )
-                    )
 
         return super().write(vals)
 

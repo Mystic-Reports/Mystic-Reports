@@ -186,6 +186,29 @@ class TestDashboardLayoutAccess(TransactionCase):
         self.widget.with_user(self.manager).write({"name": "Partners by country"})
         self.assertEqual(self.widget.name, "Partners by country")
 
+    def test_a_widget_is_not_taken_over_by_linking_it_to_another_dashboard(self):
+        """An item on an editable dashboard would make the widget its editor's."""
+        mine = (
+            self.env["mystic.dashboard"]
+            .with_user(self.other_manager)
+            .create({"name": "Mine", "visibility": "private"})
+        )
+        Item = self.env["mystic.dashboard.item"].with_user(self.other_manager)
+        link = {
+            "dashboard_id": mine.id,
+            "item_model": "mystic.dashboard.widget",
+            "item_id": self.widget.id,
+        }
+
+        with self.assertRaises(AccessError):
+            Item.create(link)
+        copy = self.widget.with_user(self.other_manager).copy()
+        own = Item.create({**link, "item_id": copy.id})
+        with self.assertRaises(AccessError):
+            own.write({"item_id": self.widget.id})
+        with self.assertRaises(AccessError):
+            self.widget.with_user(self.other_manager).write({"name": "Taken"})
+
     def test_a_widget_on_no_dashboard_answers_to_its_creator_or_an_administrator(
         self,
     ):

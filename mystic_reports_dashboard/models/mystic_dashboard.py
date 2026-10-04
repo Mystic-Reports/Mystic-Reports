@@ -195,9 +195,8 @@ class MysticDashboard(models.Model):
     def ensure_layout(self, kind="screen"):
         """Layout data of the given kind, creating the layout if needed.
 
-        A new screen layout starts from the dashboard's flow, which is what
-        the dashboard showed until now; a new print layout from the screen
-        one.
+        A new screen layout starts from the dashboard's flow, a new print
+        layout from the screen one.
         """
         self.ensure_one()
         layout = self._get_layout(kind)
@@ -473,7 +472,7 @@ class MysticDashboard(models.Model):
                 )
             )
             dashboard.can_edit = editor and not dashboard.system
-            dashboard.can_edit_layout = admin or (editor and not dashboard.system)
+            dashboard.can_edit_layout = admin or dashboard.can_edit
 
     @api.depends("create_uid")
     def _compute_is_owner(self):

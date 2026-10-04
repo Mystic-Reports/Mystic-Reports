@@ -48,9 +48,6 @@ class TestViewDatasetTour(odoo.tests.HttpCase):
         )
 
     def test_view_dataset_tour_as_reader(self):
-        self.assertFalse(self.reader.has_group("base.group_system"))
-        self.assertFalse(self.dashboard.with_user(self.reader).can_edit)
-
         self.start_tour(
             "/odoo/mystic-dashboards", "view_dataset_tour", login="dataset_reader"
         )

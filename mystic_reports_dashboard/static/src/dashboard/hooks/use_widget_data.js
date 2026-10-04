@@ -2,8 +2,8 @@
 
 import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
+import {periodParams} from "../periods";
 import {rpc} from "@web/core/network/rpc";
-import {serializeDateTime} from "@web/core/l10n/dates";
 
 export function useWidgetData(widgetId) {
     const component = useComponent();
@@ -43,16 +43,7 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            const params = {widget_id: widgetId};
-            if (config) {
-                params.dashboard_period = config.period;
-                params.dashboard_filter_type = config.filterType || 'datetime';
-
-                if (config.period === 'custom') {
-                    params.dashboard_custom_start = config.customStart ? serializeDateTime(config.customStart) : null;
-                    params.dashboard_custom_end = config.customEnd ? serializeDateTime(config.customEnd) : null;
-                }
-            }
+            const params = {widget_id: widgetId, ...periodParams(config)};
             const data = await rpc('/mystic_dashboard/widget_data', params);
 
             // Only update if this is still the latest request

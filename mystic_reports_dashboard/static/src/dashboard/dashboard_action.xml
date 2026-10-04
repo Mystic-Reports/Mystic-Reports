@@ -96,7 +96,7 @@
                             </div>
                         </div>
 
-                        <Dashboard dashboard="state.dashboard" widgets="state.widgets"
+                        <Dashboard widgets="state.widgets"
                                    dashboardConfig="dashboardConfig"
                                    layout="state.layout"
                                    editMode="state.layoutMode"

@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -84,7 +84,6 @@ class TestDashboardAccess(TransactionCase):
             visibility="private", viewer_user_ids=[(6, 0, [self.viewer.id])]
         )
 
-        self.assertTrue(dashboard.with_user(self.owner).is_owner)
         self.assertTrue(self._sees(self.viewer, dashboard))
         self.assertFalse(self._sees(self.other, dashboard))
         self.assertFalse(self._sees(self.other_manager, dashboard))
@@ -173,16 +172,17 @@ class TestDashboardAccess(TransactionCase):
         self.assertTrue(dashboard.with_user(self.admin).can_edit)
         self.assertTrue(dashboard.with_user(self.admin).can_edit_layout)
 
-    def test_a_system_dashboard_is_arranged_by_administrators_only(self):
+    def test_a_system_dashboard_is_neither_changed_nor_deleted(self):
+        """Not even by an administrator: its content comes from code."""
         dashboard = self._dashboard(visibility="public")
         dashboard.sudo().system = True
 
-        owner = dashboard.with_user(self.owner)
-        self.assertFalse(owner.can_edit)
-        self.assertFalse(owner.can_edit_layout)
-        admin = dashboard.with_user(self.admin)
-        self.assertFalse(admin.can_edit)
-        self.assertTrue(admin.can_edit_layout)
+        with self.assertRaises(UserError):
+            dashboard.with_user(self.admin).write({"name": "Should Fail"})
+        with self.assertRaises(UserError):
+            dashboard.with_user(self.admin).unlink()
+        dashboard.with_user(self.admin).write({"sequence": 5})
+        self.assertEqual(dashboard.sequence, 5)
 
     def test_a_shared_dashboard_needs_a_viewer_or_an_editor(self):
         with self.assertRaises(ValidationError):

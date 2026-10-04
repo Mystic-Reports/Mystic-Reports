@@ -391,7 +391,7 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             async run() {
                 const canvas = document.querySelector(".o_dashboard_canvas");
                 const rows = parseFloat(getComputedStyle(canvas).gridAutoRows);
-                // A row of a print layout is 10mm of paper, 37.8px at 96dpi
+                // On A4 portrait a row is 10mm of paper, 37.8px at 96dpi
                 if (Math.abs(rows - 37.8) > 1) {
                     throw new Error(`a row of the sheet is ${rows}px, not 10mm`);
                 }

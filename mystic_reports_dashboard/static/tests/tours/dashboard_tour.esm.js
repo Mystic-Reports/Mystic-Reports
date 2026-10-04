@@ -96,13 +96,8 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
             trigger: ".o_mystic_dashboard_header button:has(i.fa-expand)",
         },
 
-        // =====================================================================
-        // Custom Period Config Panel — markRaw regression test
-        // Exercises the full custom date range flow to verify DateTimeInput
-        // components mount and accept Luxon DateTime values without the OWL
-        // reactive proxy "toFormat is not a function" error.
-        // Fix: markRaw() in dashboard_config_panel.js & dashboard_action.js
-        // =====================================================================
+        // Custom range: the DateTimeInputs must receive raw Luxon values, not
+        // OWL reactive proxies
         {
             content: "Open config panel dropdown",
             trigger: ".o_dashboard_period_button",
