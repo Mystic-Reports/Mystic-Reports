@@ -78,7 +78,7 @@
                                     Print Preview
                                 </button>
 
-                                <button t-if="!state.layoutMode"
+                                <button t-if="!state.layoutMode or state.layout.kind === 'print'"
                                         class="btn"
                                         t-on-click="printDashboard"
                                         title="Print dashboard to PDF">

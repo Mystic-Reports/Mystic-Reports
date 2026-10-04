@@ -764,8 +764,15 @@ export class MysticDashboardAction extends Component {
         }
     }
 
-    /** Download the dashboard as a PDF rendered on the server. */
-    printDashboard() {
+    /**
+     * Download the dashboard as a PDF rendered on the server.
+     *
+     * Offered while the print layout is edited too: the PDF is rendered from
+     * the stored layout, so the gestures still waiting in the debounce are
+     * written first.
+     */
+    async printDashboard() {
+        await this._flushLayout();
         this.actionService.doAction({
             type: "ir.actions.act_url",
             url: this._printUrl("print_pdf"),

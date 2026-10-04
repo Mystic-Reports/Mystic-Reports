@@ -27,3 +27,5 @@
   chosen above it.
 - [IMP] Dashboards have readable addresses: `/odoo/mystic-dashboards` for
   the list, `/odoo/mystic-dashboards/<id>/mystic-dashboard` for a dashboard.
+- [IMP] *Print Dashboard* stays available while the print layout is edited,
+  so the arrangement can be checked on paper without leaving the editor.
