@@ -74,7 +74,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.assertEqual(len(placements), 2)
         self.assertEqual(
             [(p.x, p.y, p.w, p.h) for p in placements],
-            [(0, 0, 6, 7), (6, 0, 6, 6)],
+            [(0, 0, 6, 8), (6, 0, 6, 6)],
         )
 
     def test_a_widget_in_no_layout_can_be_removed(self):

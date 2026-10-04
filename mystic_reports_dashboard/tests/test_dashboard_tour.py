@@ -167,6 +167,9 @@ class TestDashboardTour(odoo.tests.HttpCase):
         """Test dashboard rendering and basic interactions."""
         self.start_tour("/web", "dashboard_render_tour", login="admin")
 
+    def test_an_empty_dashboard_leads_into_the_editor(self):
+        self.start_tour("/odoo", "dashboard_empty_tour", login="admin")
+
     def test_widget_type_switch_tour(self):
         """The preview survives a pivot turned into a chart and back.
 

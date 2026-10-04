@@ -56,9 +56,8 @@
                     </group>
 
                     <div class="alert alert-info" invisible="item_id">
-                        <p>Select a widget type and choose an existing widget, or use the "Add Widget" or "Add Static
-                            HTML"
-                            buttons on the dashboard form to create new widgets.
+                        <p>Select a widget type and choose an existing widget, or add a new one from the
+                            dashboard's layout editor.
                         </p>
                     </div>
                 </sheet>

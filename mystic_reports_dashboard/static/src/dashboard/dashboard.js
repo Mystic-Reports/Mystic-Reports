@@ -6,6 +6,7 @@ import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {_t} from "@web/core/l10n/translation";
 import {fitPaperTables} from "./fit_tables";
 
 const MIN_CELLS = 1;
@@ -111,6 +112,8 @@ export class Dashboard extends Component {
         editMode: {type: Boolean, optional: true},
         // Whether widgets may be added, copied and removed while editing
         editContent: {type: Boolean, optional: true},
+        // Opens the editor; given to those who may, while viewing
+        onEdit: {type: Function, optional: true},
         // The editor's callbacks, only given along with editMode
         onPlacementsChanged: {type: Function, optional: true},
         onPlaceItem: {type: Function, optional: true},
@@ -219,6 +222,33 @@ export class Dashboard extends Component {
             Math.floor(placement.y / rows) !==
             Math.floor((placement.y + placement.h - 1) / rows)
         );
+    }
+
+    /**
+     * What to say on an empty grid, and whether to offer the editor.
+     *
+     * @returns {Object|null} null when something is placed
+     */
+    get emptyState() {
+        if (this.placedWidgets.length) {
+            return null;
+        }
+        const waiting = this.unplacedWidgets.length;
+        if (this.props.editMode) {
+            return {
+                text: waiting
+                    ? _t("Drag a widget from the panel onto the grid, or click Add all.")
+                    : this.props.editContent
+                      ? _t("Add a widget from Manage in the panel.")
+                      : _t("This dashboard has no widgets."),
+            };
+        }
+        return {
+            text: waiting
+                ? _t("Nothing is on the grid yet; %s widgets wait to be arranged.", waiting)
+                : _t("This dashboard has no widgets yet."),
+            edit: Boolean(this.props.onEdit),
+        };
     }
 
     /** The cells drawn behind the widgets while editing */

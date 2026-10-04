@@ -221,3 +221,48 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("dashboard_empty_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open apps menu dropdown",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Click Mystic Dashboards app",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Click on Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the empty dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Empty Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+        {
+            content: "It says it has no widgets, and offers the editor",
+            trigger: ".o_dashboard_empty:contains('no widgets') .o_dashboard_empty_edit",
+            run: "click",
+        },
+        {
+            content: "The editor says where widgets come from, and the panel has the button",
+            trigger: ".o_dashboard_layout_editing:has(.o_dashboard_action_add_widget) .o_dashboard_empty:contains('Manage')",
+        },
+        {
+            content: "Leave the editor",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The message is back, without the editor",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_empty",
+        },
+    ],
+});

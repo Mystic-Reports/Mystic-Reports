@@ -247,8 +247,8 @@ class MysticDashboardItem(models.Model):
             height = 6
         else:
             # A chart as tall as it was when widgets flowed: 300px, plus 100px
-            # per quarter of width, in rows of 44px with 16px between them
-            height = -(-(300 + 100 * (int(self.size or "2") - 1) + 16) // 60)
+            # per quarter of width, in rows of 44px with 12px between them
+            height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
         return max(height, self.min_layout_size()[1])
 
     @api.model

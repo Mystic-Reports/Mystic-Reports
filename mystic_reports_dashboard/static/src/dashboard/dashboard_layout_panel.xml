@@ -92,7 +92,8 @@
                     </div>
                     <!-- A press on a button must not start dragging the widget -->
                     <div class="o_dashboard_palette_actions d-flex gap-1" t-on-pointerdown.stop="">
-                        <button class="btn btn-sm btn-link p-0 o_dashboard_edit_widget"
+                        <button t-if="props.editContent"
+                                class="btn btn-sm btn-link p-0 o_dashboard_edit_widget"
                                 title="Edit Widget"
                                 t-on-click.stop="() => this.props.onEditWidget(widget)">
                             <i class="fa fa-pencil"/>

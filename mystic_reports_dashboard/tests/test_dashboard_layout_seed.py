@@ -82,7 +82,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         chart, table, text = self.items
         self.assertEqual(
             self.placements(self.dashboard),
-            [(chart, 0, 0, 6, 7), (table, 6, 0, 6, 6), (text, 0, 7, 12, 2)],
+            [(chart, 0, 0, 6, 8), (table, 6, 0, 6, 6), (text, 0, 8, 12, 2)],
         )
 
     def test_the_flow_is_shown_without_storing_a_layout(self):
@@ -93,13 +93,13 @@ class TestDashboardLayoutSeed(TransactionCase):
         self.assertFalse(data["id"])
         self.assertEqual(
             [(p["x"], p["y"], p["w"], p["h"]) for p in data["placements"]],
-            [(0, 0, 6, 7), (6, 0, 6, 6), (0, 7, 12, 2)],
+            [(0, 0, 6, 8), (6, 0, 6, 6), (0, 8, 12, 2)],
         )
         self.assertFalse(self.dashboard.layout_ids)
 
         self.items[2].copy({"sequence": 40})
         data = dashboard.flow_layout_data()
-        self.assertEqual(data["placements"][-1]["y"], 9)
+        self.assertEqual(data["placements"][-1]["y"], 10)
 
     def test_a_copy_keeps_the_arrangement(self):
         self.dashboard.ensure_layout("screen")
@@ -110,10 +110,10 @@ class TestDashboardLayoutSeed(TransactionCase):
 
         copy = self.dashboard.copy()
 
-        self.assertEqual(copy.layout_ids.mapped("kind"), ["screen", "print"])
+        self.assertEqual(sorted(copy.layout_ids.mapped("kind")), ["print", "screen"])
         self.assertEqual(
             [(x, y, w, h) for _, x, y, w, h in self.placements(copy)],
-            [(3, 0, 3, 7), (6, 0, 6, 6), (0, 7, 12, 2)],
+            [(3, 0, 3, 8), (6, 0, 6, 6), (0, 8, 12, 2)],
         )
         self.assertEqual(
             copy.get_layout("screen").placement_ids.item_id.dashboard_id, copy
@@ -145,7 +145,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         sketch = self.dashboard.layout_sketch
         self.assertEqual(
             [(p["x"], p["y"], p["w"], p["h"], p["kind"]) for p in sketch["placements"]],
-            [(0, 0, 6, 7, "bar"), (6, 0, 6, 6, "table"), (0, 7, 12, 2, "text")],
+            [(0, 0, 6, 8, "bar"), (6, 0, 6, 6, "table"), (0, 8, 12, 2, "text")],
         )
 
         self.dashboard.ensure_layout("screen")

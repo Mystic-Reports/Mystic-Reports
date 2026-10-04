@@ -52,7 +52,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         {
             content: "The dashboard opens laid out as its widgets flowed: the chart, then the table beside it",
             trigger:
-                ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='7'] ~ .o_dashboard_placement[data-x='6'][data-y='0'][data-w='6'][data-h='6']",
+                ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='8'] ~ .o_dashboard_placement[data-x='6'][data-y='0'][data-w='6'][data-h='6']",
         },
         {
             content: "Switch to layout mode",
@@ -80,7 +80,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "It lands where it was dropped",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='7']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='8']",
         },
         {
             content: "Drag the second widget well below it, leaving a gap",
@@ -107,7 +107,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "and pushed the widget that was there below it",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='7']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='6'][data-h='8']",
         },
         {
             content: "Send the pushed widget back to the palette",
@@ -131,11 +131,11 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "It lands where it was dropped",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='7']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='8']",
         },
         {
             content: "and pushed the one that was there below, not under, it",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='7'][data-h='6']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='8'][data-h='6']",
         },
         {
             content: "Clear the grid",
@@ -153,7 +153,7 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
         },
         {
             content: "They take the free spots in order, the chart first",
-            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='7']",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='0'][data-h='8']",
         },
         {
             content: "and the table beside it, taller",

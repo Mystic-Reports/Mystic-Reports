@@ -286,6 +286,11 @@ export class MysticDashboardAction extends Component {
     // Layout mode
     // -------------------------------------------------------------------------
 
+    /** The empty grid's way into the editor, for those who may edit. */
+    get editFromGrid() {
+        return this.state.canEditLayout ? () => this.enterLayoutMode() : undefined;
+    }
+
     /**
      * Start editing the layout. A dashboard still showing its flow gets a
      * layout that starts from it.

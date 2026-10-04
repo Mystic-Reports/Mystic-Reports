@@ -59,14 +59,24 @@
   }
 
   .o_mystic_dashboard_loading,
-  .o_mystic_dashboard_empty {
+  // An empty grid says what to do next; while editing it lets drops
+  // through to the cells under it, all but its button
+  .o_dashboard_empty {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 4;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 100%;
+    gap: $spacing-sm;
     text-align: center;
     color: $text-secondary;
+    pointer-events: none;
+    z-index: 1;
+
+    .o_dashboard_empty_edit {
+      pointer-events: auto;
+    }
   }
 
   .o_mystic_dashboard_header {

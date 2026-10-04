@@ -17,3 +17,6 @@
   By* next to the series choose the field of the related record shown on
   the axis and in the legend.
 - [ADD] An icon for the app in the apps menu.
+- [ADD] An empty dashboard says what to do next — add a widget, or drag one
+  from the panel — and opens its layout editor from there.
+- [FIX] Copying a dashboard whose widget was deleted no longer fails.

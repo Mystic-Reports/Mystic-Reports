@@ -77,7 +77,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
         help="Field of the related record to label the categories with, "
         "instead of its display name",
-        ondelete="cascade",
+        ondelete="set null",
     )
 
     x_axis_type = fields.Selection(
@@ -146,7 +146,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
         help="Field of the related record to name the series with, instead "
         "of its display name",
-        ondelete="cascade",
+        ondelete="set null",
     )
 
     # Display options
@@ -233,7 +233,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         domain="[('model_id', '=', pivot_col_relation_model_id), "
         "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
         help="Field from the related model to use as display name",
-        ondelete="cascade",
+        ondelete="set null",
     )
 
     # Date/datetime field detection and granularity for column field

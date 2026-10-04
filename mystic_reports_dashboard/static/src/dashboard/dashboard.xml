@@ -29,6 +29,16 @@
                     </span>
                 </div>
 
+                <!-- Over the first rows; drops go through to the cells -->
+                <div t-if="emptyState" class="o_dashboard_empty">
+                    <i class="fa fa-th-large fa-2x"/>
+                    <p class="mb-2" t-esc="emptyState.text"/>
+                    <button t-if="emptyState.edit" class="btn btn-primary btn-sm o_dashboard_empty_edit"
+                            t-on-click="props.onEdit">
+                        <i class="fa fa-th-large"/> Edit layout
+                    </button>
+                </div>
+
                 <div t-if="state.ghost" class="o_dashboard_ghost"
                      t-att-data-x="state.ghost.x"
                      t-att-data-y="state.ghost.y"
@@ -70,7 +80,8 @@
                                         <i class="fa fa-lock"/>
                                     </button>
                                 </t>
-                                <button class="btn btn-sm o_dashboard_edit_widget"
+                                <button t-if="props.editContent"
+                                        class="btn btn-sm o_dashboard_edit_widget"
                                         title="Edit Widget"
                                         t-on-click.stop="() => this.props.onEditWidget(placed.widget)">
                                     <i class="fa fa-pencil"/>
