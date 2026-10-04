@@ -64,6 +64,22 @@ class DatavizWidgetMixin(models.AbstractModel):
         ondelete="cascade",
     )
 
+    x_axis_relation_model_id = fields.Many2one(
+        "ir.model",
+        compute="_compute_relation_models",
+        store=True,
+        help="The model the X-axis field refers to, when it is relational",
+    )
+    x_axis_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="X-Axis Display Field",
+        domain="[('model_id', '=', x_axis_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field of the related record to label the categories with, "
+        "instead of its display name",
+        ondelete="cascade",
+    )
+
     x_axis_type = fields.Selection(
         [
             ("category", "Category"),
@@ -116,6 +132,20 @@ class DatavizWidgetMixin(models.AbstractModel):
         string="Series/Group Field",
         domain="[('id', 'in', groupable_field_ids)]",
         help="Optional: Creates multiple series (lines) or stacks (bars)",
+        ondelete="cascade",
+    )
+    series_relation_model_id = fields.Many2one(
+        "ir.model",
+        compute="_compute_relation_models",
+        store=True,
+        help="The model the series field refers to, when it is relational",
+    )
+    series_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        domain="[('model_id', '=', series_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field of the related record to name the series with, instead "
+        "of its display name",
         ondelete="cascade",
     )
 
@@ -312,24 +342,27 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     @api.depends("pivot_col_field_id", "pivot_col_field_id.relation")
     def _compute_pivot_col_relation_model(self):
-        """Compute the related model for the column field"""
         for record in self:
-            relation = (
-                record.sudo().pivot_col_field_id.relation
-                if record.sudo().pivot_col_field_id
-                else None
+            record.pivot_col_relation_model_id = record._relation_model(
+                record.sudo().pivot_col_field_id
             )
-            if relation and relation.strip():
-                relation_model = (
-                    self.sudo()
-                    .env["ir.model"]
-                    .search([("model", "=", relation.strip())], limit=1)
-                )
-                record.pivot_col_relation_model_id = (
-                    relation_model if relation_model else False
-                )
-            else:
-                record.pivot_col_relation_model_id = False
+
+    @api.depends("x_axis_field_id", "series_field_id")
+    def _compute_relation_models(self):
+        for record in self:
+            record.x_axis_relation_model_id = record._relation_model(
+                record.sudo().x_axis_field_id
+            )
+            record.series_relation_model_id = record._relation_model(
+                record.sudo().series_field_id
+            )
+
+    def _relation_model(self, field):
+        """The model a relational field refers to, or an empty record."""
+        relation = (field.relation or "").strip()
+        if not relation:
+            return self.env["ir.model"]
+        return self.sudo().env["ir.model"].search([("model", "=", relation)], limit=1)
 
     @api.depends("pivot_col_field_id", "pivot_col_field_id.ttype")
     def _compute_pivot_col_is_date_field(self):
@@ -372,6 +405,14 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_display_field_id = False
         if not self.pivot_col_is_date_field:
             self.pivot_col_date_granularity = False
+
+    @api.onchange("x_axis_field_id")
+    def _onchange_x_axis_field_id(self):
+        self.x_axis_display_field_id = False
+
+    @api.onchange("series_field_id")
+    def _onchange_series_field_id(self):
+        self.series_display_field_id = False
 
     @api.onchange("x_axis_type")
     def _onchange_x_axis_type(self):

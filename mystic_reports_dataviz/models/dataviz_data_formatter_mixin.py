@@ -76,6 +76,21 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         return self._format_single_series_data(groups, x_key, agg_field)
 
+    def _display_field_label(self, raw_value, display_field, label):
+        """The label a chosen display field gives a grouped record, else the
+        label as it was.
+
+        :param raw_value: the group's value, ``(id, display_name)`` for a
+            relational field
+        :param display_field: ``ir.model.fields`` record, possibly empty
+        """
+        if not display_field:
+            return label
+        custom = self._try_custom_display(
+            raw_value, display_field.name, display_field.model_id.model
+        )
+        return custom or label
+
     def _format_single_series_data(self, groups, x_key, agg_field):
         """Format data for charts without series grouping"""
         labels = []
@@ -90,6 +105,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             )
             x_label = self._label_group_value(
                 raw_value, x_label, self.sudo().x_axis_field_id.ttype
+            )
+            x_label = self._display_field_label(
+                raw_value, self.sudo().x_axis_display_field_id, x_label
             )
 
             agg_value = group.get(agg_field, 0)
@@ -135,7 +153,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             agg_value = group.get(agg_field, 0)
             series_data[series_value][x_value] = agg_value
 
-        labels = x_values_ordered
+        x_display_field = self.sudo().x_axis_display_field_id
+        labels = [
+            self._display_field_label(raw_x, x_display_field, x_value)
+            for raw_x, x_value in zip(raw_x_values, x_values_ordered, strict=True)
+        ]
 
         datasets = []
         for series_value, x_dict in series_data.items():
@@ -148,6 +170,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 raw_series_map.get(series_value),
                 series_label,
                 self.sudo().series_field_id.ttype,
+            )
+            series_label = self._display_field_label(
+                raw_series_map.get(series_value),
+                self.sudo().series_display_field_id,
+                series_label,
             )
 
             data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]

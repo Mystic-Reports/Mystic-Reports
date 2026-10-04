@@ -23,10 +23,12 @@ export class WidgetPreviewField extends Component {
             chart_type: data.chart_type,
             model_id: this._extractId(data.model_id),
             x_axis_field_id: this._extractId(data.x_axis_field_id),
+            x_axis_display_field_id: this._extractId(data.x_axis_display_field_id),
             x_axis_interval: data.x_axis_interval,
             y_axis_measure_id: this._extractId(data.y_axis_measure_id),
             y_axis_aggregation: data.y_axis_aggregation,
             series_field_id: this._extractId(data.series_field_id),
+            series_display_field_id: this._extractId(data.series_display_field_id),
 
             // Chart display
             show_legend: data.show_legend,

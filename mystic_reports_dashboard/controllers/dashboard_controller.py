@@ -272,8 +272,10 @@ class MysticDashboardController(http.Controller):
         m2o_fields = [
             "model_id",
             "x_axis_field_id",
+            "x_axis_display_field_id",
             "y_axis_measure_id",
             "series_field_id",
+            "series_display_field_id",
             "simple_sort_field_id",
             "pivot_col_field_id",
             "pivot_col_display_field_id",

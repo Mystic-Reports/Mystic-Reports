@@ -13,3 +13,6 @@
 - [ADD] A card view of the dashboards, next to the list. A card shows the
   dashboard's picture, set on its form, or an outline of its layout, and
   opens the dashboard or its layout editor.
+- [ADD] On a chart widget's form, *Label By* next to the dimension and *Name
+  By* next to the series choose the field of the related record shown on
+  the axis and in the legend.
