@@ -260,6 +260,7 @@ class MysticDashboardController(http.Controller):
             "y_axis_label",
             "simple_sort_order",
             "max_records",
+            "top_n",
             "domain",
             "override_dashboard_period",
             "period_type",

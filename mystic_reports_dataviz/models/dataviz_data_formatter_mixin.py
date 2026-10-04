@@ -71,10 +71,29 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             else self.sudo().y_axis_measure_id.name
         )
 
+        # A time axis is a sequence, not a ranking
+        if self.top_n > 0 and self.x_axis_type != "date":
+            groups = self._top_groups(groups, x_key, agg_field, self.top_n)
+
         if self.sudo().series_field_id:
             return self._format_series_data(groups, x_key, agg_field)
 
         return self._format_single_series_data(groups, x_key, agg_field)
+
+    def _top_groups(self, groups, x_key, agg_field, n):
+        """The groups of the n categories with the largest totals, largest
+        first; with series, a category's total is summed over them."""
+        totals = defaultdict(float)
+        for group in groups:
+            totals[self._serialize_value(group.get(x_key))] += group.get(agg_field) or 0
+        rank = {
+            x: position
+            for position, x in enumerate(
+                sorted(totals, key=totals.get, reverse=True)[:n]
+            )
+        }
+        kept = [g for g in groups if self._serialize_value(g.get(x_key)) in rank]
+        return sorted(kept, key=lambda g: rank[self._serialize_value(g.get(x_key))])
 
     def _display_field_label(self, raw_value, field, display_field, label):
         """The label a chosen display field gives a grouped record, else the

@@ -124,7 +124,7 @@ class PivotToListAdapter(models.AbstractModel):
         domain = self._build_domain()
         target_model = self.env[self.model_name]
 
-        limit = self.max_records if self.max_records > 0 else 10
+        limit = self.max_records or None
 
         if self.sudo().simple_sort_field_id:
             sort_order = (

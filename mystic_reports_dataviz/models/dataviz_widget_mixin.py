@@ -298,7 +298,12 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     max_records = fields.Integer(
         default=10,
-        help="Maximum number of records to display in the table view (0 = no limit)",
+        help="Rows a table shows; 0 shows every row its filters select",
+    )
+    top_n = fields.Integer(
+        default=0,
+        help="Keep only the N categories with the highest values on a chart, "
+        "highest first; 0 shows every category. Time axes are never cut.",
     )
 
     widget_display_name = fields.Char(

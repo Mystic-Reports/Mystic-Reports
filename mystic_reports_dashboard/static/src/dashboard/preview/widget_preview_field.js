@@ -72,6 +72,7 @@ export class WidgetPreviewField extends Component {
             // Filtering: the preview shows what the widget would, period and
             // custom domain included
             max_records: data.max_records,
+            top_n: data.top_n,
             date_field_id: this._extractId(data.date_field_id),
             domain: data.domain,
             override_dashboard_period: data.override_dashboard_period,
