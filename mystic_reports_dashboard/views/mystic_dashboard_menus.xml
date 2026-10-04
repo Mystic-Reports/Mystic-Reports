@@ -13,13 +13,4 @@
             action="mystic_dashboard_action"
             sequence="10"/>
 
-    <!-- TRANSITION: Hidden while direct_widget_configuration is True -->
-    <!-- TODO: Re-enable when widget library features are exposed -->
-    <menuitem
-            id="mystic_dashboard_menu_my_widgets"
-            name="My Widgets"
-            parent="mystic_dashboard_menu_root"
-            action="action_mystic_dashboard_my_widgets"
-            sequence="20"
-            active="0"/>
 </odoo>

@@ -15,17 +15,6 @@ SNAPSHOT_KEYS = {
     "mystic.dashboard.multi.widget": "multi",
 }
 
-# Feature flags for gradual transition
-# These allow toggling between legacy and new behaviors during rollout
-FEATURE_FLAGS = {
-    # When True, deleting a dashboard item also deletes the underlying widget
-    # (temporary behavior for transition period)
-    "delete_widget_with_item": True,
-    # When True, add widget buttons open widget config directly (legacy UX)
-    # When False, open item wrapper form first (new architecture)
-    "direct_widget_configuration": True,
-}
-
 
 class MysticDashboard(models.Model):
     _name = "mystic.dashboard"
@@ -144,12 +133,6 @@ class MysticDashboard(models.Model):
         compute="_compute_is_owner",
         depends_context=("uid",),
         help="Whether the current user is the owner of this dashboard",
-    )
-
-    # TRANSITION: Feature flag exposure for view visibility control
-    show_widget_library = fields.Boolean(
-        compute="_compute_show_widget_library",
-        help="Whether to show widget library features (My Widgets, Add Existing)",
     )
 
     # Unified polymorphic widget list
@@ -404,48 +387,22 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         return self.last_item_sequence + 10
 
-    def _compute_show_widget_library(self):
-        """Compute whether to show widget library features.
-
-        TRANSITION: Returns False when direct_widget_configuration is True,
-        hiding "My Widgets" and "Add Existing Widget" features.
-        """
-        show = not FEATURE_FLAGS.get("direct_widget_configuration", False)
-        for dashboard in self:
-            dashboard.show_widget_library = show
-
     def action_add_widget(self):
-        """Open modal form to create a new data widget (chart/table)"""
+        """Open the form of a new data widget (chart or table).
+
+        Its item is created with it, from the context.
+        """
         self.ensure_one()
-
-        # TRANSITION: direct_widget_configuration
-        # Legacy behavior: open widget config directly for immediate configuration
-        if FEATURE_FLAGS.get("direct_widget_configuration"):
-            return {
-                "type": "ir.actions.act_window",
-                "name": "Add Widget",
-                "res_model": "mystic.dashboard.widget",
-                "view_mode": "form",
-                "target": "new",
-                "context": {
-                    "default_dashboard_id": self.id,
-                    "default_sequence": self._get_next_sequence(),
-                    "default_name": "New Widget",
-                },
-            }
-
-        # New behavior: open item wrapper form
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Widget",
-            "res_model": "mystic.dashboard.item",
+            "name": self.env._("Add Widget"),
+            "res_model": "mystic.dashboard.widget",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_item_model": "mystic.dashboard.widget",
-                "create_widget_type": "data",
+                "default_name": "New Widget",
             },
         }
 
@@ -467,54 +424,23 @@ class MysticDashboard(models.Model):
         }
 
     def action_add_static_widget(self):
-        """Open modal form to create a new static widget (text/page break)"""
+        """Open the form of a new static widget (text or page break).
+
+        Its item is created with it, from the context.
+        """
         self.ensure_one()
-
-        # TRANSITION: direct_widget_configuration
-        # Legacy behavior: open widget config directly for immediate configuration
-        if FEATURE_FLAGS.get("direct_widget_configuration"):
-            return {
-                "type": "ir.actions.act_window",
-                "name": "Add Static Widget",
-                "res_model": "mystic.dashboard.static.widget",
-                "view_mode": "form",
-                "target": "new",
-                "context": {
-                    "default_dashboard_id": self.id,
-                    "default_sequence": self._get_next_sequence(),
-                    "default_name": "New Widget",
-                    "default_static_type": "text",
-                    "default_text_content": "<p>Heading Text</p>",
-                },
-            }
-
-        # New behavior: open item wrapper form
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Static Widget",
-            "res_model": "mystic.dashboard.item",
+            "name": self.env._("Add Static Widget"),
+            "res_model": "mystic.dashboard.static.widget",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_item_model": "mystic.dashboard.static.widget",
-                "create_widget_type": "static",
-            },
-        }
-
-    def action_add_existing_widget(self):
-        """Open wizard to select and clone an existing widget"""
-        self.ensure_one()
-
-        return {
-            "type": "ir.actions.act_window",
-            "name": "Add Existing Widget",
-            "res_model": "mystic.dashboard.widget.selector",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
+                "default_name": "New Widget",
+                "default_static_type": "text",
+                "default_text_content": "<p>Heading Text</p>",
             },
         }
 

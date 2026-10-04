@@ -109,7 +109,6 @@
             <DashboardLayoutPanel t-if="props.editMode"
                                   layout="props.layout"
                                   editContent="!!props.editContent"
-                                  showWidgetLibrary="!!props.dashboard.show_widget_library"
                                   unplacedWidgets="unplacedWidgets"
                                   onSwitchLayoutKind="props.onSwitchLayoutKind"
                                   onPageSetup="props.onPageSetup"

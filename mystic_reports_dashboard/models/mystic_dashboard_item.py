@@ -5,7 +5,6 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .mystic_dashboard import FEATURE_FLAGS
 from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
@@ -316,37 +315,6 @@ class MysticDashboardItem(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create to support widget creation from context.
-
-        If context contains 'create_widget_type', creates a new widget
-        and links it to the item.
-        """
-        widget_type = self.env.context.get("create_widget_type")
-
-        for vals in vals_list:
-            if widget_type and not vals.get("item_id"):
-                # Create new widget based on type
-                if widget_type == "data":
-                    widget = self.env["mystic.dashboard.widget"].create(
-                        {
-                            "name": "New Widget",
-                        }
-                    )
-                    vals["item_model"] = "mystic.dashboard.widget"
-                    vals["item_id"] = widget.id
-                    vals.setdefault("size", "2")
-                elif widget_type == "static":
-                    widget = self.env["mystic.dashboard.static.widget"].create(
-                        {
-                            "name": "New Widget",
-                            "static_type": "text",
-                            "text_content": "<p>Heading Text</p>",
-                        }
-                    )
-                    vals["item_model"] = "mystic.dashboard.static.widget"
-                    vals["item_id"] = widget.id
-                    vals.setdefault("size", "4")
-
         items = super().create(vals_list)
         items.dashboard_id._check_editable()
         return items
@@ -380,16 +348,10 @@ class MysticDashboardItem(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        """Override unlink to cascade delete underlying widgets.
-
-        TRANSITION: delete_widget_with_item
-        When enabled, deleting a dashboard item also deletes the referenced widget.
-        This provides cleaner UX during transition when widgets aren't exposed separately.
-        """
+        """Delete the items and the widgets they held: a widget lives on its
+        dashboard, not in a library."""
         self.dashboard_id._check_editable()
-        # Check system protection before deletion
         for item in self:
-            # Check if dashboard is system
             if item.dashboard_id.system:
                 # pylint: disable=no-raise-unlink
                 raise UserError(
@@ -398,40 +360,22 @@ class MysticDashboardItem(models.Model):
                         item.dashboard_id.name,
                     )
                 )
-
-            # Check if widget is system
-            if item.item_model and item.item_id:
-                widget = self.env[item.item_model].browse(item.item_id)
-                if widget.exists() and widget.system:
-                    # pylint: disable=no-raise-unlink
-                    raise UserError(
-                        self.env._(
-                            "Cannot delete item: widget '%s' is a system widget",
-                            widget.name,
-                        )
+            if item.item_ref and item.item_ref.system:
+                # pylint: disable=no-raise-unlink
+                raise UserError(
+                    self.env._(
+                        "Cannot delete item: widget '%s' is a system widget",
+                        item.item_ref.name,
                     )
+                )
 
-        # TRANSITION: delete_widget_with_item
-        if FEATURE_FLAGS.get("delete_widget_with_item"):
-            # Collect widgets to delete before unlinking items
-            widgets_to_delete = []
-            for item in self:
-                if item.item_model and item.item_id:
-                    widgets_to_delete.append((item.item_model, item.item_id))
-
-            result = super().unlink()
-
-            # Delete underlying widgets after item deletion. Taking the item
-            # off its dashboard was allowed above; the widget, now on no
-            # dashboard, would answer to its creator alone
-            for model, res_id in widgets_to_delete:
-                widget = self.env[model].sudo().browse(res_id)
-                if widget.exists():
-                    widget.unlink()
-
-            return result
-
-        return super().unlink()
+        widgets = [item.item_ref for item in self if item.item_ref]
+        result = super().unlink()
+        # Taking the item off its dashboard was allowed above; the widget,
+        # now on no dashboard, would answer to its creator alone
+        for widget in widgets:
+            widget.sudo().unlink()
+        return result
 
     # -------------------------------------------------------------------------
     # CONSTRAINT METHODS

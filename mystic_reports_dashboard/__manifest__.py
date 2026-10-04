@@ -19,8 +19,6 @@
         "views/mystic_dashboard_multi_widget_views.xml",
         "views/mystic_dashboard_static_widget_views.xml",
         "views/mystic_dashboard_item_views.xml",
-        "views/mystic_dashboard_widget_selector_views.xml",
-        "views/mystic_dashboard_widget_library_views.xml",
         "views/mystic_dashboard_menus.xml",
         "views/print_templates.xml",
     ],

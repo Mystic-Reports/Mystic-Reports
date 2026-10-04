@@ -20,12 +20,6 @@ const ADD_ACTIONS = [
         label: _t("Add multi-source widget"),
         icon: "fa-random",
     },
-    {
-        method: "action_add_existing_widget",
-        label: _t("Add existing widget"),
-        icon: "fa-clone",
-        library: true,
-    },
 ];
 
 /**
@@ -40,7 +34,6 @@ export class DashboardLayoutPanel extends Component {
     static props = {
         layout: Object,
         editContent: Boolean,
-        showWidgetLibrary: {type: Boolean, optional: true},
         unplacedWidgets: Array,
         onSwitchLayoutKind: Function,
         onPageSetup: Function,
@@ -57,6 +50,7 @@ export class DashboardLayoutPanel extends Component {
 
     setup() {
         this.layoutKinds = LAYOUT_KINDS;
+        this.addActions = ADD_ACTIONS;
     }
 
     /**
@@ -71,12 +65,6 @@ export class DashboardLayoutPanel extends Component {
             (item) =>
                 item.kind !== this.props.layout.kind &&
                 (widget.placed_in || []).includes(item.kind)
-        );
-    }
-
-    get addActions() {
-        return ADD_ACTIONS.filter(
-            (action) => !action.library || this.props.showWidgetLibrary
         );
     }
 }
