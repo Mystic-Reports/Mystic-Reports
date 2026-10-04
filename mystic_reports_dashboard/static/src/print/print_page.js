@@ -2,6 +2,7 @@
 
 import {Component, onMounted, onWillStart, useState} from "@odoo/owl";
 import {Dashboard} from "../dashboard/dashboard";
+import {deserializeDateTime} from "@web/core/l10n/dates";
 import {fitPaperTables} from "../dashboard/fit_tables";
 import {loadBundle} from "@web/core/assets";
 
@@ -18,17 +19,14 @@ export class DashboardPrintPage extends Component {
 
     setup() {
         this.info = odoo.__mystic_print__ || {};
-        const payload = this.info.payload || {};
-        this.state = useState({
-            dashboard: payload.dashboard || null,
-            widgets: payload.widgets || [],
-            layout: payload.layout || null,
-            error: payload.error || null,
-        });
+        this.payload = this.info.payload || {};
+        // The custom range comes as the URL carried it; a widget fetching
+        // its own data serializes it again
+        const custom = (value) => (value ? deserializeDateTime(value) : null);
         this.dashboardConfig = useState({
             period: this.info.period || "this_month",
-            customStart: this.info.custom_start || null,
-            customEnd: this.info.custom_end || null,
+            customStart: custom(this.info.custom_start),
+            customEnd: custom(this.info.custom_end),
             filterType: this.info.filter_type || "datetime",
             refreshKey: 0,
             snapshot: this.info.snapshot || {},
@@ -66,6 +64,7 @@ export class DashboardPrintPage extends Component {
             `--mystic-paper-width: ${page.width_mm}mm`,
             `--mystic-paper-margin: ${page.margin_mm}mm`,
             `--mystic-page-content: ${page.height_mm - 2 * page.margin_mm}mm`,
+            `--mystic-rows-per-page: ${page.rows_per_page}`,
         ].join("; ");
     }
 

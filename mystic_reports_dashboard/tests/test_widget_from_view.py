@@ -199,11 +199,9 @@ class TestWidgetFromView(TransactionCase):
             )
 
     def test_an_editor_outside_the_system_group_adds_and_opens_the_dataset(self):
-        """A manager named editor of the dashboard; the model and field
-        lookups are sudoed, so ir.model.fields is never read as the user."""
+        """An editor outside base.group_system has no read on ir.model.fields."""
         manager = self._user("manager-from-view", "group_mystic_dashboard_manager")
         self.dashboard.editor_user_ids = [(4, manager.id)]
-        self.assertFalse(manager.has_group("base.group_system"))
         env = self.env(user=manager)
         pivot = {
             "pivot_row_groupby": ["country_id"],

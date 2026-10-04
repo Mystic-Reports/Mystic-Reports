@@ -111,8 +111,7 @@ class TestWidgetDataset(TransactionCase):
         self.assertNotIn("pivot_row_groupby", action["context"])
 
     def test_a_view_the_model_s_action_lacks_is_added_in_front(self):
-        """Dashboards' own action has list, kanban and form: a pivot is put
-        before them, and the view mode follows the views."""
+        """A missing view goes in front, and view_mode follows the views."""
         action = drilldown_action(
             self.env, "mystic.dashboard", [], "Dashboards", view_type="pivot"
         )

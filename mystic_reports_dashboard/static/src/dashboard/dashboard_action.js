@@ -1,6 +1,14 @@
 /** @odoo-module **/
 
-import {Component, markRaw, onWillStart, useEffect, useRef, useState} from "@odoo/owl";
+import {
+    Component,
+    markRaw,
+    onWillStart,
+    onWillUnmount,
+    useEffect,
+    useRef,
+    useState,
+} from "@odoo/owl";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
 import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {Dashboard} from "./dashboard";
@@ -8,9 +16,11 @@ import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
+import {periodParams} from "./periods";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
+import {user} from "@web/core/user";
 
 /** Auto-refresh interval options (seconds) */
 const AUTO_REFRESH_INTERVALS = [
@@ -68,9 +78,8 @@ export class MysticDashboardAction extends Component {
             lastUpdated: null,
         });
 
-        // Dashboard configuration (time period, etc.)
-        // Passed as PROP to Dashboard component for reactivity
-        // Initialized with defaults, will be overridden by server data
+        // The period the widgets load for: the server's default, then the
+        // user's stored choice
         this.dashboardConfig = useState({
             period: 'this_month',
             customStart: null,
@@ -85,6 +94,8 @@ export class MysticDashboardAction extends Component {
         onWillStart(async () => {
             await this.loadDashboard();
         });
+        // A move still waiting for its debounce is saved on the way out
+        onWillUnmount(() => this._writePlacements());
 
         useEffect(
             () => {
@@ -347,10 +358,12 @@ export class MysticDashboardAction extends Component {
             await this._writePlacements();
             await this.orm.write("mystic.dashboard.layout", [this.state.layout.id], values);
             // Paper decides how many rows fit a page
-            this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
-                [this.dashboardId],
-                "print",
-            ]);
+            this._applyLayout(
+                await this.orm.call("mystic.dashboard", "ensure_layout", [
+                    [this.dashboardId],
+                    "print",
+                ])
+            );
         });
     }
 
@@ -365,10 +378,12 @@ export class MysticDashboardAction extends Component {
             // The server picks a free spot when none is given, so it needs
             // the moves still waiting to be saved
             await this._writePlacements();
-            this.state.layout = await this.orm.call(
-                "mystic.dashboard.layout",
-                "place_item",
-                [[this.state.layout.id], itemId, position]
+            this._applyLayout(
+                await this.orm.call("mystic.dashboard.layout", "place_item", [
+                    [this.state.layout.id],
+                    itemId,
+                    position,
+                ])
             );
         });
     }
@@ -377,10 +392,10 @@ export class MysticDashboardAction extends Component {
     async placeAll() {
         await this._queue(async () => {
             await this._writePlacements();
-            this.state.layout = await this.orm.call(
-                "mystic.dashboard.layout",
-                "place_all_items",
-                [[this.state.layout.id]]
+            this._applyLayout(
+                await this.orm.call("mystic.dashboard.layout", "place_all_items", [
+                    [this.state.layout.id],
+                ])
             );
         });
     }
@@ -404,17 +419,20 @@ export class MysticDashboardAction extends Component {
      */
     async removePlacement(placement) {
         this._dirtyPlacements.delete(placement.id);
-        // By id: the view holds a reactive proxy of the placement, which
-        // indexOf on the state's array would not find
-        const placements = this.state.layout.placements;
-        const index = placements.findIndex((other) => other.id === placement.id);
-        if (index < 0) {
-            return;
-        }
-        placements.splice(index, 1);
-        await this._queue(() =>
-            this.orm.unlink("mystic.dashboard.layout.placement", [placement.id])
-        );
+        // Taken out of the layout only once the edits before it are in: an
+        // earlier one still out would bring the whole layout back, this
+        // placement with it
+        await this._queue(async () => {
+            // By id: the view holds a reactive proxy of the placement, which
+            // indexOf on the state's array would not find
+            const placements = this.state.layout.placements;
+            const index = placements.findIndex((other) => other.id === placement.id);
+            if (index < 0) {
+                return;
+            }
+            placements.splice(index, 1);
+            await this.orm.unlink("mystic.dashboard.layout.placement", [placement.id]);
+        });
     }
 
     /**
@@ -550,11 +568,36 @@ export class MysticDashboardAction extends Component {
                 page_break_before,
             }));
         if (values.length) {
-            await this.orm.call("mystic.dashboard.layout", "save_placements", [
-                [this.state.layout.id],
-                values,
-            ]);
+            // Not through the orm service: it refuses calls once the
+            // component is destroyed, and this one may run on the way out
+            await rpc("/web/dataset/call_kw/mystic.dashboard.layout/save_placements", {
+                model: "mystic.dashboard.layout",
+                method: "save_placements",
+                args: [[this.state.layout.id], values],
+                kwargs: {context: user.context},
+            });
         }
+    }
+
+    /**
+     * Take a layout from the server, keeping the moves made while the request
+     * was out: they are still to be saved, and the response predates them.
+     *
+     * @param {Object} layout
+     */
+    _applyLayout(layout) {
+        const local = new Map(
+            this.state.layout.placements.map((placement) => [placement.id, placement])
+        );
+        for (const placement of layout.placements) {
+            if (this._dirtyPlacements.has(placement.id) && local.has(placement.id)) {
+                const {x, y, w, h, allow_page_break, page_break_before} = local.get(
+                    placement.id
+                );
+                Object.assign(placement, {x, y, w, h, allow_page_break, page_break_before});
+            }
+        }
+        this.state.layout = layout;
     }
 
     _markUpdated() {
@@ -795,21 +838,10 @@ export class MysticDashboardAction extends Component {
      *   only this browser knows
      */
     _printUrl(route) {
-        const config = this.dashboardConfig;
-        const params = {
-            period: config.period,
-            filter_type: config.filterType || "datetime",
-        };
-        if (config.period === "custom") {
-            params.custom_start = config.customStart
-                ? serializeDateTime(config.customStart)
-                : null;
-            params.custom_end = config.customEnd
-                ? serializeDateTime(config.customEnd)
-                : null;
-        }
         const query = new URLSearchParams(
-            Object.entries(params).filter(([, value]) => value)
+            Object.entries(periodParams(this.dashboardConfig, "")).filter(
+                ([, value]) => value
+            )
         );
         return `/mystic_dashboard/${route}/${this.dashboardId}?${query}`;
     }

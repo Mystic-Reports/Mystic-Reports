@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 import {_t} from "@web/core/l10n/translation";
+import {periodParams} from "../dashboard/periods";
 import {rpc} from "@web/core/network/rpc";
-import {serializeDateTime} from "@web/core/l10n/dates";
 import {useService} from "@web/core/utils/hooks";
 
 /**
@@ -37,25 +37,12 @@ export function useDrilldown(widgetId, dashboardConfig) {
         }
 
         // Build RPC params with widget_id
+        // The drill-down counts what the widget showed: same period
         const rpcParams = {
             widget_id: widgetId,
             ...params,
+            ...periodParams(dashboardConfig),
         };
-
-        // Inject dashboard period config (respects period filters!)
-        if (dashboardConfig) {
-            rpcParams.dashboard_period = dashboardConfig.period;
-            rpcParams.dashboard_filter_type = dashboardConfig.filterType || "datetime";
-
-            if (dashboardConfig.period === "custom") {
-                rpcParams.dashboard_custom_start = dashboardConfig.customStart
-                    ? serializeDateTime(dashboardConfig.customStart)
-                    : null;
-                rpcParams.dashboard_custom_end = dashboardConfig.customEnd
-                    ? serializeDateTime(dashboardConfig.customEnd)
-                    : null;
-            }
-        }
 
         // Show loading notification
         const closeNotification = notification.add(_t("Loading data..."), {

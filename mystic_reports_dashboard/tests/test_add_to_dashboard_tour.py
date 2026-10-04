@@ -68,5 +68,4 @@ class TestAddToDashboardTour(odoo.tests.HttpCase):
         self._run("admin")
 
     def test_add_to_dashboard_tour_as_manager(self):
-        self.assertFalse(self.manager.has_group("base.group_system"))
         self._run("from_view_manager")

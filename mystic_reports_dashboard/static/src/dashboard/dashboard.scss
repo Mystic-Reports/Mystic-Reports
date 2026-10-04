@@ -59,11 +59,7 @@
   }
 
   .o_mystic_dashboard_loading,
-  // An empty grid says what to do next; while editing it lets drops
-  // through to the cells under it, all but its button
   .o_dashboard_empty {
-    grid-column: 1 / -1;
-    grid-row: 1 / span 4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -71,6 +67,13 @@
     gap: $spacing-sm;
     text-align: center;
     color: $text-secondary;
+  }
+
+  // An empty grid says what to do next; while editing it lets drops
+  // through to the cells under it, all but its button
+  .o_dashboard_empty {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 4;
     pointer-events: none;
     z-index: 1;
 
@@ -442,16 +445,6 @@
   }
 }
 
-// Hide skeleton placeholders in print mode
-@media print {
-  // Not on the print page, which prints exactly what it shows on screen
-  body:not(.o_mystic_print_body) {
-    .o_dashboard_widget_loading {
-      display: none;
-    }
-  }
-}
-
 // =============================================================================
 // DELETED WIDGET PLACEHOLDER
 // =============================================================================
@@ -489,16 +482,6 @@
   }
 }
 
-// Hide deleted widgets in print mode
-@media print {
-  // Not on the print page, which prints exactly what it shows on screen
-  body:not(.o_mystic_print_body) {
-    .o_dashboard_widget_deleted {
-      display: none;
-    }
-  }
-}
-
 // =============================================================================
 // PRINT STYLES: the dashboard printed from the browser's own dialog
 // =============================================================================
@@ -511,6 +494,12 @@
 @media print {
   // Not on the print page, which prints exactly what it shows on screen
   body:not(.o_mystic_print_body) {
+    // Skeletons and deleted-widget placeholders are not printed
+    .o_dashboard_widget_loading,
+    .o_dashboard_widget_deleted {
+      display: none;
+    }
+
     // Remove Odoo Layout height constraints
     .o_action_manager,
     .o_action,

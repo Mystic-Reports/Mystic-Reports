@@ -1,10 +1,5 @@
-"""Managers become administrators.
-
-Until now a manager edited every dashboard. The new administrator group is
-what that was, so every manager joins it: nothing changes until an
-administrator demotes someone to a manager, who then edits only their own
-dashboards and those they are named an editor of.
-"""
+"""Every manager joins the new administrator group, which holds the rights a
+manager had: nothing changes until an administrator demotes someone."""
 
 
 def migrate(cr, version):

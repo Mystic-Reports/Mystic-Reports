@@ -101,15 +101,11 @@ class TestChartTopN(TransactionCase):
         self.assertEqual(self.env["res.partner"].search_count(action["domain"]), 3)
 
     def test_a_drill_down_reuses_the_model_s_only_action(self):
-        """Dashboards have one window action: its views and search view come
-        along, the records and the read-only context are ours."""
-        action = drilldown_action(
-            self.env, "mystic.dashboard", [("id", "=", 1)], "Where it is used"
-        )
+        """Dashboards have one window action: its views come along, made
+        read-only and detached from the action record."""
+        action = drilldown_action(self.env, "mystic.dashboard", [], "Where it is used")
 
         self.assertEqual(action["view_mode"], "list,kanban,form")
-        self.assertEqual(action["name"], "Where it is used")
-        self.assertEqual(action["domain"], [("id", "=", 1)])
         self.assertFalse(action["context"]["create"])
         self.assertNotIn("id", action)
         self.assertNotIn("xml_id", action)

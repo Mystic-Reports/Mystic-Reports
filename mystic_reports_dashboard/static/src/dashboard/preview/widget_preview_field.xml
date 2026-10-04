@@ -11,7 +11,6 @@
                 <label class="small text-muted mb-0" for="o_preview_period">Period</label>
                 <!-- A widget with its own period ignores the dashboard's, and this one -->
                 <select id="o_preview_period" class="form-select form-select-sm w-auto o_preview_period"
-                        t-att-value="state.period"
                         t-att-disabled="widgetConfig.override_dashboard_period"
                         t-att-title="widgetConfig.override_dashboard_period ? 'The widget uses its own period' : ''"
                         t-on-change="onPeriodChange">

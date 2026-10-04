@@ -81,11 +81,8 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         )
 
     def test_layout_taller_than_the_viewport_scrolls(self):
-        """A grid taller than the screen must scroll to its last widget.
-
-        The geometry mirrors a real dashboard: two tall columns, two widgets
-        under them and a full-width one at the bottom, 46 rows in all.
-        """
+        """A grid taller than the screen (two tall columns, two beneath, one
+        full-width) scrolls to its last widget."""
         geometry = [
             (0, 0, 6, 23),
             (6, 0, 6, 25),
@@ -179,3 +176,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
     def test_print_layout_tour(self):
         """Edit the print layout: pages, paper, and back to the screen one."""
         self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")
+
+        layout = self.dashboard._get_layout("print")
+        self.assertEqual(layout.orientation, "landscape")
+        self.assertEqual(layout.placement_ids.allow_page_break, False)
