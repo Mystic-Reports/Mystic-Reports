@@ -2,7 +2,8 @@
 
 import logging
 
-from odoo import api, fields, models
+from odoo import api, exceptions, fields, models
+from odoo.osv import expression
 
 _logger = logging.getLogger(__name__)
 
@@ -85,6 +86,224 @@ class MysticDashboardWidget(models.Model):
             )
 
         return records
+
+    @api.model
+    def create_from_view(
+        self,
+        dashboard_id,
+        name,
+        model,
+        view_type,
+        domain,
+        view_context,
+        date_field=None,
+    ):
+        """A widget on a dashboard showing what a pivot or graph view shows,
+        and the action opening its form, where the domain and the preview are
+        adjusted before the dashboard is looked at.
+
+        The view's state comes as the context keys the view itself puts in a
+        favorite: ``pivot_row_groupby`` / ``pivot_column_groupby`` /
+        ``pivot_measures`` or ``graph_groupbys`` / ``graph_measure`` /
+        ``graph_mode`` / ``graph_stacked``. A measure is aggregated as its
+        field declares, which is what the view showed.
+
+        :param int dashboard_id: the dashboard the widget is put on
+        :param str name: the widget's name
+        :param str model: the records' model
+        :param str view_type: ``pivot`` or ``graph``
+        :param list domain: the records, as the view filtered them
+        :param dict view_context: the view's own context keys (not ``context``:
+            over RPC that name is the environment's)
+        :param str date_field: the field of the view's active date filter;
+            the widget follows the dashboard period on it instead, so the
+            clauses on it are dropped from the domain
+        :returns: the window action of the widget's form
+        """
+        dashboard = self.env["mystic.dashboard"].browse(dashboard_id)
+        dashboard._check_editable()
+        vals = {
+            "name": name,
+            "model_id": self.env["ir.model"]._get(model).id,
+            "model_name": model,
+            "domain": repr(self._domain_without_field(domain, date_field)),
+            "date_field_id": (
+                self.env["ir.model.fields"]._get(model, date_field).id
+                if date_field
+                else False
+            ),
+        }
+        if view_type == "graph":
+            vals.update(self._chart_vals_from_view(model, view_context))
+        elif view_type == "pivot":
+            vals.update(self._pivot_vals_from_view(model, view_context))
+        else:
+            raise exceptions.UserError(
+                self.env._("A %s view cannot be put on a dashboard.", view_type)
+            )
+        widget = self.with_context(
+            default_dashboard_id=dashboard.id,
+            default_sequence=dashboard._get_next_sequence(),
+        ).create(vals)
+        return {
+            "type": "ir.actions.act_window",
+            "name": widget.name,
+            "res_model": self._name,
+            "res_id": widget.id,
+            "views": [(False, "form")],
+            "view_mode": "form",
+            "target": "new",
+        }
+
+    @api.model
+    def _domain_without_field(self, domain, field_name):
+        """The domain without its clauses on the field, the operators around
+        them resolved so that what is left reads as the user wrote it.
+
+        A dropped clause counts as true, negated or not: ``&`` keeps its
+        other operand, ``|`` is dropped whole.
+        """
+        if not field_name:
+            return domain
+        DROPPED = object()
+
+        def resolve(terms):
+            """One term of the prefix domain: (its value, the rest)."""
+            term, rest = terms[0], terms[1:]
+            if term == expression.NOT_OPERATOR:
+                operand, rest = resolve(rest)
+                if operand is DROPPED:
+                    return DROPPED, rest
+                return [expression.NOT_OPERATOR, *operand], rest
+            if term in (expression.AND_OPERATOR, expression.OR_OPERATOR):
+                left, rest = resolve(rest)
+                right, rest = resolve(rest)
+                if DROPPED in (left, right):
+                    if term == expression.OR_OPERATOR:
+                        return DROPPED, rest
+                    return (right if left is DROPPED else left), rest
+                return [term, *left, *right], rest
+            if term[0] == field_name:
+                return DROPPED, rest
+            return [tuple(term)], rest
+
+        normalized = expression.normalize_domain(domain)
+        if not normalized:
+            return []
+        result, _ = resolve(normalized)
+        return [] if result is DROPPED else result
+
+    @api.model
+    def _chart_vals_from_view(self, model, context):
+        groupbys = context.get("graph_groupbys") or []
+        if not groupbys:
+            raise exceptions.UserError(
+                self.env._(
+                    "Group the graph by a field first: that is the chart's axis."
+                )
+            )
+        if len(groupbys) > 2:
+            raise exceptions.UserError(
+                self.env._(
+                    "A chart has an axis and one series: group by two fields at most."
+                )
+            )
+        x_field, x_interval = self._split_groupby_spec(groupbys[0])
+        vals = {
+            "widget_type": "chart",
+            "chart_type": context.get("graph_mode") or "bar",
+            "x_axis_field_id": self.env["ir.model.fields"]._get(model, x_field).id,
+            "x_axis_interval": x_interval,
+            "show_stacked": bool(context.get("graph_stacked")) and len(groupbys) == 2,
+        }
+        if len(groupbys) == 2:
+            series_field, series_interval = self._split_groupby_spec(groupbys[1])
+            if series_interval:
+                raise exceptions.UserError(
+                    self.env._("A chart's series cannot be grouped by a date interval.")
+                )
+            vals["series_field_id"] = (
+                self.env["ir.model.fields"]._get(model, series_field).id
+            )
+        measure, aggregation = self._measure_from_view(
+            model, context.get("graph_measure")
+        )
+        vals["y_axis_aggregation"] = aggregation
+        vals["y_axis_measure_id"] = measure
+        return vals
+
+    @api.model
+    def _pivot_vals_from_view(self, model, context):
+        rows = context.get("pivot_row_groupby") or []
+        cols = context.get("pivot_column_groupby") or []
+        if not rows:
+            raise exceptions.UserError(
+                self.env._("Group the pivot's rows by a field first.")
+            )
+        if len(cols) > 1:
+            raise exceptions.UserError(
+                self.env._(
+                    "A pivot table has one column field: group the columns by one field."
+                )
+            )
+        fields_of = self.env["ir.model.fields"]
+        vals = {
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "pivot_dimension_ids": [],
+            "pivot_measure_ids": [],
+        }
+        for sequence, spec in enumerate(rows, start=1):
+            field_name, interval = self._split_groupby_spec(spec)
+            vals["pivot_dimension_ids"].append(
+                (
+                    0,
+                    0,
+                    {
+                        "sequence": sequence,
+                        "field_id": fields_of._get(model, field_name).id,
+                        "date_granularity": interval,
+                    },
+                )
+            )
+        if cols:
+            field_name, interval = self._split_groupby_spec(cols[0])
+            vals["pivot_col_field_id"] = fields_of._get(model, field_name).id
+            vals["pivot_col_date_granularity"] = interval
+        for sequence, measure_name in enumerate(
+            context.get("pivot_measures") or ["__count"], start=1
+        ):
+            measure, aggregation = self._measure_from_view(model, measure_name)
+            vals["pivot_measure_ids"].append(
+                (
+                    0,
+                    0,
+                    {
+                        "sequence": sequence,
+                        "field_id": measure,
+                        "aggregation": aggregation,
+                    },
+                )
+            )
+        return vals
+
+    @api.model
+    def _split_groupby_spec(self, spec):
+        """``field:interval`` into (field, interval); the interval may be empty."""
+        field_name, _, interval = spec.partition(":")
+        return field_name, interval or False
+
+    @api.model
+    def _measure_from_view(self, model, measure_name):
+        """(field id, aggregation) for a view's measure: the count, or a field
+        with the aggregator it declares."""
+        if not measure_name or measure_name == "__count":
+            return False, "count"
+        aggregator = self.env[model]._fields[measure_name].aggregator
+        return (
+            self.env["ir.model.fields"]._get(model, measure_name).id,
+            aggregator if aggregator in ("sum", "avg", "min", "max") else "sum",
+        )
 
     def write(self, vals):
         """Override write to revalidate widget configuration on relevant changes.

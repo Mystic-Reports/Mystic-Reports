@@ -8,5 +8,3 @@
 - [IMP] Drilling down from a chart or a pivot cell opens the records in the
   model's own window when it has one — its views, its filters — and
   otherwise with every view the model has, not only the list.
-- [ADD] A widget's whole dataset can be opened in the view closest to the
-  widget — graph, pivot or list — laid out as the widget is.

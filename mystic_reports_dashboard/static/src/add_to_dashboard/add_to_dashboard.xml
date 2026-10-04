@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.AddToDashboard">
+        <DropdownItem class="{'o_menu_item o_mystic_add_to_dashboard': true, 'disabled': !!reason}"
+                      attrs="{title: reason || ''}"
+                      onSelected.bind="open">
+            <i class="fa fa-fw fa-th-large me-1"/>
+            Add to Mystic dashboard
+        </DropdownItem>
+    </t>
+
+    <t t-name="mystic_reports_dashboard.AddToDashboardDialog">
+        <Dialog title.translate="Add to dashboard" size="'md'" contentClass="'o_mystic_add_to_dashboard_dialog'">
+            <div t-if="state.dashboards.length">
+                <label class="form-label" for="mystic_add_to_dashboard_target">Dashboard</label>
+                <select id="mystic_add_to_dashboard_target" class="form-select"
+                        t-model.number="state.dashboardId">
+                    <option t-foreach="state.dashboards" t-as="dashboard" t-key="dashboard.id"
+                            t-att-value="dashboard.id" t-esc="dashboard.name"/>
+                </select>
+                <p class="small text-muted mt-2 mb-0">
+                    <b>Add</b> puts the widget on this dashboard at once: on the dashboard
+                    itself, or in its layout editor's palette when the layout has been
+                    arranged. The widget's form opens next, to adjust its name, filter and
+                    look; discarding that form does not remove the widget.
+                    <t t-if="props.view.date_field">
+                        Its period will follow the dashboard, not the dates filtered here.
+                    </t>
+                </p>
+            </div>
+            <p t-else="" class="text-muted mb-0">
+                There is no dashboard you can edit.
+            </p>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_mystic_add_to_dashboard_confirm"
+                        t-att-disabled="!state.dashboardId or state.saving"
+                        t-on-click="add">Add</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

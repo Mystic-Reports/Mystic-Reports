@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.3.1.0",
+    "version": "18.0.3.2.0",
     "depends": [
         "web",
         "mail",
@@ -24,6 +24,8 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "mystic_reports_dashboard/static/src/add_to_dashboard/**/*.js",
+            "mystic_reports_dashboard/static/src/add_to_dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/composables/**/*.js",
             "mystic_reports_dashboard/static/src/components/**/*.js",
             "mystic_reports_dashboard/static/src/components/**/*.xml",

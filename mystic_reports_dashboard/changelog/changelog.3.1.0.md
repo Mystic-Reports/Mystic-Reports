@@ -25,11 +25,3 @@
 - [FIX] The preview on a widget's form applies the widget's domain and
   period, as the dashboard does, and can be drawn for any dashboard period
   chosen above it.
-- [IMP] Dashboards have readable addresses: `/odoo/mystic-dashboards` for
-  the list, `/odoo/mystic-dashboards/<id>/mystic-dashboard` for a dashboard.
-- [IMP] *Print Dashboard* stays available while the print layout is edited,
-  so the arrangement can be checked on paper without leaving the editor.
-- [ADD] *View dataset* on a widget opens every record it is drawn from, for
-  the period on screen, in the view closest to the widget: a chart as a
-  graph grouped as the chart is, a pivot table as a pivot with its rows,
-  column and measures, a table as a list.

@@ -1,0 +1,189 @@
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestWidgetFromView(TransactionCase):
+    """*Add to Mystic dashboard* makes a widget of what a pivot or graph
+    view shows, from the state the view puts in a favorite."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.dashboard = cls.env["mystic.dashboard"].create(
+            {"name": "From views", "visibility": "public"}
+        )
+        cls.Widget = cls.env["mystic.dashboard.widget"]
+        cls.domain = [("is_company", "=", True), ("create_date", ">=", "2026-01-01")]
+
+    def _widget(self, view_type, context, env=None, **kwargs):
+        action = (env or self.env)["mystic.dashboard.widget"].create_from_view(
+            self.dashboard.id,
+            "From the view",
+            "res.partner",
+            view_type,
+            self.domain,
+            context,
+            **kwargs,
+        )
+        self.assertEqual(
+            (action["res_model"], action["target"]), (self.Widget._name, "new")
+        )
+        return self.Widget.browse(action["res_id"])
+
+    def test_a_graph_becomes_a_chart_on_the_dashboard(self):
+        graph = {
+            "graph_mode": "line",
+            "graph_groupbys": ["create_date:month", "country_id"],
+            "graph_measure": "color",
+            "graph_stacked": True,
+        }
+
+        widget = self._widget("graph", graph)
+
+        self.assertEqual(widget.widget_type, "chart")
+        self.assertEqual(widget.chart_type, "line")
+        self.assertEqual(widget.x_axis_field_id.name, "create_date")
+        self.assertEqual(widget.x_axis_interval, "month")
+        self.assertEqual(widget.series_field_id.name, "country_id")
+        self.assertTrue(widget.show_stacked)
+        # `color` declares no aggregator of its own: summed, as the graph did
+        self.assertEqual(widget.y_axis_aggregation, "sum")
+        self.assertEqual(widget.y_axis_measure_id.name, "color")
+        self.assertEqual(widget._build_custom_domain(), self.domain)
+        item = self.dashboard.item_ids.filtered(lambda i: i.item_id == widget.id)
+        self.assertEqual(item.item_model, "mystic.dashboard.widget")
+        # The round trip: *View dataset* on this widget opens the graph as it was
+        view_type, context = widget._dataset_view()
+        self.assertEqual(view_type, "graph")
+        self.assertEqual(
+            context,
+            {
+                "graph_mode": "line",
+                "graph_groupbys": ["create_date:month", "country_id"],
+                "graph_measure": "color",
+            },
+        )
+
+    def test_a_counting_graph_counts(self):
+        widget = self._widget(
+            "graph", {"graph_mode": "bar", "graph_groupbys": ["country_id"]}
+        )
+
+        self.assertEqual(widget.y_axis_aggregation, "count")
+        self.assertFalse(widget.y_axis_measure_id)
+        self.assertFalse(widget.show_stacked)
+
+    def test_the_date_filter_s_field_follows_the_dashboard_period(self):
+        """Its clauses are dropped from the domain, the rest stays."""
+        widget = self._widget(
+            "graph",
+            {"graph_mode": "bar", "graph_groupbys": ["country_id"]},
+            date_field="create_date",
+        )
+
+        self.assertEqual(widget.date_field_id.name, "create_date")
+        self.assertFalse(widget.override_dashboard_period)
+        self.assertEqual(widget._build_custom_domain(), [("is_company", "=", True)])
+
+    def test_dropping_the_date_clauses_resolves_the_operators_around_them(self):
+        without = self.Widget._domain_without_field
+        self.assertEqual(
+            without([("create_date", ">=", "2026-01-01")], "create_date"), []
+        )
+        self.assertEqual(
+            without(
+                [
+                    "|",
+                    ("is_company", "=", True),
+                    "&",
+                    ("create_date", ">=", "2026-01-01"),
+                    ("create_date", "<", "2026-02-01"),
+                ],
+                "create_date",
+            ),
+            [],
+            "a true branch makes the whole alternative true",
+        )
+        self.assertEqual(
+            without(
+                ["!", ("create_date", ">=", "2026-01-01"), ("type", "=", "contact")],
+                "create_date",
+            ),
+            [("type", "=", "contact")],
+        )
+        self.assertEqual(
+            without(["!", ("create_date", ">=", "2026-01-01")], "create_date"),
+            [],
+            "a negated date clause is dropped with its negation",
+        )
+        self.assertEqual(
+            without(
+                [("type", "=", "contact"), "!", ("type", "=", "other")], "create_date"
+            ),
+            ["&", ("type", "=", "contact"), "!", ("type", "=", "other")],
+            "untouched clauses keep their operators",
+        )
+
+    def test_a_pivot_becomes_a_pivot_table(self):
+        pivot = {
+            "pivot_row_groupby": ["country_id", "create_date:year"],
+            "pivot_column_groupby": ["type"],
+            "pivot_measures": ["__count", "color"],
+        }
+
+        widget = self._widget("pivot", pivot)
+
+        self.assertEqual((widget.widget_type, widget.table_mode), ("table", "pivot"))
+        dimensions = widget.pivot_dimension_ids.sorted("sequence")
+        self.assertEqual(
+            dimensions.mapped("field_id.name"), ["country_id", "create_date"]
+        )
+        self.assertEqual(dimensions.mapped("date_granularity"), [False, "year"])
+        self.assertEqual(widget.pivot_col_field_id.name, "type")
+        measures = widget.pivot_measure_ids.sorted("sequence")
+        self.assertEqual(measures.mapped("aggregation"), ["count", "sum"])
+        self.assertEqual(measures.mapped("field_id.name"), ["color"])
+        view_type, context = widget._dataset_view()
+        self.assertEqual(view_type, "pivot")
+        self.assertEqual(context, pivot)
+
+    def test_what_a_widget_cannot_show_is_refused(self):
+        with self.assertRaises(UserError):
+            self._widget("graph", {"graph_mode": "bar", "graph_groupbys": []})
+        with self.assertRaises(UserError):
+            self._widget(
+                "pivot",
+                {
+                    "pivot_row_groupby": ["country_id"],
+                    "pivot_column_groupby": ["type", "create_date:year"],
+                },
+            )
+        with self.assertRaises(UserError):
+            self._widget("list", {})
+
+    def test_a_dashboard_the_user_cannot_edit_is_refused(self):
+        viewer = self.env["res.users"].create(
+            {
+                "name": "Viewer",
+                "login": "viewer-from-view",
+                "groups_id": [
+                    (4, self.env.ref("base.group_user").id),
+                    (
+                        4,
+                        self.env.ref(
+                            "mystic_reports_dashboard.group_mystic_dashboard_viewer"
+                        ).id,
+                    ),
+                ],
+            }
+        )
+
+        with self.assertRaises(AccessError):
+            self._widget(
+                "graph",
+                {"graph_mode": "bar", "graph_groupbys": ["type"]},
+                env=self.env(user=viewer),
+            )
