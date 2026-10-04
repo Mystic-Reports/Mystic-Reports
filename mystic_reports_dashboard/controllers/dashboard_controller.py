@@ -204,10 +204,16 @@ class MysticDashboardController(http.Controller):
             return {"error": f"Failed to load multi-widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
-    def widget_preview(self, widget_config):
-        """Generate preview data from unsaved widget configuration"""
+    def widget_preview(self, widget_config, period=None):
+        """Generate preview data from unsaved widget configuration
+
+        :param period: a dashboard period to draw for, as the dashboard
+            would pass it; None for the widget's own
+        """
         try:
-            Widget = request.env["mystic.dashboard.widget"]
+            Widget = request.env["mystic.dashboard.widget"].with_context(
+                **request.env["mystic.dashboard"]._period_context({"period": period})
+            )
 
             # Convert frontend config to create vals
             vals = self._prepare_preview_vals(widget_config)

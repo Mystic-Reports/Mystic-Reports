@@ -3,14 +3,26 @@
 
     <t t-name="mystic_reports_dashboard.WidgetPreviewField">
         <div class="o_widget_preview_field h-100 d-flex flex-column">
-            <div class="o_preview_header d-flex align-items-center mb-2 pb-2 border-bottom">
-                <span class="fw-bold text-muted">
+            <div class="o_preview_header d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                <span class="fw-bold text-muted me-auto">
                     <i class="fa fa-eye me-1"/>
                     Preview
                 </span>
+                <label class="small text-muted mb-0" for="o_preview_period">Period</label>
+                <!-- A widget with its own period ignores the dashboard's, and this one -->
+                <select id="o_preview_period" class="form-select form-select-sm w-auto o_preview_period"
+                        t-att-value="state.period"
+                        t-att-disabled="widgetConfig.override_dashboard_period"
+                        t-att-title="widgetConfig.override_dashboard_period ? 'The widget uses its own period' : ''"
+                        t-on-change="onPeriodChange">
+                    <option value="" t-att-selected="!state.period">Widget's own</option>
+                    <option t-foreach="periodOptions" t-as="option" t-key="option.id"
+                            t-att-value="option.id" t-att-selected="option.id === state.period"
+                            t-esc="option.label"/>
+                </select>
             </div>
             <div class="o_preview_container flex-grow-1" style="min-height: 300px;">
-                <WidgetPreview widgetConfig="widgetConfig"/>
+                <WidgetPreview widgetConfig="widgetConfig" period="state.period"/>
             </div>
         </div>
     </t>

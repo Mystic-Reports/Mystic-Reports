@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
+import {Component, useState} from "@odoo/owl";
 import {serializeDate, serializeDateTime} from "@web/core/l10n/dates";
-import {Component} from "@odoo/owl";
+import {PERIOD_OPTIONS} from "../periods";
 import {WidgetPreview} from "./widget_preview";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
@@ -10,6 +11,17 @@ export class WidgetPreviewField extends Component {
     static template = "mystic_reports_dashboard.WidgetPreviewField";
     static components = {WidgetPreview};
     static props = {...standardFieldProps};
+
+    setup() {
+        this.periodOptions = PERIOD_OPTIONS;
+        // The period the preview is drawn for, as a dashboard's would be;
+        // empty for the widget's own
+        this.state = useState({period: ""});
+    }
+
+    onPeriodChange(ev) {
+        this.state.period = ev.target.value;
+    }
 
     get widgetConfig() {
         const record = this.props.record;
@@ -68,10 +80,6 @@ export class WidgetPreviewField extends Component {
             custom_start_date: data.custom_start_date ? serializeDateTime(data.custom_start_date) : false,
             custom_end_date: data.custom_end_date ? serializeDateTime(data.custom_end_date) : false,
         };
-    }
-
-    setup() {
-        // No state needed - preview always enabled
     }
 
     _extractId(value) {

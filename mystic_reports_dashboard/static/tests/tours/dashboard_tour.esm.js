@@ -193,6 +193,15 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
             trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
         },
         {
+            content: "Draw the preview for another period",
+            trigger: ".modal .o_preview_period:not(:disabled)",
+            run: "select this_year",
+        },
+        {
+            content: "It is drawn again",
+            trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
+        },
+        {
             content: "Turn the widget into a chart",
             trigger: '.modal .o_field_radio[name="widget_type"] input[data-value="chart"]',
             run: "click",

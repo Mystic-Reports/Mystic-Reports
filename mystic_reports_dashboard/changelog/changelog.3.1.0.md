@@ -23,4 +23,5 @@
 - [REM] The hidden widget library (*My Widgets*, *Add Existing Widget*):
   widgets belong to one dashboard and are duplicated from its layout editor.
 - [FIX] The preview on a widget's form applies the widget's domain and
-  period, as the dashboard does.
+  period, as the dashboard does, and can be drawn for any dashboard period
+  chosen above it.

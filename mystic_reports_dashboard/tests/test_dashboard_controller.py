@@ -445,14 +445,14 @@ class TestDashboardController(HttpCase):
             "custom_end_date": "2000-01-02 00:00:00",
         }
 
-        def preview(config):
+        def preview(config, period=None):
             response = self.url_open(
                 "/mystic_dashboard/widget_preview",
                 data=json.dumps(
                     {
                         "jsonrpc": "2.0",
                         "method": "call",
-                        "params": {"widget_config": config},
+                        "params": {"widget_config": config, "period": period},
                         "id": 1,
                     }
                 ),
@@ -464,6 +464,19 @@ class TestDashboardController(HttpCase):
 
         widget_config["period_type"] = "this_year"
         self.assertEqual(preview(widget_config)["labels"], [first.name])
+
+        # The preview's own period applies unless the widget overrides it
+        widget_config["override_dashboard_period"] = False
+        widget_config["period_type"] = "this_month"
+        self.assertEqual(
+            preview(widget_config, period="this_year")["labels"], [first.name]
+        )
+        self.assertEqual(preview(widget_config, period="yesterday")["labels"], [])
+        widget_config["override_dashboard_period"] = True
+        widget_config["period_type"] = "this_year"
+        self.assertEqual(
+            preview(widget_config, period="yesterday")["labels"], [first.name]
+        )
 
     def test_widget_preview_table_success(self):
         """Test preview generation for simple table widget.
