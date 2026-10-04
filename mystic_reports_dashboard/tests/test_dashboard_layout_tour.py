@@ -68,20 +68,21 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.start_tour("/odoo", "dashboard_layout_tour", login="admin")
 
         # What the browser arranged has to be what the database holds
-        layout = self.dashboard.get_layout("screen")
+        layout = self.dashboard._get_layout("screen")
         self.assertTrue(layout, "layout mode should have created a layout")
         placements = layout.placement_ids.sorted(lambda p: (p.y, p.x))
         self.assertEqual(len(placements), 2)
         self.assertEqual(
             [(p.x, p.y, p.w, p.h) for p in placements],
-            [(0, 0, 6, 4), (6, 0, 6, 6)],
+            [(0, 0, 6, 8), (6, 0, 6, 6)],
         )
 
     def test_a_widget_in_no_layout_can_be_removed(self):
         self.start_tour("/odoo", "dashboard_layout_remove_tour", login="admin")
 
         self.assertEqual(
-            self.dashboard.item_ids.mapped("item_name"), ["Partners by Country"]
+            sorted(self.dashboard.item_ids.mapped("item_name")),
+            ["Partners by Country", "Partners by Country copy"],
         )
 
     def test_layout_taller_than_the_viewport_scrolls(self):

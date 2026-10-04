@@ -38,6 +38,10 @@ class TestDashboardTour(odoo.tests.HttpCase):
                 "active": True,
             }
         )
+        # Nothing to outline on its card
+        cls.env["mystic.dashboard"].create(
+            {"name": "Empty Tour Dashboard", "visibility": "public"}
+        )
 
         # Create chart widget (bar chart)
         chart_widget = cls.env["mystic.dashboard.widget"].create(
@@ -162,6 +166,9 @@ class TestDashboardTour(odoo.tests.HttpCase):
     def test_dashboard_render_tour(self):
         """Test dashboard rendering and basic interactions."""
         self.start_tour("/web", "dashboard_render_tour", login="admin")
+
+    def test_an_empty_dashboard_leads_into_the_editor(self):
+        self.start_tour("/odoo", "dashboard_empty_tour", login="admin")
 
     def test_widget_type_switch_tour(self):
         """The preview survives a pivot turned into a chart and back.

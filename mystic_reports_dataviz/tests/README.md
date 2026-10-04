@@ -256,131 +256,20 @@ When adding a new test:
 4. **Include multiple validations**: Make each test count
 5. **Consider edge cases**: Add them to the same test where logical
 
-## Comprehensive Test Examples
+## The concrete model under test
 
-### Test Models (`models.py`)
+`dataviz.widget.mixin` is abstract. The tests exercise it through
+`mystic.dashboard.widget` (`mystic_reports_dashboard`), the only concrete
+implementation, so they are tagged `post_install` and run only when that module
+is installed in the test database:
 
-The test suite includes dedicated test models to avoid cross-module dependencies:
-
-- **`test.dataviz.widget`**: Concrete implementation of `dataviz.widget.mixin`
-- **`test.dataviz.widget.table.field`**: Table field configuration
-
-These models are available only during test runs and replace the need for `mystic.dashboard.widget`.
-
-### Example: Complete Chart Widget Test
-
-The `test_chart_widget_complete_flow_with_date_grouping_and_series` test demonstrates:
-
-**Test Data Setup:**
-
-- 3 salespeople (Alice, Bob, Charlie)
-- 5 customers with realistic names
-- 3 products (services and hardware)
-- 12 sales orders across 4 weeks with varying states
-
-**8 Validation Checkpoints:**
-
-1. Widget configuration validation
-2. Domain building correctness (period + custom)
-3. Domain matches expected records
-4. Full pipeline execution
-5. Chart data structure compliance
-6. Series data (datasets per salesperson)
-7. Data accuracy spot checks
-8. Display options presence
-
-**Usage:**
-
-```python
-widget = self.env["test.dataviz.widget"].create({
-    "name": "Weekly Sales by Salesperson",
-    "model_id": self.sale_order_model.id,
-
-    # Domain builder mixin fields
-    "period_type": "week",
-    "date_field_id": self.so_date_order_field.id,
-    "domain": "[('state', 'in', ['draft', 'sale'])]",
-
-    # Chart configuration
-    "x_axis_field_id": self.so_date_order_field.id,
-    "x_axis_interval": "day",
-    "y_axis_aggregation": "sum",
-    "y_axis_measure_id": self.so_amount_total_field.id,
-    "series_field_id": self.so_user_field.id,
-})
-
-data = widget.get_widget_data()
+```bash
+odood test --temp-db mystic_reports_dataviz mystic_reports_dashboard
 ```
 
-### Testing Domain Builder Mixin
-
-When testing components using `domain_builder_mixin.py`:
-
-```python
-# Test period filtering separately
-period_domain = widget._build_period_domain()
-self.assertEqual(len(period_domain), 2)
-self.assertEqual(period_domain[0][0], "date_order")
-self.assertEqual(period_domain[0][1], ">=")
-
-# Test custom domain evaluation
-custom_domain = widget._build_custom_domain()
-self.assertEqual(custom_domain[0][0], "state")
-self.assertEqual(custom_domain[0][2], "sale")
-
-# Test combined domain (uses expression.AND)
-built_domain = widget._build_domain()
-matching_records = self.env["sale.order"].search(built_domain)
-
-# Verify domain logic is correct
-self.assertTrue(len(matching_records) > 0)
-self.assertTrue(all(o.state == "sale" for o in matching_records))
-```
-
-### Creating Realistic Test Data
-
-Instead of minimal data, create comprehensive scenarios:
-
-```python
-def _create_comprehensive_test_data(self):
-    """Realistic sales scenario with multiple dimensions"""
-
-    # Create users
-    self.salesperson_1 = self.env["res.users"].create({
-        "name": "Alice Sales",
-        "login": "alice_sales_test",
-        "email": "alice@test.com",
-    })
-
-    # Create products with realistic prices
-    self.product_software = self.env["product.product"].create({
-        "name": "Software License",
-        "type": "service",
-        "list_price": 500.0,
-    })
-
-    # Create orders with realistic patterns
-    order_specs = [
-        {
-            "days_ago": 2,
-            "customer_idx": 0,
-            "salesperson": self.salesperson_1,
-            "state": "sale",
-            "products": [(self.product_software, 2, 500.0)],
-        },
-        # More orders...
-    ]
-
-    for spec in order_specs:
-        order_date = base_date - timedelta(days=spec["days_ago"])
-        order = self.env["sale.order"].create({
-            "partner_id": self.customers[spec["customer_idx"]].id,
-            "user_id": spec["salesperson"].id,
-            "date_order": order_date,
-            "state": spec["state"],
-        })
-        # Add order lines...
-```
+Run on its own, the module's suite collects zero tests. Tests that need the
+widget *form* (its onchanges and view modifiers, via `odoo.tests.Form`) live in
+`mystic_reports_dashboard/tests` instead, next to the form.
 
 ## Related Documentation
 

@@ -16,6 +16,54 @@
         <field name="params">{"pdf_mode": True}</field>
     </record>
 
+    <record id="mystic_dashboard_view_kanban" model="ir.ui.view">
+        <field name="name">mystic.dashboard.view.kanban</field>
+        <field name="model">mystic.dashboard</field>
+        <field name="arch" type="xml">
+            <!-- Not draggable: a drag between columns would change who sees
+                 the dashboard -->
+            <kanban records_draggable="0" sample="1">
+                <field name="system"/>
+                <field name="can_edit_layout"/>
+                <field name="image"/>
+                <field name="has_print_layout"/>
+                <templates>
+                    <t t-name="card" class="o_mystic_dashboard_card">
+                        <div class="o_mystic_dashboard_card_thumb mb-2">
+                            <t t-if="record.image.raw_value">
+                                <field name="image" widget="image"/>
+                            </t>
+                            <t t-else="">
+                                <field name="layout_sketch" widget="dashboard_sketch"/>
+                            </t>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <field name="name" class="fw-bold text-truncate flex-grow-1"/>
+                            <span t-if="record.system.raw_value"
+                                  class="badge rounded-pill text-bg-secondary">System</span>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="widget_count"/> widgets
+                            · <field name="visibility"/>
+                            <t t-if="record.has_print_layout.raw_value"> · <i class="fa fa-print" title="Has a print layout"/></t>
+                        </div>
+                        <footer class="pt-2">
+                            <button name="action_view_dashboard" type="object"
+                                    class="btn btn-primary btn-sm">
+                                <i class="fa fa-eye"/> View
+                            </button>
+                            <button name="action_edit_layout" type="object"
+                                    class="btn btn-secondary btn-sm ms-1"
+                                    t-if="record.can_edit_layout.raw_value">
+                                <i class="fa fa-th-large"/> Edit layout
+                            </button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="mystic_dashboard_view_list" model="ir.ui.view">
         <field name="name">mystic.dashboard.view.list</field>
         <field name="model">mystic.dashboard</field>
@@ -37,6 +85,13 @@
                         type="object"
                         icon="fa-eye"
                         class="btn-primary"/>
+                <field name="can_edit_layout" column_invisible="1"/>
+                <button name="action_edit_layout"
+                        string="Edit Layout"
+                        type="object"
+                        icon="fa-th-large"
+                        class="btn-secondary"
+                        invisible="not can_edit_layout"/>
                 <field name="active" column_invisible="1"/>
             </list>
         </field>
@@ -85,39 +140,15 @@
                             string="Edit Layout"
                             type="object"
                             icon="fa-th-large"
-                            invisible="not can_edit"/>
-                    <button name="action_add_widget"
-                            string="Add Widget"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-plus"
-                            invisible="system == True"/>
-                    <button name="action_add_multi_widget"
-                            string="Add Multi-Source Widget"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-random"
-                            invisible="system == True"/>
-                    <button name="action_add_static_widget"
-                            string="Add Static Widget"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-code"
-                            invisible="system == True"/>
-                    <button name="action_add_existing_widget"
-                            string="Add Existing Widget"
-                            type="object"
-                            class="btn-secondary"
-                            icon="fa-clone"
-                            title="Clone a widget from your other dashboards"
-                            invisible="not show_widget_library or system == True"/>
+                            invisible="not can_edit_layout"/>
                 </header>
                 <sheet>
+                    <field name="image" widget="dashboard_image" class="oe_avatar"
+                           readonly="system == True"/>
                     <field name="system" invisible="1"/>
                     <field name="active" invisible="1"/>
                     <field name="is_owner" invisible="1"/>
-                    <field name="can_edit" invisible="1"/>
-                    <field name="show_widget_library" invisible="1"/>
+                    <field name="can_edit_layout" invisible="1"/>
                     <widget name="web_ribbon" title="System Dashboard" bg_color="text-bg-secondary"
                             invisible="system == False"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
@@ -132,37 +163,6 @@
                     </div>
 
                     <notebook>
-                        <page string="Widgets" name="widgets">
-                            <field name="item_ids" readonly="system == True">
-                                <list editable="bottom" create="false">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="item_name"/>
-                                    <field name="item_type_display" widget="badge"
-                                           decoration-primary="item_model == 'mystic.dashboard.widget'"
-                                           decoration-info="item_model == 'mystic.dashboard.static.widget'"/>
-                                    <field name="size"/>
-                                    <field name="placed_in"
-                                           decoration-muted="placed_in"
-                                           decoration-warning="not placed_in"/>
-                                    <field name="item_is_system" column_invisible="1"/>
-                                    <button name="action_open_widget"
-                                            string="Edit Widget"
-                                            type="object"
-                                            icon="fa-cog"
-                                            class="btn-link"
-                                            invisible="item_is_system == True"/>
-                                    <button name="action_clone_widget"
-                                            string="Copy Widget"
-                                            type="object"
-                                            icon="fa-copy"
-                                            class="btn-link"
-                                            title="Create a copy of this widget"
-                                            invisible="item_is_system == True"/>
-                                    <field name="item_model" column_invisible="1"/>
-                                    <field name="item_id" column_invisible="1"/>
-                                </list>
-                            </field>
-                        </page>
                         <page string="Access Rights" name="access_rights">
                             <group>
                                 <field name="visibility" widget="radio" readonly="system == True"/>
@@ -216,7 +216,7 @@
     <record id="mystic_dashboard_action" model="ir.actions.act_window">
         <field name="name">Dashboards</field>
         <field name="res_model">mystic.dashboard</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
     </record>
 
 </odoo>

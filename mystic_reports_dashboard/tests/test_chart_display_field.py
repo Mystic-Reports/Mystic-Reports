@@ -1,0 +1,81 @@
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+
+from odoo.tests import Form, TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestChartDisplayField(TransactionCase):
+    """A chart's categories and series can be labelled by a field of the
+    related record instead of its display name."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        partner_model = cls.env["ir.model"]._get("res.partner")
+        cls.field_country = cls.env["ir.model.fields"]._get("res.partner", "country_id")
+        cls.field_parent = cls.env["ir.model.fields"]._get("res.partner", "parent_id")
+        country_code = cls.env["ir.model.fields"]._get("res.country", "code")
+        partner_ref = cls.env["ir.model.fields"]._get("res.partner", "ref")
+
+        ua = cls.env.ref("base.ua")
+        pl = cls.env.ref("base.pl")
+        cls.company = cls.env["res.partner"].create({"name": "Hub", "ref": "HUB"})
+        partners = cls.env["res.partner"].create(
+            [
+                {"name": "A", "country_id": ua.id, "parent_id": cls.company.id},
+                {"name": "B", "country_id": ua.id},
+                {"name": "C", "country_id": pl.id, "parent_id": cls.company.id},
+            ]
+        )
+        cls.widget = cls.env["mystic.dashboard.widget"].create(
+            {
+                "name": "By country",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": partner_model.id,
+                "model_name": "res.partner",
+                "domain": f"[('id', 'in', {partners.ids})]",
+                "x_axis_field_id": cls.field_country.id,
+                "x_axis_display_field_id": country_code.id,
+                "y_axis_aggregation": "count",
+            }
+        )
+        cls.partner_ref = partner_ref
+
+    def test_categories_take_the_display_field(self):
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(sorted(data["labels"]), ["PL", "UA"])
+        self.assertEqual(data["datasets"][0]["data"][data["labels"].index("UA")], 2)
+
+    def test_series_take_their_display_field_and_categories_keep_theirs(self):
+        self.widget.write(
+            {
+                "series_field_id": self.field_parent.id,
+                "series_display_field_id": self.partner_ref.id,
+            }
+        )
+
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(sorted(data["labels"]), ["PL", "UA"])
+        self.assertIn("HUB", [d["label"] for d in data["datasets"]])
+
+    def test_changing_the_axis_field_drops_its_display_field(self):
+        self.assertEqual(self.widget.x_axis_relation_model_id.model, "res.country")
+
+        with Form(self.widget) as form:
+            form.x_axis_field_id = self.field_parent
+
+        self.assertFalse(self.widget.x_axis_display_field_id)
+        self.assertEqual(self.widget.x_axis_relation_model_id.model, "res.partner")
+
+    def test_a_display_field_of_another_model_is_ignored(self):
+        """Written over RPC, the axis may change without its display field:
+        a country's code looked up by a partner's id would label wrongly."""
+        self.widget.write({"x_axis_field_id": self.field_parent.id})
+
+        data = self.widget.get_widget_data()
+
+        self.assertIn("Hub", data["labels"])
+        self.assertNotIn("UA", data["labels"])

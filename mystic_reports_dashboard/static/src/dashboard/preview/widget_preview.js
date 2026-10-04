@@ -11,6 +11,8 @@ export class WidgetPreview extends Component {
     static components = {ChartWidget, TableWidget, StatCardWidget};
     static props = {
         widgetConfig: Object,
+        // A dashboard period to draw for; empty for the widget's own
+        period: {type: String, optional: true},
     };
 
     get widgetType() {
@@ -30,6 +32,9 @@ export class WidgetPreview extends Component {
     }
 
     setup() {
-        this.preview = useWidgetPreview(() => this.props.widgetConfig);
+        this.preview = useWidgetPreview(
+            () => this.props.widgetConfig,
+            () => this.props.period
+        );
     }
 }

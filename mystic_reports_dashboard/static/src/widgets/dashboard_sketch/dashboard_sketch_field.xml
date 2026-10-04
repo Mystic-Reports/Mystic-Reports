@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardSketchField">
+        <!-- Nothing to outline: a dashboard in general -->
+        <img t-if="!sketch.placements.length" class="o_dashboard_sketch_empty"
+             t-att-src="placeholder" alt=""/>
+        <svg t-else="" class="o_dashboard_sketch"
+             t-attf-viewBox="0 0 {{sketch.columns}} {{sketch.rows}}"
+             preserveAspectRatio="none">
+            <t t-foreach="sketch.placements" t-as="p" t-key="p.item_id">
+                <rect class="o_dashboard_sketch_box"
+                      t-att-x="p.x + 0.1" t-att-y="p.y + 0.1"
+                      t-att-width="p.w - 0.2" t-att-height="p.h - 0.2"
+                      rx="0.15" vector-effect="non-scaling-stroke"/>
+                <t t-if="p.kind === 'bar'">
+                    <rect t-foreach="p.bars" t-as="bar" t-key="bar_index"
+                          class="o_dashboard_sketch_ink"
+                          t-att-x="bar.x" t-att-y="bar.y" t-att-width="bar.w" t-att-height="bar.h"/>
+                </t>
+                <polyline t-elif="p.kind === 'line'" class="o_dashboard_sketch_stroke"
+                          t-att-points="p.points" vector-effect="non-scaling-stroke"/>
+                <t t-elif="p.kind === 'table'">
+                    <rect class="o_dashboard_sketch_ink"
+                          t-att-x="p.header.x" t-att-y="p.header.y"
+                          t-att-width="p.header.w" t-att-height="p.header.h"/>
+                    <line t-foreach="p.rows" t-as="y" t-key="y_index"
+                          class="o_dashboard_sketch_rule"
+                          t-att-x1="p.left" t-att-x2="p.left + p.width" t-att-y1="y" t-att-y2="y"
+                          vector-effect="non-scaling-stroke"/>
+                </t>
+                <t t-else="">
+                    <rect t-foreach="p.lines" t-as="line" t-key="line_index"
+                          class="o_dashboard_sketch_rule_fill"
+                          t-att-x="line.x" t-att-y="line.y" t-att-width="line.w" height="0.35"/>
+                </t>
+            </t>
+        </svg>
+    </t>
+
+</templates>

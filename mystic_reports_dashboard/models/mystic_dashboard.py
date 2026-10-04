@@ -4,6 +4,8 @@ from urllib.parse import urlencode
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .mystic_dashboard_layout import LAYOUT_COLUMNS, LAYOUT_ROW_HEIGHT
+
 _logger = logging.getLogger(__name__)
 
 
@@ -11,17 +13,6 @@ _logger = logging.getLogger(__name__)
 SNAPSHOT_KEYS = {
     "mystic.dashboard.widget": "data",
     "mystic.dashboard.multi.widget": "multi",
-}
-
-# Feature flags for gradual transition
-# These allow toggling between legacy and new behaviors during rollout
-FEATURE_FLAGS = {
-    # When True, deleting a dashboard item also deletes the underlying widget
-    # (temporary behavior for transition period)
-    "delete_widget_with_item": True,
-    # When True, add widget buttons open widget config directly (legacy UX)
-    # When False, open item wrapper form first (new architecture)
-    "direct_widget_configuration": True,
 }
 
 
@@ -124,19 +115,24 @@ class MysticDashboard(models.Model):
     )
 
     # Computed access helpers
+    # Per user: without depends_context one user's answer would be served
+    # from the cache to the next in the same transaction
     can_edit = fields.Boolean(
         compute="_compute_can_edit",
+        depends_context=("uid",),
         help="Whether the current user can edit this dashboard",
+    )
+    can_edit_layout = fields.Boolean(
+        compute="_compute_can_edit",
+        depends_context=("uid",),
+        help="Whether the current user can arrange this dashboard's widgets. "
+        "A system dashboard's content comes from code, but its arrangement "
+        "is the deployment's: managers lay it out.",
     )
     is_owner = fields.Boolean(
         compute="_compute_is_owner",
+        depends_context=("uid",),
         help="Whether the current user is the owner of this dashboard",
-    )
-
-    # TRANSITION: Feature flag exposure for view visibility control
-    show_widget_library = fields.Boolean(
-        compute="_compute_show_widget_library",
-        help="Whether to show widget library features (My Widgets, Add Existing)",
     )
 
     # Unified polymorphic widget list
@@ -150,26 +146,38 @@ class MysticDashboard(models.Model):
     widget_count = fields.Integer(
         compute="_compute_widget_count",
     )
+    image = fields.Image(
+        max_width=1024,
+        max_height=1024,
+        help="Shown on the dashboard's card. Without one the card shows an "
+        "outline of the dashboard's layout.",
+    )
+    layout_sketch = fields.Json(
+        compute="_compute_layout_sketch",
+        help="The screen layout's boxes, drawn on the dashboard's card",
+    )
+    has_print_layout = fields.Boolean(compute="_compute_has_print_layout")
     last_item_sequence = fields.Integer(
         compute="_compute_last_item_sequence",
         help="Sequence number of the last item in the dashboard",
     )
 
-    def _check_editable(self):
+    def _check_editable(self, field="can_edit"):
         """Raise unless the current user may edit these dashboards.
 
-        Guards what the record rules do not reach: the layouts, items and
-        widgets of a dashboard, edited over RPC by whoever may edit it.
+        Guards what the record rules do not reach: the items and widgets of a
+        dashboard, and with ``field="can_edit_layout"`` its layouts, edited
+        over RPC by whoever may edit it.
         """
         if self.env.su:
             return
         for dashboard in self:
-            if not dashboard.can_edit:
+            if not dashboard[field]:
                 raise AccessError(
                     self.env._("You are not allowed to change %s.", dashboard.name)
                 )
 
-    def get_layout(self, kind="screen"):
+    def _get_layout(self, kind="screen"):
         """The layout of this kind, or an empty recordset."""
         self.ensure_one()
         return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
@@ -177,28 +185,74 @@ class MysticDashboard(models.Model):
     def ensure_layout(self, kind="screen"):
         """Layout data of the given kind, creating the layout if needed.
 
-        A new screen layout is empty; a new print layout starts from the
-        screen arrangement.
+        A new screen layout starts from the dashboard's flow, which is what
+        the dashboard showed until now; a new print layout from the screen
+        one.
         """
         self.ensure_one()
-        layout = self.get_layout(kind)
+        layout = self._get_layout(kind)
         if not layout:
             layout = self.env["mystic.dashboard.layout"].create(
                 {"dashboard_id": self.id, "kind": kind}
             )
             if kind == "print":
-                layout.copy_placements_from(self.get_layout("screen"))
-        return layout.get_layout_data()
+                self.ensure_layout("screen")
+                layout._copy_placements_from(self._get_layout("screen"))
+            else:
+                layout._place_items_as_flow()
+        return layout._get_layout_data()
 
-    def render_print_pdf(self, period=None):
+    def _flow_layout_data(self):
+        """The flow as a layout the view consumes, stored nowhere.
+
+        What the dashboard shows until someone edits its layout: computed
+        from its items on every load, so a widget added or removed shows at
+        once.
+        """
+        return {
+            "id": False,
+            "kind": "screen",
+            "columns": LAYOUT_COLUMNS,
+            "row_height": LAYOUT_ROW_HEIGHT,
+            "page": None,
+            "placements": [
+                {
+                    "id": False,
+                    "allow_page_break": True,
+                    "page_break_before": False,
+                    **placement,
+                }
+                for placement in self._flow_placements()
+            ],
+        }
+
+    def _flow_placements(self):
+        """Where the widgets sit when they flow: left to right in sequence
+        order, wrapping at the right edge, each row as tall as its tallest.
+
+        :return: list of placement values, keyed by item
+        """
+        self.ensure_one()
+        x = y = row_height = 0
+        placements = []
+        for item in self.item_ids.sorted("sequence"):
+            w, h = item._default_layout_width(), item._default_layout_height()
+            if x + w > LAYOUT_COLUMNS:
+                x, y, row_height = 0, y + row_height, 0
+            placements.append({"item_id": item.id, "x": x, "y": y, "w": w, "h": h})
+            x += w
+            row_height = max(row_height, h)
+        return placements
+
+    def _render_print_pdf(self, period=None):
         """This dashboard as a PDF: its print page, printed by Chrome.
 
         :param period: dict of the print page's period parameters
         :return: the PDF
         """
         self.ensure_one()
-        layout = self.get_layout("print")
-        setup = layout.page_setup() if layout else {}
+        layout = self._get_layout("print")
+        setup = layout._page_setup() if layout else {}
         query = urlencode(
             {key: value for key, value in (period or {}).items() if value}
         )
@@ -214,7 +268,7 @@ class MysticDashboard(models.Model):
             user=self.env.user,
         )
 
-    def print_snapshot(self, period=None):
+    def _print_snapshot(self, period=None):
         """Every widget's data, read at once.
 
         Embedded in the print page, so its widgets show one moment and fetch
@@ -280,6 +334,43 @@ class MysticDashboard(models.Model):
         for dashboard in self:
             dashboard.widget_count = len(dashboard.item_ids)
 
+    @api.depends(
+        "layout_ids.placement_ids.x",
+        "layout_ids.placement_ids.y",
+        "layout_ids.placement_ids.w",
+        "layout_ids.placement_ids.h",
+        "item_ids.sequence",
+        "item_ids.size",
+    )
+    def _compute_layout_sketch(self):
+        """The screen layout, or the flow until there is one, as boxes with
+        the kind of widget in each."""
+        for dashboard in self:
+            layout = dashboard._get_layout("screen")
+            if layout:
+                placements = [
+                    {"item_id": p.item_id.id, "x": p.x, "y": p.y, "w": p.w, "h": p.h}
+                    for p in layout.placement_ids
+                ]
+            else:
+                placements = dashboard._flow_placements()
+            # item_ids leaves out inactive items, which the dashboard does
+            # not show either
+            kinds = {item.id: item._sketch_kind() for item in dashboard.item_ids}
+            dashboard.layout_sketch = {
+                "columns": LAYOUT_COLUMNS,
+                "placements": [
+                    {**placement, "kind": kinds[placement["item_id"]]}
+                    for placement in placements
+                    if placement["item_id"] in kinds
+                ],
+            }
+
+    @api.depends("layout_ids.kind")
+    def _compute_has_print_layout(self):
+        for dashboard in self:
+            dashboard.has_print_layout = bool(dashboard._get_layout("print"))
+
     @api.depends("item_ids.sequence")
     def _compute_last_item_sequence(self):
         """Compute the maximum sequence number among dashboard items."""
@@ -296,48 +387,22 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         return self.last_item_sequence + 10
 
-    def _compute_show_widget_library(self):
-        """Compute whether to show widget library features.
-
-        TRANSITION: Returns False when direct_widget_configuration is True,
-        hiding "My Widgets" and "Add Existing Widget" features.
-        """
-        show = not FEATURE_FLAGS.get("direct_widget_configuration", False)
-        for dashboard in self:
-            dashboard.show_widget_library = show
-
     def action_add_widget(self):
-        """Open modal form to create a new data widget (chart/table)"""
+        """Open the form of a new data widget (chart or table).
+
+        Its item is created with it, from the context.
+        """
         self.ensure_one()
-
-        # TRANSITION: direct_widget_configuration
-        # Legacy behavior: open widget config directly for immediate configuration
-        if FEATURE_FLAGS.get("direct_widget_configuration"):
-            return {
-                "type": "ir.actions.act_window",
-                "name": "Add Widget",
-                "res_model": "mystic.dashboard.widget",
-                "view_mode": "form",
-                "target": "new",
-                "context": {
-                    "default_dashboard_id": self.id,
-                    "default_sequence": self._get_next_sequence(),
-                    "default_name": "New Widget",
-                },
-            }
-
-        # New behavior: open item wrapper form
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Widget",
-            "res_model": "mystic.dashboard.item",
+            "name": self.env._("Add Widget"),
+            "res_model": "mystic.dashboard.widget",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_item_model": "mystic.dashboard.widget",
-                "create_widget_type": "data",
+                "default_name": "New Widget",
             },
         }
 
@@ -359,83 +424,42 @@ class MysticDashboard(models.Model):
         }
 
     def action_add_static_widget(self):
-        """Open modal form to create a new static widget (text/page break)"""
+        """Open the form of a new static widget (text or page break).
+
+        Its item is created with it, from the context.
+        """
         self.ensure_one()
-
-        # TRANSITION: direct_widget_configuration
-        # Legacy behavior: open widget config directly for immediate configuration
-        if FEATURE_FLAGS.get("direct_widget_configuration"):
-            return {
-                "type": "ir.actions.act_window",
-                "name": "Add Static Widget",
-                "res_model": "mystic.dashboard.static.widget",
-                "view_mode": "form",
-                "target": "new",
-                "context": {
-                    "default_dashboard_id": self.id,
-                    "default_sequence": self._get_next_sequence(),
-                    "default_name": "New Widget",
-                    "default_static_type": "text",
-                    "default_text_content": "<p>Heading Text</p>",
-                },
-            }
-
-        # New behavior: open item wrapper form
         return {
             "type": "ir.actions.act_window",
-            "name": "Add Static Widget",
-            "res_model": "mystic.dashboard.item",
+            "name": self.env._("Add Static Widget"),
+            "res_model": "mystic.dashboard.static.widget",
             "view_mode": "form",
             "target": "new",
             "context": {
                 "default_dashboard_id": self.id,
                 "default_sequence": self._get_next_sequence(),
-                "default_item_model": "mystic.dashboard.static.widget",
-                "create_widget_type": "static",
+                "default_name": "New Widget",
+                "default_static_type": "text",
+                "default_text_content": "<p>Heading Text</p>",
             },
         }
 
-    def action_add_existing_widget(self):
-        """Open wizard to select and clone an existing widget"""
-        self.ensure_one()
-
-        return {
-            "type": "ir.actions.act_window",
-            "name": "Add Existing Widget",
-            "res_model": "mystic.dashboard.widget.selector",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-            },
-        }
-
-    @api.depends("create_uid", "system")
+    @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):
-        """Determine if current user can edit this dashboard"""
+        user = self.env.user
+        # Managers can edit everything, as the record rules let them
+        manager = user.has_group(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
         for dashboard in self:
-            # System dashboards cannot be edited
-            if dashboard.system:
-                dashboard.can_edit = False
-                continue
-
-            user = self.env.user
-            # Managers can edit everything, as the record rules let them
-            if user.has_group(
-                "mystic_reports_dashboard.group_mystic_dashboard_manager"
-            ):
-                dashboard.can_edit = True
-            # Owner can always edit
-            elif dashboard.create_uid == user:
-                dashboard.can_edit = True
-            # Users in editor_user_ids can edit
-            elif user in dashboard.editor_user_ids:
-                dashboard.can_edit = True
-            # Users in groups from editor_group_ids can edit
-            elif dashboard.editor_group_ids & user.groups_id:
-                dashboard.can_edit = True
-            else:
-                dashboard.can_edit = False
+            editor = (
+                manager
+                or dashboard.create_uid == user
+                or user in dashboard.editor_user_ids
+                or bool(dashboard.editor_group_ids & user.groups_id)
+            )
+            dashboard.can_edit = editor and not dashboard.system
+            dashboard.can_edit_layout = editor and (manager or not dashboard.system)
 
     @api.depends("create_uid")
     def _compute_is_owner(self):
@@ -568,6 +592,7 @@ class MysticDashboard(models.Model):
         new_dashboard = super().copy(default)
 
         # Copy items and their underlying widgets
+        new_items = {}
         for item in self.item_ids:
             if not item.item_model or not item.item_id:
                 continue
@@ -580,7 +605,7 @@ class MysticDashboard(models.Model):
             new_widget = widget.with_context(from_dashboard_copy=True).copy()
 
             # Create new item linking to the new widget
-            self.env["mystic.dashboard.item"].create(
+            new_items[item] = self.env["mystic.dashboard.item"].create(
                 {
                     "dashboard_id": new_dashboard.id,
                     "sequence": item.sequence,
@@ -590,5 +615,16 @@ class MysticDashboard(models.Model):
                     "active": item.active,
                 }
             )
+
+        # The arrangement goes with the dashboard
+        for layout in self.layout_ids:
+            self.env["mystic.dashboard.layout"].create(
+                {
+                    "dashboard_id": new_dashboard.id,
+                    "kind": layout.kind,
+                    "paper": layout.paper,
+                    "orientation": layout.orientation,
+                }
+            )._copy_placements_from(layout, new_items)
 
         return new_dashboard

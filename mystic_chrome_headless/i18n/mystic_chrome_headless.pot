@@ -1,0 +1,25 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mystic_chrome_headless
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mystic_chrome_headless
+#: model:ir.model,name:mystic_chrome_headless.model_mystic_chrome_headless
+msgid "Headless Chrome Rendering"
+msgstr ""
+
+#. module: mystic_chrome_headless
+#. odoo-python
+#: code:addons/mystic_chrome_headless/models/mystic_chrome_headless.py:0
+msgid "Printing as another user is not allowed here."
+msgstr ""

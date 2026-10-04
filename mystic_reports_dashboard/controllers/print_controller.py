@@ -28,7 +28,7 @@ class MysticDashboardPrintController(http.Controller):
         dashboard.check_access("read")
 
         period = _period(params)
-        print_layout = dashboard.get_layout("print")
+        print_layout = dashboard._get_layout("print")
         payload = MysticDashboardController().load_dashboard(
             dashboard.id, layout_kind="print" if print_layout else "screen"
         )
@@ -41,9 +41,9 @@ class MysticDashboardPrintController(http.Controller):
                 "print_info": {
                     **period,
                     "dashboard_id": dashboard.id,
-                    "page": print_layout.page_setup() if print_layout else None,
+                    "page": print_layout._page_setup() if print_layout else None,
                     "payload": payload,
-                    "snapshot": dashboard.print_snapshot(period),
+                    "snapshot": dashboard._print_snapshot(period),
                 },
             },
         )
@@ -57,7 +57,7 @@ class MysticDashboardPrintController(http.Controller):
         if not dashboard:
             raise request.not_found()
         dashboard.check_access("read")
-        pdf = dashboard.render_print_pdf(_period(params))
+        pdf = dashboard._render_print_pdf(_period(params))
         return request.make_response(
             pdf,
             headers=[

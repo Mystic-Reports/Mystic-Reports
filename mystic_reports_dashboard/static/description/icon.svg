@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- A dashboard in outline on the module's tint: a bar chart, a figure and a table -->
+  <rect width="128" height="128" rx="26" fill="#6f6ac4"/>
+  <rect x="18" y="22" width="48" height="84" rx="6" fill="#ffffff" opacity="0.96"/>
+  <rect x="26" y="74" width="8" height="22" rx="2" fill="#6f6ac4" opacity="0.55"/>
+  <rect x="38" y="54" width="8" height="42" rx="2" fill="#6f6ac4" opacity="0.75"/>
+  <rect x="50" y="64" width="8" height="32" rx="2" fill="#6f6ac4" opacity="0.65"/>
+  <rect x="26" y="30" width="28" height="6" rx="3" fill="#c9c8d8"/>
+  <rect x="74" y="22" width="36" height="34" rx="6" fill="#ffffff" opacity="0.96"/>
+  <rect x="81" y="30" width="16" height="5" rx="2.5" fill="#c9c8d8"/>
+  <rect x="81" y="40" width="22" height="8" rx="2" fill="#6f6ac4" opacity="0.8"/>
+  <rect x="74" y="64" width="36" height="42" rx="6" fill="#ffffff" opacity="0.96"/>
+  <rect x="80" y="72" width="24" height="5" rx="2.5" fill="#8e8ca8"/>
+  <rect x="80" y="82" width="24" height="3" rx="1.5" fill="#d9d8e3"/>
+  <rect x="80" y="89" width="24" height="3" rx="1.5" fill="#d9d8e3"/>
+  <rect x="80" y="96" width="16" height="3" rx="1.5" fill="#d9d8e3"/>
+</svg>

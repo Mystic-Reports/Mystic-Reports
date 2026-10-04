@@ -423,6 +423,61 @@ class TestDashboardController(HttpCase):
         self.assertIn("labels", data)
         self.assertIn("datasets", data)
 
+    def test_widget_preview_honours_the_widget_domain_and_period(self):
+        """The preview shows what the widget would: filtered by its own
+        domain, and by its own period when it overrides the dashboard's."""
+        self.authenticate("admin", "admin")
+        first = self.test_partners[0]
+        widget_config = {
+            "name": "Preview Chart",
+            "widget_type": "chart",
+            "chart_type": "bar",
+            "model_id": self.partner_model.id,
+            "x_axis_field_id": self.field_name.id,
+            "y_axis_aggregation": "count",
+            "domain": f"[('id', '=', {first.id})]",
+            "date_field_id": self.env["ir.model.fields"]
+            ._get("res.partner", "create_date")
+            .id,
+            "override_dashboard_period": True,
+            "period_type": "custom",
+            "custom_start_date": "2000-01-01 00:00:00",
+            "custom_end_date": "2000-01-02 00:00:00",
+        }
+
+        def preview(config, period=None):
+            response = self.url_open(
+                "/mystic_dashboard/widget_preview",
+                data=json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "method": "call",
+                        "params": {"widget_config": config, "period": period},
+                        "id": 1,
+                    }
+                ),
+                headers={"Content-Type": "application/json"},
+            )
+            return response.json()["result"]
+
+        self.assertEqual(preview(widget_config)["labels"], [], "nothing in 2000")
+
+        widget_config["period_type"] = "this_year"
+        self.assertEqual(preview(widget_config)["labels"], [first.name])
+
+        # The preview's own period applies unless the widget overrides it
+        widget_config["override_dashboard_period"] = False
+        widget_config["period_type"] = "this_month"
+        self.assertEqual(
+            preview(widget_config, period="this_year")["labels"], [first.name]
+        )
+        self.assertEqual(preview(widget_config, period="yesterday")["labels"], [])
+        widget_config["override_dashboard_period"] = True
+        widget_config["period_type"] = "this_year"
+        self.assertEqual(
+            preview(widget_config, period="yesterday")["labels"], [first.name]
+        )
+
     def test_widget_preview_table_success(self):
         """Test preview generation for simple table widget.
 

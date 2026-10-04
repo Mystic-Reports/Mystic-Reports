@@ -6,6 +6,7 @@ import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {_t} from "@web/core/l10n/translation";
 import {fitPaperTables} from "./fit_tables";
 
 const MIN_CELLS = 1;
@@ -91,10 +92,8 @@ function wheelPixels(ev) {
 }
 
 /**
- * Dashboard component for rendering widget grid.
- *
- * Handles widget layout and type dispatch. Parent component is responsible for
- * data loading and actions.
+ * The dashboard's widgets on their grid, and the gestures that arrange them
+ * while editing. The parent loads the data and saves the layout.
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
@@ -109,8 +108,12 @@ export class Dashboard extends Component {
         dashboard: Object,
         widgets: Array,
         dashboardConfig: Object,
-        layout: {type: [Object, {value: null}], optional: true},
+        layout: Object,
         editMode: {type: Boolean, optional: true},
+        // Whether widgets may be added, copied and removed while editing
+        editContent: {type: Boolean, optional: true},
+        // Opens the editor; given to those who may, while viewing
+        onEdit: {type: Function, optional: true},
         // The editor's callbacks, only given along with editMode
         onPlacementsChanged: {type: Function, optional: true},
         onPlaceItem: {type: Function, optional: true},
@@ -122,6 +125,7 @@ export class Dashboard extends Component {
         onSwitchLayoutKind: {type: Function, optional: true},
         onSave: {type: Function, optional: true},
         onRemoveItem: {type: Function, optional: true},
+        onDuplicateItem: {type: Function, optional: true},
         onPageSetup: {type: Function, optional: true},
         // Changes when the widgets finish loading, so that the sheet's tables
         // are fitted again
@@ -147,29 +151,12 @@ export class Dashboard extends Component {
         onWillUnmount(() => this.stopGesture());
     }
 
-    /**
-     * Get Bootstrap grid class for widget size.
-     * Maps size values (1-4) to column widths (25%-100%).
-     *
-     * @param {Number|String} size Widget size (1-4)
-     * @returns {String} Bootstrap column class
-     */
-    getWidgetSizeClass(size) {
-        const sizeMap = {
-            '1': 'col-3',
-            '2': 'col-6',
-            '3': 'col-9',
-            '4': 'col-12',
-        };
-        return sizeMap[size] || 'col-6';
-    }
-
     // -------------------------------------------------------------------------
     // Grid
     // -------------------------------------------------------------------------
 
     get placements() {
-        return this.props.layout ? this.props.layout.placements : [];
+        return this.props.layout.placements;
     }
 
     /** Placements paired with the widget they place, skipping any gone stale */
@@ -235,6 +222,33 @@ export class Dashboard extends Component {
             Math.floor(placement.y / rows) !==
             Math.floor((placement.y + placement.h - 1) / rows)
         );
+    }
+
+    /**
+     * What to say on an empty grid, and whether to offer the editor.
+     *
+     * @returns {Object|null} null when something is placed
+     */
+    get emptyState() {
+        if (this.placedWidgets.length) {
+            return null;
+        }
+        const waiting = this.unplacedWidgets.length;
+        if (this.props.editMode) {
+            return {
+                text: waiting
+                    ? _t("Drag a widget from the panel onto the grid, or click Add all.")
+                    : this.props.editContent
+                      ? _t("Add a widget from Manage in the panel.")
+                      : _t("This dashboard has no widgets."),
+            };
+        }
+        return {
+            text: waiting
+                ? _t("Nothing is on the grid yet; %s widgets wait to be arranged.", waiting)
+                : _t("This dashboard has no widgets yet."),
+            edit: Boolean(this.props.onEdit),
+        };
     }
 
     /** The cells drawn behind the widgets while editing */

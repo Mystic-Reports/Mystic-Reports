@@ -4,8 +4,6 @@ import logging
 
 from odoo import api, fields, models
 
-from .mystic_dashboard import FEATURE_FLAGS
-
 _logger = logging.getLogger(__name__)
 
 
@@ -119,42 +117,30 @@ class MysticDashboardStaticWidget(models.Model):
     def create(self, vals_list):
         """Override create to auto-create dashboard items.
 
-        TRANSITION: direct_widget_configuration
-        When widget is created directly (legacy flow), auto-creates the
-        dashboard item wrapper for proper dashboard integration.
 
         :param list vals_list: List of value dictionaries for creating widgets
         :return: Created widget records
         :rtype: mystic.dashboard.static.widget
         """
-        # Extract dashboard_id from context for legacy flow
         ctx_dashboard_id = self.env.context.get("default_dashboard_id")
         ctx_sequence = self.env.context.get("default_sequence", 10)
 
         records = super().create(vals_list)
 
-        # TRANSITION: direct_widget_configuration
-        # Auto-create dashboard items when widget is created directly
-        if FEATURE_FLAGS.get("direct_widget_configuration") and ctx_dashboard_id:
-            for record in records:
-                # Check if item already exists (to avoid duplicates)
-                existing_item = self.env["mystic.dashboard.item"].search(
-                    [
-                        ("item_model", "=", self._name),
-                        ("item_id", "=", record.id),
-                    ],
-                    limit=1,
-                )
-                if not existing_item:
-                    self.env["mystic.dashboard.item"].create(
-                        {
-                            "dashboard_id": ctx_dashboard_id,
-                            "item_model": self._name,
-                            "item_id": record.id,
-                            "sequence": ctx_sequence,
-                            "size": "4",  # Static widgets default to full width
-                        }
-                    )
+        # Created from a dashboard, the widget gets its item on it
+        if ctx_dashboard_id:
+            self.env["mystic.dashboard.item"].create(
+                [
+                    {
+                        "dashboard_id": ctx_dashboard_id,
+                        "item_model": self._name,
+                        "item_id": record.id,
+                        "sequence": ctx_sequence,
+                        "size": "4",
+                    }
+                    for record in records
+                ]
+            )
 
         return records
 

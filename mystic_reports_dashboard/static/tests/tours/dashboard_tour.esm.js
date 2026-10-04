@@ -22,16 +22,33 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
             run: "click",
         },
         {
-            content: "Wait for dashboard list to load",
-            trigger: ".o_list_view",
+            content: "Switch to the cards",
+            trigger: ".o_cp_switch_buttons .o_switch_view.o_kanban",
+            run: "click",
         },
         {
-            content: "Find and verify Tour Test Dashboard exists",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard")',
+            content: "The dashboards are cards, drawn with their layout's outline",
+            trigger: '.o_kanban_record:contains("Tour Test Dashboard") .o_dashboard_sketch rect',
+            async run() {
+                // The outline fills its box, whatever the layout's proportions
+                const svg = this.anchor.closest(".o_dashboard_sketch");
+                const box = svg.closest(".o_mystic_dashboard_card_thumb").getBoundingClientRect();
+                const drawn = svg.getBoundingClientRect();
+                if (Math.abs(drawn.height - box.height) > 1 || Math.abs(drawn.width - box.width) > 1) {
+                    throw new Error(
+                        `the outline is ${Math.round(drawn.width)}x${Math.round(drawn.height)} ` +
+                            `in a ${Math.round(box.width)}x${Math.round(box.height)} box`
+                    );
+                }
+            },
+        },
+        {
+            content: "and a dashboard with nothing on it with the placeholder",
+            trigger: '.o_kanban_record:contains("Empty Tour Dashboard") img.o_dashboard_sketch_empty',
         },
         {
             content: "Click View button for Tour Test Dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
+            trigger: '.o_kanban_record:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {
@@ -157,17 +174,31 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
             run: "click",
         },
         {
-            content: "Open the dashboard form",
-            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") .o_data_cell[name="name"]',
+            content: "Open the dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {
-            content: "Open the pivot widget's form",
-            trigger: '.o_form_view .o_data_row:contains("Quarter") button[name="action_open_widget"]',
+            content: "Open the layout editor",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "Open the pivot widget's form from its cell",
+            trigger: ".o_dashboard_placement:has(h6:contains('Quarter')) .o_dashboard_edit_widget",
             run: "click",
         },
         {
             content: "The preview shows the pivot",
+            trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
+        },
+        {
+            content: "Draw the preview for another period",
+            trigger: ".modal .o_preview_period:not(:disabled)",
+            run: "select this_year",
+        },
+        {
+            content: "It is drawn again",
             trigger: ".modal .o_widget_preview .o_dashboard_widget_table table",
         },
         {
@@ -194,8 +225,53 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
             run: "click",
         },
         {
-            content: "The dialog is closed",
-            trigger: "body:not(.modal-open) .o_form_view",
+            content: "The dialog is closed, the editor still open",
+            trigger: "body:not(.modal-open) .o_dashboard_layout_editing",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("dashboard_empty_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open apps menu dropdown",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Click Mystic Dashboards app",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Click on Dashboards submenu",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the empty dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Empty Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+        {
+            content: "It says it has no widgets, and offers the editor",
+            trigger: ".o_dashboard_empty:contains('no widgets') .o_dashboard_empty_edit",
+            run: "click",
+        },
+        {
+            content: "The editor says where widgets come from, and the panel has the button",
+            trigger: ".o_dashboard_layout_editing:has(.o_dashboard_action_add_widget) .o_dashboard_empty:contains('Manage')",
+        },
+        {
+            content: "Leave the editor",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "The message is back, without the editor",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_empty",
         },
     ],
 });

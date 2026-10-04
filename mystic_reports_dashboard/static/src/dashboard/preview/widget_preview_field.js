@@ -1,6 +1,8 @@
 /** @odoo-module **/
 
-import {Component} from "@odoo/owl";
+import {Component, useState} from "@odoo/owl";
+import {serializeDate, serializeDateTime} from "@web/core/l10n/dates";
+import {PERIOD_OPTIONS} from "../periods";
 import {WidgetPreview} from "./widget_preview";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
@@ -9,6 +11,17 @@ export class WidgetPreviewField extends Component {
     static template = "mystic_reports_dashboard.WidgetPreviewField";
     static components = {WidgetPreview};
     static props = {...standardFieldProps};
+
+    setup() {
+        this.periodOptions = PERIOD_OPTIONS;
+        // The period the preview is drawn for, as a dashboard's would be;
+        // empty for the widget's own
+        this.state = useState({period: ""});
+    }
+
+    onPeriodChange(ev) {
+        this.state.period = ev.target.value;
+    }
 
     get widgetConfig() {
         const record = this.props.record;
@@ -23,10 +36,12 @@ export class WidgetPreviewField extends Component {
             chart_type: data.chart_type,
             model_id: this._extractId(data.model_id),
             x_axis_field_id: this._extractId(data.x_axis_field_id),
+            x_axis_display_field_id: this._extractId(data.x_axis_display_field_id),
             x_axis_interval: data.x_axis_interval,
             y_axis_measure_id: this._extractId(data.y_axis_measure_id),
             y_axis_aggregation: data.y_axis_aggregation,
             series_field_id: this._extractId(data.series_field_id),
+            series_display_field_id: this._extractId(data.series_display_field_id),
 
             // Chart display
             show_legend: data.show_legend,
@@ -54,14 +69,18 @@ export class WidgetPreviewField extends Component {
             pivot_dimension_ids: this._extractRelatedRecords(data.pivot_dimension_ids),
             pivot_measure_ids: this._extractRelatedRecords(data.pivot_measure_ids),
 
-            // Other
+            // Filtering: the preview shows what the widget would, period and
+            // custom domain included
             max_records: data.max_records,
+            top_n: data.top_n,
             date_field_id: this._extractId(data.date_field_id),
+            domain: data.domain,
+            override_dashboard_period: data.override_dashboard_period,
+            period_type: data.period_type,
+            fixed_start_date: data.fixed_start_date ? serializeDate(data.fixed_start_date) : false,
+            custom_start_date: data.custom_start_date ? serializeDateTime(data.custom_start_date) : false,
+            custom_end_date: data.custom_end_date ? serializeDateTime(data.custom_end_date) : false,
         };
-    }
-
-    setup() {
-        // No state needed - preview always enabled
     }
 
     _extractId(value) {

@@ -5,7 +5,6 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .mystic_dashboard import FEATURE_FLAGS
 from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
@@ -147,25 +146,9 @@ class MysticDashboardItem(models.Model):
         string="Placements",
     )
 
-    placed_in = fields.Char(
-        string="Layouts",
-        compute="_compute_placed_in",
-        help="Layouts this widget is placed in. A dashboard with a layout "
-        "shows only the widgets that layout places.",
-    )
-
     # -------------------------------------------------------------------------
     # COMPUTED METHODS
     # -------------------------------------------------------------------------
-
-    @api.depends("placement_ids.layout_id.kind")
-    def _compute_placed_in(self):
-        kinds = dict(self.env["mystic.dashboard.layout"]._fields["kind"].selection)
-        for item in self:
-            item.placed_in = ", ".join(
-                kinds[kind]
-                for kind in sorted(set(item.placement_ids.layout_id.mapped("kind")))
-            )
 
     @api.model
     def _check_widgets_editable(self, widgets):
@@ -204,21 +187,37 @@ class MysticDashboardItem(models.Model):
                     )
                 )
 
-    def layout_hints(self):
+    def _layout_hints(self):
         """What the dashboard view needs to place this item on a grid: its
         sizes, and the layouts it is already placed in."""
         self.ensure_one()
-        min_w, min_h = self.min_layout_size()
+        min_w, min_h = self._min_layout_size()
         return {
             "item_id": self.id,
             "min_w": min_w,
             "min_h": min_h,
-            "default_w": self.default_layout_width(),
-            "default_h": self.default_layout_height(),
+            "default_w": self._default_layout_width(),
+            "default_h": self._default_layout_height(),
             "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
 
-    def min_layout_size(self):
+    def _sketch_kind(self):
+        """What a sketch of the dashboard draws this item as: "bar", "line",
+        "table" or "text"."""
+        self.ensure_one()
+        widget = self.item_ref
+        if self.item_model == "mystic.dashboard.static.widget":
+            return "text"
+        if not widget:
+            return "bar"
+        if (
+            self.item_model == "mystic.dashboard.widget"
+            and widget.widget_type == "table"
+        ):
+            return "table"
+        return "line" if widget.chart_type == "line" else "bar"
+
+    def _min_layout_size(self):
         """Smallest placement, as (width, height) in cells, that stays readable."""
         self.ensure_one()
         widget = self.item_ref
@@ -228,22 +227,28 @@ class MysticDashboardItem(models.Model):
             return (2, 1)
         return (4, 4)
 
-    def default_layout_width(self):
+    def _default_layout_width(self):
         """Cells a freshly placed widget takes, from its flow width."""
         self.ensure_one()
-        return max(int(self.size or "2") * 3, self.min_layout_size()[0])
+        return max(int(self.size or "2") * 3, self._min_layout_size()[0])
 
-    def default_layout_height(self):
+    def _default_layout_height(self):
         """Cells a freshly placed widget takes vertically, guessed from its type."""
         self.ensure_one()
         widget = self.item_ref
         if self.item_model == "mystic.dashboard.static.widget" and widget:
             height = 1 if widget.static_type == "page_break" else 2
-        elif self.item_model == "mystic.dashboard.widget" and widget:
-            height = 6 if widget.widget_type == "table" else 4
+        elif (
+            self.item_model == "mystic.dashboard.widget"
+            and widget
+            and widget.widget_type == "table"
+        ):
+            height = 6
         else:
-            height = 4
-        return max(height, self.min_layout_size()[1])
+            # A chart as tall as it was when widgets flowed: 300px, plus 100px
+            # per quarter of width, in rows of 44px with 12px between them
+            height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
+        return max(height, self._min_layout_size()[1])
 
     @api.model
     def _selection_item_models(self):
@@ -310,37 +315,6 @@ class MysticDashboardItem(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create to support widget creation from context.
-
-        If context contains 'create_widget_type', creates a new widget
-        and links it to the item.
-        """
-        widget_type = self.env.context.get("create_widget_type")
-
-        for vals in vals_list:
-            if widget_type and not vals.get("item_id"):
-                # Create new widget based on type
-                if widget_type == "data":
-                    widget = self.env["mystic.dashboard.widget"].create(
-                        {
-                            "name": "New Widget",
-                        }
-                    )
-                    vals["item_model"] = "mystic.dashboard.widget"
-                    vals["item_id"] = widget.id
-                    vals.setdefault("size", "2")
-                elif widget_type == "static":
-                    widget = self.env["mystic.dashboard.static.widget"].create(
-                        {
-                            "name": "New Widget",
-                            "static_type": "text",
-                            "text_content": "<p>Heading Text</p>",
-                        }
-                    )
-                    vals["item_model"] = "mystic.dashboard.static.widget"
-                    vals["item_id"] = widget.id
-                    vals.setdefault("size", "4")
-
         items = super().create(vals_list)
         items.dashboard_id._check_editable()
         return items
@@ -374,16 +348,10 @@ class MysticDashboardItem(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        """Override unlink to cascade delete underlying widgets.
-
-        TRANSITION: delete_widget_with_item
-        When enabled, deleting a dashboard item also deletes the referenced widget.
-        This provides cleaner UX during transition when widgets aren't exposed separately.
-        """
+        """Delete the items and the widgets they held: a widget lives on its
+        dashboard, not in a library."""
         self.dashboard_id._check_editable()
-        # Check system protection before deletion
         for item in self:
-            # Check if dashboard is system
             if item.dashboard_id.system:
                 # pylint: disable=no-raise-unlink
                 raise UserError(
@@ -392,40 +360,22 @@ class MysticDashboardItem(models.Model):
                         item.dashboard_id.name,
                     )
                 )
-
-            # Check if widget is system
-            if item.item_model and item.item_id:
-                widget = self.env[item.item_model].browse(item.item_id)
-                if widget.exists() and widget.system:
-                    # pylint: disable=no-raise-unlink
-                    raise UserError(
-                        self.env._(
-                            "Cannot delete item: widget '%s' is a system widget",
-                            widget.name,
-                        )
+            if item.item_ref and item.item_ref.system:
+                # pylint: disable=no-raise-unlink
+                raise UserError(
+                    self.env._(
+                        "Cannot delete item: widget '%s' is a system widget",
+                        item.item_ref.name,
                     )
+                )
 
-        # TRANSITION: delete_widget_with_item
-        if FEATURE_FLAGS.get("delete_widget_with_item"):
-            # Collect widgets to delete before unlinking items
-            widgets_to_delete = []
-            for item in self:
-                if item.item_model and item.item_id:
-                    widgets_to_delete.append((item.item_model, item.item_id))
-
-            result = super().unlink()
-
-            # Delete underlying widgets after item deletion. Taking the item
-            # off its dashboard was allowed above; the widget, now on no
-            # dashboard, would answer to its creator alone
-            for model, res_id in widgets_to_delete:
-                widget = self.env[model].sudo().browse(res_id)
-                if widget.exists():
-                    widget.unlink()
-
-            return result
-
-        return super().unlink()
+        widgets = [item.item_ref for item in self if item.item_ref]
+        result = super().unlink()
+        # Taking the item off its dashboard was allowed above; the widget,
+        # now on no dashboard, would answer to its creator alone
+        for widget in widgets:
+            widget.sudo().unlink()
+        return result
 
     # -------------------------------------------------------------------------
     # CONSTRAINT METHODS
@@ -472,68 +422,27 @@ class MysticDashboardItem(models.Model):
             "target": "new",
         }
 
-    def action_clone_widget(self):
-        """Clone the referenced widget and create new item in same dashboard.
+    def clone_widget(self):
+        """Copy the widget onto the same dashboard, right after this item.
 
-        Note: Cloning system widgets is allowed - the copy will be
-        a regular (non-system) widget.
-        This is prevented at the dashboard item level for system dashboards.
+        A system widget's copy is a regular one; the dashboard itself must
+        not be a system one.
 
-        :return: Notification action with success/error message
-        :rtype: dict
+        :return: the new item
         """
         self.ensure_one()
-        if not self.item_model or not self.item_id:
-            return self._notification_action(
-                self.env._("Error"),
-                self.env._("Cannot clone widget: widget reference is missing"),
-                "warning",
-            )
-
-        try:
-            widget = self.env[self.item_model].browse(self.item_id)
-            if not widget.exists():
-                return self._notification_action(
-                    self.env._("Error"),
-                    self.env._("Cannot clone widget: widget no longer exists"),
-                    "warning",
-                )
-
-            # Clone the widget (copy() will create a non-system widget)
-            new_widget = widget.copy()
-
-            # Create new dashboard item for the cloned widget
-            self.create(
-                {
-                    "dashboard_id": self.dashboard_id.id,
-                    "sequence": self.sequence + 1,
-                    "item_model": self.item_model,
-                    "item_id": new_widget.id,
-                    "size": self.size,
-                }
-            )
-
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": self.env._("Widget Cloned"),
-                    "message": self.env._(
-                        "Widget '%s' has been created", new_widget.name
-                    ),
-                    "type": "success",
-                    "sticky": False,
-                    "next": {"type": "ir.actions.client", "tag": "reload"},
-                },
+        widget = self.item_ref
+        if not widget:
+            raise UserError(self.env._("The widget no longer exists."))
+        return self.create(
+            {
+                "dashboard_id": self.dashboard_id.id,
+                "sequence": self.sequence + 1,
+                "item_model": self.item_model,
+                "item_id": widget.copy().id,
+                "size": self.size,
             }
-
-        except Exception as e:
-            _logger.error("Error cloning widget: %s", e)
-            return self._notification_action(
-                self.env._("Error"),
-                self.env._("Failed to clone widget: %s", str(e)),
-                "danger",
-            )
+        )
 
     # -------------------------------------------------------------------------
     # HELPER METHODS
@@ -560,28 +469,3 @@ class MysticDashboardItem(models.Model):
         elif self.item_model == "mystic.dashboard.multi.widget":
             return MULTI_CHART_TYPE_DISPLAY.get(widget.chart_type, "Multi-Source Chart")
         return "Unknown"
-
-    def _notification_action(self, title, message, notification_type):
-        """Build notification action dictionary.
-
-        :param str title: Notification title
-        :param str message: Notification message
-        :param str notification_type: Type (success, warning, danger, info)
-        :return: Client notification action
-        :rtype: dict
-        """
-        action = {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "title": title,
-                "message": message,
-                "type": notification_type,
-            },
-        }
-
-        # Only add sticky flag for success notifications
-        if notification_type == "success":
-            action["params"]["sticky"] = False
-
-        return action

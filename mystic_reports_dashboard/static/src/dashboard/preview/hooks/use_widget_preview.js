@@ -83,10 +83,12 @@ function getConfigStatus(config) {
  * Validates config completeness before making RPC calls.
  *
  * @param {Function} getConfig - Returns current widget configuration object
+ * @param {Function} [getPeriod] - Returns the dashboard period to draw for,
+ *   empty for the widget's own
  * @param {PreviewOptions} [options] - Hook options
  * @returns {PreviewState}
  */
-export function useWidgetPreview(getConfig, options = {}) {
+export function useWidgetPreview(getConfig, getPeriod = () => "", options = {}) {
     const {debounceMs = 500} = options;
 
     const state = useState({
@@ -106,7 +108,7 @@ export function useWidgetPreview(getConfig, options = {}) {
         }
     });
 
-    async function fetchPreview(config) {
+    async function fetchPreview(config, period) {
         const requestId = ++currentRequestId;
 
         state.loading = true;
@@ -115,7 +117,10 @@ export function useWidgetPreview(getConfig, options = {}) {
         try {
             const widgetType = getWidgetType(config);
             const [data] = await Promise.all([
-                rpc('/mystic_dashboard/widget_preview', {widget_config: config}),
+                rpc('/mystic_dashboard/widget_preview', {
+                    widget_config: config,
+                    period: period || null,
+                }),
                 // A form opened on a table has no Chart.js until it is turned
                 // into a chart
                 widgetType === 'chart' ? loadBundle("web.chartjs_lib") : null,
@@ -161,15 +166,16 @@ export function useWidgetPreview(getConfig, options = {}) {
             clearTimeout(debounceTimer);
         }
 
+        const period = getPeriod();
         debounceTimer = setTimeout(() => {
-            fetchPreview(config);
+            fetchPreview(config, period);
         }, debounceMs);
     }
 
-    // UseEffect runs AFTER render when config changes
+    // UseEffect runs AFTER render when config or period changes
     useEffect(() => {
         updatePreview();
-    }, () => [JSON.stringify(getConfig())]);
+    }, () => [JSON.stringify(getConfig()), getPeriod()]);
 
     return {
         get data() {

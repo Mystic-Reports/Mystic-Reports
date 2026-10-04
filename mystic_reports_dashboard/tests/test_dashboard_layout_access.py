@@ -1,6 +1,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 from ..models.mystic_dashboard_layout import LAYOUT_COLUMNS
@@ -121,6 +121,7 @@ class TestDashboardLayoutAccess(TransactionCase):
         third = self.item.copy({"sequence": 30})
         data = self.dashboard.ensure_layout("screen")
         layout = self.env["mystic.dashboard.layout"].browse(data["id"])
+        layout.clear_placements()
         layout.place_item(second.id, {"x": 0, "y": 0, "w": 6, "h": 4})
 
         layout.place_all_items()
@@ -185,3 +186,22 @@ class TestDashboardLayoutAccess(TransactionCase):
         self.item.with_user(self.editor).unlink()
 
         self.assertFalse(widget.exists())
+
+    def test_a_manager_lays_out_a_system_dashboard_but_cannot_change_it(self):
+        """A system dashboard's content comes from code; its arrangement is local."""
+        self.dashboard.sudo().system = True
+        dashboard = self.dashboard.with_user(self.manager)
+        self.assertFalse(dashboard.can_edit)
+        self.assertTrue(dashboard.can_edit_layout)
+        self.assertFalse(self.dashboard.with_user(self.editor).can_edit_layout)
+
+        data = dashboard.ensure_layout("screen")
+        layout = self.env["mystic.dashboard.layout"].browse(data["id"])
+        layout.with_user(self.manager).clear_placements()
+        layout.with_user(self.manager).place_item(self.item.id, {"x": 2, "y": 1})
+        self.assertEqual(layout.placement_ids.x, 2)
+
+        with self.assertRaises(AccessError):
+            layout.with_user(self.editor).clear_placements()
+        with self.assertRaises(UserError):
+            self.item.with_user(self.manager).unlink()

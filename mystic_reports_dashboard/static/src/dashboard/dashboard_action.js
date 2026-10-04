@@ -55,10 +55,12 @@ export class MysticDashboardAction extends Component {
         this.state = useState({
             dashboard: null,
             widgets: [],
-            // Null until the dashboard is laid out: its widgets flow until then
             layout: null,
             layoutMode: false,
-            canEdit: false,
+            // Arranging the widgets, and changing which widgets there are: a
+            // manager may do the first on a system dashboard but not the second
+            canEditLayout: false,
+            canEditContent: false,
             loading: true,
             error: null,
             autoRefreshEnabled: false,
@@ -213,11 +215,12 @@ export class MysticDashboardAction extends Component {
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
             this.state.layout = data.layout;
-            this.state.canEdit = Boolean(data.can_edit);
+            this.state.canEditLayout = Boolean(data.can_edit_layout);
+            this.state.canEditContent = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
-            if (this.props.action.params?.layout_mode && this.state.canEdit) {
+            if (this.props.action.params?.layout_mode && this.state.canEditLayout) {
                 await this.enterLayoutMode();
             }
         } catch (error) {
@@ -283,17 +286,21 @@ export class MysticDashboardAction extends Component {
     // Layout mode
     // -------------------------------------------------------------------------
 
+    /** The empty grid's way into the editor, for those who may edit. */
+    get editFromGrid() {
+        return this.state.canEditLayout ? () => this.enterLayoutMode() : undefined;
+    }
+
     /**
-     * Start editing the layout. A dashboard without a layout gets an empty
-     * one, with every widget waiting in the palette.
+     * Start editing the layout. A dashboard still showing its flow gets a
+     * layout that starts from it.
      */
     async enterLayoutMode() {
-        if (!this.state.layout) {
-            this.state.layout = await this.orm.call(
-                "mystic.dashboard",
-                "ensure_layout",
-                [[this.dashboardId], "screen"]
-            );
+        if (!this.state.layout.id) {
+            this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
+                [this.dashboardId],
+                "screen",
+            ]);
         }
         // Rearranging while the data reloads under you is not editing
         this.state.autoRefreshEnabled = false;
@@ -443,6 +450,16 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
+     * Copy a widget, item and all; the copy waits in the palette.
+     *
+     * @param {Object} widget
+     */
+    async duplicateItem(widget) {
+        await this.orm.call("mystic.dashboard.item", "clone_widget", [[widget.item_id]]);
+        await this._reloadWidgets({refresh: false});
+    }
+
+    /**
      * Take a widget off the dashboard. Offered for a widget no layout places,
      * so nothing on screen or on paper loses it.
      *
@@ -514,7 +531,7 @@ export class MysticDashboardAction extends Component {
         clearTimeout(this._layoutSaveTimer);
         const dirty = [...this._dirtyPlacements];
         this._dirtyPlacements.clear();
-        if (!dirty.length || !this.state.layout) {
+        if (!dirty.length) {
             return;
         }
         const byId = new Map(

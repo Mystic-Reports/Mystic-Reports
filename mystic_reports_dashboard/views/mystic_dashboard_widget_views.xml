@@ -24,6 +24,8 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <field name="x_axis_relation_model_id" invisible="1"/>
+                    <field name="series_relation_model_id" invisible="1"/>
                     <field name="active" invisible="1"/>
                     <field name="model_name" invisible="1" force_save="True"/>
                     <field name="groupable_field_ids" invisible="1"/>
@@ -63,6 +65,13 @@
                                            placeholder="Field to group by (e.g., state, category)..."
                                            required="widget_type == 'chart' and chart_type == 'pie'"
                                            help="Field that defines pie chart slices"/>
+                                    <field name="x_axis_display_field_id"
+                                           string="Label By"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           invisible="not x_axis_relation_model_id"/>
+                                    <field name="top_n"
+                                           invisible="x_axis_type == 'date'"
+                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="x_axis_type"
                                            string="Dimension Type"
                                            readonly="1"/>
@@ -93,6 +102,13 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            placeholder="Field for X-axis (e.g., date, category)..."
                                            required="widget_type == 'chart' and chart_type == 'bar'"/>
+                                    <field name="x_axis_display_field_id"
+                                           string="Label By"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           invisible="not x_axis_relation_model_id"/>
+                                    <field name="top_n"
+                                           invisible="x_axis_type == 'date'"
+                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -121,6 +137,10 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            placeholder="Optional: create grouped or stacked bars"
                                            help="Creates multiple bar series per X-axis value"/>
+                                    <field name="series_display_field_id"
+                                           string="Name By"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           invisible="not series_relation_model_id"/>
                                     <field name="show_stacked"
                                            string="Stacked"
                                            widget="boolean_toggle"
@@ -146,6 +166,13 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            placeholder="Field for X-axis (typically date/time)..."
                                            required="widget_type == 'chart' and chart_type == 'line'"/>
+                                    <field name="x_axis_display_field_id"
+                                           string="Label By"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           invisible="not x_axis_relation_model_id"/>
+                                    <field name="top_n"
+                                           invisible="x_axis_type == 'date'"
+                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -174,6 +201,10 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            placeholder="Optional: create multiple trend lines"
                                            help="Creates separate line per series value"/>
+                                    <field name="series_display_field_id"
+                                           string="Name By"
+                                           options="{'no_create': True, 'no_quick_create': True}"
+                                           invisible="not series_relation_model_id"/>
                                 </group>
                             </group>
 
@@ -363,7 +394,8 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                             <group>
 
                                 <field name="max_records"
-                                       help="Maximum records to display (0 = unlimited, default: 10)"/>
+                                       string="Rows"
+                                       invisible="widget_type != 'table' or table_mode != 'simple'"/>
                             </group>
 
                             <notebook invisible="widget_type != 'chart'">

@@ -63,7 +63,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "data"
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.multi.widget":
@@ -86,7 +86,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "multi"
                         widget_data["sequence"] = item.sequence
                         widget_data["size"] = item.size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.static.widget":
@@ -105,7 +105,7 @@ class MysticDashboardController(http.Controller):
 
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
             except Exception as e:
@@ -114,15 +114,16 @@ class MysticDashboardController(http.Controller):
                 )
                 continue
 
-        layout = dashboard.get_layout(layout_kind)
+        layout = dashboard._get_layout(layout_kind)
         return {
-            "dashboard": dashboard.read(
-                ["name", "sequence", "default_config", "show_widget_library"]
-            )[0],
+            "dashboard": dashboard.read(["name", "sequence", "default_config"])[0],
             "widgets": all_widgets,
-            # None when the dashboard has no layout: its widgets then flow
-            "layout": layout.get_layout_data() if layout else None,
+            # Until a layout is edited the dashboard shows its flow
+            "layout": (
+                layout._get_layout_data() if layout else dashboard._flow_layout_data()
+            ),
             "can_edit": dashboard.can_edit,
+            "can_edit_layout": dashboard.can_edit_layout,
         }
 
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
@@ -203,10 +204,16 @@ class MysticDashboardController(http.Controller):
             return {"error": f"Failed to load multi-widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
-    def widget_preview(self, widget_config):
-        """Generate preview data from unsaved widget configuration"""
+    def widget_preview(self, widget_config, period=None):
+        """Generate preview data from unsaved widget configuration
+
+        :param period: a dashboard period to draw for, as the dashboard
+            would pass it; None for the widget's own
+        """
         try:
-            Widget = request.env["mystic.dashboard.widget"]
+            Widget = request.env["mystic.dashboard.widget"].with_context(
+                **request.env["mystic.dashboard"]._period_context({"period": period})
+            )
 
             # Convert frontend config to create vals
             vals = self._prepare_preview_vals(widget_config)
@@ -253,6 +260,13 @@ class MysticDashboardController(http.Controller):
             "y_axis_label",
             "simple_sort_order",
             "max_records",
+            "top_n",
+            "domain",
+            "override_dashboard_period",
+            "period_type",
+            "fixed_start_date",
+            "custom_start_date",
+            "custom_end_date",
             "pivot_show_row_totals",
             "pivot_show_col_totals",
             "table_header_orientation",
@@ -267,8 +281,10 @@ class MysticDashboardController(http.Controller):
         m2o_fields = [
             "model_id",
             "x_axis_field_id",
+            "x_axis_display_field_id",
             "y_axis_measure_id",
             "series_field_id",
+            "series_display_field_id",
             "simple_sort_field_id",
             "pivot_col_field_id",
             "pivot_col_display_field_id",
