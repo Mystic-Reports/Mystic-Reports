@@ -53,6 +53,13 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             content: "The dashboard opens laid out as its widgets flowed: the chart, then the table beside it",
             trigger:
                 ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='8'] ~ .o_dashboard_placement[data-x='6'][data-y='0'][data-w='6'][data-h='6']",
+            async run() {
+                // The actions' paths, not their ids, name the address
+                const path = window.location.pathname;
+                if (!/\/odoo\/mystic-dashboards\/\d+\/mystic-dashboard$/.test(path)) {
+                    throw new Error(`the dashboard's address is ${path}`);
+                }
+            },
         },
         {
             content: "Switch to layout mode",

@@ -25,3 +25,5 @@
 - [FIX] The preview on a widget's form applies the widget's domain and
   period, as the dashboard does, and can be drawn for any dashboard period
   chosen above it.
+- [IMP] Dashboards have readable addresses: `/odoo/mystic-dashboards` for
+  the list, `/odoo/mystic-dashboards/<id>/mystic-dashboard` for a dashboard.
