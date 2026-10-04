@@ -188,21 +188,21 @@ class MysticDashboardItem(models.Model):
                     )
                 )
 
-    def layout_hints(self):
+    def _layout_hints(self):
         """What the dashboard view needs to place this item on a grid: its
         sizes, and the layouts it is already placed in."""
         self.ensure_one()
-        min_w, min_h = self.min_layout_size()
+        min_w, min_h = self._min_layout_size()
         return {
             "item_id": self.id,
             "min_w": min_w,
             "min_h": min_h,
-            "default_w": self.default_layout_width(),
-            "default_h": self.default_layout_height(),
+            "default_w": self._default_layout_width(),
+            "default_h": self._default_layout_height(),
             "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
 
-    def sketch_kind(self):
+    def _sketch_kind(self):
         """What a sketch of the dashboard draws this item as: "bar", "line",
         "table" or "text"."""
         self.ensure_one()
@@ -218,7 +218,7 @@ class MysticDashboardItem(models.Model):
             return "table"
         return "line" if widget.chart_type == "line" else "bar"
 
-    def min_layout_size(self):
+    def _min_layout_size(self):
         """Smallest placement, as (width, height) in cells, that stays readable."""
         self.ensure_one()
         widget = self.item_ref
@@ -228,12 +228,12 @@ class MysticDashboardItem(models.Model):
             return (2, 1)
         return (4, 4)
 
-    def default_layout_width(self):
+    def _default_layout_width(self):
         """Cells a freshly placed widget takes, from its flow width."""
         self.ensure_one()
-        return max(int(self.size or "2") * 3, self.min_layout_size()[0])
+        return max(int(self.size or "2") * 3, self._min_layout_size()[0])
 
-    def default_layout_height(self):
+    def _default_layout_height(self):
         """Cells a freshly placed widget takes vertically, guessed from its type."""
         self.ensure_one()
         widget = self.item_ref
@@ -249,7 +249,7 @@ class MysticDashboardItem(models.Model):
             # A chart as tall as it was when widgets flowed: 300px, plus 100px
             # per quarter of width, in rows of 44px with 12px between them
             height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
-        return max(height, self.min_layout_size()[1])
+        return max(height, self._min_layout_size()[1])
 
     @api.model
     def _selection_item_models(self):

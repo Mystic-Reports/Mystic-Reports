@@ -74,7 +74,7 @@ class TestPrintSnapshot(DashboardPrintCase):
     """The widget data embedded in the print page."""
 
     def test_every_widget_is_in_the_snapshot_under_its_own_key(self):
-        snapshot = self.dashboard.print_snapshot({"period": "all_time"})
+        snapshot = self.dashboard._print_snapshot({"period": "all_time"})
 
         self.assertEqual(
             sorted(snapshot),
@@ -88,7 +88,7 @@ class TestPrintSnapshot(DashboardPrintCase):
         )
 
     def test_the_period_reaches_the_widgets(self):
-        snapshot = self.dashboard.with_context(lang="en_US").print_snapshot(
+        snapshot = self.dashboard.with_context(lang="en_US")._print_snapshot(
             {"period": "today", "filter_type": "datetime"}
         )
 
@@ -120,7 +120,7 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
         """A widget the snapshot could not read fetches its own; the flag the
         printer waits for must not be raised before that fetch is back."""
         # Nothing embedded: every widget fetches
-        with patch.object(MysticDashboard, "print_snapshot", return_value={}):
+        with patch.object(MysticDashboard, "_print_snapshot", return_value={}):
             self.browser_js(
                 f"/mystic_dashboard/print/{self.dashboard.id}",
                 """
@@ -152,7 +152,7 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
 
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):
-        pdf = self.dashboard.render_print_pdf({"period": "all_time"})
+        pdf = self.dashboard._render_print_pdf({"period": "all_time"})
 
         self.assertTrue(pdf.startswith(b"%PDF"))
         # A page with nothing drawn on it is a fraction of this

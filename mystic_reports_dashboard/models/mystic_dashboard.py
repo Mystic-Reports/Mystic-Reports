@@ -194,7 +194,7 @@ class MysticDashboard(models.Model):
                     self.env._("You are not allowed to change %s.", dashboard.name)
                 )
 
-    def get_layout(self, kind="screen"):
+    def _get_layout(self, kind="screen"):
         """The layout of this kind, or an empty recordset."""
         self.ensure_one()
         return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
@@ -207,19 +207,19 @@ class MysticDashboard(models.Model):
         one.
         """
         self.ensure_one()
-        layout = self.get_layout(kind)
+        layout = self._get_layout(kind)
         if not layout:
             layout = self.env["mystic.dashboard.layout"].create(
                 {"dashboard_id": self.id, "kind": kind}
             )
             if kind == "print":
                 self.ensure_layout("screen")
-                layout.copy_placements_from(self.get_layout("screen"))
+                layout._copy_placements_from(self._get_layout("screen"))
             else:
-                layout.place_items_as_flow()
-        return layout.get_layout_data()
+                layout._place_items_as_flow()
+        return layout._get_layout_data()
 
-    def flow_layout_data(self):
+    def _flow_layout_data(self):
         """The flow as a layout the view consumes, stored nowhere.
 
         What the dashboard shows until someone edits its layout: computed
@@ -253,7 +253,7 @@ class MysticDashboard(models.Model):
         x = y = row_height = 0
         placements = []
         for item in self.item_ids.sorted("sequence"):
-            w, h = item.default_layout_width(), item.default_layout_height()
+            w, h = item._default_layout_width(), item._default_layout_height()
             if x + w > LAYOUT_COLUMNS:
                 x, y, row_height = 0, y + row_height, 0
             placements.append({"item_id": item.id, "x": x, "y": y, "w": w, "h": h})
@@ -261,15 +261,15 @@ class MysticDashboard(models.Model):
             row_height = max(row_height, h)
         return placements
 
-    def render_print_pdf(self, period=None):
+    def _render_print_pdf(self, period=None):
         """This dashboard as a PDF: its print page, printed by Chrome.
 
         :param period: dict of the print page's period parameters
         :return: the PDF
         """
         self.ensure_one()
-        layout = self.get_layout("print")
-        setup = layout.page_setup() if layout else {}
+        layout = self._get_layout("print")
+        setup = layout._page_setup() if layout else {}
         query = urlencode(
             {key: value for key, value in (period or {}).items() if value}
         )
@@ -285,7 +285,7 @@ class MysticDashboard(models.Model):
             user=self.env.user,
         )
 
-    def print_snapshot(self, period=None):
+    def _print_snapshot(self, period=None):
         """Every widget's data, read at once.
 
         Embedded in the print page, so its widgets show one moment and fetch
@@ -363,7 +363,7 @@ class MysticDashboard(models.Model):
         """The screen layout, or the flow until there is one, as boxes with
         the kind of widget in each."""
         for dashboard in self:
-            layout = dashboard.get_layout("screen")
+            layout = dashboard._get_layout("screen")
             if layout:
                 placements = [
                     {"item_id": p.item_id.id, "x": p.x, "y": p.y, "w": p.w, "h": p.h}
@@ -373,7 +373,7 @@ class MysticDashboard(models.Model):
                 placements = dashboard._flow_placements()
             # item_ids leaves out inactive items, which the dashboard does
             # not show either
-            kinds = {item.id: item.sketch_kind() for item in dashboard.item_ids}
+            kinds = {item.id: item._sketch_kind() for item in dashboard.item_ids}
             dashboard.layout_sketch = {
                 "columns": LAYOUT_COLUMNS,
                 "placements": [
@@ -386,7 +386,7 @@ class MysticDashboard(models.Model):
     @api.depends("layout_ids.kind")
     def _compute_has_print_layout(self):
         for dashboard in self:
-            dashboard.has_print_layout = bool(dashboard.get_layout("print"))
+            dashboard.has_print_layout = bool(dashboard._get_layout("print"))
 
     @api.depends("item_ids.sequence")
     def _compute_last_item_sequence(self):
@@ -699,6 +699,6 @@ class MysticDashboard(models.Model):
                     "paper": layout.paper,
                     "orientation": layout.orientation,
                 }
-            ).copy_placements_from(layout, new_items)
+            )._copy_placements_from(layout, new_items)
 
         return new_dashboard

@@ -70,7 +70,7 @@ class TestDashboardLayoutSeed(TransactionCase):
     def placements(self, dashboard):
         return [
             (p.item_id, p.x, p.y, p.w, p.h)
-            for p in dashboard.get_layout("screen").placement_ids.sorted(
+            for p in dashboard._get_layout("screen").placement_ids.sorted(
                 lambda p: (p.y, p.x)
             )
         ]
@@ -88,7 +88,7 @@ class TestDashboardLayoutSeed(TransactionCase):
     def test_the_flow_is_shown_without_storing_a_layout(self):
         """A viewer may load it, and a widget added later is in it at once."""
         dashboard = self.dashboard.with_user(self.viewer)
-        data = dashboard.flow_layout_data()
+        data = dashboard._flow_layout_data()
 
         self.assertFalse(data["id"])
         self.assertEqual(
@@ -98,12 +98,12 @@ class TestDashboardLayoutSeed(TransactionCase):
         self.assertFalse(self.dashboard.layout_ids)
 
         self.items[2].copy({"sequence": 40})
-        data = dashboard.flow_layout_data()
+        data = dashboard._flow_layout_data()
         self.assertEqual(data["placements"][-1]["y"], 10)
 
     def test_a_copy_keeps_the_arrangement(self):
         self.dashboard.ensure_layout("screen")
-        self.dashboard.get_layout("screen").placement_ids.filtered(
+        self.dashboard._get_layout("screen").placement_ids.filtered(
             lambda p: p.item_id == self.items[0]
         ).write({"x": 3, "w": 3})
         self.dashboard.ensure_layout("print")
@@ -116,7 +116,7 @@ class TestDashboardLayoutSeed(TransactionCase):
             [(3, 0, 3, 8), (6, 0, 6, 6), (0, 8, 12, 2)],
         )
         self.assertEqual(
-            copy.get_layout("screen").placement_ids.item_id.dashboard_id, copy
+            copy._get_layout("screen").placement_ids.item_id.dashboard_id, copy
         )
 
     def test_a_copy_leaves_out_a_placement_whose_widget_is_gone(self):
@@ -126,9 +126,9 @@ class TestDashboardLayoutSeed(TransactionCase):
 
         copy = self.dashboard.copy()
 
-        self.assertEqual(len(copy.get_layout("screen").placement_ids), 2)
+        self.assertEqual(len(copy._get_layout("screen").placement_ids), 2)
         self.assertEqual(
-            copy.get_layout("screen").placement_ids.item_id.dashboard_id, copy
+            copy._get_layout("screen").placement_ids.item_id.dashboard_id, copy
         )
 
     def test_the_sketch_leaves_out_inactive_items(self):
@@ -149,7 +149,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         )
 
         self.dashboard.ensure_layout("screen")
-        self.dashboard.get_layout("screen").placement_ids.filtered(
+        self.dashboard._get_layout("screen").placement_ids.filtered(
             lambda p: p.item_id == self.items[1]
         ).unlink()
 

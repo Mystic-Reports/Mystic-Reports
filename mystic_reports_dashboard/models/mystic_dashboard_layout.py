@@ -110,7 +110,7 @@ class MysticDashboardLayout(models.Model):
             height = layout._paper_size()[1]
             layout.rows_per_page = (height - 2 * PAGE_MARGIN_MM) // PRINT_ROW_HEIGHT_MM
 
-    def copy_placements_from(self, source, items=None):
+    def _copy_placements_from(self, source, items=None):
         """Start this layout from another one's placements, if it has any.
 
         :param items: dict mapping the source's items to this dashboard's,
@@ -137,7 +137,7 @@ class MysticDashboardLayout(models.Model):
             ]
         )
 
-    def place_items_as_flow(self):
+    def _place_items_as_flow(self):
         """Start this layout from the dashboard's flow."""
         self.ensure_one()
         self.env["mystic.dashboard.layout.placement"].create(
@@ -147,7 +147,7 @@ class MysticDashboardLayout(models.Model):
             ]
         )
 
-    def page_setup(self):
+    def _page_setup(self):
         """Paper this layout prints on."""
         self.ensure_one()
         width, height = self._paper_size()
@@ -160,7 +160,7 @@ class MysticDashboardLayout(models.Model):
             "rows_per_page": self.rows_per_page,
         }
 
-    def get_layout_data(self):
+    def _get_layout_data(self):
         """The layout as the dashboard view consumes it.
 
         :return: dict with the grid and its placements, keyed by dashboard item
@@ -171,7 +171,7 @@ class MysticDashboardLayout(models.Model):
             "kind": self.kind,
             "columns": LAYOUT_COLUMNS,
             "row_height": LAYOUT_ROW_HEIGHT,
-            "page": self.page_setup() if self.kind == "print" else None,
+            "page": self._page_setup() if self.kind == "print" else None,
             "placements": [
                 {
                     "id": placement.id,
@@ -216,9 +216,9 @@ class MysticDashboardLayout(models.Model):
         position = position or {}
         # A width past the grid would never find a free spot
         w = max(
-            1, min(position.get("w") or item.default_layout_width(), LAYOUT_COLUMNS)
+            1, min(position.get("w") or item._default_layout_width(), LAYOUT_COLUMNS)
         )
-        h = max(1, position.get("h") or item.default_layout_height())
+        h = max(1, position.get("h") or item._default_layout_height())
         if "x" in position:
             x = max(0, min(position["x"], LAYOUT_COLUMNS - w))
             y = max(0, position["y"])
@@ -235,7 +235,7 @@ class MysticDashboardLayout(models.Model):
             self.env["mystic.dashboard.layout.placement"].create(
                 {"layout_id": self.id, "item_id": item.id, **values}
             )
-        return self.get_layout_data()
+        return self._get_layout_data()
 
     def place_all_items(self):
         """Put every item not yet on the grid in the first free spot, in order."""
@@ -243,13 +243,13 @@ class MysticDashboardLayout(models.Model):
         placed = self.placement_ids.item_id
         for item in self.dashboard_id.item_ids.sorted("sequence") - placed:
             self.place_item(item.id)
-        return self.get_layout_data()
+        return self._get_layout_data()
 
     def clear_placements(self):
         """Send every item back to the palette."""
         self.ensure_one()
         self.placement_ids.unlink()
-        return self.get_layout_data()
+        return self._get_layout_data()
 
     def _first_free_spot(self, w, h):
         """Scan the grid row by row for a spot of this size that is free."""

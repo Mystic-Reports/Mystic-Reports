@@ -63,7 +63,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "data"
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.multi.widget":
@@ -86,7 +86,7 @@ class MysticDashboardController(http.Controller):
                         widget_data["_widget_model"] = "multi"
                         widget_data["sequence"] = item.sequence
                         widget_data["size"] = item.size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
                 elif item.item_model == "mystic.dashboard.static.widget":
@@ -105,7 +105,7 @@ class MysticDashboardController(http.Controller):
 
                         widget_data["sequence"] = item.sequence  # Use item sequence
                         widget_data["size"] = item.size  # Use item size
-                        widget_data.update(item.layout_hints())
+                        widget_data.update(item._layout_hints())
                         all_widgets.append(widget_data)
 
             except Exception as e:
@@ -114,7 +114,7 @@ class MysticDashboardController(http.Controller):
                 )
                 continue
 
-        layout = dashboard.get_layout(layout_kind)
+        layout = dashboard._get_layout(layout_kind)
         return {
             "dashboard": dashboard.read(
                 ["name", "sequence", "default_config", "show_widget_library"]
@@ -122,7 +122,7 @@ class MysticDashboardController(http.Controller):
             "widgets": all_widgets,
             # Until a layout is edited the dashboard shows its flow
             "layout": (
-                layout.get_layout_data() if layout else dashboard.flow_layout_data()
+                layout._get_layout_data() if layout else dashboard._flow_layout_data()
             ),
             "can_edit": dashboard.can_edit,
             "can_edit_layout": dashboard.can_edit_layout,

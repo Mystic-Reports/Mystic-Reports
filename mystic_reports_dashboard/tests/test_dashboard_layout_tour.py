@@ -68,7 +68,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.start_tour("/odoo", "dashboard_layout_tour", login="admin")
 
         # What the browser arranged has to be what the database holds
-        layout = self.dashboard.get_layout("screen")
+        layout = self.dashboard._get_layout("screen")
         self.assertTrue(layout, "layout mode should have created a layout")
         placements = layout.placement_ids.sorted(lambda p: (p.y, p.x))
         self.assertEqual(len(placements), 2)

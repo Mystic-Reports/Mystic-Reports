@@ -74,7 +74,7 @@ class TestDashboardPrintLayout(TransactionCase):
             "the print layout should open on the screen arrangement",
         )
         # The two layouts are separate from here on
-        self.dashboard.get_layout("print").placement_ids.x = 0
+        self.dashboard._get_layout("print").placement_ids.x = 0
         self.assertEqual(screen.placement_ids.x, 3)
 
     def test_screen_layout_has_no_page(self):
