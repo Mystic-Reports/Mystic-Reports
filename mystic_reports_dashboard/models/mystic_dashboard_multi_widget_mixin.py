@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
     PeriodBoundsMixin,
 )
@@ -383,21 +384,9 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
 
         final_domain = expression.AND([base_domain, period_domain])
 
-        return {
-            "type": "ir.actions.act_window",
-            "name": f"{source.label} - {x_value}",
-            "res_model": source.model_name,
-            "view_mode": "list,form",
-            "views": [(False, "list"), (False, "form")],
-            "domain": final_domain,
-            "target": "current",
-            "limit": 80,
-            "context": {
-                "create": False,
-                "edit": False,
-                "delete": False,
-            },
-        }
+        return drilldown_action(
+            self.env, source.model_name, final_domain, f"{source.label} - {x_value}"
+        )
 
     def _build_period_range_domain(
         self, field_name, period_value, interval, field_type

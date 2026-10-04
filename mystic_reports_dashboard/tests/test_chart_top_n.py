@@ -2,6 +2,8 @@
 
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
+
 
 @tagged("post_install", "-at_install")
 class TestChartTopN(TransactionCase):
@@ -85,3 +87,29 @@ class TestChartTopN(TransactionCase):
 
         table.max_records = 4
         self.assertEqual(len(table.get_widget_data()["rows"]), 4)
+
+    def test_a_drill_down_offers_the_views_the_model_has(self):
+        """The four default views always; others, such as partners' kanban and
+        activity views, when the model defines them; a calendar it does not."""
+        action = self.widget.get_chart_drilldown_action(self.partners[0].country_id.id)
+
+        types = action["view_mode"].split(",")
+        self.assertEqual(types[:3], ["list", "kanban", "form"])
+        self.assertLessEqual({"pivot", "graph", "activity"}, set(types))
+        self.assertNotIn("calendar", types)
+        self.assertEqual([view_type for _, view_type in action["views"]], types)
+        self.assertEqual(self.env["res.partner"].search_count(action["domain"]), 3)
+
+    def test_a_drill_down_reuses_the_model_s_only_action(self):
+        """Dashboards have one window action: its views and search view come
+        along, the records and the read-only context are ours."""
+        action = drilldown_action(
+            self.env, "mystic.dashboard", [("id", "=", 1)], "Where it is used"
+        )
+
+        self.assertEqual(action["view_mode"], "list,kanban,form")
+        self.assertEqual(action["name"], "Where it is used")
+        self.assertEqual(action["domain"], [("id", "=", 1)])
+        self.assertFalse(action["context"]["create"])
+        self.assertNotIn("id", action)
+        self.assertNotIn("xml_id", action)

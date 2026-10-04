@@ -1,0 +1,73 @@
+# License OPL-1
+
+from odoo.tools.safe_eval import safe_eval
+
+# Always offered: Odoo draws a sensible default for each of them. Any other
+# type is offered when the model defines a view of it (a kanban, a map, ...):
+# its default would not be worth showing
+BASE_VIEWS = ("list", "form", "pivot", "graph")
+# Not views to switch to
+NOT_SWITCHABLE = ("search", "qweb")
+# Odoo's own view types in their usual order; a model's other types follow,
+# alphabetically
+STANDARD_ORDER = ("list", "kanban", "form", "calendar", "pivot", "graph", "activity")
+# Records are shown as the widget counted them, so nothing may narrow them
+READ_ONLY = {"create": False, "edit": False, "delete": False}
+
+
+def drilldown_action(env, model, domain, name):
+    """A window action on the records behind a widget's figure.
+
+    The model's own window action when it has exactly one — its views in
+    their order, its search view with its filters — made read-only and
+    pointed at the records; otherwise a plain action with every view the
+    model is worth looking at in.
+
+    :param env: environment of the user drilling down
+    :param str model: the records' model
+    :param list domain: the records
+    :param str name: the action's title
+    """
+    actions = (
+        env["ir.actions.act_window"]
+        .sudo()
+        .search([("res_model", "=", model), ("binding_model_id", "=", False)])
+    )
+    if len(actions) == 1:
+        action = actions._get_action_dict()
+        context = safe_eval(
+            action["context"] or "{}", actions._get_eval_context(actions)
+        )
+        # A default filter would hide some of the records counted
+        context = {
+            k: v for k, v in context.items() if not k.startswith("search_default_")
+        }
+        # Without an id the client keeps this domain on reload, instead of
+        # loading the model's action afresh
+        action.pop("id", None)
+        action.pop("xml_id", None)
+    else:
+        defined = set(
+            env["ir.ui.view"]
+            .sudo()
+            .search([("model", "=", model), ("type", "not in", NOT_SWITCHABLE)])
+            .mapped("type")
+        )
+        offered = defined | set(BASE_VIEWS)
+        types = [v for v in STANDARD_ORDER if v in offered]
+        types += sorted(offered - set(STANDARD_ORDER))
+        action = {
+            "type": "ir.actions.act_window",
+            "res_model": model,
+            "view_mode": ",".join(types),
+            "views": [(False, view_type) for view_type in types],
+            "limit": 80,
+        }
+        context = {}
+    action.update(
+        name=name,
+        domain=domain,
+        target="current",
+        context={**context, **READ_ONLY},
+    )
+    return action

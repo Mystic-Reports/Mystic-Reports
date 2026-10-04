@@ -4,6 +4,8 @@ from datetime import date, datetime
 
 from odoo import models
 
+from ..tools.drilldown import drilldown_action
+
 _logger = logging.getLogger(__name__)
 
 
@@ -955,22 +957,7 @@ class PivotToListAdapter(models.AbstractModel):
             dict: ir.actions.act_window configuration
         """
         self.ensure_one()
-
-        return {
-            "type": "ir.actions.act_window",
-            "name": name or self.name,
-            "res_model": self.model_name,
-            "view_mode": "list,form",
-            "views": [(False, "list"), (False, "form")],
-            "domain": domain,
-            "target": "current",
-            "limit": 80,
-            "context": {
-                "create": False,
-                "edit": False,
-                "delete": False,
-            },
-        }
+        return drilldown_action(self.env, self.model_name, domain, name or self.name)
 
     def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
         """
