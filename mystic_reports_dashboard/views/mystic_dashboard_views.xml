@@ -216,8 +216,7 @@
     <record id="mystic_dashboard_action" model="ir.actions.act_window">
         <field name="name">Dashboards</field>
         <field name="res_model">mystic.dashboard</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="context">{'search_default_group_by_visibility': 1}</field>
+        <field name="view_mode">list,kanban,form</field>
     </record>
 
 </odoo>

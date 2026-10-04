@@ -22,6 +22,11 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
             run: "click",
         },
         {
+            content: "Switch to the cards",
+            trigger: ".o_cp_switch_buttons .o_switch_view.o_kanban",
+            run: "click",
+        },
+        {
             content: "The dashboards are cards, drawn with their layout's outline",
             trigger: '.o_kanban_record:contains("Tour Test Dashboard") .o_dashboard_sketch rect',
             async run() {
@@ -170,7 +175,7 @@ registry.category("web_tour.tours").add("dashboard_widget_type_switch_tour", {
         },
         {
             content: "Open the dashboard",
-            trigger: '.o_kanban_record:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
+            trigger: '.o_list_view .o_data_row:contains("Tour Test Dashboard") button[name="action_view_dashboard"]',
             run: "click",
         },
         {
