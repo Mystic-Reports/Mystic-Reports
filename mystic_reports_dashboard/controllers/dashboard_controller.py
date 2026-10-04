@@ -434,6 +434,39 @@ class MysticDashboardController(http.Controller):
             _logger.error("Cell drill-down failed", exc_info=True)
             return {"error": f"Drill-down failed: {str(e)}"}
 
+    @http.route("/mystic_dashboard/widget_dataset", type="json", auth="user")
+    def widget_dataset(
+        self,
+        widget_id,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+    ):
+        """The action opening every record a widget is drawn from, for the
+        dashboard period the widget is shown for."""
+        widget = request.env["mystic.dashboard.widget"].browse(widget_id)
+        if not widget.exists():
+            return {"error": "Widget not found"}
+        try:
+            if not request.env[widget.model_name].check_access_rights(
+                "read", raise_exception=False
+            ):
+                return {"error": request.env._("Access denied")}
+        except Exception:
+            return {"error": "Invalid model configuration"}
+        try:
+            context = self._build_dashboard_context(
+                dashboard_period,
+                dashboard_custom_start,
+                dashboard_custom_end,
+                dashboard_filter_type,
+            )
+            return widget.with_context(**context).get_dataset_action()
+        except Exception as e:
+            _logger.error("Opening a widget's dataset failed", exc_info=True)
+            return {"error": f"Opening the dataset failed: {str(e)}"}
+
     @http.route("/mystic_dashboard/chart_drilldown", type="json", auth="user")
     def chart_drilldown(
         self,

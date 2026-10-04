@@ -15,7 +15,7 @@ STANDARD_ORDER = ("list", "kanban", "form", "calendar", "pivot", "graph", "activ
 READ_ONLY = {"create": False, "edit": False, "delete": False}
 
 
-def drilldown_action(env, model, domain, name):
+def drilldown_action(env, model, domain, name, view_type=None, view_context=None):
     """A window action on the records behind a widget's figure.
 
     The model's own window action when it has exactly one — its views in
@@ -27,6 +27,10 @@ def drilldown_action(env, model, domain, name):
     :param str model: the records' model
     :param list domain: the records
     :param str name: the action's title
+    :param str view_type: the view to open first, added when the action
+        has none of that type
+    :param dict view_context: context keys the opened view reads, such as
+        a pivot's ``pivot_row_groupby`` or a graph's ``graph_mode``
     """
     actions = (
         env["ir.actions.act_window"]
@@ -64,10 +68,18 @@ def drilldown_action(env, model, domain, name):
             "limit": 80,
         }
         context = {}
+    if view_type:
+        views = [view for view in action["views"] if view[1] != view_type]
+        first = next(
+            (view for view in action["views"] if view[1] == view_type),
+            (False, view_type),
+        )
+        action["views"] = [first, *views]
+        action["view_mode"] = ",".join(view[1] for view in action["views"])
     action.update(
         name=name,
         domain=domain,
         target="current",
-        context={**context, **READ_ONLY},
+        context={**context, **(view_context or {}), **READ_ONLY},
     )
     return action

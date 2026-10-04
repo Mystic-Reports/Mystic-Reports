@@ -29,3 +29,7 @@
   the list, `/odoo/mystic-dashboards/<id>/mystic-dashboard` for a dashboard.
 - [IMP] *Print Dashboard* stays available while the print layout is edited,
   so the arrangement can be checked on paper without leaving the editor.
+- [ADD] *View dataset* on a widget opens every record it is drawn from, for
+  the period on screen, in the view closest to the widget: a chart as a
+  graph grouped as the chart is, a pivot table as a pivot with its rows,
+  column and measures, a table as a list.

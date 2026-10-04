@@ -959,6 +959,63 @@ class PivotToListAdapter(models.AbstractModel):
         self.ensure_one()
         return drilldown_action(self.env, self.model_name, domain, name or self.name)
 
+    def get_dataset_action(self):
+        """Every record the widget is drawn from, in the view closest to the
+        widget: a chart as a graph grouped as the chart is, a pivot table as
+        a pivot with its rows, column and measures, anything else as a list.
+
+        A starting point rather than a copy: Odoo aggregates a field with
+        the field's own aggregator, and has no top N, display fields or
+        shares of a total.
+        """
+        self.ensure_one()
+        view_type, view_context = self._dataset_view()
+        return drilldown_action(
+            self.env,
+            self.model_name,
+            self._build_domain(),
+            self.name,
+            view_type=view_type,
+            view_context=view_context,
+        )
+
+    def _dataset_view(self):
+        """The view type and the context keys that lay it out like the widget.
+
+        :returns: (view type, context)
+        """
+        self_sudo = self.sudo()
+        if self.widget_type == "chart":
+            groupbys = []
+            x_field = self_sudo.x_axis_field_id
+            if x_field:
+                interval = self.x_axis_interval
+                groupbys.append(
+                    f"{x_field.name}:{interval}"
+                    if interval and x_field.ttype in ("date", "datetime")
+                    else x_field.name
+                )
+            if self_sudo.series_field_id:
+                groupbys.append(self_sudo.series_field_id.name)
+            context = {"graph_mode": self.chart_type, "graph_groupbys": groupbys}
+            if self.y_axis_aggregation != "count" and self_sudo.y_axis_measure_id:
+                context["graph_measure"] = self_sudo.y_axis_measure_id.name
+            return "graph", context
+        if self.widget_type == "table" and self.table_mode == "pivot":
+            row_configs, col_config, measure_configs, _, _ = (
+                self._extract_multidim_config()
+            )
+            return "pivot", {
+                "pivot_row_groupby": [row["groupby_field"] for row in row_configs],
+                "pivot_column_groupby": (
+                    [col_config["groupby_field"]] if col_config else []
+                ),
+                "pivot_measures": [
+                    measure["field_name"] for measure in measure_configs
+                ],
+            }
+        return "list", {}
+
     def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
         """
         Build domain for pivot table cell drill-down and return action.
