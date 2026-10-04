@@ -22,3 +22,5 @@
 - [FIX] Copying a dashboard whose widget was deleted no longer fails.
 - [REM] The hidden widget library (*My Widgets*, *Add Existing Widget*):
   widgets belong to one dashboard and are duplicated from its layout editor.
+- [FIX] The preview on a widget's form applies the widget's domain and
+  period, as the dashboard does.

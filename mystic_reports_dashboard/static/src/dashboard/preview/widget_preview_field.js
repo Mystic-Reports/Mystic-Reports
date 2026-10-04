@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import {serializeDate, serializeDateTime} from "@web/core/l10n/dates";
 import {Component} from "@odoo/owl";
 import {WidgetPreview} from "./widget_preview";
 import {registry} from "@web/core/registry";
@@ -56,9 +57,16 @@ export class WidgetPreviewField extends Component {
             pivot_dimension_ids: this._extractRelatedRecords(data.pivot_dimension_ids),
             pivot_measure_ids: this._extractRelatedRecords(data.pivot_measure_ids),
 
-            // Other
+            // Filtering: the preview shows what the widget would, period and
+            // custom domain included
             max_records: data.max_records,
             date_field_id: this._extractId(data.date_field_id),
+            domain: data.domain,
+            override_dashboard_period: data.override_dashboard_period,
+            period_type: data.period_type,
+            fixed_start_date: data.fixed_start_date ? serializeDate(data.fixed_start_date) : false,
+            custom_start_date: data.custom_start_date ? serializeDateTime(data.custom_start_date) : false,
+            custom_end_date: data.custom_end_date ? serializeDateTime(data.custom_end_date) : false,
         };
     }
 
