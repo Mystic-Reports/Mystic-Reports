@@ -16,7 +16,15 @@
         <field name="name">Manager</field>
         <field name="category_id" ref="module_category_mystic_dashboard"/>
         <field name="implied_ids" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
+        <field name="comment">Makes dashboards, and edits those they own or are named an editor of.</field>
+    </record>
+
+    <record id="group_mystic_dashboard_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_mystic_dashboard"/>
+        <field name="implied_ids" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Sees and edits every dashboard, and arranges the system ones.</field>
     </record>
 
     <!-- Record Rules for Dashboard Access Control -->
@@ -48,12 +56,12 @@
         </field>
     </record>
 
-    <!-- Rule 2: Viewer Write Access - Can edit if owner or in editor lists -->
-    <record id="ir_rule_mystic_dashboard_viewer_write" model="ir.rule">
-        <field name="name">Mystic Dashboard: Viewer Write Access</field>
+    <!-- Rule 2: a manager's own dashboards, and those they are an editor of -->
+    <record id="ir_rule_mystic_dashboard_manager" model="ir.rule">
+        <field name="name">Mystic Dashboard: Manager Own and Delegated</field>
         <field name="model_id" ref="model_mystic_dashboard"/>
-        <field name="groups" eval="[(4, ref('group_mystic_dashboard_viewer'))]"/>
-        <field name="perm_read" eval="False"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="True"/>
@@ -66,11 +74,12 @@
         </field>
     </record>
 
-    <!-- Rule 3: Manager Bypass - Managers can see and edit everything -->
-    <record id="ir_rule_mystic_dashboard_manager" model="ir.rule">
-        <field name="name">Mystic Dashboard: Manager Full Access</field>
+    <!-- Rule 2 (manager): Viewer Write Access - Can edit if owner or in editor lists -->
+    <!-- Rule 3: administrators see and edit everything -->
+    <record id="ir_rule_mystic_dashboard_admin" model="ir.rule">
+        <field name="name">Mystic Dashboard: Administrator Full Access</field>
         <field name="model_id" ref="model_mystic_dashboard"/>
-        <field name="groups" eval="[(4, ref('group_mystic_dashboard_manager'))]"/>
+        <field name="groups" eval="[(4, ref('group_mystic_dashboard_admin'))]"/>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>

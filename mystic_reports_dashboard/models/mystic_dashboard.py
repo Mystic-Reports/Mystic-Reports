@@ -87,16 +87,6 @@ class MysticDashboard(models.Model):
         string="Viewer Users",
         help="Users who can view this dashboard (read-only access)",
     )
-    editor_user_ids = fields.Many2many(
-        "res.users",
-        "mystic_dashboard_editor_user_rel",
-        "dashboard_id",
-        "user_id",
-        string="Editor Users",
-        help="Users who can edit this dashboard (write access)",
-    )
-
-    # Group-level access control
     viewer_group_ids = fields.Many2many(
         "res.groups",
         "mystic_dashboard_viewer_group_rel",
@@ -105,29 +95,49 @@ class MysticDashboard(models.Model):
         string="Viewer Groups",
         help="Groups whose members can view this dashboard (read-only access)",
     )
+    editor_user_ids = fields.Many2many(
+        "res.users",
+        "mystic_dashboard_editor_user_rel",
+        "dashboard_id",
+        "user_id",
+        string="Editor Users",
+        domain=lambda self: [
+            (
+                "groups_id",
+                "in",
+                self.env.ref(
+                    "mystic_reports_dashboard.group_mystic_dashboard_manager"
+                ).id,
+            )
+        ],
+        help="Managers who edit this dashboard as its owner does: its name, "
+        "who sees it, its widgets and their arrangement.",
+    )
     editor_group_ids = fields.Many2many(
         "res.groups",
         "mystic_dashboard_editor_group_rel",
         "dashboard_id",
         "group_id",
         string="Editor Groups",
-        help="Groups whose members can edit this dashboard (write access)",
+        help="Groups whose members edit this dashboard as its owner does. "
+        "Members who are not dashboard managers only see it.",
     )
-
     # Computed access helpers
     # Per user: without depends_context one user's answer would be served
     # from the cache to the next in the same transaction
     can_edit = fields.Boolean(
         compute="_compute_can_edit",
         depends_context=("uid",),
-        help="Whether the current user can edit this dashboard",
+        help="Whether the current user may add, change or remove this "
+        "dashboard's widgets: an administrator, or a manager who owns it or "
+        "is named an editor; never on a system dashboard.",
     )
     can_edit_layout = fields.Boolean(
         compute="_compute_can_edit",
         depends_context=("uid",),
-        help="Whether the current user can arrange this dashboard's widgets. "
-        "A system dashboard's content comes from code, but its arrangement "
-        "is the deployment's: managers lay it out.",
+        help="Whether the current user may arrange this dashboard's widgets: "
+        "whoever may edit it, and on a system dashboard administrators only. "
+        "Its content comes from code, but its arrangement is the deployment's.",
     )
     is_owner = fields.Boolean(
         compute="_compute_is_owner",
@@ -447,19 +457,23 @@ class MysticDashboard(models.Model):
     @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):
         user = self.env.user
-        # Managers can edit everything, as the record rules let them
+        admin = user.has_group("mystic_reports_dashboard.group_mystic_dashboard_admin")
+        # Editor rights need the manager group, as the widget form does:
+        # named in a group of editors, a viewer still only looks
         manager = user.has_group(
             "mystic_reports_dashboard.group_mystic_dashboard_manager"
         )
         for dashboard in self:
-            editor = (
+            editor = admin or (
                 manager
-                or dashboard.create_uid == user
-                or user in dashboard.editor_user_ids
-                or bool(dashboard.editor_group_ids & user.groups_id)
+                and (
+                    dashboard.create_uid == user
+                    or user in dashboard.editor_user_ids
+                    or bool(dashboard.editor_group_ids & user.groups_id)
+                )
             )
             dashboard.can_edit = editor and not dashboard.system
-            dashboard.can_edit_layout = editor and (manager or not dashboard.system)
+            dashboard.can_edit_layout = admin or (editor and not dashboard.system)
 
     @api.depends("create_uid")
     def _compute_is_owner(self):
@@ -471,58 +485,30 @@ class MysticDashboard(models.Model):
     def _onchange_visibility(self):
         """Clear sharing fields when visibility changes"""
         if self.visibility == "public":
-            # Public dashboards don't need specific viewers/editors
+            # Public dashboards don't need specific viewers
             self.viewer_user_ids = [(5, 0, 0)]
-            self.editor_user_ids = [(5, 0, 0)]
             self.viewer_group_ids = [(5, 0, 0)]
-            self.editor_group_ids = [(5, 0, 0)]
 
-    @api.constrains("visibility", "viewer_user_ids", "viewer_group_ids")
+    @api.constrains(
+        "visibility",
+        "viewer_user_ids",
+        "viewer_group_ids",
+        "editor_user_ids",
+        "editor_group_ids",
+    )
     def _check_shared_has_viewers(self):
         """Shared dashboards should have at least one viewer or editor"""
         for dashboard in self:
-            if dashboard.visibility == "shared":
-                has_viewers = (
-                    dashboard.viewer_user_ids
-                    or dashboard.editor_user_ids
-                    or dashboard.viewer_group_ids
-                    or dashboard.editor_group_ids
-                )
-                if not has_viewers:
-                    raise ValidationError(
-                        self.env._(
-                            "Shared dashboards must have at least one viewer "
-                            "or editor user/group specified."
-                        )
-                    )
-
-    @api.constrains("editor_user_ids", "viewer_user_ids")
-    def _check_user_overlap(self):
-        """Editor users should not be in viewer users (redundant)"""
-        for dashboard in self:
-            overlapping_users = dashboard.editor_user_ids & dashboard.viewer_user_ids
-            if overlapping_users:
+            if dashboard.visibility == "shared" and not (
+                dashboard.viewer_user_ids
+                or dashboard.viewer_group_ids
+                or dashboard.editor_user_ids
+                or dashboard.editor_group_ids
+            ):
                 raise ValidationError(
                     self.env._(
-                        "The following users are in both viewers and editors: %s. "
-                        "Please remove them from viewers as editors already have "
-                        "write access.",
-                        ", ".join(overlapping_users.mapped("name")),
-                    )
-                )
-
-    @api.constrains("editor_group_ids", "viewer_group_ids")
-    def _check_group_overlap(self):
-        """Editor groups should not be in viewer groups (redundant)"""
-        for dashboard in self:
-            overlapping_groups = dashboard.editor_group_ids & dashboard.viewer_group_ids
-            if overlapping_groups:
-                raise ValidationError(
-                    self.env._(
-                        "The following groups are in both viewers and editors: %s. "
-                        "Please remove them from viewers as editors already have "
-                        "write access.",
-                        ", ".join(overlapping_groups.mapped("name")),
+                        "Shared dashboards must have at least one viewer "
+                        "or editor user/group specified."
                     )
                 )
 

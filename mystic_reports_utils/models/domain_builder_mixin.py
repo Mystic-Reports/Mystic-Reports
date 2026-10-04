@@ -37,7 +37,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         string="Custom Domain",
         default="[]",
         help="Optional domain filter as Python expression. "
-        "Available variables: time, datetime, user, env. "
+        "Available variables: time, datetime, user. "
         "Example: [('state', '=', 'done'), ('user_id', '=', user.id)]",
     )
 
@@ -275,11 +275,12 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         if not self.domain or self.domain.strip() == "[]":
             return []
 
+        # No `env`: a domain is written by a manager and evaluated for every
+        # viewer, and `env[...].sudo()` would let it match on any model's data
         eval_context = {
             "datetime": datetime,
             "time": time,
             "user": self.env.user,
-            "env": self.env,
         }
         try:
             return safe_eval(self.domain, eval_context)

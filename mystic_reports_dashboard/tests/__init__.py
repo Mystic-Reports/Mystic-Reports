@@ -13,3 +13,5 @@ from . import test_chart_top_n
 from . import test_widget_dataset
 from . import test_widget_from_view
 from . import test_add_to_dashboard_tour
+from . import test_view_dataset_tour
+from . import test_data_access

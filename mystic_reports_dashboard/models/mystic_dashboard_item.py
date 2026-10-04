@@ -154,9 +154,10 @@ class MysticDashboardItem(models.Model):
     def _check_widgets_editable(self, widgets):
         """Raise unless the current user may edit these widgets.
 
-        A widget on a dashboard is edited by whoever may edit that dashboard
-        (any of them, when it is on several); one on no dashboard by whoever
-        created it, or a manager.
+        A widget on a dashboard is edited by whoever may edit that
+        dashboard's content (any of them, when it is on several), which keeps
+        system dashboards out of reach; one on no dashboard by whoever
+        created it, or an administrator.
         """
         if self.env.su:
             return
@@ -168,9 +169,7 @@ class MysticDashboardItem(models.Model):
             dashboards_of.setdefault(item.item_id, self.env["mystic.dashboard"])
             dashboards_of[item.item_id] |= item.dashboard_id
         user = self.env.user
-        manager = user.has_group(
-            "mystic_reports_dashboard.group_mystic_dashboard_manager"
-        )
+        admin = user.has_group("mystic_reports_dashboard.group_mystic_dashboard_admin")
         for widget in widgets:
             dashboards = dashboards_of.get(widget.id)
             # can_edit is computed for this user; sudo only lifts the read
@@ -178,7 +177,7 @@ class MysticDashboardItem(models.Model):
             allowed = (
                 any(dashboard.sudo().can_edit for dashboard in dashboards)
                 if dashboards
-                else manager or widget.create_uid == user
+                else admin or widget.create_uid == user
             )
             if not allowed:
                 raise AccessError(
