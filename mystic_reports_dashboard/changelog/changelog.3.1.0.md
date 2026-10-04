@@ -16,3 +16,4 @@
 - [ADD] On a chart widget's form, *Label By* next to the dimension and *Name
   By* next to the series choose the field of the related record shown on
   the axis and in the legend.
+- [ADD] An icon for the app in the apps menu.

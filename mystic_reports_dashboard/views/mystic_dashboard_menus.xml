@@ -3,6 +3,7 @@
     <menuitem
             id="mystic_dashboard_menu_root"
             name="Mystic Dashboards"
+            web_icon="mystic_reports_dashboard,static/description/icon.png"
             sequence="30"/>
 
     <menuitem
