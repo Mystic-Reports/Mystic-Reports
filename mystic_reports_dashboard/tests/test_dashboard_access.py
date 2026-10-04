@@ -4,377 +4,198 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestDashboardAccess(TransactionCase):
-    """Test dashboard access control system"""
+    """Who sees a dashboard follows its visibility. Who changes it: an
+    administrator, or a manager who owns it or is named an editor of it."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-
-        # Create test groups
-        cls.group_test_1 = cls.env["res.groups"].create({"name": "Test Group 1"})
-        cls.group_test_2 = cls.env["res.groups"].create({"name": "Test Group 2"})
-
-        # Get dashboard security groups
-        cls.group_viewer = cls.env.ref(
-            "mystic_reports_dashboard.group_mystic_dashboard_viewer"
-        )
-        cls.group_manager = cls.env.ref(
-            "mystic_reports_dashboard.group_mystic_dashboard_manager"
-        )
-
-        # Create test users
-        cls.user_owner = cls.env["res.users"].create(
-            {
-                "name": "Dashboard Owner",
-                "login": "owner",
-                "email": "owner@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
-            }
-        )
-
-        cls.user_viewer = cls.env["res.users"].create(
-            {
-                "name": "Dashboard Viewer",
-                "login": "viewer",
-                "email": "viewer@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
-            }
-        )
-
-        cls.user_editor = cls.env["res.users"].create(
-            {
-                "name": "Dashboard Editor",
-                "login": "editor",
-                "email": "editor@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
-            }
-        )
-
-        cls.user_group_member = cls.env["res.users"].create(
-            {
-                "name": "Group Member",
-                "login": "group_member",
-                "email": "group@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id, cls.group_test_1.id])],
-            }
-        )
-
-        cls.user_other = cls.env["res.users"].create(
-            {
-                "name": "Other User",
-                "login": "other",
-                "email": "other@test.com",
-                "groups_id": [(6, 0, [cls.group_viewer.id])],
-            }
-        )
-
-        cls.user_manager = cls.env["res.users"].create(
-            {
-                "name": "Dashboard Manager",
-                "login": "manager",
-                "email": "manager@test.com",
-                "groups_id": [(6, 0, [cls.group_manager.id])],
-            }
-        )
-
-    def test_01_private_owner_access(self):
-        """Test that owner can view and edit private dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Private Dashboard",
-                    "visibility": "private",
-                }
+        cls.group_test = cls.env["res.groups"].create({"name": "Test Group"})
+        group = {
+            level: cls.env.ref(
+                f"mystic_reports_dashboard.group_mystic_dashboard_{level}"
             )
-        )
-
-        # Owner should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_owner).name == "Private Dashboard"
-        )
-
-        # Owner should be able to edit
-        dashboard.with_user(self.user_owner).write({"name": "Updated Private"})
-        self.assertEqual(dashboard.name, "Updated Private")
-
-        # Check computed fields
-        self.assertTrue(dashboard.with_user(self.user_owner).is_owner)
-        self.assertTrue(dashboard.with_user(self.user_owner).can_edit)
-
-    def test_02_private_shared_user_view(self):
-        """Test that shared users can view private dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
+            for level in ("viewer", "manager", "admin")
+        }
+        (
+            cls.owner,
+            cls.other_manager,
+            cls.editor,
+            cls.admin,
+            cls.viewer,
+            cls.group_member,
+            cls.other,
+        ) = cls.env["res.users"].create(
+            [
                 {
-                    "name": "Private Shared Dashboard",
-                    "visibility": "private",
-                    "viewer_user_ids": [(6, 0, [self.user_viewer.id])],
-                }
-            )
-        )
-
-        # Viewer should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_viewer).name == "Private Shared Dashboard"
-        )
-
-        # Viewer should NOT be able to edit
-        with self.assertRaises(AccessError):
-            dashboard.with_user(self.user_viewer).write({"name": "Should Fail"})
-
-    def test_03_private_shared_user_edit(self):
-        """Test that editor users can edit private dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
+                    "name": "Owner",
+                    "login": "owner",
+                    "groups_id": [(6, 0, [group["manager"].id])],
+                },
                 {
-                    "name": "Private Editable Dashboard",
-                    "visibility": "private",
-                    "editor_user_ids": [(6, 0, [self.user_editor.id])],
-                }
-            )
-        )
-
-        # Editor should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_editor).name == "Private Editable Dashboard"
-        )
-
-        # Editor should be able to edit
-        dashboard.with_user(self.user_editor).write({"name": "Edited Private"})
-        self.assertEqual(dashboard.name, "Edited Private")
-
-    def test_04_private_no_access(self):
-        """Test that other users cannot see private dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
+                    "name": "Other Manager",
+                    "login": "other_manager",
+                    "groups_id": [(6, 0, [group["manager"].id])],
+                },
                 {
-                    "name": "Strictly Private Dashboard",
-                    "visibility": "private",
-                }
-            )
+                    "name": "Editor",
+                    "login": "editor",
+                    "groups_id": [(6, 0, [group["manager"].id])],
+                },
+                {
+                    "name": "Admin",
+                    "login": "dashboard_admin",
+                    "groups_id": [(6, 0, [group["admin"].id])],
+                },
+                {
+                    "name": "Viewer",
+                    "login": "viewer",
+                    "groups_id": [(6, 0, [group["viewer"].id])],
+                },
+                {
+                    "name": "Group Member",
+                    "login": "group_member",
+                    "groups_id": [(6, 0, [group["viewer"].id, cls.group_test.id])],
+                },
+                {
+                    "name": "Other",
+                    "login": "other",
+                    "groups_id": [(6, 0, [group["viewer"].id])],
+                },
+            ]
         )
 
-        # Other user should not see the dashboard
-        dashboards = (
+    def _dashboard(self, **vals):
+        return (
             self.env["mystic.dashboard"]
-            .with_user(self.user_other)
+            .with_user(self.owner)
+            .create({"name": "Dashboard", **vals})
+        )
+
+    def _sees(self, user, dashboard):
+        return bool(
+            self.env["mystic.dashboard"]
+            .with_user(user)
             .search([("id", "=", dashboard.id)])
         )
-        self.assertEqual(len(dashboards), 0)
 
-    def test_05_shared_viewer_readonly(self):
-        """Test that viewers can see but not edit shared dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Shared Dashboard",
-                    "visibility": "shared",
-                    "viewer_user_ids": [(6, 0, [self.user_viewer.id])],
-                }
-            )
+    def test_a_private_dashboard_is_the_owner_s_and_the_named_viewers(self):
+        dashboard = self._dashboard(
+            visibility="private", viewer_user_ids=[(6, 0, [self.viewer.id])]
         )
 
-        # Viewer should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_viewer).name == "Shared Dashboard"
+        self.assertTrue(dashboard.with_user(self.owner).is_owner)
+        self.assertTrue(self._sees(self.viewer, dashboard))
+        self.assertFalse(self._sees(self.other, dashboard))
+        self.assertFalse(self._sees(self.other_manager, dashboard))
+        self.assertTrue(self._sees(self.admin, dashboard), "administrators see all")
+
+    def test_a_shared_dashboard_is_seen_by_its_viewer_users_and_groups(self):
+        dashboard = self._dashboard(
+            visibility="shared",
+            viewer_user_ids=[(6, 0, [self.viewer.id])],
+            viewer_group_ids=[(6, 0, [self.group_test.id])],
         )
 
-        # Viewer should NOT be able to edit
+        self.assertTrue(self._sees(self.viewer, dashboard))
+        self.assertTrue(self._sees(self.group_member, dashboard))
+        self.assertFalse(self._sees(self.other, dashboard))
+
+    def test_a_public_dashboard_is_seen_by_every_viewer(self):
+        dashboard = self._dashboard(visibility="public")
+
+        for user in (self.viewer, self.group_member, self.other, self.other_manager):
+            self.assertTrue(self._sees(user, dashboard), user.name)
+
+    def test_viewers_only_look(self):
+        """Seeing a dashboard gives no right to change it, make one, or arrange one."""
+        dashboard = self._dashboard(visibility="public")
+        viewed = dashboard.with_user(self.viewer)
+        self.assertFalse(viewed.can_edit)
+        self.assertFalse(viewed.can_edit_layout)
+
         with self.assertRaises(AccessError):
-            dashboard.with_user(self.user_viewer).write({"name": "Should Fail"})
-
-    def test_06_shared_editor_write(self):
-        """Test that editors can modify shared dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Shared Editable Dashboard",
-                    "visibility": "shared",
-                    "editor_user_ids": [(6, 0, [self.user_editor.id])],
-                }
-            )
-        )
-
-        # Editor should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_editor).name == "Shared Editable Dashboard"
-        )
-
-        # Editor should be able to edit
-        dashboard.with_user(self.user_editor).write({"name": "Edited Shared"})
-        self.assertEqual(dashboard.name, "Edited Shared")
-
-    def test_07_shared_group_access(self):
-        """Test that group members get proper access to shared dashboard"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Group Shared Dashboard",
-                    "visibility": "shared",
-                    "viewer_group_ids": [(6, 0, [self.group_test_1.id])],
-                    "editor_group_ids": [(6, 0, [self.group_test_2.id])],
-                }
-            )
-        )
-
-        # Group member (in viewer group) should be able to read
-        self.assertTrue(
-            dashboard.with_user(self.user_group_member).name == "Group Shared Dashboard"
-        )
-
-        # Group member (only in viewer group) should NOT be able to edit
+            viewed.write({"name": "Should Fail"})
         with self.assertRaises(AccessError):
-            dashboard.with_user(self.user_group_member).write({"name": "Should Fail"})
-
-        # Add user to editor group
-        self.user_group_member.groups_id = [(4, self.group_test_2.id)]
-
-        # Now should be able to edit
-        dashboard.with_user(self.user_group_member).write({"name": "Group Edited"})
-        self.assertEqual(dashboard.name, "Group Edited")
-
-    def test_08_public_all_view(self):
-        """Test that all viewers can see public dashboards"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Public Dashboard",
-                    "visibility": "public",
-                }
-            )
-        )
-
-        # All users with viewer role should see it
-        for user in [
-            self.user_owner,
-            self.user_viewer,
-            self.user_editor,
-            self.user_other,
-        ]:
-            dashboards = (
-                self.env["mystic.dashboard"]
-                .with_user(user)
-                .search([("id", "=", dashboard.id)])
-            )
-            self.assertEqual(
-                len(dashboards),
-                1,
-                f"User {user.name} should see public dashboard",
-            )
-
-        # But non-owner viewers should not be able to edit
+            viewed.unlink()
         with self.assertRaises(AccessError):
-            dashboard.with_user(self.user_viewer).write({"name": "Should Fail"})
-
-    def test_09_manager_bypass(self):
-        """Test that managers can see and edit all dashboards"""
-        # Create private dashboard as different user
-        private_dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Private Dashboard",
-                    "visibility": "private",
-                }
+            self.env["mystic.dashboard"].with_user(self.viewer).create(
+                {"name": "Mine", "visibility": "private"}
             )
+        with self.assertRaises(AccessError):
+            viewed.ensure_layout("screen")
+
+    def test_a_manager_edits_their_own_dashboards_and_no_others(self):
+        dashboard = self._dashboard(visibility="public")
+        self.assertTrue(dashboard.with_user(self.owner).can_edit)
+        self.assertTrue(dashboard.with_user(self.owner).can_edit_layout)
+        dashboard.with_user(self.owner).write({"name": "Renamed by its owner"})
+
+        other = dashboard.with_user(self.other_manager)
+        self.assertFalse(other.can_edit)
+        self.assertFalse(other.can_edit_layout)
+        with self.assertRaises(AccessError):
+            other.write({"name": "Should Fail"})
+        with self.assertRaises(AccessError):
+            other.ensure_layout("screen")
+
+    def test_a_named_editor_edits_it_as_the_owner_does(self):
+        """Named as a user, or through a group — if they are a manager. A
+        private dashboard admits named users only, so this one is shared."""
+        dashboard = self._dashboard(
+            visibility="shared",
+            editor_user_ids=[(6, 0, [self.editor.id])],
+            editor_group_ids=[(6, 0, [self.group_test.id])],
         )
 
-        # Manager should see it
-        dashboards = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_manager)
-            .search([("id", "=", private_dashboard.id)])
-        )
-        self.assertEqual(len(dashboards), 1)
+        self.assertTrue(self._sees(self.editor, dashboard))
+        self.assertTrue(dashboard.with_user(self.editor).can_edit)
+        dashboard.with_user(self.editor).write({"name": "Edited"})
+        self.assertEqual(dashboard.name, "Edited")
 
-        # Manager should be able to edit it
-        private_dashboard.with_user(self.user_manager).write({"name": "Manager Edited"})
-        self.assertEqual(private_dashboard.name, "Manager Edited")
+        self.other_manager.groups_id = [(4, self.group_test.id)]
+        self.assertTrue(dashboard.with_user(self.other_manager).can_edit)
+        dashboard.with_user(self.other_manager).write({"name": "Edited by the group"})
 
-    def test_10_visibility_constraints(self):
-        """Test that visibility constraints are enforced"""
-        # Shared dashboard should require viewers or editors
+        # A viewer in the group sees it and nothing more
+        member = dashboard.with_user(self.group_member)
+        self.assertTrue(self._sees(self.group_member, dashboard))
+        self.assertFalse(member.can_edit)
+        with self.assertRaises(AccessError):
+            member.write({"name": "Should Fail"})
+
+    def test_an_administrator_edits_every_dashboard(self):
+        dashboard = self._dashboard(visibility="private")
+
+        dashboard.with_user(self.admin).write({"name": "Admin Edited"})
+
+        self.assertEqual(dashboard.name, "Admin Edited")
+        self.assertTrue(dashboard.with_user(self.admin).can_edit)
+        self.assertTrue(dashboard.with_user(self.admin).can_edit_layout)
+
+    def test_a_system_dashboard_is_arranged_by_administrators_only(self):
+        dashboard = self._dashboard(visibility="public")
+        dashboard.sudo().system = True
+
+        owner = dashboard.with_user(self.owner)
+        self.assertFalse(owner.can_edit)
+        self.assertFalse(owner.can_edit_layout)
+        admin = dashboard.with_user(self.admin)
+        self.assertFalse(admin.can_edit)
+        self.assertTrue(admin.can_edit_layout)
+
+    def test_a_shared_dashboard_needs_a_viewer_or_an_editor(self):
         with self.assertRaises(ValidationError):
-            self.env["mystic.dashboard"].with_user(self.user_owner).create(
-                {
-                    "name": "Invalid Shared Dashboard",
-                    "visibility": "shared",
-                    # No viewers or editors specified
-                }
-            )
+            self._dashboard(visibility="shared")
 
-        # Users should not be in both viewer and editor lists
-        with self.assertRaises(ValidationError):
-            self.env["mystic.dashboard"].with_user(self.user_owner).create(
-                {
-                    "name": "Overlapping Users Dashboard",
-                    "visibility": "shared",
-                    "viewer_user_ids": [(6, 0, [self.user_viewer.id])],
-                    "editor_user_ids": [(6, 0, [self.user_viewer.id])],
-                }
-            )
+        self._dashboard(visibility="shared", editor_user_ids=[(6, 0, [self.editor.id])])
 
-        # Groups should not be in both viewer and editor lists
-        with self.assertRaises(ValidationError):
-            self.env["mystic.dashboard"].with_user(self.user_owner).create(
-                {
-                    "name": "Overlapping Groups Dashboard",
-                    "visibility": "shared",
-                    "viewer_group_ids": [(6, 0, [self.group_test_1.id])],
-                    "editor_group_ids": [(6, 0, [self.group_test_1.id])],
-                }
-            )
-
-    def test_11_onchange_visibility(self):
-        """Test that changing visibility to public clears sharing fields"""
-        dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Test Dashboard",
-                    "visibility": "shared",
-                    "viewer_user_ids": [(6, 0, [self.user_viewer.id])],
-                    "editor_user_ids": [(6, 0, [self.user_editor.id])],
-                }
-            )
+    def test_a_public_dashboard_names_no_viewers(self):
+        dashboard = self._dashboard(
+            visibility="shared", viewer_user_ids=[(6, 0, [self.viewer.id])]
         )
 
-        # Verify sharing fields are set
-        self.assertEqual(len(dashboard.viewer_user_ids), 1)
-        self.assertEqual(len(dashboard.editor_user_ids), 1)
+        dashboard.visibility = "public"
+        dashboard._onchange_visibility()
 
-        # Change to public
-        dashboard.write({"visibility": "public"})
-
-        # Sharing fields should still exist (onchange only works in UI)
-        # But new public dashboards should not require them
-        public_dashboard = (
-            self.env["mystic.dashboard"]
-            .with_user(self.user_owner)
-            .create(
-                {
-                    "name": "Public Dashboard",
-                    "visibility": "public",
-                }
-            )
-        )
-        self.assertEqual(len(public_dashboard.viewer_user_ids), 0)
-        self.assertEqual(len(public_dashboard.editor_user_ids), 0)
+        self.assertFalse(dashboard.viewer_user_ids)

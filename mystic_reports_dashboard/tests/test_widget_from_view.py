@@ -164,22 +164,20 @@ class TestWidgetFromView(TransactionCase):
         with self.assertRaises(UserError):
             self._widget("list", {})
 
-    def test_a_dashboard_the_user_cannot_edit_is_refused(self):
-        viewer = self.env["res.users"].create(
+    def _user(self, login, group):
+        """A user in one dashboard group and nothing else: not a system user."""
+        return self.env["res.users"].create(
             {
-                "name": "Viewer",
-                "login": "viewer-from-view",
+                "name": login,
+                "login": login,
                 "groups_id": [
-                    (4, self.env.ref("base.group_user").id),
-                    (
-                        4,
-                        self.env.ref(
-                            "mystic_reports_dashboard.group_mystic_dashboard_viewer"
-                        ).id,
-                    ),
+                    (6, 0, [self.env.ref(f"mystic_reports_dashboard.{group}").id])
                 ],
             }
         )
+
+    def test_a_dashboard_the_user_cannot_edit_is_refused(self):
+        viewer = self._user("viewer-from-view", "group_mystic_dashboard_viewer")
 
         with self.assertRaises(AccessError):
             self._widget(
@@ -187,3 +185,36 @@ class TestWidgetFromView(TransactionCase):
                 {"graph_mode": "bar", "graph_groupbys": ["type"]},
                 env=self.env(user=viewer),
             )
+
+    def test_a_manager_who_is_not_an_editor_is_refused(self):
+        manager = self._user(
+            "other-manager-from-view", "group_mystic_dashboard_manager"
+        )
+
+        with self.assertRaises(AccessError):
+            self._widget(
+                "graph",
+                {"graph_mode": "bar", "graph_groupbys": ["type"]},
+                env=self.env(user=manager),
+            )
+
+    def test_an_editor_outside_the_system_group_adds_and_opens_the_dataset(self):
+        """A manager named editor of the dashboard; the model and field
+        lookups are sudoed, so ir.model.fields is never read as the user."""
+        manager = self._user("manager-from-view", "group_mystic_dashboard_manager")
+        self.dashboard.editor_user_ids = [(4, manager.id)]
+        self.assertFalse(manager.has_group("base.group_system"))
+        env = self.env(user=manager)
+        pivot = {
+            "pivot_row_groupby": ["country_id"],
+            "pivot_column_groupby": ["type"],
+            "pivot_measures": ["__count", "color"],
+        }
+
+        widget = self._widget("pivot", pivot, env=env, date_field="create_date")
+
+        self.assertEqual(widget.with_env(env)._dataset_view(), ("pivot", pivot))
+        action = widget.with_env(env).get_dataset_action()
+        self.assertEqual(action["views"][0][1], "pivot")
+        self.assertEqual(action["context"]["pivot_row_groupby"], ["country_id"])
+        self.assertIn(widget.id, self.dashboard.item_ids.mapped("item_id"))

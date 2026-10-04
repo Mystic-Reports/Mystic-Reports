@@ -93,7 +93,8 @@ export class AddToDashboardDialog extends Component {
 }
 
 /**
- * Cog-menu entry of pivot and graph views: *Add to Mystic dashboard*.
+ * Cog-menu entry of pivot and graph views, for dashboard managers: *Add to
+ * Mystic dashboard*.
  *
  * The view's state is what it puts in a favorite — the pivot's measures and
  * group-bys, the graph's mode, measure and group-bys — read through the
@@ -144,7 +145,7 @@ registry.category("cogMenu").add(
         isDisplayed: async ({config}) =>
             config.actionType === "ir.actions.act_window" &&
             ["pivot", "graph"].includes(config.viewType) &&
-            (await user.hasGroup("mystic_reports_dashboard.group_mystic_dashboard_viewer")),
+            (await user.hasGroup("mystic_reports_dashboard.group_mystic_dashboard_manager")),
     },
     {sequence: 20}
 );

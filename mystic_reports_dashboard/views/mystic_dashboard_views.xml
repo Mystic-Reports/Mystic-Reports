@@ -174,17 +174,17 @@
                                            readonly="system == True"/>
                                 </group>
                             </group>
-                            <group string="Edit Access" invisible="visibility == 'public'">
-                                <group string="Users with Edit Access">
+                            <group string="Edit Access">
+                                <group string="Managers with Edit Access">
                                     <field name="editor_user_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add users who can edit this dashboard..."
+                                           placeholder="Add managers who can edit this dashboard..."
                                            readonly="system == True"/>
                                 </group>
-                                <group string="Groups with Edit Access" invisible="visibility != 'shared'">
+                                <group string="Groups with Edit Access">
                                     <field name="editor_group_ids" widget="many2many_tags"
                                            nolabel="1"
-                                           placeholder="Add groups who can edit this dashboard..."
+                                           placeholder="Add groups whose managers can edit this dashboard..."
                                            readonly="system == True"/>
                                 </group>
                             </group>

@@ -5,17 +5,29 @@ import odoo.tests
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestAddToDashboardTour(odoo.tests.HttpCase):
-    """The cog-menu entry of a pivot view puts the pivot on a dashboard."""
+    """The cog-menu entry of a pivot view puts the pivot on a dashboard, for
+    the administrator and for a manager outside ``base.group_system`` who is
+    an editor of the dashboard."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # The tour runs as admin, who must be able to edit the dashboard
+        manager_group = cls.env.ref(
+            "mystic_reports_dashboard.group_mystic_dashboard_manager"
+        )
+        cls.manager = cls.env["res.users"].create(
+            {
+                "name": "Manager",
+                "login": "from_view_manager",
+                "password": "from_view_manager",
+                "groups_id": [(6, 0, [manager_group.id])],
+            }
+        )
         cls.dashboard = cls.env["mystic.dashboard"].create(
             {
                 "name": "Tour Test Dashboard",
                 "visibility": "public",
-                "editor_user_ids": [(4, cls.env.ref("base.user_admin").id)],
+                "editor_user_ids": [(6, 0, [cls.manager.id])],
             }
         )
         action = cls.env["ir.actions.act_window"].create(
@@ -36,11 +48,11 @@ class TestAddToDashboardTour(odoo.tests.HttpCase):
             }
         )
 
-    def test_add_to_dashboard_tour(self):
+    def _run(self, login):
         self.start_tour(
             "/odoo/action-mystic_reports_dashboard.tour_partners_pivot",
             "add_to_dashboard_tour",
-            login="admin",
+            login=login,
         )
 
         widget = self.env["mystic.dashboard.widget"].search(
@@ -51,3 +63,10 @@ class TestAddToDashboardTour(odoo.tests.HttpCase):
         self.assertEqual(widget.pivot_dimension_ids.field_id.name, "country_id")
         self.assertEqual(widget.pivot_measure_ids.aggregation, "count")
         self.assertIn(widget.id, self.dashboard.item_ids.mapped("item_id"))
+
+    def test_add_to_dashboard_tour(self):
+        self._run("admin")
+
+    def test_add_to_dashboard_tour_as_manager(self):
+        self.assertFalse(self.manager.has_group("base.group_system"))
+        self._run("from_view_manager")

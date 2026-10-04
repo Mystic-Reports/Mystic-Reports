@@ -19,14 +19,9 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
             [("model_id", "=", partner_model.id), ("name", "=", "name")]
         )
 
-        # can_edit shows the layout button, and asks for ownership or an
-        # explicit editor rather than the manager group
+        # Admin is a dashboard manager, which the layout button asks for
         cls.dashboard = cls.env["mystic.dashboard"].create(
-            {
-                "name": "Layout Tour Dashboard",
-                "visibility": "public",
-                "editor_user_ids": [(6, 0, [cls.env.ref("base.user_admin").id])],
-            }
+            {"name": "Layout Tour Dashboard", "visibility": "public"}
         )
 
         chart = cls.env["mystic.dashboard.widget"].create(

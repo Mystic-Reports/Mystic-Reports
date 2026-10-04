@@ -7,7 +7,8 @@ from ..models.mystic_dashboard_layout import LAYOUT_COLUMNS
 
 
 class TestDashboardLayoutAccess(TransactionCase):
-    """Layouts are changed by whoever may edit the dashboard, and nobody else."""
+    """Layouts, items and widgets are changed by whoever may edit the
+    dashboard: an administrator, or a manager named its editor."""
 
     @classmethod
     def setUpClass(cls):
@@ -18,7 +19,12 @@ class TestDashboardLayoutAccess(TransactionCase):
         manager_group = cls.env.ref(
             "mystic_reports_dashboard.group_mystic_dashboard_manager"
         )
-        cls.reader, cls.editor, cls.manager = cls.env["res.users"].create(
+        admin_group = cls.env.ref(
+            "mystic_reports_dashboard.group_mystic_dashboard_admin"
+        )
+        cls.reader, cls.manager, cls.other_manager, cls.admin = cls.env[
+            "res.users"
+        ].create(
             [
                 {
                     "name": "Reader",
@@ -26,14 +32,19 @@ class TestDashboardLayoutAccess(TransactionCase):
                     "groups_id": [(6, 0, [viewer_group.id])],
                 },
                 {
-                    "name": "Editor",
-                    "login": "layout_editor",
-                    "groups_id": [(6, 0, [viewer_group.id])],
-                },
-                {
-                    "name": "Manager",
+                    "name": "Manager, editor of the dashboard",
                     "login": "layout_manager",
                     "groups_id": [(6, 0, [manager_group.id])],
+                },
+                {
+                    "name": "Manager of other dashboards",
+                    "login": "layout_other_manager",
+                    "groups_id": [(6, 0, [manager_group.id])],
+                },
+                {
+                    "name": "Administrator",
+                    "login": "layout_admin",
+                    "groups_id": [(6, 0, [admin_group.id])],
                 },
             ]
         )
@@ -41,7 +52,7 @@ class TestDashboardLayoutAccess(TransactionCase):
             {
                 "name": "Shared",
                 "visibility": "public",
-                "editor_user_ids": [(6, 0, [cls.editor.id])],
+                "editor_user_ids": [(6, 0, [cls.manager.id])],
             }
         )
         partner_model = cls.env["ir.model"].search([("model", "=", "res.partner")])
@@ -68,16 +79,19 @@ class TestDashboardLayoutAccess(TransactionCase):
         )
 
     def test_a_reader_cannot_lay_out_the_dashboard(self):
-        dashboard = self.dashboard.with_user(self.reader)
-        self.assertTrue(dashboard.name, "the reader can read the dashboard")
+        """Nor can a manager who is neither its owner nor its editor."""
+        for user in (self.reader, self.other_manager):
+            dashboard = self.dashboard.with_user(user)
+            self.assertTrue(dashboard.name, "the dashboard is readable")
+            self.assertFalse(dashboard.can_edit_layout)
 
-        with self.assertRaises(AccessError):
-            dashboard.ensure_layout("screen")
+            with self.assertRaises(AccessError):
+                dashboard.ensure_layout("screen")
 
     def test_a_reader_cannot_change_an_existing_layout(self):
-        data = self.dashboard.with_user(self.editor).ensure_layout("screen")
+        data = self.dashboard.with_user(self.manager).ensure_layout("screen")
         layout = self.env["mystic.dashboard.layout"].browse(data["id"])
-        layout.with_user(self.editor).place_item(self.item.id)
+        layout.with_user(self.manager).place_item(self.item.id)
         placement = layout.placement_ids
 
         with self.assertRaises(AccessError):
@@ -92,14 +106,14 @@ class TestDashboardLayoutAccess(TransactionCase):
             layout.with_user(self.reader).clear_placements()
 
     def test_an_editor_lays_out_the_dashboard(self):
-        dashboard = self.dashboard.with_user(self.editor)
+        dashboard = self.dashboard.with_user(self.manager)
         data = dashboard.ensure_layout("screen")
         layout = self.env["mystic.dashboard.layout"].browse(data["id"])
 
-        layout.with_user(self.editor).place_item(self.item.id, {"x": 2, "y": 1})
+        layout.with_user(self.manager).place_item(self.item.id, {"x": 2, "y": 1})
         self.assertEqual(layout.placement_ids.x, 2)
 
-        layout.with_user(self.editor).clear_placements()
+        layout.with_user(self.manager).clear_placements()
         self.assertFalse(layout.placement_ids)
 
     def test_a_placement_wider_than_the_grid_is_clamped(self):
@@ -131,77 +145,87 @@ class TestDashboardLayoutAccess(TransactionCase):
         self.assertEqual(by_item[self.item], (6, 0), "the first free spot is beside it")
         self.assertEqual(by_item[third], (0, 4), "the next one goes to the next row")
 
-    def test_a_manager_edits_any_layout(self):
-        """Managers may edit every dashboard, so its layout too."""
-        dashboard = self.dashboard.with_user(self.manager)
+    def test_an_administrator_edits_any_layout(self):
+        """Administrators may edit every dashboard, so its layout too."""
+        dashboard = self.dashboard.with_user(self.admin)
         self.assertTrue(dashboard.can_edit)
         data = dashboard.ensure_layout("screen")
         layout = self.env["mystic.dashboard.layout"].browse(data["id"])
 
-        layout.with_user(self.manager).place_item(self.item.id)
+        layout.with_user(self.admin).place_item(self.item.id)
 
         self.assertEqual(len(layout.placement_ids), 1)
 
     def test_items_follow_the_dashboard(self):
-        """Items are changed by whoever may edit the dashboard, and nobody else."""
-        with self.assertRaises(AccessError):
-            self.item.with_user(self.reader).write({"size": "4"})
-        with self.assertRaises(AccessError):
-            self.item.with_user(self.reader).unlink()
-        with self.assertRaises(AccessError):
-            self.env["mystic.dashboard.item"].with_user(self.reader).create(
-                {
-                    "dashboard_id": self.dashboard.id,
-                    "item_model": "mystic.dashboard.widget",
-                    "item_id": self.widget.id,
-                }
-            )
+        for user in (self.reader, self.other_manager):
+            with self.assertRaises(AccessError):
+                self.item.with_user(user).write({"size": "4"})
+            with self.assertRaises(AccessError):
+                self.item.with_user(user).unlink()
+            with self.assertRaises(AccessError):
+                self.env["mystic.dashboard.item"].with_user(user).create(
+                    {
+                        "dashboard_id": self.dashboard.id,
+                        "item_model": "mystic.dashboard.widget",
+                        "item_id": self.widget.id,
+                    }
+                )
 
-        self.item.with_user(self.editor).write({"size": "4"})
+        self.item.with_user(self.manager).write({"size": "4"})
         self.assertEqual(self.item.size, "4")
 
     def test_a_widget_is_edited_with_the_dashboard_it_is_on(self):
+        for user in (self.reader, self.other_manager):
+            with self.assertRaises(AccessError):
+                self.widget.with_user(user).write({"name": "Mine now"})
         with self.assertRaises(AccessError):
-            self.widget.with_user(self.reader).write({"name": "Mine now"})
+            self.env["mystic.dashboard.static.widget"].with_user(self.reader).create(
+                {"name": "Orphan", "static_type": "text", "text_content": "<p/>"}
+            )
 
-        self.widget.with_user(self.editor).write({"name": "Partners by country"})
+        self.widget.with_user(self.manager).write({"name": "Partners by country"})
         self.assertEqual(self.widget.name, "Partners by country")
 
-    def test_a_widget_on_no_dashboard_answers_to_its_creator(self):
+    def test_a_widget_on_no_dashboard_answers_to_its_creator_or_an_administrator(
+        self,
+    ):
         orphan = (
             self.env["mystic.dashboard.static.widget"]
-            .with_user(self.editor)
+            .with_user(self.manager)
             .create({"name": "Orphan", "static_type": "text", "text_content": "<p/>"})
         )
         with self.assertRaises(AccessError):
-            orphan.with_user(self.reader).write({"name": "Taken"})
+            orphan.with_user(self.other_manager).write({"name": "Taken"})
 
         orphan.write({"name": "Still mine"})
-        orphan.with_user(self.manager).write({"name": "Managed"})
+        orphan.with_user(self.admin).write({"name": "Managed"})
         self.assertEqual(orphan.name, "Managed")
 
-    def test_removing_an_item_deletes_its_widget_for_an_editor(self):
-        """The widget goes with the item, although the editor did not create it."""
+    def test_removing_an_item_deletes_its_widget(self):
+        """The widget goes with the item, although the manager did not create it."""
         widget = self.widget
-        self.item.with_user(self.editor).unlink()
+        self.item.with_user(self.manager).unlink()
 
         self.assertFalse(widget.exists())
 
-    def test_a_manager_lays_out_a_system_dashboard_but_cannot_change_it(self):
-        """A system dashboard's content comes from code; its arrangement is local."""
+    def test_an_administrator_lays_out_a_system_dashboard_but_cannot_change_it(
+        self,
+    ):
+        """A system dashboard's content comes from code; its arrangement is
+        the deployment's, so an administrator's, not an editor's."""
         self.dashboard.sudo().system = True
-        dashboard = self.dashboard.with_user(self.manager)
+        dashboard = self.dashboard.with_user(self.admin)
         self.assertFalse(dashboard.can_edit)
         self.assertTrue(dashboard.can_edit_layout)
-        self.assertFalse(self.dashboard.with_user(self.editor).can_edit_layout)
+        self.assertFalse(self.dashboard.with_user(self.manager).can_edit_layout)
 
         data = dashboard.ensure_layout("screen")
         layout = self.env["mystic.dashboard.layout"].browse(data["id"])
-        layout.with_user(self.manager).clear_placements()
-        layout.with_user(self.manager).place_item(self.item.id, {"x": 2, "y": 1})
+        layout.with_user(self.admin).clear_placements()
+        layout.with_user(self.admin).place_item(self.item.id, {"x": 2, "y": 1})
         self.assertEqual(layout.placement_ids.x, 2)
 
         with self.assertRaises(AccessError):
-            layout.with_user(self.editor).clear_placements()
+            layout.with_user(self.manager).clear_placements()
         with self.assertRaises(UserError):
-            self.item.with_user(self.manager).unlink()
+            self.item.with_user(self.admin).unlink()
