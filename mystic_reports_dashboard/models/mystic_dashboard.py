@@ -543,22 +543,27 @@ class MysticDashboard(models.Model):
                 raise UserError(self.env._("System dashboards cannot be deleted."))
         return super().unlink()
 
-    def action_view_dashboard(self):
-        """Open the dashboard visualization view"""
+    def action_view_dashboard(self, params=None):
+        """Open the dashboard.
+
+        The action record rather than a dict: its path is what the URL shows.
+
+        :param params: the client action's params, e.g. ``layout_mode``
+        """
         self.ensure_one()
-        return {
-            "type": "ir.actions.client",
-            "tag": "mystic_dashboard.dashboard_action",
-            "context": {"active_id": self.id},
-            "target": "current",
-            "name": self.name,
-        }
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "mystic_reports_dashboard.action_mystic_dashboard_open"
+        )
+        action.update(
+            name=self.name,
+            context={**self.env.context, "active_id": self.id},
+            params=params or {},
+        )
+        return action
 
     def action_edit_layout(self):
         """Open the dashboard with its layout editor already open."""
-        action = self.action_view_dashboard()
-        action["params"] = {"layout_mode": True}
-        return action
+        return self.action_view_dashboard(params={"layout_mode": True})
 
     def copy(self, default=None):
         """Override copy to handle dashboard cloning with full item and widget preservation.

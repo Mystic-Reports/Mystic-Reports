@@ -9,6 +9,7 @@ import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
 import {rpc} from "@web/core/network/rpc";
 import {serializeDateTime} from "@web/core/l10n/dates";
+import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
 
 /**
@@ -227,6 +228,12 @@ export class DashboardWidget extends Component {
         });
         this.actionService = useService("action");
         this.notification = useService("notification")
+        this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
+    }
+
+    /** Open every record the widget is drawn from, in the view closest to it. */
+    async onDatasetClick() {
+        await this.drilldownService.drilldown("/mystic_dashboard/widget_dataset", {});
     }
 
     get widgetTitle() {

@@ -23,6 +23,11 @@
                                 title="Edit Widget">
                             <i class="fa fa-pencil"/>
                         </button>
+                        <button class="o_widget_action_btn o_widget_dataset_btn"
+                                t-on-click="onDatasetClick"
+                                title="View dataset">
+                            <i class="fa fa-database"/>
+                        </button>
                         <button t-if="isTableWidget"
                                 class="o_widget_action_btn o_widget_excel_btn"
                                 t-on-click="onExcelClick"

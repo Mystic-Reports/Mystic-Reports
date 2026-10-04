@@ -157,3 +157,16 @@ class TestDashboardLayoutSeed(TransactionCase):
             [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
             ["bar", "text"],
         )
+
+    def test_opening_a_dashboard_uses_the_action_record_and_its_path(self):
+        """A dict action has no path; the record's gives the URL its name."""
+        action = self.dashboard.action_view_dashboard()
+
+        self.assertEqual(action["path"], "mystic-dashboard")
+        self.assertEqual(action["tag"], "mystic_dashboard.dashboard_action")
+        self.assertEqual(action["context"]["active_id"], self.dashboard.id)
+        self.assertEqual(action["name"], "Flowing")
+
+        self.assertEqual(
+            self.dashboard.action_edit_layout()["params"], {"layout_mode": True}
+        )
