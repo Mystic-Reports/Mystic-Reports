@@ -87,8 +87,8 @@ class TestDashboardLayoutSeed(TransactionCase):
 
     def test_the_flow_is_shown_without_storing_a_layout(self):
         """A viewer may load it, and a widget added later is in it at once."""
-        Layout = self.env["mystic.dashboard.layout"].with_user(self.viewer)
-        data = Layout.flow_layout_data(self.dashboard.with_user(self.viewer))
+        dashboard = self.dashboard.with_user(self.viewer)
+        data = dashboard.flow_layout_data()
 
         self.assertFalse(data["id"])
         self.assertEqual(
@@ -98,7 +98,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         self.assertFalse(self.dashboard.layout_ids)
 
         self.items[2].copy({"sequence": 40})
-        data = Layout.flow_layout_data(self.dashboard.with_user(self.viewer))
+        data = dashboard.flow_layout_data()
         self.assertEqual(data["placements"][-1]["y"], 9)
 
     def test_a_copy_keeps_the_arrangement(self):
@@ -117,6 +117,27 @@ class TestDashboardLayoutSeed(TransactionCase):
         )
         self.assertEqual(
             copy.get_layout("screen").placement_ids.item_id.dashboard_id, copy
+        )
+
+    def test_a_copy_leaves_out_a_placement_whose_widget_is_gone(self):
+        """A dangling item is not copied; its placement must not be either."""
+        self.dashboard.ensure_layout("screen")
+        self.env[self.items[1].item_model].browse(self.items[1].item_id).unlink()
+
+        copy = self.dashboard.copy()
+
+        self.assertEqual(len(copy.get_layout("screen").placement_ids), 2)
+        self.assertEqual(
+            copy.get_layout("screen").placement_ids.item_id.dashboard_id, copy
+        )
+
+    def test_the_sketch_leaves_out_inactive_items(self):
+        self.dashboard.ensure_layout("screen")
+        self.items[1].active = False
+
+        self.assertEqual(
+            [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
+            ["bar", "text"],
         )
 
     def test_the_sketch_draws_the_layout_by_widget_kind(self):

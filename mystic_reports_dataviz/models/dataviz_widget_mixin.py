@@ -362,7 +362,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         relation = (field.relation or "").strip()
         if not relation:
             return self.env["ir.model"]
-        return self.sudo().env["ir.model"].search([("model", "=", relation)], limit=1)
+        return self.env["ir.model"].sudo().search([("model", "=", relation)], limit=1)
 
     @api.depends("pivot_col_field_id", "pivot_col_field_id.ttype")
     def _compute_pivot_col_is_date_field(self):

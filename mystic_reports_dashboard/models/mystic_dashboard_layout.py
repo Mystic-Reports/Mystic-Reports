@@ -114,15 +114,17 @@ class MysticDashboardLayout(models.Model):
         """Start this layout from another one's placements, if it has any.
 
         :param items: dict mapping the source's items to this dashboard's,
-            when the layouts belong to different dashboards
+            when the layouts belong to different dashboards; a placement of
+            an item missing from it is left out
         """
         self.ensure_one()
-        items = items or {}
+        if items is None:
+            items = {item: item for item in source.placement_ids.item_id}
         self.env["mystic.dashboard.layout.placement"].create(
             [
                 {
                     "layout_id": self.id,
-                    "item_id": items.get(placement.item_id, placement.item_id).id,
+                    "item_id": items[placement.item_id].id,
                     "x": placement.x,
                     "y": placement.y,
                     "w": placement.w,
@@ -131,6 +133,7 @@ class MysticDashboardLayout(models.Model):
                     "page_break_before": placement.page_break_before,
                 }
                 for placement in source.placement_ids
+                if placement.item_id in items
             ]
         )
 
@@ -181,30 +184,6 @@ class MysticDashboardLayout(models.Model):
                     "page_break_before": placement.page_break_before,
                 }
                 for placement in self.placement_ids
-            ],
-        }
-
-    @api.model
-    def flow_layout_data(self, dashboard):
-        """The dashboard's flow as a layout the view consumes, stored nowhere.
-
-        What a dashboard shows until someone edits its layout: computed from
-        its items on every load, so a widget added or removed shows at once.
-        """
-        return {
-            "id": False,
-            "kind": "screen",
-            "columns": LAYOUT_COLUMNS,
-            "row_height": LAYOUT_ROW_HEIGHT,
-            "page": None,
-            "placements": [
-                {
-                    "id": False,
-                    "allow_page_break": True,
-                    "page_break_before": False,
-                    **placement,
-                }
-                for placement in dashboard._flow_placements()
             ],
         }
 

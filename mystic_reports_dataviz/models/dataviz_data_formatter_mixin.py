@@ -76,19 +76,20 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         return self._format_single_series_data(groups, x_key, agg_field)
 
-    def _display_field_label(self, raw_value, display_field, label):
+    def _display_field_label(self, raw_value, field, display_field, label):
         """The label a chosen display field gives a grouped record, else the
         label as it was.
 
         :param raw_value: the group's value, ``(id, display_name)`` for a
             relational field
-        :param display_field: ``ir.model.fields`` record, possibly empty
+        :param field: the ``ir.model.fields`` grouped by
+        :param display_field: ``ir.model.fields`` of the record it refers to,
+            possibly empty; one left over from another field is ignored
+            rather than looked up by id in the wrong model
         """
-        if not display_field:
+        if not display_field or display_field.model_id.model != field.relation:
             return label
-        custom = self._try_custom_display(
-            raw_value, display_field.name, display_field.model_id.model
-        )
+        custom = self._try_custom_display(raw_value, display_field.name, field.relation)
         return custom or label
 
     def _format_single_series_data(self, groups, x_key, agg_field):
@@ -107,7 +108,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 raw_value, x_label, self.sudo().x_axis_field_id.ttype
             )
             x_label = self._display_field_label(
-                raw_value, self.sudo().x_axis_display_field_id, x_label
+                raw_value,
+                self.sudo().x_axis_field_id,
+                self.sudo().x_axis_display_field_id,
+                x_label,
             )
 
             agg_value = group.get(agg_field, 0)
@@ -153,9 +157,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             agg_value = group.get(agg_field, 0)
             series_data[series_value][x_value] = agg_value
 
+        x_field = self.sudo().x_axis_field_id
         x_display_field = self.sudo().x_axis_display_field_id
         labels = [
-            self._display_field_label(raw_x, x_display_field, x_value)
+            self._display_field_label(raw_x, x_field, x_display_field, x_value)
             for raw_x, x_value in zip(raw_x_values, x_values_ordered, strict=True)
         ]
 
@@ -173,6 +178,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             )
             series_label = self._display_field_label(
                 raw_series_map.get(series_value),
+                self.sudo().series_field_id,
                 self.sudo().series_display_field_id,
                 series_label,
             )

@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .mystic_dashboard_layout import LAYOUT_COLUMNS
+from .mystic_dashboard_layout import LAYOUT_COLUMNS, LAYOUT_ROW_HEIGHT
 
 _logger = logging.getLogger(__name__)
 
@@ -219,6 +219,30 @@ class MysticDashboard(models.Model):
                 layout.place_items_as_flow()
         return layout.get_layout_data()
 
+    def flow_layout_data(self):
+        """The flow as a layout the view consumes, stored nowhere.
+
+        What the dashboard shows until someone edits its layout: computed
+        from its items on every load, so a widget added or removed shows at
+        once.
+        """
+        return {
+            "id": False,
+            "kind": "screen",
+            "columns": LAYOUT_COLUMNS,
+            "row_height": LAYOUT_ROW_HEIGHT,
+            "page": None,
+            "placements": [
+                {
+                    "id": False,
+                    "allow_page_break": True,
+                    "page_break_before": False,
+                    **placement,
+                }
+                for placement in self._flow_placements()
+            ],
+        }
+
     def _flow_placements(self):
         """Where the widgets sit when they flow: left to right in sequence
         order, wrapping at the right edge, each row as tall as its tallest.
@@ -327,7 +351,14 @@ class MysticDashboard(models.Model):
         for dashboard in self:
             dashboard.widget_count = len(dashboard.item_ids)
 
-    @api.depends("layout_ids.placement_ids", "item_ids")
+    @api.depends(
+        "layout_ids.placement_ids.x",
+        "layout_ids.placement_ids.y",
+        "layout_ids.placement_ids.w",
+        "layout_ids.placement_ids.h",
+        "item_ids.sequence",
+        "item_ids.size",
+    )
     def _compute_layout_sketch(self):
         """The screen layout, or the flow until there is one, as boxes with
         the kind of widget in each."""
@@ -335,23 +366,20 @@ class MysticDashboard(models.Model):
             layout = dashboard.get_layout("screen")
             if layout:
                 placements = [
-                    {
-                        "item_id": p.item_id.id,
-                        "x": p.x,
-                        "y": p.y,
-                        "w": p.w,
-                        "h": p.h,
-                    }
+                    {"item_id": p.item_id.id, "x": p.x, "y": p.y, "w": p.w, "h": p.h}
                     for p in layout.placement_ids
                 ]
             else:
                 placements = dashboard._flow_placements()
+            # item_ids leaves out inactive items, which the dashboard does
+            # not show either
             kinds = {item.id: item.sketch_kind() for item in dashboard.item_ids}
             dashboard.layout_sketch = {
                 "columns": LAYOUT_COLUMNS,
                 "placements": [
-                    {**placement, "kind": kinds.get(placement["item_id"], "other")}
+                    {**placement, "kind": kinds[placement["item_id"]]}
                     for placement in placements
+                    if placement["item_id"] in kinds
                 ],
             }
 

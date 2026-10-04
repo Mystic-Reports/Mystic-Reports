@@ -122,9 +122,7 @@ class MysticDashboardController(http.Controller):
             "widgets": all_widgets,
             # Until a layout is edited the dashboard shows its flow
             "layout": (
-                layout.get_layout_data()
-                if layout
-                else request.env["mystic.dashboard.layout"].flow_layout_data(dashboard)
+                layout.get_layout_data() if layout else dashboard.flow_layout_data()
             ),
             "can_edit": dashboard.can_edit,
             "can_edit_layout": dashboard.can_edit_layout,

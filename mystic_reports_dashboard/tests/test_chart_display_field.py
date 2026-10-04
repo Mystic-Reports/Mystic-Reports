@@ -69,3 +69,13 @@ class TestChartDisplayField(TransactionCase):
 
         self.assertFalse(self.widget.x_axis_display_field_id)
         self.assertEqual(self.widget.x_axis_relation_model_id.model, "res.partner")
+
+    def test_a_display_field_of_another_model_is_ignored(self):
+        """Written over RPC, the axis may change without its display field:
+        a country's code looked up by a partner's id would label wrongly."""
+        self.widget.write({"x_axis_field_id": self.field_parent.id})
+
+        data = self.widget.get_widget_data()
+
+        self.assertIn("Hub", data["labels"])
+        self.assertNotIn("UA", data["labels"])
