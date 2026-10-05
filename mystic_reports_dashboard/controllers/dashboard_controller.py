@@ -233,6 +233,7 @@ class MysticDashboardController(http.Controller):
             "domain",
             "override_dashboard_period",
             "period_type",
+            "trailing_days",
             "fixed_start_date",
             "custom_start_date",
             "custom_end_date",

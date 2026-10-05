@@ -168,20 +168,29 @@ class PeriodCalculator:
             )
 
         elif period_type == "last_7_days":
-            # Rolling ranges count today as one of their days
-            ago_7_days = today - timedelta(days=6)
-            return (
-                datetime.combine(ago_7_days, datetime.min.time()),
-                datetime.combine(today, datetime.max.time()),
-            )
+            return PeriodCalculator.get_trailing_days_dates(7, now)
 
         elif period_type == "last_14_days":
-            ago_14_days = today - timedelta(days=13)
-            return (
-                datetime.combine(ago_14_days, datetime.min.time()),
-                datetime.combine(today, datetime.max.time()),
-            )
+            return PeriodCalculator.get_trailing_days_dates(14, now)
 
         else:
             _logger.warning("Unknown period type: %s", period_type)
             return None
+
+    @staticmethod
+    def get_trailing_days_dates(days, reference_date=None):
+        """The ``days`` whole days ending with the reference day.
+
+        The reference day counts as one of them: seven days up to a Thursday
+        start on the Friday before.
+
+        Returns:
+            tuple: (start_datetime, end_datetime), start of the first day to
+            end of the reference day
+        """
+        last_day = (reference_date or fields.Datetime.now()).date()
+        first_day = last_day - timedelta(days=days - 1)
+        return (
+            datetime.combine(first_day, datetime.min.time()),
+            datetime.combine(last_day, datetime.max.time()),
+        )

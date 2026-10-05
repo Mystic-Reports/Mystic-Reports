@@ -59,6 +59,9 @@
                         <group string="Export Settings">
                             <field name="cron_enabled" widget="boolean_toggle"/>
                             <field name="period_type" required="cron_enabled"/>
+                            <field name="trailing_days"
+                                   invisible="period_type != 'dashboard_trailing'"
+                                   required="period_type == 'dashboard_trailing' and cron_enabled"/>
                             <field name="fixed_start_date"
                                    invisible="period_type != 'fixed_start'"
                                    required="period_type == 'fixed_start' and cron_enabled"/>

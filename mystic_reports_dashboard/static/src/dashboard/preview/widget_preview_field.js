@@ -77,6 +77,7 @@ export class WidgetPreviewField extends Component {
             domain: data.domain,
             override_dashboard_period: data.override_dashboard_period,
             period_type: data.period_type,
+            trailing_days: data.trailing_days,
             fixed_start_date: data.fixed_start_date ? serializeDate(data.fixed_start_date) : false,
             custom_start_date: data.custom_start_date ? serializeDateTime(data.custom_start_date) : false,
             custom_end_date: data.custom_end_date ? serializeDateTime(data.custom_end_date) : false,

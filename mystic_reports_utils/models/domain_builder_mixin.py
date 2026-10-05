@@ -1,10 +1,11 @@
 import logging
 from datetime import datetime
 
-from odoo import api, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
 from .period_bounds_mixin import PeriodBoundsMixin
+from .period_calculator import PeriodCalculator
 
 _logger = logging.getLogger(__name__)
 
@@ -47,6 +48,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ("yesterday", "Yesterday"),
             ("last_7_days", "Last 7 Days"),
             ("last_14_days", "Last 14 Days"),
+            ("dashboard_trailing", "Last Days of Dashboard Period"),
             ("this_week", "This Week"),
             ("last_week", "Last Week"),
             ("last_2_weeks", "Last 2 Weeks"),
@@ -60,6 +62,12 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         ],
         default="this_month",
         index=True,
+    )
+    trailing_days = fields.Integer(
+        string="Number of Days",
+        default=7,
+        help="How many whole days to show, ending with the day the dashboard "
+        "period ends (or today, when that day is still ahead)",
     )
     fixed_start_date = fields.Date()
     custom_start_date = fields.Datetime()
@@ -104,6 +112,14 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         compute="_compute_selectable_field_ids",
         string="Aggregatable Fields",
     )
+
+    @api.constrains("period_type", "trailing_days")
+    def _check_trailing_days(self):
+        for record in self:
+            if record.period_type == "dashboard_trailing" and record.trailing_days < 1:
+                raise exceptions.ValidationError(
+                    self.env._("The number of days must be at least 1.")
+                )
 
     @api.depends("date_field_id", "date_field_id.ttype")
     def _compute_period_type_mismatch(self):
@@ -211,9 +227,10 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
 
         Args:
             dashboard_period_config: Dict with keys: period, custom_start, custom_end,
-                                    filter_type ('date' or 'datetime')
-                                    If provided and use_dashboard_period=True,
-                                    uses dashboard period instead of widget's period_type.
+                                    filter_type ('date' or 'datetime').
+                                    Used as the period unless the widget overrides it;
+                                    a ``dashboard_trailing`` widget period still ends
+                                    where it ends.
 
         Returns:
             List: Domain for date filtering
@@ -251,13 +268,23 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 (self.sudo().date_field_name, "<=", end_datetime),
             ]
 
-        dates = self._get_normalized_period_bounds(
-            period_type,
-            custom_start,
-            custom_end,
-            filter_type,
-            self.sudo().date_field_id.ttype,
-        )
+        if period_type == "dashboard_trailing":
+            dates = self._normalize_period_bounds(
+                *PeriodCalculator.get_trailing_days_dates(
+                    self.trailing_days,
+                    self._dashboard_period_anchor(dashboard_period_config),
+                ),
+                "datetime",
+                self.sudo().date_field_id.ttype,
+            )
+        else:
+            dates = self._get_normalized_period_bounds(
+                period_type,
+                custom_start,
+                custom_end,
+                filter_type,
+                self.sudo().date_field_id.ttype,
+            )
 
         if dates:
             start_date, end_date = dates
@@ -267,6 +294,30 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ]
 
         return []
+
+    def _dashboard_period_anchor(self, dashboard_period_config):
+        """The moment a trailing-days period counts back from, in the user's
+        timezone: the end of the dashboard period, or now when that end is
+        still ahead (a calendar month, say) or no dashboard period is set.
+        """
+        now = fields.Datetime.context_timestamp(self, fields.Datetime.now()).replace(
+            tzinfo=None
+        )
+        period = (dashboard_period_config or {}).get("period")
+        if not period:
+            return now
+        dates = PeriodCalculator.get_period_dates(
+            period,
+            custom_start=dashboard_period_config.get("custom_start"),
+            custom_end=dashboard_period_config.get("custom_end"),
+            reference_date=now,
+        )
+        if not dates:
+            return now
+        end = dates[1]
+        if period == "custom":
+            end = self._utc_to_user_datetime(end)
+        return min(end, now)
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
@@ -292,23 +343,22 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.
 
-        Automatically extracts dashboard period config from context if available.
+        The dashboard period is read from the context. A widget overriding it
+        still gets it: a trailing-days period is anchored on its end.
         """
         self.ensure_one()
 
-        # Extract dashboard period config from context (unless widget overrides)
         dashboard_period_config = None
-        if not self.override_dashboard_period:
-            period = self.env.context.get("dashboard_period")
-            if period:
-                dashboard_period_config = {
-                    "period": period,
-                    "custom_start": self.env.context.get("dashboard_custom_start"),
-                    "custom_end": self.env.context.get("dashboard_custom_end"),
-                    "filter_type": self.env.context.get(
-                        "dashboard_filter_type", "datetime"
-                    ),
-                }
+        period = self.env.context.get("dashboard_period")
+        if period:
+            dashboard_period_config = {
+                "period": period,
+                "custom_start": self.env.context.get("dashboard_custom_start"),
+                "custom_end": self.env.context.get("dashboard_custom_end"),
+                "filter_type": self.env.context.get(
+                    "dashboard_filter_type", "datetime"
+                ),
+            }
 
         period_domain = self._build_period_domain(dashboard_period_config)
         custom_domain = self._build_custom_domain()

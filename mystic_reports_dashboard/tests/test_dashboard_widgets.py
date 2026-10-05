@@ -1,10 +1,11 @@
 """Test dashboard and widget CRUD operations, relationships, and data integrity."""
 
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
 import pytz
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -1309,3 +1310,67 @@ class TestDashboardWidgets(TransactionCase):
         widget = self.Widget.with_context(tz="Not/ARealZone")
 
         self.assertEqual(widget._get_user_timezone(), pytz.UTC)
+
+    def _create_trailing_days_widget(self, days):
+        return self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+            override_dashboard_period=True,
+            period_type="dashboard_trailing",
+            trailing_days=days,
+        ).with_context(tz="Europe/Kyiv")
+
+    def test_trailing_days_end_with_the_day_the_dashboard_period_ends(self):
+        widget = self._create_trailing_days_widget(7).with_context(
+            dashboard_period="custom",
+            # 08:00 to 08:00 Kyiv, 24-25.09
+            dashboard_custom_start=datetime(2026, 9, 24, 5, 0),
+            dashboard_custom_end=datetime(2026, 9, 25, 5, 0),
+            dashboard_filter_type="datetime",
+        )
+
+        domain = widget._build_domain()
+
+        # Seven whole Kyiv days, 19.09 to 25.09, in UTC
+        self.assertEqual(
+            domain,
+            [
+                "&",
+                ("create_date", ">=", datetime(2026, 9, 18, 21, 0)),
+                ("create_date", "<=", datetime(2026, 9, 25, 20, 59, 59, 999999)),
+            ],
+        )
+
+    def test_trailing_days_stop_at_today_when_the_dashboard_period_runs_ahead(self):
+        widget = self._create_trailing_days_widget(3)
+
+        domain = widget._build_period_domain(
+            {
+                "period": "custom",
+                "custom_start": datetime(2099, 1, 1, 5, 0),
+                "custom_end": datetime(2099, 1, 2, 5, 0),
+                "filter_type": "datetime",
+            }
+        )
+
+        today = fields.Datetime.context_timestamp(widget, fields.Datetime.now()).date()
+        self.assertEqual(
+            domain,
+            [
+                (
+                    "create_date",
+                    ">=",
+                    widget._user_datetime_to_utc(
+                        datetime.combine(today - timedelta(days=2), time.min)
+                    ),
+                ),
+                (
+                    "create_date",
+                    "<=",
+                    widget._user_datetime_to_utc(datetime.combine(today, time.max)),
+                ),
+            ],
+        )
+
+    def test_trailing_days_need_at_least_one_day(self):
+        with self.assertRaises(ValidationError):
+            self._create_trailing_days_widget(0)
