@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
+
 const PIE_LABEL_CONFIG = {
     BASE_STRETCH: 20,
     MAX_EXTRA_STRETCH: 40,
@@ -215,8 +217,7 @@ function drawArcLabel(ctx, arc, index, dataset, labels, total, config) {
     const leaderPoints = calculateLeaderLine(arc, config);
     drawLeaderLine(ctx, leaderPoints, config);
 
-    // Add percentage to label
-    const labelWithPercentage = `${label} (${percentage.toFixed(1)}%)`;
+    const labelWithPercentage = `${label} (${formatShare(percentage)})`;
     const lines = wrapLabelText(ctx, labelWithPercentage, config.maxLabelWidth);
     const textWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
 

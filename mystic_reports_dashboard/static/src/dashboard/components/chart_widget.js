@@ -5,6 +5,7 @@ import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin,
 import {formatFloat, formatInteger, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
+import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {getColor} from "@web/core/colors/colors";
 import {loadBundle} from "@web/core/assets";
 import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
@@ -212,7 +213,7 @@ export class ChartWidget extends Component {
             // Suggested, not fixed: negatives push a share past 100% and
             // clipping it would hide data
             scales.y.suggestedMax = 100;
-            scales.y.ticks.callback = (value) => formatPercentage(value / 100);
+            scales.y.ticks.callback = (value) => formatShare(value);
         }
 
         return scales;
@@ -237,8 +238,7 @@ export class ChartWidget extends Component {
      */
     getPercentTooltipLabel(context) {
         const label = context.dataset.label || '';
-        // Shares travel as 0-100; formatPercentage takes a fraction
-        const share = formatPercentage(context.parsed.y / 100);
+        const share = formatShare(context.parsed.y);
         const absolute = context.dataset.data_absolute?.[context.dataIndex];
         const value = absolute === undefined
             ? share
@@ -297,9 +297,8 @@ export class ChartWidget extends Component {
                     },
                     mysticBarLabels: {
                         enabled: showValueLabels,
-                        // Shares travel as 0-100; formatPercentage takes a fraction
                         format: (value) => data.value_format === 'percent'
-                            ? formatPercentage(value / 100)
+                            ? formatShare(value)
                             : this.formatAbsolute(value),
                         // Fallback for a bar too narrow for the full label
                         formatShort: (value) => data.value_format === 'percent'

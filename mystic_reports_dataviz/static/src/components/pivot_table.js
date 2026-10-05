@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
-import {formatFloat, formatFloatTime, formatInteger, formatPercentage} from "@web/views/fields/formatters";
+import {formatFloat, formatFloatTime, formatInteger} from "@web/views/fields/formatters";
 import {Component} from "@odoo/owl";
+import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class PivotTable extends Component {
@@ -66,8 +67,7 @@ export class PivotTable extends Component {
             const showAs = measureConfig.show_values_as;
             // Checked before format_as_time: a share is never a duration
             if (showAs && showAs !== "absolute") {
-                // Shares travel as 0-100; formatPercentage takes a fraction
-                return formatPercentage(value / 100);
+                return formatShare(value);
             }
             if (measureConfig.format_as_time) {
                 return formatFloatTime(value);
