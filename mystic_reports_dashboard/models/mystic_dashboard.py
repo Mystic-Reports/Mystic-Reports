@@ -47,6 +47,8 @@ class MysticDashboard(models.Model):
         [
             ("today", "Today"),
             ("yesterday", "Yesterday"),
+            ("last_7_days", "Last 7 Days"),
+            ("last_14_days", "Last 14 Days"),
             ("this_week", "This Week"),
             ("last_week", "Last Week"),
             ("last_2_weeks", "Last 2 Weeks"),

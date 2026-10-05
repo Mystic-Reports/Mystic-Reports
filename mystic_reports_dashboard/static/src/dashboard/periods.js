@@ -33,6 +33,8 @@ export function periodParams(config, prefix = "dashboard_") {
 export const PERIOD_OPTIONS = [
     {id: "today", label: _t("Today")},
     {id: "yesterday", label: _t("Yesterday")},
+    {id: "last_7_days", label: _t("Last 7 Days")},
+    {id: "last_14_days", label: _t("Last 14 Days")},
     {id: "this_week", label: _t("This Week")},
     {id: "last_week", label: _t("Last Week")},
     {id: "last_2_weeks", label: _t("Last 2 Weeks")},

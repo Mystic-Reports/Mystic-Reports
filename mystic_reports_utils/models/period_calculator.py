@@ -21,8 +21,9 @@ class PeriodCalculator:
         """Calculate start and end datetimes for a period type.
 
         Args:
-            period_type: One of: today, yesterday, this_week, last_week, last_2_weeks,
-                        this_month, last_month, this_quarter, last_quarter, this_year, custom
+            period_type: One of: today, yesterday, last_7_days, last_14_days,
+                        this_week, last_week, last_2_weeks, this_month, last_month,
+                        this_quarter, last_quarter, this_year, custom
             custom_start: datetime for custom period start (required if period_type='custom')
             custom_end: datetime for custom period end (required if period_type='custom')
             reference_date: datetime to use as "now" (defaults to current datetime)
@@ -164,6 +165,14 @@ class PeriodCalculator:
             return (
                 datetime.combine(first_day, datetime.min.time()),
                 datetime.combine(last_day, datetime.max.time()),
+            )
+
+        elif period_type == "last_7_days":
+            # Rolling ranges count today as one of their days
+            ago_7_days = today - timedelta(days=6)
+            return (
+                datetime.combine(ago_7_days, datetime.min.time()),
+                datetime.combine(today, datetime.max.time()),
             )
 
         elif period_type == "last_14_days":
