@@ -996,7 +996,7 @@ class PivotToListAdapter(models.AbstractModel):
                     else x_field.name
                 )
             if self_sudo.series_field_id:
-                groupbys.append(self_sudo.series_field_id.name)
+                groupbys.append(self._series_groupby_key())
             context = {"graph_mode": self.chart_type, "graph_groupbys": groupbys}
             if self.y_axis_aggregation != "count" and self_sudo.y_axis_measure_id:
                 context["graph_measure"] = self_sudo.y_axis_measure_id.name

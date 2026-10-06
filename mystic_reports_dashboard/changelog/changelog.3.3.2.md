@@ -15,3 +15,5 @@
   from its own list, and the dashboard, its print and its drilldowns show
   it. A dashboard can open on one by default.
 - [IMP] The widget form opens with the widget's name as its title.
+- [ADD] *Time Granularity* beside a chart's series field when it is a date,
+  as the axis already had.

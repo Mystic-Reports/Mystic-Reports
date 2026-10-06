@@ -1,3 +1,7 @@
 - [IMP] Shares in a pivot (*% of Column*, *% of Row*, *% of Total*) read as
   whole percents. Under 5% one decimal is kept, so a small share stays
   readable (0.3%, 4.2%) while the rest read as 12% or 54%.
+- [ADD] A chart's series can be a date, grouped by day, week, month, quarter
+  or year — one series per year over the months, say. Until now a date
+  series was always monthly. *View dataset* and *Add to Mystic dashboard*
+  carry the interval both ways.

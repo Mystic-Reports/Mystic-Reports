@@ -218,13 +218,10 @@ class MysticDashboardWidget(models.Model):
         }
         if len(groupbys) == 2:
             series_field, series_interval = self._split_groupby_spec(groupbys[1])
-            if series_interval:
-                raise exceptions.UserError(
-                    self.env._("A chart's series cannot be grouped by a date interval.")
-                )
             vals["series_field_id"] = (
                 self.env["ir.model.fields"]._get(model, series_field).id
             )
+            vals["series_interval"] = series_interval
         measure, aggregation = self._measure_from_view(
             model, context.get("graph_measure")
         )

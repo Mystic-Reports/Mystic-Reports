@@ -143,6 +143,12 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_field_type" invisible="1"/>
+                                    <field name="series_interval"
+                                           string="Time Granularity"
+                                           invisible="series_field_type not in ('date', 'datetime')"
+                                           required="widget_type == 'chart' and chart_type == 'bar' and series_field_type in ('date', 'datetime')"
+                                           help="One series per day, week, month, quarter or year"/>
                                     <field name="show_stacked"
                                            string="Stacked"
                                            widget="boolean_toggle"
@@ -207,6 +213,11 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_interval"
+                                           string="Time Granularity"
+                                           invisible="series_field_type not in ('date', 'datetime')"
+                                           required="widget_type == 'chart' and chart_type == 'line' and series_field_type in ('date', 'datetime')"
+                                           help="One line per day, week, month, quarter or year"/>
                                 </group>
                             </group>
 

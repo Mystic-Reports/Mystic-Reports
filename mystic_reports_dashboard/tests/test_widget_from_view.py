@@ -216,3 +216,14 @@ class TestWidgetFromView(TransactionCase):
         self.assertEqual(action["views"][0][1], "pivot")
         self.assertEqual(action["context"]["pivot_row_groupby"], ["country_id"])
         self.assertIn(widget.id, self.dashboard.item_ids.mapped("item_id"))
+
+    def test_a_graph_s_date_series_keeps_its_interval(self):
+        graph = {
+            "graph_mode": "bar",
+            "graph_groupbys": ["country_id", "create_date:year"],
+        }
+
+        widget = self._widget("graph", graph)
+
+        self.assertEqual(widget.series_field_id.name, "create_date")
+        self.assertEqual(widget.series_interval, "year")

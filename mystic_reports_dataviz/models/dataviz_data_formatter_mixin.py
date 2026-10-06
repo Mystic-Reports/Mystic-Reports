@@ -38,7 +38,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             groupby.append(x_field)
 
         if self.series_field_id:
-            groupby.insert(0, self.sudo().series_field_id.name)
+            groupby.insert(0, self._series_groupby_key())
 
         fields = []
         if self.sudo().y_axis_measure_id and self.y_axis_aggregation != "count":
@@ -154,9 +154,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         seen_x_values = set()
         raw_x_values = []
         raw_series_map = {}
+        series_key = self._series_groupby_key()
 
         for group in groups:
-            raw_series = group.get(self.sudo().series_field_id.name, "Unknown")
+            raw_series = group.get(series_key, "Unknown")
             raw_x = group.get(x_key, "Unknown")
 
             series_value = self._serialize_value(raw_series)

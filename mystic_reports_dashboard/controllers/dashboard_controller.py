@@ -230,6 +230,7 @@ class MysticDashboardController(http.Controller):
             "chart_type",
             "table_mode",
             "x_axis_interval",
+            "series_interval",
             "y_axis_aggregation",
             "show_legend",
             "legend_position",

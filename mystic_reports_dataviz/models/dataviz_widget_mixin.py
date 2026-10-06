@@ -148,6 +148,23 @@ class DatavizWidgetMixin(models.AbstractModel):
         "of its display name",
         ondelete="set null",
     )
+    series_field_type = fields.Selection(
+        related="series_field_id.ttype",
+        string="Series Field Type",
+        readonly=True,
+    )
+    series_interval = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Series Date Interval",
+        help="Grouping interval for a date series: one series per day, week, "
+        "month, quarter or year",
+    )
 
     # Display options
     show_legend = fields.Boolean(default=True)
@@ -418,6 +435,18 @@ class DatavizWidgetMixin(models.AbstractModel):
     @api.onchange("series_field_id")
     def _onchange_series_field_id(self):
         self.series_display_field_id = False
+        if self.series_field_type not in ("date", "datetime"):
+            self.series_interval = False
+
+    def _series_groupby_key(self):
+        """The series field as ``read_group`` groups by it: a date carries its
+        interval, monthly when none is chosen, as Odoo would group it anyway.
+        """
+        self.ensure_one()
+        field = self.sudo().series_field_id
+        if field.ttype in ("date", "datetime"):
+            return f"{field.name}:{self.series_interval or 'month'}"
+        return field.name
 
     @api.onchange("x_axis_type")
     def _onchange_x_axis_type(self):
