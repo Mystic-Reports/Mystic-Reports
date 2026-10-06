@@ -5,6 +5,7 @@ from datetime import date, datetime
 from odoo import models
 
 from ..tools.drilldown import drilldown_action
+from .dataviz_data_formatter_mixin import excluding
 
 _logger = logging.getLogger(__name__)
 
@@ -918,7 +919,7 @@ class PivotToListAdapter(models.AbstractModel):
 
             # The Others category of a Top N chart: everything it did not keep
             if isinstance(raw_val, dict) and "others_of" in raw_val:
-                domain.extend(self._excluding(field_name, raw_val["others_of"]))
+                domain.extend(excluding(field_name, raw_val["others_of"]))
                 continue
 
             # Get field type to validate value compatibility

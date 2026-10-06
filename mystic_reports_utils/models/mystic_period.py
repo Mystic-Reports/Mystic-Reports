@@ -85,12 +85,18 @@ class MysticPeriod(models.Model):
         for period in self:
             period.name = period._describe()
 
+    def _unit_name(self):
+        names = {
+            "day": (self.env._("day"), self.env._("days")),
+            "week": (self.env._("week"), self.env._("weeks")),
+            "month": (self.env._("month"), self.env._("months")),
+            "year": (self.env._("year"), self.env._("years")),
+        }
+        return names[self.unit][self.span != 1]
+
     def _describe(self):
         self.ensure_one()
-        unit = dict(self._fields["unit"]._description_selection(self.env))[self.unit]
-        if self.span == 1:
-            unit = unit.rstrip("s")
-        span = f"{self.span} {unit.lower()}"
+        span = f"{self.span} {self._unit_name()}"
         if self.kind == "before_end":
             if self.include_anchor:
                 return self.env._("%s ending with the dashboard period", span)

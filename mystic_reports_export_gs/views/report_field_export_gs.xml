@@ -61,7 +61,7 @@
                             <field name="period_type" required="cron_enabled"/>
                             <field name="mystic_period_id"
                                    invisible="period_type != 'mystic_period'"
-                                   required="period_type == 'mystic_period' and cron_enabled"/>
+                                   required="period_type == 'mystic_period'"/>
                             <field name="fixed_start_date"
                                    invisible="period_type != 'fixed_start'"
                                    required="period_type == 'fixed_start' and cron_enabled"/>

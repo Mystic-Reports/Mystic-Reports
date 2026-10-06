@@ -7,6 +7,15 @@ from odoo.osv import expression
 OTHERS = "__others__"
 
 
+def excluding(field_name, kept):
+    """Domain of the records whose ``field_name`` is none of ``kept``.
+    Unset values are among them, unless an unset value was kept."""
+    domain = [(field_name, "not in", [v for v in kept if v is not False])]
+    if False in kept:
+        domain.append((field_name, "!=", False))
+    return domain
+
+
 class DatavizDataFormatterMixin(models.AbstractModel):
     """Mixin providing data formatting for axis-based charts"""
 
@@ -86,21 +95,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         return self._format_single_series_data(groups, x_key, agg_field, others)
 
-    @staticmethod
-    def _group_domain_value(raw_value):
-        """A group's value as a domain compares it: a relational group is
-        ``(id, name)``, anything else is itself."""
-        return raw_value[0] if isinstance(raw_value, tuple) else raw_value
-
-    @staticmethod
-    def _excluding(field_name, kept):
-        """Domain of the records whose ``field_name`` is none of ``kept``.
-        Unset values are among them, unless an unset value was kept."""
-        domain = [(field_name, "not in", [v for v in kept if v is not False])]
-        if False in kept:
-            domain.append((field_name, "!=", False))
-        return domain
-
     def _others_groups(self, domain, fields, kept_groups, x_key, x_field):
         """The aggregates of the categories Top N left out, from their own
         records rather than from the groups' values: an average of the rest is
@@ -111,12 +105,14 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         """
         kept = []
         for group in kept_groups:
-            value = self._group_domain_value(group.get(x_key))
+            value = group.get(x_key)
+            if isinstance(value, tuple):  # a relational group is (id, name)
+                value = value[0]
             if value not in kept:
                 kept.append(value)
         groupby = [self._series_groupby_key()] if self.sudo().series_field_id else []
         groups = self.env[self.model_name].read_group(
-            expression.AND([domain, self._excluding(x_field, kept)]),
+            expression.AND([domain, excluding(x_field, kept)]),
             fields,
             groupby,
             lazy=False,
@@ -125,10 +121,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         if not groups:
             return None
         return {"kept": kept, "groups": groups}
-
-    def _others_raw_value(self, others):
-        """What the chart hands back when the Others category is clicked."""
-        return {"others_of": others["kept"]}
 
     def _top_groups(self, groups, x_key, agg_field, n):
         """The groups of the n categories with the largest totals, largest
@@ -193,7 +185,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         if others:
             labels.append(self.env._("Others"))
             data.append(others["groups"][0].get(agg_field, 0))
-            raw_x_values.append(self._others_raw_value(others))
+            raw_x_values.append({"others_of": others["kept"]})
 
         return {
             "labels": labels,
@@ -243,7 +235,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             # Last, with its own part in every series it has records in
             labels.append(self.env._("Others"))
             x_values_ordered.append(OTHERS)
-            raw_x_values.append(self._others_raw_value(others))
+            raw_x_values.append({"others_of": others["kept"]})
             for group in others["groups"]:
                 raw_series = group.get(series_key, "Unknown")
                 series_value = self._serialize_value(raw_series)
