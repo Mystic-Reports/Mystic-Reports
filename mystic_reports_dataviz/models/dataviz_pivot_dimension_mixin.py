@@ -1,5 +1,13 @@
 from odoo import api, fields, models
 
+from ..tools.listed_groups import (
+    GROUP_SET_HELP,
+    GROUPS_POLICIES,
+    GROUPS_POLICY_HELP,
+    OTHERS_LABEL_HELP,
+    check_groups_configuration,
+)
+
 
 class DatavizPivotDimensionMixin(models.AbstractModel):
     """
@@ -71,6 +79,22 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
         help="Grouping interval for date/datetime fields. Leave empty for default.",
     )
 
+    groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    others_label = fields.Char(help=OTHERS_LABEL_HELP)
+
+    group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
+
     @api.depends("field_id", "field_id.relation")
     def _compute_relation_model(self):
         """Compute the related model for relational fields"""
@@ -95,9 +119,22 @@ class DatavizPivotDimensionMixin(models.AbstractModel):
             field_type = record.sudo().field_id.ttype if record.field_id else False
             record.is_date_field = field_type in ("date", "datetime")
 
+    @api.constrains("groups_policy", "field_id", "group_set_id")
+    def _check_groups_policy(self):
+        for dimension in self:
+            check_groups_configuration(
+                self.env,
+                dimension.sudo().field_id,
+                dimension.groups_policy,
+                dimension.group_set_id,
+            )
+
     @api.onchange("field_id")
     def _onchange_field_id(self):
-        """Clear display field and date granularity when main field changes"""
+        """Another field means other values: the display field, the date
+        granularity and the group set all belong to the previous one."""
         self.display_field_id = False
         if not self.is_date_field:
             self.date_granularity = False
+        self.groups_policy = "found"
+        self.group_set_id = False

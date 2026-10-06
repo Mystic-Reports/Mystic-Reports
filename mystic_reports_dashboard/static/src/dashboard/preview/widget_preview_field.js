@@ -44,6 +44,12 @@ export class WidgetPreviewField extends Component {
             series_field_id: this._extractId(data.series_field_id),
             series_display_field_id: this._extractId(data.series_display_field_id),
             series_interval: data.series_interval,
+            x_axis_groups_policy: data.x_axis_groups_policy,
+            x_axis_others_label: data.x_axis_others_label,
+            x_axis_group_set_id: this._extractId(data.x_axis_group_set_id),
+            series_groups_policy: data.series_groups_policy,
+            series_others_label: data.series_others_label,
+            series_group_set_id: this._extractId(data.series_group_set_id),
 
             // Chart display
             show_legend: data.show_legend,
@@ -64,6 +70,9 @@ export class WidgetPreviewField extends Component {
             // Pivot config
             pivot_col_field_id: this._extractId(data.pivot_col_field_id),
             pivot_col_display_field_id: this._extractId(data.pivot_col_display_field_id),
+            pivot_col_groups_policy: data.pivot_col_groups_policy,
+            pivot_col_others_label: data.pivot_col_others_label,
+            pivot_col_group_set_id: this._extractId(data.pivot_col_group_set_id),
             pivot_show_row_totals: data.pivot_show_row_totals,
             pivot_show_col_totals: data.pivot_show_col_totals,
             table_header_orientation: data.table_header_orientation,

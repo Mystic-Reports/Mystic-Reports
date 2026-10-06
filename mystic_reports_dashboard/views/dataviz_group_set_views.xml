@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="dataviz_group_set_view_list" model="ir.ui.view">
+        <field name="name">dataviz.group.set.view.list</field>
+        <field name="model">dataviz.group.set</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="target_type"/>
+                <field name="model_id"/>
+                <field name="field_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="dataviz_group_set_view_form" model="ir.ui.view">
+        <field name="name">dataviz.group.set.view.form</field>
+        <field name="model">dataviz.group.set</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Key customers"/></h1>
+                    </div>
+                    <group>
+                        <field name="target_type" widget="radio"/>
+                        <field name="model_id"
+                               options="{'no_create': True, 'no_quick_create': True}"/>
+                        <field name="field_id"
+                               invisible="target_type != 'selection'"
+                               required="target_type == 'selection'"
+                               options="{'no_create': True, 'no_quick_create': True}"/>
+                    </group>
+                    <group string="Groups">
+                        <field name="line_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="res_model" column_invisible="1"/>
+                                <field name="field_model" column_invisible="1"/>
+                                <field name="field_name" column_invisible="1"/>
+                                <field name="selection_value"
+                                       widget="dataviz_selection_value"
+                                       options="{'model_field': 'field_model', 'name_field': 'field_name'}"
+                                       column_invisible="parent.target_type != 'selection'"
+                                       required="parent.target_type == 'selection'"/>
+                                <field name="record_id"
+                                       widget="many2one_reference"
+                                       column_invisible="parent.target_type != 'many2one'"
+                                       required="parent.target_type == 'many2one'"
+                                       options="{'no_create': True, 'no_quick_create': True}"/>
+                                <field name="name"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dataviz_group_set" model="ir.actions.act_window">
+        <field name="name">Group Sets</field>
+        <field name="res_model">dataviz.group.set</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a group set</p>
+            <p>A named list of records or selection values, in the order a pivot
+            table shows them. A widget's row dimension or column names a set
+            under <i>Groups Shown</i>; every widget naming it follows its changes.</p>
+        </field>
+    </record>
+
+</odoo>

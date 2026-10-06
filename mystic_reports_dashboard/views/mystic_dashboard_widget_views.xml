@@ -72,13 +72,27 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not x_axis_relation_model_id"/>
                                     <field name="top_n"
-                                           invisible="x_axis_type == 'date'"
+                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n"/>
+                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                    <field name="x_axis_groups_policy"
+                                           string="Groups Shown"
+                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                    <field name="x_axis_others_label"
+                                           string="Others Label"
+                                           invisible="x_axis_groups_policy != 'listed_others'"
+                                           placeholder="Others"/>
+                                    <field name="x_axis_group_set_id"
+                                           string="Group Set"
+                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
                                     <field name="x_axis_type"
                                            string="Dimension Type"
                                            readonly="1"/>
+                                    <field name="x_axis_field_type" invisible="1"/>
                                 </group>
 
                                 <group string="Value Calculation">
@@ -112,10 +126,23 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not x_axis_relation_model_id"/>
                                     <field name="top_n"
-                                           invisible="x_axis_type == 'date'"
+                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n"/>
+                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                    <field name="x_axis_groups_policy"
+                                           string="Groups Shown"
+                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                    <field name="x_axis_others_label"
+                                           string="Others Label"
+                                           invisible="x_axis_groups_policy != 'listed_others'"
+                                           placeholder="Others"/>
+                                    <field name="x_axis_group_set_id"
+                                           string="Group Set"
+                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -149,6 +176,19 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_groups_policy"
+                                           string="Groups Shown"
+                                           invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
+                                    <field name="series_others_label"
+                                           string="Others Label"
+                                           invisible="series_groups_policy != 'listed_others'"
+                                           placeholder="Others"/>
+                                    <field name="series_group_set_id"
+                                           string="Group Set"
+                                           invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
+                                           required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
+                                           domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
+                                           context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
                                     <field name="series_field_type" invisible="1"/>
                                     <field name="series_interval"
                                            string="Time Granularity"
@@ -185,10 +225,23 @@
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not x_axis_relation_model_id"/>
                                     <field name="top_n"
-                                           invisible="x_axis_type == 'date'"
+                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
                                     <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n"/>
+                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                    <field name="x_axis_groups_policy"
+                                           string="Groups Shown"
+                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                    <field name="x_axis_others_label"
+                                           string="Others Label"
+                                           invisible="x_axis_groups_policy != 'listed_others'"
+                                           placeholder="Others"/>
+                                    <field name="x_axis_group_set_id"
+                                           string="Group Set"
+                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -222,6 +275,19 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_groups_policy"
+                                           string="Groups Shown"
+                                           invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
+                                    <field name="series_others_label"
+                                           string="Others Label"
+                                           invisible="series_groups_policy != 'listed_others'"
+                                           placeholder="Others"/>
+                                    <field name="series_group_set_id"
+                                           string="Group Set"
+                                           invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
+                                           required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
+                                           domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
+                                           context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
                                     <field name="series_interval"
                                            string="Time Granularity"
                                            invisible="series_field_type not in ('date', 'datetime')"
@@ -293,9 +359,22 @@
                                                            invisible="field_type not in ['date', 'datetime']"/>
                                                     <field name="title"
                                                            placeholder="Optional: custom column header"/>
+                                                    <field name="groups_policy"
+                                                           invisible="field_type not in ['many2one', 'selection']"/>
+                                                    <field name="others_label"
+                                                           invisible="groups_policy != 'listed_others'"
+                                                           placeholder="Others"/>
+                                                    <field name="group_set_id"
+                                                           invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']"
+                                                           required="groups_policy != 'found' and field_type in ['many2one', 'selection']"
+                                                           domain="[('target_type', '=', field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', relation_model_id)]"
+                                                           context="{'default_target_type': field_type, 'default_model_id': relation_model_id or parent.model_id}"/>
                                                 </group>
+
                                             </form>
-                                            <list editable="bottom">
+                                            <!-- Not editable in place: a dimension's settings are a form's worth,
+                                                 so clicking the line opens it -->
+                                            <list>
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="field_id"
                                                        domain="[('id', 'in', parent.groupable_field_ids)]"
@@ -313,6 +392,9 @@
                                                        invisible="field_type not in ['date', 'datetime']"/>
                                                 <field name="title" optional="show"
                                                        placeholder="Optional: custom column header"/>
+                                                <field name="groups_policy"
+                                                       optional="show"
+                                                       invisible="field_type not in ['many2one', 'selection']"/>
                                             </list>
                                         </field>
                                     </group>
@@ -333,6 +415,7 @@
                                                            invisible="field_type != 'float'"/>
                                                     <field name="decimals"
                                                            invisible="format_as_time"/>
+                                                    <field name="blank_zero"/>
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
                                                            help="Show the value as a share of its column, its row, or the whole table"/>
@@ -356,6 +439,9 @@
                                                 <field name="decimals"
                                                        optional="show"
                                                        invisible="format_as_time"/>
+                                                <field name="blank_zero"
+                                                       widget="boolean_toggle"
+                                                       optional="hide"/>
                                                 <field name="show_values_as"
                                                        optional="show"
                                                        readonly="aggregation not in ('count', 'sum')"/>
@@ -380,6 +466,17 @@
                                         <field name="pivot_col_is_date_field" invisible="1"/>
                                         <field name="pivot_col_date_granularity"
                                                invisible="not pivot_col_is_date_field"/>
+                                    <field name="pivot_col_field_type" invisible="1"/>
+                                        <field name="pivot_col_groups_policy"
+                                               invisible="pivot_col_field_type not in ['many2one', 'selection']"/>
+                                        <field name="pivot_col_others_label"
+                                               invisible="pivot_col_groups_policy != 'listed_others'"
+                                               placeholder="Others"/>
+                                        <field name="pivot_col_group_set_id"
+                                               invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']"
+                                               required="pivot_col_groups_policy != 'found' and pivot_col_field_type in ['many2one', 'selection']"
+                                               domain="[('target_type', '=', pivot_col_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', pivot_col_relation_model_id)]"
+                                               context="{'default_target_type': pivot_col_field_type, 'default_model_id': pivot_col_relation_model_id or model_id}"/>
                                     </group>
 
                                     <group string="Display Options">

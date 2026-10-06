@@ -256,6 +256,12 @@ class MysticDashboardController(http.Controller):
             "pivot_show_col_totals",
             "table_header_orientation",
             "table_row_label_width",
+            "pivot_col_groups_policy",
+            "pivot_col_others_label",
+            "x_axis_groups_policy",
+            "x_axis_others_label",
+            "series_groups_policy",
+            "series_others_label",
         ]
 
         for field in simple_fields:
@@ -273,6 +279,9 @@ class MysticDashboardController(http.Controller):
             "simple_sort_field_id",
             "pivot_col_field_id",
             "pivot_col_display_field_id",
+            "pivot_col_group_set_id",
+            "x_axis_group_set_id",
+            "series_group_set_id",
             "date_field_id",
             "mystic_period_id",
         ]
@@ -309,13 +318,12 @@ class MysticDashboardController(http.Controller):
                 for dim in dims:
                     if isinstance(dim, dict):
                         dim_vals = {
-                            "field_id": (
-                                dim.get("field_id", [False])[0]
-                                if isinstance(dim.get("field_id"), list)
-                                else dim.get("field_id")
-                            ),
+                            "field_id": self._m2o_id(dim.get("field_id")),
                             "sequence": dim.get("sequence", 10),
                             "title": dim.get("title"),
+                            "groups_policy": dim.get("groups_policy") or "found",
+                            "others_label": dim.get("others_label"),
+                            "group_set_id": self._m2o_id(dim.get("group_set_id")),
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:
@@ -328,16 +336,13 @@ class MysticDashboardController(http.Controller):
                 for measure in measures:
                     if isinstance(measure, dict):
                         measure_vals = {
-                            "field_id": (
-                                measure.get("field_id", [False])[0]
-                                if isinstance(measure.get("field_id"), list)
-                                else measure.get("field_id")
-                            ),
+                            "field_id": self._m2o_id(measure.get("field_id")),
                             "aggregation": measure.get("aggregation", "sum"),
                             "sequence": measure.get("sequence", 10),
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),
                             "decimals": measure.get("decimals") or False,
+                            "blank_zero": measure.get("blank_zero", False),
                             "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
@@ -349,6 +354,12 @@ class MysticDashboardController(http.Controller):
             vals["name"] = "Preview"
 
         return vals
+
+    @staticmethod
+    def _m2o_id(value):
+        """The id of a many2one value as the client sends it: ``[id, name]``
+        or the id itself."""
+        return value[0] if isinstance(value, list) else value or False
 
     @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
     def cell_drilldown(

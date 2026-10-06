@@ -2,7 +2,7 @@
     "name": "Mystic Reports Data Visualization",
     "summary": "Reusable data visualization components (charts, tables, widgets)",
     "category": "Mystic Reports/Utils",
-    "version": "18.0.1.5.2",
+    "version": "18.0.1.6.0",
     "author": "Mystic Reports",
     "depends": [
         "web",
@@ -17,6 +17,7 @@
             "mystic_reports_dataviz/static/src/components/**/*.js",
             "mystic_reports_dataviz/static/src/components/**/*.xml",
             "mystic_reports_dataviz/static/src/components/**/*.scss",
+            "mystic_reports_dataviz/static/src/fields/**/*.js",
             "mystic_reports_dataviz/static/src/utils/**/*.js",
         ],
     },

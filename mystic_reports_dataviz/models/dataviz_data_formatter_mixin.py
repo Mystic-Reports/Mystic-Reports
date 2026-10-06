@@ -3,17 +3,12 @@ from collections import defaultdict
 from odoo import models
 from odoo.osv import expression
 
-# The x value of the Others category, never a value a field holds
-OTHERS = "__others__"
-
-
-def excluding(field_name, kept):
-    """Domain of the records whose ``field_name`` is none of ``kept``.
-    Unset values are among them, unless an unset value was kept."""
-    domain = [(field_name, "not in", [v for v in kept if v is not False])]
-    if False in kept:
-        domain.append((field_name, "!=", False))
-    return domain
+from ..tools.listed_groups import (
+    arrange_flat_keys,
+    is_others,
+    listed_groups_domain,
+    others_groups,
+)
 
 
 class DatavizDataFormatterMixin(models.AbstractModel):
@@ -22,6 +17,43 @@ class DatavizDataFormatterMixin(models.AbstractModel):
     _name = "dataviz.widget.data.formatter.mixin"
     _description = "Data Visualization Data Formatter Mixin"
     _auto = False
+
+    def _chart_slots(self):
+        """The chart's slot configs: the axis, then the series when there is
+        one (see ``tools.listed_groups`` for the shape)."""
+        self.ensure_one()
+        self_sudo = self.sudo()
+        x_field = self_sudo.x_axis_field_id
+        x_key = x_field.name
+        if self.x_axis_type == "date" and self.x_axis_interval:
+            x_key = f"{x_field.name}:{self.x_axis_interval}"
+        slots = [
+            {
+                "name": x_field.name,
+                "groupby_field": x_key,
+                **self._groups_config(
+                    x_field,
+                    self.x_axis_groups_policy,
+                    self_sudo.x_axis_group_set_id,
+                    self.x_axis_others_label,
+                ),
+            }
+        ]
+        series_field = self_sudo.series_field_id
+        if series_field:
+            slots.append(
+                {
+                    "name": series_field.name,
+                    "groupby_field": self._series_groupby_key(),
+                    **self._groups_config(
+                        series_field,
+                        self.series_groups_policy,
+                        self_sudo.series_group_set_id,
+                        self.series_others_label,
+                    ),
+                }
+            )
+        return slots
 
     def _format_read_group_data(self):
         """Format chart data using axis-based configuration
@@ -39,19 +71,14 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 "has_period_type_mismatch": self.has_period_type_mismatch,
             }
 
-        domain = self._build_domain()
+        slots = self._chart_slots()
+        x_config = slots[0]
+        series_config = slots[1] if len(slots) > 1 else None
+        x_key = x_config["groupby_field"]
 
-        groupby = []
-        x_field = self.sudo().x_axis_field_id.name
-        if self.x_axis_type == "date" and self.x_axis_interval:
-            x_key = f"{x_field}:{self.x_axis_interval}"
-            groupby.append(x_key)
-        else:
-            x_key = x_field
-            groupby.append(x_field)
-
-        if self.series_field_id:
-            groupby.insert(0, self._series_groupby_key())
+        groupby = [x_key]
+        if series_config:
+            groupby.insert(0, series_config["groupby_field"])
 
         fields = []
         if self.sudo().y_axis_measure_id and self.y_axis_aggregation != "count":
@@ -60,22 +87,21 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         else:
             fields.append("__count")
 
-        orderby = (
-            x_key
-            if self.sudo().series_field_id and self.x_axis_type == "date"
-            else False
-        )
+        orderby = x_key if series_config and self.x_axis_type == "date" else False
+
+        base_domain = self._build_domain()
+        # In the domain rather than filtered afterwards, so shares and the
+        # Others groups see only the kept records
+        domain = expression.AND([base_domain, listed_groups_domain(slots)])
+        target_model = self.env[self.model_name]
 
         try:
             # As the user: the chart shows what they may see, never more
-            groups = self.env[self.model_name].read_group(
+            groups = target_model.read_group(
                 domain, fields, groupby, orderby=orderby, lazy=False
             )
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
-
-        if not groups:
-            return {"labels": [], "datasets": [], "record_count": 0}
 
         agg_field = (
             "__count"
@@ -83,44 +109,37 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             else self.sudo().y_axis_measure_id.name
         )
 
-        # A time axis is a sequence, not a ranking
-        others = None
-        if self.top_n > 0 and self.x_axis_type != "date":
+        # Top N ranks the categories a policy has not already chosen; a time
+        # axis is a sequence, not a ranking. The kept categories then act as
+        # the axis's listed groups, Others included when asked for.
+        if (
+            self.top_n > 0
+            and self.x_axis_type != "date"
+            and x_config["groups_policy"] == "found"
+        ):
             groups = self._top_groups(groups, x_key, agg_field, self.top_n)
-            if self.top_n_others:
-                others = self._others_groups(domain, fields, groups, x_key, x_field)
+            kept = []
+            for group in groups:
+                raw = group.get(x_key)
+                if raw not in kept:
+                    kept.append(raw)
+            x_config["listed"] = [self._group_entry(raw) for raw in kept]
+            x_config["groups_policy"] = (
+                "listed_others" if self.top_n_others else "listed"
+            )
 
-        if self.sudo().series_field_id:
-            return self._format_series_data(groups, x_key, agg_field, others)
+        record_count = len(groups)
+        try:
+            groups += others_groups(target_model, base_domain, fields, slots)
+        except Exception as e:
+            return {"error": f"read_group failed: {str(e)}"}
 
-        return self._format_single_series_data(groups, x_key, agg_field, others)
+        if not groups and not any(config["listed"] for config in slots):
+            return {"labels": [], "datasets": [], "record_count": 0}
 
-    def _others_groups(self, domain, fields, kept_groups, x_key, x_field):
-        """The aggregates of the categories Top N left out, from their own
-        records rather than from the groups' values: an average of the rest is
-        not a sum of the groups' averages.
-
-        :return: ``{"kept": [...], "groups": [...]}``, one group per series
-            (one in all without series), or ``None`` when nothing was left out
-        """
-        kept = []
-        for group in kept_groups:
-            value = group.get(x_key)
-            if isinstance(value, tuple):  # a relational group is (id, name)
-                value = value[0]
-            if value not in kept:
-                kept.append(value)
-        groupby = [self._series_groupby_key()] if self.sudo().series_field_id else []
-        groups = self.env[self.model_name].read_group(
-            expression.AND([domain, excluding(x_field, kept)]),
-            fields,
-            groupby,
-            lazy=False,
+        return self._format_chart_data(
+            groups, x_config, series_config, agg_field, record_count
         )
-        groups = [group for group in groups if group.get("__count")]
-        if not groups:
-            return None
-        return {"kept": kept, "groups": groups}
 
     def _top_groups(self, groups, x_key, agg_field, n):
         """The groups of the n categories with the largest totals, largest
@@ -153,138 +172,88 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         custom = self._try_custom_display(raw_value, display_field.name, field.relation)
         return custom or label
 
-    def _format_single_series_data(self, groups, x_key, agg_field, others=None):
-        """Format data for charts without series grouping"""
-        labels = []
-        data = []
-        raw_x_values = []
+    def _group_label(self, raw_value, field, display_field, config):
+        """The label of one grouped value of the axis or the series."""
+        if is_others(raw_value):
+            return config["others_label"] or self.env._("Others")
+        label = self._get_field_label(
+            self.sudo().model_id.model, field.name, self._serialize_value(raw_value)
+        )
+        label = self._label_group_value(raw_value, label, field.ttype)
+        return self._display_field_label(raw_value, field, display_field, label)
 
+    def _format_chart_data(
+        self, groups, x_config, series_config, agg_field, record_count
+    ):
+        """Labels and datasets from the groups: categories in display order
+        (listed first, then found, then Others), one dataset per series in
+        the same order, zeros where a category or series has no group."""
+        x_key = x_config["groupby_field"]
+        series_key = series_config["groupby_field"] if series_config else None
+
+        values = {}
+        x_order, x_raw = [], {}
+        series_order, series_raw = [], {}
         for group in groups:
-            raw_value = group.get(x_key, "Unknown")
-            x_value = self._serialize_value(raw_value)
-            x_label = self._get_field_label(
-                self.sudo().model_id.model, self.sudo().x_axis_field_id.name, x_value
-            )
-            x_label = self._label_group_value(
-                raw_value, x_label, self.sudo().x_axis_field_id.ttype
-            )
-            x_label = self._display_field_label(
-                raw_value,
-                self.sudo().x_axis_field_id,
-                self.sudo().x_axis_display_field_id,
-                x_label,
-            )
+            raw_x = group.get(x_key, False)
+            x_value = self._group_key(raw_x)
+            if x_value not in x_raw:
+                x_order.append(x_value)
+                x_raw[x_value] = raw_x
+            series_value = None
+            if series_config:
+                raw_series = group.get(series_key, False)
+                series_value = self._group_key(raw_series)
+                if series_value not in series_raw:
+                    series_order.append(series_value)
+                    series_raw[series_value] = raw_series
+            values[(x_value, series_value)] = group.get(agg_field, 0)
 
-            agg_value = group.get(agg_field, 0)
-            labels.append(x_label)
-            data.append(agg_value)
-
-            # Preserve raw values for drill-down
-            raw_x_values.append(self._serialize_for_json(raw_value))
-
-        if others:
-            labels.append(self.env._("Others"))
-            data.append(others["groups"][0].get(agg_field, 0))
-            raw_x_values.append({"others_of": others["kept"]})
-
-        return {
-            "labels": labels,
-            "datasets": [{"data": data}],
-            "raw_x_values": raw_x_values,
-            "record_count": len(groups),
-            "has_period_type_mismatch": self.has_period_type_mismatch,
-        }
-
-    def _format_series_data(self, groups, x_key, agg_field, others=None):
-        """Format data for charts with series grouping (multiple lines/stacked bars)"""
-        series_data = defaultdict(dict)
-        x_values_ordered = []
-        seen_x_values = set()
-        raw_x_values = []
-        raw_series_map = {}
-        series_key = self._series_groupby_key()
-
-        for group in groups:
-            raw_series = group.get(series_key, "Unknown")
-            raw_x = group.get(x_key, "Unknown")
-
-            series_value = self._serialize_value(raw_series)
-            x_value = self._serialize_value(raw_x)
-
-            if x_value not in seen_x_values:
-                x_values_ordered.append(x_value)
-                seen_x_values.add(x_value)
-                # Preserve raw x values
-                raw_x_values.append(self._serialize_for_json(raw_x))
-
-            # Preserve raw series values
-            if series_value not in raw_series_map:
-                raw_series_map[series_value] = self._serialize_for_json(raw_series)
-
-            agg_value = group.get(agg_field, 0)
-            series_data[series_value][x_value] = agg_value
-
+        x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
-        x_display_field = self.sudo().x_axis_display_field_id
-        labels = [
-            self._display_field_label(raw_x, x_field, x_display_field, x_value)
-            for raw_x, x_value in zip(raw_x_values, x_values_ordered, strict=True)
-        ]
-
-        if others:
-            # Last, with its own part in every series it has records in
-            labels.append(self.env._("Others"))
-            x_values_ordered.append(OTHERS)
-            raw_x_values.append({"others_of": others["kept"]})
-            for group in others["groups"]:
-                raw_series = group.get(series_key, "Unknown")
-                series_value = self._serialize_value(raw_series)
-                if series_value not in raw_series_map:
-                    raw_series_map[series_value] = self._serialize_for_json(raw_series)
-                series_data[series_value][OTHERS] = group.get(agg_field, 0)
-
-        datasets = []
-        for series_value, x_dict in series_data.items():
-            series_label = self._get_field_label(
-                self.sudo().model_id.model,
-                self.sudo().series_field_id.name,
-                series_value,
-            )
-            series_label = self._label_group_value(
-                raw_series_map.get(series_value),
-                series_label,
-                self.sudo().series_field_id.ttype,
-            )
-            series_label = self._display_field_label(
-                raw_series_map.get(series_value),
-                self.sudo().series_field_id,
-                self.sudo().series_display_field_id,
-                series_label,
-            )
-
-            data = [x_dict.get(x_val, 0) for x_val in x_values_ordered]
-            datasets.append(
-                {
-                    "label": series_label,
-                    "data": data,
-                    "raw_series_value": raw_series_map.get(series_value),
-                }
-            )
-
         result = {
-            "labels": labels,
-            "datasets": datasets,
-            "raw_x_values": raw_x_values,
-            "stacked": self.show_stacked,
-            "show_value_labels": self.show_value_labels,
-            "record_count": len(groups),
+            "labels": [
+                self._group_label(
+                    x_raw[x], x_field, self.sudo().x_axis_display_field_id, x_config
+                )
+                for x in x_order
+            ],
+            "raw_x_values": [self._serialize_for_json(x_raw[x]) for x in x_order],
+            "record_count": record_count,
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
-        if self.show_stacked and self.show_stacked_100:
-            self._normalize_datasets_to_percent(datasets, len(labels))
-            result["value_format"] = "percent"
+        if not series_config:
+            result["datasets"] = [{"data": [values.get((x, None), 0) for x in x_order]}]
+            return result
 
+        series_order, series_raw = arrange_flat_keys(
+            series_order, series_raw, series_config
+        )
+        series_field = self.sudo().series_field_id
+        datasets = [
+            {
+                "label": self._group_label(
+                    series_raw[series],
+                    series_field,
+                    self.sudo().series_display_field_id,
+                    series_config,
+                ),
+                "data": [values.get((x, series), 0) for x in x_order],
+                "raw_series_value": self._serialize_for_json(series_raw[series]),
+            }
+            for series in series_order
+        ]
+        result.update(
+            {
+                "datasets": datasets,
+                "stacked": self.show_stacked,
+                "show_value_labels": self.show_value_labels,
+            }
+        )
+        if self.show_stacked and self.show_stacked_100:
+            self._normalize_datasets_to_percent(datasets, len(x_order))
+            result["value_format"] = "percent"
         return result
 
     def _normalize_datasets_to_percent(self, datasets, label_count):

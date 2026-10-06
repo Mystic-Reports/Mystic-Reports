@@ -27,4 +27,11 @@
             action="action_mystic_period"
             sequence="10"/>
 
+    <menuitem
+            id="mystic_dashboard_menu_group_sets"
+            name="Group Sets"
+            parent="mystic_dashboard_menu_configuration"
+            action="action_dataviz_group_set"
+            sequence="11"/>
+
 </odoo>

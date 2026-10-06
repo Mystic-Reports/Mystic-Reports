@@ -3,6 +3,14 @@ import logging
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
+from ..tools.listed_groups import (
+    GROUP_SET_HELP,
+    GROUPS_POLICIES,
+    GROUPS_POLICY_HELP,
+    OTHERS_LABEL_HELP,
+    check_groups_configuration,
+)
+
 _logger = logging.getLogger(__name__)
 
 
@@ -78,6 +86,29 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Field of the related record to label the categories with, "
         "instead of its display name",
         ondelete="set null",
+    )
+
+    x_axis_field_type = fields.Selection(
+        related="x_axis_field_id.ttype",
+        string="X-Axis Field Type",
+        readonly=True,
+    )
+    x_axis_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="X-Axis Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+    x_axis_others_label = fields.Char(
+        string="X-Axis Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+    x_axis_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="X-Axis Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
     )
 
     x_axis_type = fields.Selection(
@@ -164,6 +195,20 @@ class DatavizWidgetMixin(models.AbstractModel):
         related="series_field_id.ttype",
         string="Series Field Type",
         readonly=True,
+    )
+    series_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+    series_others_label = fields.Char(
+        help=OTHERS_LABEL_HELP,
+    )
+    series_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
     )
     series_interval = fields.Selection(
         [
@@ -284,6 +329,32 @@ class DatavizWidgetMixin(models.AbstractModel):
         string="Column Date Granularity",
         help="Grouping interval for date/datetime column field. "
         "Leave empty for default.",
+    )
+
+    pivot_col_field_type = fields.Selection(
+        related="pivot_col_field_id.ttype",
+        string="Column Field Type",
+        readonly=True,
+    )
+
+    pivot_col_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="Column Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    pivot_col_others_label = fields.Char(
+        string="Column Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+
+    pivot_col_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="Column Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
     )
 
     # NEW: Multi-dimensional pivot configuration
@@ -422,11 +493,14 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.x_axis_field_id = False
         self.y_axis_measure_id = False
         self.series_field_id = False
+        self._reset_x_axis_groups()
+        self._reset_series_groups()
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
+        self._reset_pivot_col_groups()
 
     # Switching widget type or table mode keeps the other configuration: the
     # form hides it, validation only checks the active one, and a switch is
@@ -445,16 +519,67 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_display_field_id = False
         if not self.pivot_col_is_date_field:
             self.pivot_col_date_granularity = False
+        self._reset_pivot_col_groups()
+
+    def _reset_pivot_col_groups(self):
+        """Another column field means other values: the group set belongs to
+        the previous one."""
+        self.pivot_col_groups_policy = "found"
+        self.pivot_col_group_set_id = False
+
+    @api.constrains(
+        "pivot_col_field_id", "pivot_col_groups_policy", "pivot_col_group_set_id"
+    )
+    def _check_pivot_col_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().pivot_col_field_id,
+                record.pivot_col_groups_policy,
+                record.pivot_col_group_set_id,
+            )
 
     @api.onchange("x_axis_field_id")
     def _onchange_x_axis_field_id(self):
         self.x_axis_display_field_id = False
+        self._reset_x_axis_groups()
 
     @api.onchange("series_field_id")
     def _onchange_series_field_id(self):
         self.series_display_field_id = False
         if self.series_field_type not in ("date", "datetime"):
             self.series_interval = False
+        self._reset_series_groups()
+
+    # Another field means other values: the group set belongs to the
+    # previous one
+    def _reset_x_axis_groups(self):
+        self.x_axis_groups_policy = "found"
+        self.x_axis_group_set_id = False
+
+    def _reset_series_groups(self):
+        self.series_groups_policy = "found"
+        self.series_group_set_id = False
+
+    @api.constrains("x_axis_field_id", "x_axis_groups_policy", "x_axis_group_set_id")
+    def _check_x_axis_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().x_axis_field_id,
+                record.x_axis_groups_policy,
+                record.x_axis_group_set_id,
+            )
+
+    @api.constrains("series_field_id", "series_groups_policy", "series_group_set_id")
+    def _check_series_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().series_field_id,
+                record.series_groups_policy,
+                record.series_group_set_id,
+            )
 
     def _series_groupby_key(self):
         """The series field as ``read_group`` groups by it: a date carries its
@@ -775,6 +900,9 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "date_granularity": dimension.date_granularity,
                     "sequence": dimension.sequence,
                     "title": dimension.title,
+                    "groups_policy": dimension.groups_policy,
+                    "others_label": dimension.others_label,
+                    "group_set_id": dimension.group_set_id.id,
                 },
             )
             for dimension in self.pivot_dimension_ids
@@ -800,6 +928,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "show_values_as": measure.show_values_as,
                     "format_as_time": measure.format_as_time,
                     "decimals": measure.decimals,
+                    "blank_zero": measure.blank_zero,
                     "title": measure.title,
                 },
             )

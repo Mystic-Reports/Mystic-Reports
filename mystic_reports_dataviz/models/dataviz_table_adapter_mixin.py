@@ -3,9 +3,20 @@ from collections import defaultdict
 from datetime import date, datetime
 
 from odoo import models
+from odoo.osv import expression
 
 from ..tools.drilldown import drilldown_action
-from .dataviz_data_formatter_mixin import excluding
+from ..tools.listed_groups import (
+    OTHERS,
+    arrange_flat_keys,
+    arrange_keys,
+    excluding,
+    is_others,
+    listed_group_values,
+    listed_groups_domain,
+    lists_groups,
+    others_groups,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -87,6 +98,9 @@ class PivotToListAdapter(models.AbstractModel):
         Pivot tables often repeat the same values (e.g., same country appears in many
         rows). Caching avoids redundant conversions for improved performance.
         """
+        if is_others(raw_value):
+            return (config or {}).get("others_label") or self.env._("Others")
+
         if not config:
             return self._label_group_value(
                 raw_value, self._serialize_value(raw_value), None
@@ -251,6 +265,12 @@ class PivotToListAdapter(models.AbstractModel):
                         if dim.sudo().display_field_id
                         else None
                     ),
+                    **self._groups_config(
+                        dim.sudo().field_id,
+                        dim.groups_policy,
+                        dim.sudo().group_set_id,
+                        dim.others_label,
+                    ),
                 }
             )
 
@@ -277,6 +297,12 @@ class PivotToListAdapter(models.AbstractModel):
                 "label": col_field.field_description,
                 "relation": col_field.relation,
                 "display_field": col_display_field.name if col_display_field else None,
+                **self._groups_config(
+                    col_field,
+                    self.pivot_col_groups_policy,
+                    self.sudo().pivot_col_group_set_id,
+                    self.pivot_col_others_label,
+                ),
             }
 
         measure_specs = []
@@ -292,6 +318,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "aggregation": "count",
                             "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
+                            "blank_zero": measure.blank_zero,
                             "title": measure.title,
                         }
                     )
@@ -309,6 +336,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "format_as_time": measure.format_as_time,
                             "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
+                            "blank_zero": measure.blank_zero,
                             "title": measure.title,
                         }
                     )
@@ -323,6 +351,53 @@ class PivotToListAdapter(models.AbstractModel):
             )
 
         return row_configs, col_config, measure_configs, groupby, measure_specs
+
+    def _group_entry(self, raw_value):
+        """One listed group: the value a domain compares the field with, the
+        raw value as read_group returns it, the key it serializes to."""
+        return {
+            "value": raw_value[0] if isinstance(raw_value, tuple) else raw_value,
+            "raw": raw_value,
+            "key": self._serialize_value(raw_value),
+        }
+
+    def _groups_config(self, field, policy, group_set, others_label):
+        """The listed-groups part of a slot's config: the policy as it applies
+        to the field, the listed groups in the set's order and the name of the
+        Others group. An empty set lists nothing, so the groups are shown as
+        found."""
+        listed = listed_group_values(field, policy, group_set)
+        return {
+            "groups_policy": (
+                policy if lists_groups(field, policy) and listed else "found"
+            ),
+            "listed": [self._group_entry(raw) for raw in listed],
+            "others_label": others_label or "",
+        }
+
+    def _group_key(self, raw_value):
+        """The dict key of one grouped value."""
+        return OTHERS if is_others(raw_value) else self._serialize_value(raw_value)
+
+    def _blank_zero_cells(self, matrix_rows, measure_configs):
+        """Empty the zero cells of the *Blank when zero* measures.
+
+        Runs after the totals are summed: they stay numbers, a total of
+        nothing is still a total. The absolute values behind shares are
+        emptied alike, so a blank cell has no tooltip of 0.
+        """
+        blank = [bool(config.get("blank_zero")) for config in measure_configs]
+        if not any(blank):
+            return
+        num_measures = len(measure_configs)
+        for row in matrix_rows:
+            for name in ("cells", "cells_absolute"):
+                cells = row.get(name)
+                if not cells:
+                    continue
+                for index, value in enumerate(cells):
+                    if blank[index % num_measures] and not value:
+                        cells[index] = None
 
     def _parse_pivot_groups(self, groups, row_configs, col_config, measure_configs):
         """
@@ -351,7 +426,7 @@ class PivotToListAdapter(models.AbstractModel):
                 raw_val = group.get(row_config["groupby_field"], False)
 
                 row_raw_values.append(raw_val)
-                row_values.append(self._serialize_value(raw_val))
+                row_values.append(self._group_key(raw_val))
 
             row_key_tuple = tuple(row_values)
 
@@ -366,7 +441,7 @@ class PivotToListAdapter(models.AbstractModel):
                 # Use groupby_field for column too
                 col_raw = group.get(col_config["groupby_field"], False)
 
-                col_key = self._serialize_value(col_raw)
+                col_key = self._group_key(col_raw)
 
                 # Add to list only if not seen (preserves Odoo's order)
                 if col_key not in seen_col_keys:
@@ -576,7 +651,11 @@ class PivotToListAdapter(models.AbstractModel):
         if not row_configs:
             return {"error": "At least one row dimension required"}
 
-        domain = self._build_domain()
+        slots = row_configs + ([col_config] if col_config else [])
+        base_domain = self._build_domain()
+        # In the domain rather than filtered afterwards, so shares, totals
+        # and record counts see only the kept rows
+        domain = expression.AND([base_domain, listed_groups_domain(slots)])
         target_model = self.env[self.model_name]
 
         try:
@@ -590,6 +669,7 @@ class PivotToListAdapter(models.AbstractModel):
                 orderby=orderby,
                 lazy=False,
             )
+            groups += others_groups(target_model, base_domain, measure_specs, slots)
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
@@ -600,6 +680,11 @@ class PivotToListAdapter(models.AbstractModel):
             row_raw_data,
             col_raw_data,
         ) = self._parse_pivot_groups(groups, row_configs, col_config, measure_configs)
+        row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
+        if col_config:
+            col_keys, col_raw_data = arrange_flat_keys(
+                col_keys, col_raw_data, col_config
+            )
 
         # Display value cache: reduces redundant conversions for repeated values
         # (e.g., same country name converted once instead of 50 times)
@@ -653,6 +738,8 @@ class PivotToListAdapter(models.AbstractModel):
             grand_total = round(sum(col_totals), 2)
         elif show_row_totals:
             grand_total = round(sum(row_totals), 2)
+
+        self._blank_zero_cells(matrix_rows, measure_configs)
 
         # Prepare raw column values for drill-down (parallel to col_keys)
         col_raw_values = []
@@ -822,10 +909,11 @@ class PivotToListAdapter(models.AbstractModel):
                 raw_values = row_raw_data[row_key_tuple]
 
                 # Parent values already shown in subtotal rows - leave empty
-                # to avoid repetition in the hierarchy display
+                # to avoid repetition in the hierarchy display. A listed
+                # group the data has nothing for stops at its own level.
                 row_labels = []
                 for idx in range(len(row_configs)):
-                    if idx < indent_level:
+                    if idx < indent_level or idx >= len(raw_values):
                         row_labels.append("")
                     else:
                         display_val = self._get_display_value(
@@ -978,10 +1066,29 @@ class PivotToListAdapter(models.AbstractModel):
         """
         self.ensure_one()
         view_type, view_context = self._dataset_view()
+        # Listed only draws the widget from the listed records alone; the
+        # other policies draw it from every record
+        if view_type == "pivot":
+            row_configs, col_config, _, _, _ = self._extract_multidim_config()
+            slots = row_configs + ([col_config] if col_config else [])
+        elif view_type == "graph":
+            slots = self._chart_slots()
+        else:
+            slots = []
+        domain = expression.AND(
+            [
+                self._build_domain(),
+                [
+                    (config["name"], "in", [g["value"] for g in config["listed"]])
+                    for config in slots
+                    if config["groups_policy"] == "listed"
+                ],
+            ]
+        )
         return drilldown_action(
             self.env,
             self.model_name,
-            self._build_domain(),
+            domain,
             self.name,
             view_type=view_type,
             view_context=view_context,
