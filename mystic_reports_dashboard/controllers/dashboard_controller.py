@@ -258,6 +258,10 @@ class MysticDashboardController(http.Controller):
             "table_row_label_width",
             "pivot_col_groups_policy",
             "pivot_col_others_label",
+            "x_axis_groups_policy",
+            "x_axis_others_label",
+            "series_groups_policy",
+            "series_others_label",
         ]
 
         for field in simple_fields:
@@ -276,6 +280,8 @@ class MysticDashboardController(http.Controller):
             "pivot_col_field_id",
             "pivot_col_display_field_id",
             "pivot_col_group_set_id",
+            "x_axis_group_set_id",
+            "series_group_set_id",
             "date_field_id",
             "mystic_period_id",
         ]

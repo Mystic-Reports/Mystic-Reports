@@ -44,6 +44,12 @@ export class WidgetPreviewField extends Component {
             series_field_id: this._extractId(data.series_field_id),
             series_display_field_id: this._extractId(data.series_display_field_id),
             series_interval: data.series_interval,
+            x_axis_groups_policy: data.x_axis_groups_policy,
+            x_axis_others_label: data.x_axis_others_label,
+            x_axis_group_set_id: this._extractId(data.x_axis_group_set_id),
+            series_groups_policy: data.series_groups_policy,
+            series_others_label: data.series_others_label,
+            series_group_set_id: this._extractId(data.series_group_set_id),
 
             // Chart display
             show_legend: data.show_legend,

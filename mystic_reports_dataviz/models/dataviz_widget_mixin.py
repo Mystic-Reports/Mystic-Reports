@@ -88,6 +88,29 @@ class DatavizWidgetMixin(models.AbstractModel):
         ondelete="set null",
     )
 
+    x_axis_field_type = fields.Selection(
+        related="x_axis_field_id.ttype",
+        string="X-Axis Field Type",
+        readonly=True,
+    )
+    x_axis_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="X-Axis Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+    x_axis_others_label = fields.Char(
+        string="X-Axis Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+    x_axis_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="X-Axis Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
+
     x_axis_type = fields.Selection(
         [
             ("category", "Category"),
@@ -172,6 +195,20 @@ class DatavizWidgetMixin(models.AbstractModel):
         related="series_field_id.ttype",
         string="Series Field Type",
         readonly=True,
+    )
+    series_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+    series_others_label = fields.Char(
+        help=OTHERS_LABEL_HELP,
+    )
+    series_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
     )
     series_interval = fields.Selection(
         [
@@ -456,6 +493,8 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.x_axis_field_id = False
         self.y_axis_measure_id = False
         self.series_field_id = False
+        self._reset_x_axis_groups()
+        self._reset_series_groups()
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
         self.pivot_col_field_id = False
@@ -503,12 +542,44 @@ class DatavizWidgetMixin(models.AbstractModel):
     @api.onchange("x_axis_field_id")
     def _onchange_x_axis_field_id(self):
         self.x_axis_display_field_id = False
+        self._reset_x_axis_groups()
 
     @api.onchange("series_field_id")
     def _onchange_series_field_id(self):
         self.series_display_field_id = False
         if self.series_field_type not in ("date", "datetime"):
             self.series_interval = False
+        self._reset_series_groups()
+
+    # Another field means other values: the group set belongs to the
+    # previous one
+    def _reset_x_axis_groups(self):
+        self.x_axis_groups_policy = "found"
+        self.x_axis_group_set_id = False
+
+    def _reset_series_groups(self):
+        self.series_groups_policy = "found"
+        self.series_group_set_id = False
+
+    @api.constrains("x_axis_field_id", "x_axis_groups_policy", "x_axis_group_set_id")
+    def _check_x_axis_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().x_axis_field_id,
+                record.x_axis_groups_policy,
+                record.x_axis_group_set_id,
+            )
+
+    @api.constrains("series_field_id", "series_groups_policy", "series_group_set_id")
+    def _check_series_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().series_field_id,
+                record.series_groups_policy,
+                record.series_group_set_id,
+            )
 
     def _series_groupby_key(self):
         """The series field as ``read_group`` groups by it: a date carries its

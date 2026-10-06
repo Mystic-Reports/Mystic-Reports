@@ -1,4 +1,3 @@
-import itertools
 import logging
 from collections import defaultdict
 from datetime import date, datetime
@@ -7,15 +6,17 @@ from odoo import models
 from odoo.osv import expression
 
 from ..tools.drilldown import drilldown_action
-from ..tools.listed_groups import listed_group_values, lists_groups
-from .dataviz_data_formatter_mixin import OTHERS, excluding
-
-
-def is_others(raw_value):
-    """Whether a grouped value is the Others group: everything a slot's group
-    set did not list, carried as the values it did."""
-    return isinstance(raw_value, dict) and "others_of" in raw_value
-
+from ..tools.listed_groups import (
+    OTHERS,
+    arrange_flat_keys,
+    arrange_keys,
+    excluding,
+    is_others,
+    listed_group_values,
+    listed_groups_domain,
+    lists_groups,
+    others_groups,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -351,169 +352,32 @@ class PivotToListAdapter(models.AbstractModel):
 
         return row_configs, col_config, measure_configs, groupby, measure_specs
 
+    def _group_entry(self, raw_value):
+        """One listed group: the value a domain compares the field with, the
+        raw value as read_group returns it, the key it serializes to."""
+        return {
+            "value": raw_value[0] if isinstance(raw_value, tuple) else raw_value,
+            "raw": raw_value,
+            "key": self._serialize_value(raw_value),
+        }
+
     def _groups_config(self, field, policy, group_set, others_label):
         """The listed-groups part of a slot's config: the policy as it applies
-        to the field, the listed groups in the set's order — a group's value
-        is what a domain compares the field with, its key what read_group's
-        value serializes to — and the name of the Others group. An empty set
-        lists nothing, so the groups are shown as found."""
+        to the field, the listed groups in the set's order and the name of the
+        Others group. An empty set lists nothing, so the groups are shown as
+        found."""
         listed = listed_group_values(field, policy, group_set)
         return {
             "groups_policy": (
                 policy if lists_groups(field, policy) and listed else "found"
             ),
-            "listed": [
-                {
-                    "value": raw[0] if isinstance(raw, tuple) else raw,
-                    "raw": raw,
-                    "key": self._serialize_value(raw),
-                }
-                for raw in listed
-            ],
+            "listed": [self._group_entry(raw) for raw in listed],
             "others_label": others_label or "",
         }
-
-    def _listed_groups_domain(self, slots, as_others=()):
-        """What the listed groups keep of the records.
-
-        A slot (row dimension or column) whose policy drops unlisted values
-        (*Listed only*, *Listed, rest as Others*) keeps only its listed
-        values, so totals, shares and record counts see only the kept rows.
-        The slots in ``as_others`` (indexes into ``slots``) keep the unlisted
-        values instead: that is the Others group's share of the records,
-        unset values included.
-        """
-        domain = []
-        for index, config in enumerate(slots):
-            if config["groups_policy"] not in ("listed", "listed_others"):
-                continue
-            values = [group["value"] for group in config["listed"]]
-            if index in as_others:
-                domain.extend(excluding(config["name"], values))
-            else:
-                domain.append((config["name"], "in", values))
-        return domain
-
-    def _pivot_others_groups(self, domain, measure_specs, slots):
-        """The groups of the Others rows and columns, read from their own
-        records.
-
-        Adding up the displayed groups would be wrong for an average, a
-        minimum or a maximum, so each Others group is one more ``read_group``
-        over the records the listed groups left out, grouped by the other
-        slots (the sub-rows of an Others row, the column of an Others row,
-        the rows of an Others column). With several *Listed, rest as Others*
-        slots every combination of them being Others is one such query; the
-        main query is the combination where none is.
-
-        :return: groups shaped like the main query's, the Others slots
-            carrying ``{"others_of": [listed values]}``
-        """
-        others_slots = [
-            index
-            for index, config in enumerate(slots)
-            if config["groups_policy"] == "listed_others"
-        ]
-        target_model = self.env[self.model_name]
-        groups = []
-        for size in range(1, len(others_slots) + 1):
-            for as_others in itertools.combinations(others_slots, size):
-                groupby = [
-                    config["groupby_field"]
-                    for index, config in enumerate(slots)
-                    if index not in as_others
-                ]
-                found = target_model.read_group(
-                    expression.AND(
-                        [domain, self._listed_groups_domain(slots, as_others)]
-                    ),
-                    fields=measure_specs,
-                    groupby=groupby,
-                    orderby=",".join(groupby) or False,
-                    lazy=False,
-                )
-                for group in found:
-                    # Without groupby read_group reports one empty group
-                    if not group.get("__count"):
-                        continue
-                    for index in as_others:
-                        config = slots[index]
-                        group[config["groupby_field"]] = {
-                            "others_of": [g["value"] for g in config["listed"]]
-                        }
-                    groups.append(group)
-        return groups
 
     def _group_key(self, raw_value):
         """The dict key of one grouped value."""
         return OTHERS if is_others(raw_value) else self._serialize_value(raw_value)
-
-    def _arrange_keys(self, key_tuples, raw_data, configs):
-        """The keys of the row dimensions (or of the column, as one-element
-        tuples) in display order, listed groups included even when the data
-        has none of their records.
-
-        At each level: the listed groups in listed order, then the groups the
-        data has that were not listed, as the data ordered them, then Others.
-        A listed group with no data gets a key that stops at its own level, so
-        it is drawn as one row of empty cells rather than as the parent of
-        nothing. Raw values of the added keys are put in ``raw_data``.
-        """
-
-        def arrange(level, prefix, prefix_raw, keys):
-            config = configs[level]
-            found = []
-            children = defaultdict(list)
-            for key in keys:
-                value = key[level]
-                if value not in children:
-                    found.append(value)
-                children[value].append(key)
-
-            listed = (
-                {group["key"]: group["raw"] for group in config["listed"]}
-                if config["groups_policy"] != "found"
-                else {}
-            )
-            ordered = list(listed)
-            ordered.extend(v for v in found if v not in listed and v != OTHERS)
-            if OTHERS in found:
-                ordered.append(OTHERS)
-
-            arranged = []
-            for value in ordered:
-                if value in children:
-                    raw = raw_data[children[value][0]][level]
-                else:
-                    raw = listed[value]
-                sub_prefix = prefix + (value,)
-                sub_raw = prefix_raw + [raw]
-                if level + 1 < len(configs):
-                    deeper = arrange(
-                        level + 1, sub_prefix, sub_raw, children.get(value, [])
-                    )
-                    if deeper:
-                        arranged.extend(deeper)
-                        continue
-                arranged.append(sub_prefix)
-                raw_data.setdefault(sub_prefix, sub_raw)
-            return arranged
-
-        return arrange(0, (), [], key_tuples)
-
-    def _arrange_col_keys(self, col_keys, col_raw_data, col_config):
-        """The column keys in display order, through ``_arrange_keys``.
-
-        :return: (col_keys, col_raw_data)
-        """
-        raw_by_tuple = {(key,): [col_raw_data[key]] for key in col_keys}
-        arranged = self._arrange_keys(
-            [(key,) for key in col_keys], raw_by_tuple, [col_config]
-        )
-        return (
-            [key_tuple[0] for key_tuple in arranged],
-            {key_tuple[0]: raw_by_tuple[key_tuple][0] for key_tuple in arranged},
-        )
 
     def _blank_zero_cells(self, matrix_rows, measure_configs):
         """Empty the zero cells of the *Blank when zero* measures.
@@ -791,7 +655,7 @@ class PivotToListAdapter(models.AbstractModel):
         base_domain = self._build_domain()
         # In the domain rather than filtered afterwards, so shares, totals
         # and record counts see only the kept rows
-        domain = expression.AND([base_domain, self._listed_groups_domain(slots)])
+        domain = expression.AND([base_domain, listed_groups_domain(slots)])
         target_model = self.env[self.model_name]
 
         try:
@@ -805,7 +669,7 @@ class PivotToListAdapter(models.AbstractModel):
                 orderby=orderby,
                 lazy=False,
             )
-            groups += self._pivot_others_groups(base_domain, measure_specs, slots)
+            groups += others_groups(target_model, base_domain, measure_specs, slots)
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
@@ -816,9 +680,9 @@ class PivotToListAdapter(models.AbstractModel):
             row_raw_data,
             col_raw_data,
         ) = self._parse_pivot_groups(groups, row_configs, col_config, measure_configs)
-        row_key_tuples = self._arrange_keys(row_key_tuples, row_raw_data, row_configs)
+        row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
-            col_keys, col_raw_data = self._arrange_col_keys(
+            col_keys, col_raw_data = arrange_flat_keys(
                 col_keys, col_raw_data, col_config
             )
 
@@ -1202,22 +1066,25 @@ class PivotToListAdapter(models.AbstractModel):
         """
         self.ensure_one()
         view_type, view_context = self._dataset_view()
-        domain = self._build_domain()
+        # Listed only draws the widget from the listed records alone; the
+        # other policies draw it from every record
         if view_type == "pivot":
-            # Listed only draws the table from the listed records alone;
-            # the other policies draw it from every record
             row_configs, col_config, _, _, _ = self._extract_multidim_config()
             slots = row_configs + ([col_config] if col_config else [])
-            domain = expression.AND(
+        elif view_type == "graph":
+            slots = self._chart_slots()
+        else:
+            slots = []
+        domain = expression.AND(
+            [
+                self._build_domain(),
                 [
-                    domain,
-                    [
-                        (config["name"], "in", [g["value"] for g in config["listed"]])
-                        for config in slots
-                        if config["groups_policy"] == "listed"
-                    ],
-                ]
-            )
+                    (config["name"], "in", [g["value"] for g in config["listed"]])
+                    for config in slots
+                    if config["groups_policy"] == "listed"
+                ],
+            ]
+        )
         return drilldown_action(
             self.env,
             self.model_name,

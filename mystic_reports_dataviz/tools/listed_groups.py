@@ -2,7 +2,11 @@
 behind the slot's *Groups Shown* policy and the group set it names, shared
 by the dimension model and the widget."""
 
+import itertools
+from collections import defaultdict
+
 from odoo import exceptions
+from odoo.osv import expression
 
 GROUPS_POLICIES = [
     ("found", "As found"),
@@ -29,6 +33,24 @@ GROUP_SET_HELP = (
 
 LISTING_POLICIES = ("listed_found", "listed", "listed_others")
 LISTABLE_FIELD_TYPES = ("many2one", "selection")
+
+# The key of the Others group, never a value a field holds
+OTHERS = "__others__"
+
+
+def excluding(field_name, kept):
+    """Domain of the records whose ``field_name`` is none of ``kept``.
+    Unset values are among them, unless an unset value was kept."""
+    domain = [(field_name, "not in", [v for v in kept if v is not False])]
+    if False in kept:
+        domain.append((field_name, "!=", False))
+    return domain
+
+
+def is_others(raw_value):
+    """Whether a grouped value is the Others group: everything a slot's group
+    set did not list, carried as the values it did."""
+    return isinstance(raw_value, dict) and "others_of" in raw_value
 
 
 def selection_labels(env, model_name, field_name):
@@ -124,3 +146,144 @@ def check_groups_configuration(env, field, policy, group_set):
                     values=", ".join(unknown),
                 )
             )
+
+
+# A slot config, as the pivot adapter and the chart formatter build it, is a
+# dict with ``name`` (the field), ``groupby_field`` (the read_group spec),
+# ``groups_policy``, ``listed`` ({"value", "raw", "key"} per listed group,
+# in order) and ``others_label``.
+
+
+def listed_groups_domain(slots, as_others=()):
+    """What the listed groups keep of the records.
+
+    A slot whose policy drops unlisted values (*Listed only*, *Listed, rest
+    as Others*) keeps only its listed values, so totals, shares and record
+    counts see only the kept rows. The slots in ``as_others`` (indexes into
+    ``slots``) keep the unlisted values instead: that is the Others group's
+    share of the records, unset values included.
+    """
+    domain = []
+    for index, config in enumerate(slots):
+        if config["groups_policy"] not in ("listed", "listed_others"):
+            continue
+        values = [group["value"] for group in config["listed"]]
+        if index in as_others:
+            domain.extend(excluding(config["name"], values))
+        else:
+            domain.append((config["name"], "in", values))
+    return domain
+
+
+def others_groups(model, domain, measure_specs, slots):
+    """The groups of the Others rows, columns, categories or series, read
+    from their own records.
+
+    Adding up the displayed groups would be wrong for an average, a minimum
+    or a maximum, so each Others group is one more ``read_group`` over the
+    records the listed groups left out, grouped by the other slots. With
+    several *Listed, rest as Others* slots every combination of them being
+    Others is one such query; the main query is the combination where none
+    is.
+
+    :return: groups shaped like the main query's, the Others slots carrying
+        ``{"others_of": [listed values]}``
+    """
+    others_slots = [
+        index
+        for index, config in enumerate(slots)
+        if config["groups_policy"] == "listed_others"
+    ]
+    groups = []
+    for size in range(1, len(others_slots) + 1):
+        for as_others in itertools.combinations(others_slots, size):
+            groupby = [
+                config["groupby_field"]
+                for index, config in enumerate(slots)
+                if index not in as_others
+            ]
+            found = model.read_group(
+                expression.AND([domain, listed_groups_domain(slots, as_others)]),
+                fields=measure_specs,
+                groupby=groupby,
+                orderby=",".join(groupby) or False,
+                lazy=False,
+            )
+            for group in found:
+                # Without groupby read_group reports one empty group
+                if not group.get("__count"):
+                    continue
+                for index in as_others:
+                    config = slots[index]
+                    group[config["groupby_field"]] = {
+                        "others_of": [g["value"] for g in config["listed"]]
+                    }
+                groups.append(group)
+    return groups
+
+
+def arrange_keys(key_tuples, raw_data, configs):
+    """The keys of nested slots (row dimensions) in display order, listed
+    groups included even when the data has none of their records.
+
+    At each level: the listed groups in listed order, then the groups the
+    data has that were not listed, as the data ordered them, then Others. A
+    listed group with no data gets a key that stops at its own level, so it
+    is drawn as one row of empty cells rather than as the parent of nothing.
+    Raw values of the added keys are put in ``raw_data``.
+    """
+
+    def arrange(level, prefix, prefix_raw, keys):
+        config = configs[level]
+        found = []
+        children = defaultdict(list)
+        for key in keys:
+            value = key[level]
+            if value not in children:
+                found.append(value)
+            children[value].append(key)
+
+        listed = (
+            {group["key"]: group["raw"] for group in config["listed"]}
+            if config["groups_policy"] != "found"
+            else {}
+        )
+        ordered = list(listed)
+        ordered.extend(v for v in found if v not in listed and v != OTHERS)
+        if OTHERS in found:
+            ordered.append(OTHERS)
+
+        arranged = []
+        for value in ordered:
+            if value in children:
+                raw = raw_data[children[value][0]][level]
+            else:
+                raw = listed[value]
+            sub_prefix = prefix + (value,)
+            sub_raw = prefix_raw + [raw]
+            if level + 1 < len(configs):
+                deeper = arrange(
+                    level + 1, sub_prefix, sub_raw, children.get(value, [])
+                )
+                if deeper:
+                    arranged.extend(deeper)
+                    continue
+            arranged.append(sub_prefix)
+            raw_data.setdefault(sub_prefix, sub_raw)
+        return arranged
+
+    return arrange(0, (), [], key_tuples)
+
+
+def arrange_flat_keys(keys, raw_data, config):
+    """The keys of one slot (a column, a chart axis or series) in display
+    order, through ``arrange_keys``.
+
+    :return: (keys, raw_data) with the listed groups the data lacks added
+    """
+    raw_by_tuple = {(key,): [raw_data[key]] for key in keys}
+    arranged = arrange_keys([(key,) for key in keys], raw_by_tuple, [config])
+    return (
+        [key_tuple[0] for key_tuple in arranged],
+        {key_tuple[0]: raw_by_tuple[key_tuple][0] for key_tuple in arranged},
+    )
