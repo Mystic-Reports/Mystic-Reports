@@ -9,6 +9,7 @@ import {
     useRef,
     useState,
 } from "@odoo/owl";
+import {PREDEFINED_PERIOD, periodParams} from "./periods";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
 import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
 import {Dashboard} from "./dashboard";
@@ -16,7 +17,6 @@ import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
-import {periodParams} from "./periods";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
@@ -82,6 +82,7 @@ export class MysticDashboardAction extends Component {
         // user's stored choice
         this.dashboardConfig = useState({
             period: 'this_month',
+            periodId: null,
             customStart: null,
             customEnd: null,
             filterType: 'datetime',
@@ -685,6 +686,7 @@ export class MysticDashboardAction extends Component {
         try {
             const config = JSON.parse(userConfig);
             this.dashboardConfig.period = config.period || 'this_month';
+            this._loadPeriodId(config);
             const needsCleanup = this._loadCustomRange(config);
             this.dashboardConfig.filterType = config.filterType || 'datetime';
 
@@ -697,6 +699,19 @@ export class MysticDashboardAction extends Component {
             console.warn('Failed to parse dashboard config from localStorage:', e);
             localStorage.removeItem(localStorageKey);
             this._loadDefaultConfig(defaultConfig);
+        }
+    }
+
+    /**
+     * The predefined period a stored config names; without one the
+     * config falls back to the default preset.
+     *
+     * @param {Object} config
+     */
+    _loadPeriodId(config) {
+        this.dashboardConfig.periodId = Number(config.periodId) || null;
+        if (this.dashboardConfig.period === PREDEFINED_PERIOD && !this.dashboardConfig.periodId) {
+            this.dashboardConfig.period = 'this_month';
         }
     }
 
@@ -749,6 +764,7 @@ export class MysticDashboardAction extends Component {
     _loadDefaultConfig(defaultConfig) {
         if (defaultConfig) {
             this.dashboardConfig.period = defaultConfig.period || 'this_month';
+            this._loadPeriodId(defaultConfig);
 
             // Deserialize DateTime strings if present
             try {
@@ -786,6 +802,7 @@ export class MysticDashboardAction extends Component {
 
         // Update state immediately
         this.dashboardConfig.period = config.period;
+        this.dashboardConfig.periodId = config.periodId || null;
         this.dashboardConfig.customStart = rawDT(validCustomStart);
         this.dashboardConfig.customEnd = rawDT(validCustomEnd);
         this.dashboardConfig.filterType = config.filterType;
@@ -795,6 +812,7 @@ export class MysticDashboardAction extends Component {
         try {
             const configToStore = {
                 period: config.period,
+                periodId: config.periodId || null,
                 customStart: validCustomStart ? serializeDateTime(validCustomStart) : null,
                 customEnd: validCustomEnd ? serializeDateTime(validCustomEnd) : null,
                 filterType: config.filterType,

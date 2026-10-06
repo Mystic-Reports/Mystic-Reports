@@ -3,6 +3,9 @@
 import {_t} from "@web/core/l10n/translation";
 import {serializeDateTime} from "@web/core/l10n/dates";
 
+/** The period id a dashboard carries when it is viewed for a predefined period. */
+export const PREDEFINED_PERIOD = "mystic_period";
+
 /**
  * The dashboard period as the server's routes take it.
  *
@@ -26,7 +29,22 @@ export function periodParams(config, prefix = "dashboard_") {
             ? serializeDateTime(config.customEnd)
             : null;
     }
+    if (config.period === PREDEFINED_PERIOD) {
+        params[`${prefix}period_id`] = config.periodId || null;
+    }
     return params;
+}
+
+/**
+ * The predefined periods a dashboard can be viewed for: those anchored on
+ * today. A period relative to the dashboard period has nothing to stand on
+ * when it is the dashboard period.
+ *
+ * @param {Object} orm the orm service
+ * @returns {Promise<Array<{id: Number, name: String}>>}
+ */
+export function loadPredefinedPeriods(orm) {
+    return orm.searchRead("mystic.period", [["kind", "=", "to_date"]], ["id", "name"]);
 }
 
 /** The periods a dashboard, or a widget's preview, can be viewed for. */

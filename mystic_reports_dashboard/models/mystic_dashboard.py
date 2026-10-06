@@ -1,7 +1,7 @@
 import logging
 from urllib.parse import urlencode
 
-from odoo import api, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .mystic_dashboard_layout import LAYOUT_COLUMNS, LAYOUT_ROW_HEIGHT
@@ -57,12 +57,21 @@ class MysticDashboard(models.Model):
             ("this_quarter", "This Quarter"),
             ("last_quarter", "Last Quarter"),
             ("this_year", "This Year"),
+            ("mystic_period", "Predefined Period"),
         ],
         string="Default Time Period",
         compute="_compute_default_period",
         inverse="_inverse_default_period",
         store=False,
         help="Default time period for dashboard widgets",
+    )
+    default_period_id = fields.Many2one(
+        "mystic.period",
+        string="Default Predefined Period",
+        compute="_compute_default_period",
+        inverse="_inverse_default_period",
+        store=False,
+        domain=[("kind", "=", "to_date")],
     )
 
     # Visibility and Access Control
@@ -316,6 +325,8 @@ class MysticDashboard(models.Model):
         if period.get("period"):
             context["dashboard_period"] = period["period"]
             context["dashboard_filter_type"] = period.get("filter_type") or "datetime"
+            if period.get("period_id"):
+                context["dashboard_period_id"] = int(period["period_id"])
             if period.get("custom_start"):
                 context["dashboard_custom_start"] = fields.Datetime.from_string(
                     period["custom_start"]
@@ -329,15 +340,29 @@ class MysticDashboard(models.Model):
     @api.depends("default_config")
     def _compute_default_period(self):
         """Extract period from default_config JSON for form display."""
+        Period = self.env["mystic.period"]
         for dashboard in self:
             config = dashboard.default_config or {}
             dashboard.default_period = config.get("period", "this_month")
+            dashboard.default_period_id = (
+                Period.browse(config.get("periodId") or 0).exists()
+                if dashboard.default_period == "mystic_period"
+                else Period
+            )
 
     def _inverse_default_period(self):
         """Update default_config JSON when period selection changes."""
         for dashboard in self:
-            config = dashboard.default_config or {}
+            config = dict(dashboard.default_config or {})
             config["period"] = dashboard.default_period
+            if dashboard.default_period == "mystic_period":
+                if not dashboard.default_period_id:
+                    raise exceptions.ValidationError(
+                        self.env._("Choose the predefined period to open with.")
+                    )
+                config["periodId"] = dashboard.default_period_id.id
+            else:
+                config.pop("periodId", None)
             dashboard.default_config = config
 
     @api.depends("item_ids")

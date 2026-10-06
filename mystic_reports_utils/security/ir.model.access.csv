@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mystic_period_user,mystic.period user,model_mystic_period,base.group_user,1,0,0,0
+access_mystic_period_system,mystic.period system,model_mystic_period,base.group_system,1,1,1,1

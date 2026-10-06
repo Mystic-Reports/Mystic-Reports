@@ -1,3 +1,3 @@
-- [ADD] *Last Days of Dashboard Period* among the export periods, with its
-  number of days. Without a dashboard an export counts the days back from
-  today.
+- [ADD] *Mystic Period* among the export periods. Without a dashboard an
+  export counts from today, so a rolling period such as *Last 7 days to
+  yesterday* with a day starting at 08:00 can drive a scheduled export.

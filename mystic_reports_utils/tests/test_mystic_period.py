@@ -1,0 +1,117 @@
+"""Mystic periods resolve against a dashboard period, or today."""
+
+from datetime import datetime
+
+from odoo.exceptions import ValidationError
+from odoo.tests import TransactionCase, tagged
+
+# A reporting day: 08:00 24.09 to 08:00 25.09, half-open
+DASHBOARD = (datetime(2026, 9, 24, 8), datetime(2026, 9, 25, 8))
+NOW = datetime(2026, 10, 5, 10, 30)
+
+
+@tagged("post_install", "-at_install")
+class TestMysticPeriod(TransactionCase):
+    def _bounds(self, dashboard=DASHBOARD, now=NOW, **vals):
+        period = self.env["mystic.period"].create(vals)
+        return period.get_bounds(dashboard, now)
+
+    def test_before_end_counts_whole_days_ending_with_the_end_day(self):
+        self.assertEqual(
+            self._bounds(kind="before_end", span=7, unit="day"),
+            (datetime(2026, 9, 19), datetime(2026, 9, 26)),
+        )
+
+    def test_before_end_can_stop_before_the_end_day(self):
+        self.assertEqual(
+            self._bounds(kind="before_end", span=7, include_anchor=False),
+            (datetime(2026, 9, 18), datetime(2026, 9, 25)),
+        )
+
+    def test_before_end_takes_an_end_at_midnight_as_the_day_before(self):
+        self.assertEqual(
+            self._bounds(
+                (datetime(2026, 9, 24), datetime(2026, 9, 25)),
+                kind="before_end",
+                span=7,
+            ),
+            (datetime(2026, 9, 18), datetime(2026, 9, 25)),
+        )
+
+    def test_before_end_never_runs_past_today(self):
+        self.assertEqual(
+            self._bounds(
+                (datetime(2026, 10, 1), datetime(2026, 11, 1)),
+                kind="before_end",
+                span=7,
+            ),
+            (datetime(2026, 9, 29), datetime(2026, 10, 6)),
+        )
+
+    def test_before_end_counts_calendar_months(self):
+        self.assertEqual(
+            self._bounds(kind="before_end", span=1, unit="month"),
+            (datetime(2026, 8, 26), datetime(2026, 9, 26)),
+        )
+
+    def test_before_start_ends_the_day_before_the_start(self):
+        self.assertEqual(
+            self._bounds(kind="before_start", span=2, unit="week"),
+            (datetime(2026, 9, 10), datetime(2026, 9, 24)),
+        )
+
+    def test_previous_period_keeps_the_length_and_the_times(self):
+        self.assertEqual(
+            self._bounds(kind="previous"),
+            (datetime(2026, 9, 23, 8), datetime(2026, 9, 24, 8)),
+        )
+
+    def test_shifted_period_keeps_the_calendar_shape(self):
+        self.assertEqual(
+            self._bounds(
+                (datetime(2026, 10, 1), datetime(2026, 11, 1)),
+                kind="shifted",
+                span=1,
+                unit="year",
+            ),
+            (datetime(2025, 10, 1), datetime(2025, 11, 1)),
+        )
+
+    def test_to_date_runs_between_day_cuts(self):
+        self.assertEqual(
+            self._bounds(kind="to_date", span=7, day_cut=8.0),
+            (datetime(2026, 9, 29, 8), datetime(2026, 10, 6, 8)),
+        )
+        self.assertEqual(
+            self._bounds(kind="to_date", span=7, day_cut=8.0, include_anchor=False),
+            (datetime(2026, 9, 28, 8), datetime(2026, 10, 5, 8)),
+        )
+        # Before the cut the running day is still yesterday's
+        self.assertEqual(
+            self._bounds(
+                now=datetime(2026, 10, 5, 6, 0), kind="to_date", span=7, day_cut=8.0
+            ),
+            (datetime(2026, 9, 28, 8), datetime(2026, 10, 5, 8)),
+        )
+
+    def test_to_date_without_a_cut_is_whole_days(self):
+        self.assertEqual(
+            self._bounds(kind="to_date", span=7, include_anchor=False),
+            (datetime(2026, 9, 28), datetime(2026, 10, 5)),
+        )
+
+    def test_today_stands_in_for_a_missing_dashboard_period(self):
+        self.assertEqual(
+            self._bounds(dashboard=None, kind="previous"),
+            (datetime(2026, 10, 4), datetime(2026, 10, 5)),
+        )
+
+    def test_name_describes_the_settings(self):
+        period = self.env["mystic.period"].create(
+            {"kind": "before_end", "span": 1, "unit": "week", "include_anchor": False}
+        )
+        self.assertEqual(period.name, "1 week before the dashboard period ends")
+
+    def test_length_must_be_positive(self):
+        with self.assertRaises(ValidationError):
+            self.env["mystic.period"].create({"kind": "before_end", "span": 0})

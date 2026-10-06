@@ -14,6 +14,7 @@ export function isSilentAutoRefresh(prevConfig, config) {
     }
     const filtersChanged =
         prevConfig.period !== config.period ||
+        prevConfig.periodId !== config.periodId ||
         prevConfig.customStart !== config.customStart ||
         prevConfig.customEnd !== config.customEnd ||
         prevConfig.filterType !== config.filterType;
@@ -27,6 +28,7 @@ export function isSilentAutoRefresh(prevConfig, config) {
 export function snapshotDashboardConfig(config) {
     return {
         period: config?.period,
+        periodId: config?.periodId,
         customStart: config?.customStart,
         customEnd: config?.customEnd,
         filterType: config?.filterType,

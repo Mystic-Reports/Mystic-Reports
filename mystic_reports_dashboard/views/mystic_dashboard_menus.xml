@@ -13,4 +13,18 @@
             action="mystic_dashboard_action"
             sequence="10"/>
 
+    <menuitem
+            id="mystic_dashboard_menu_configuration"
+            name="Configuration"
+            parent="mystic_dashboard_menu_root"
+            groups="group_mystic_dashboard_manager"
+            sequence="90"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_periods"
+            name="Periods"
+            parent="mystic_dashboard_menu_configuration"
+            action="action_mystic_period"
+            sequence="10"/>
+
 </odoo>

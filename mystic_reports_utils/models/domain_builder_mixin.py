@@ -1,11 +1,10 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
 from .period_bounds_mixin import PeriodBoundsMixin
-from .period_calculator import PeriodCalculator
 
 _logger = logging.getLogger(__name__)
 
@@ -48,7 +47,6 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ("yesterday", "Yesterday"),
             ("last_7_days", "Last 7 Days"),
             ("last_14_days", "Last 14 Days"),
-            ("dashboard_trailing", "Last Days of Dashboard Period"),
             ("this_week", "This Week"),
             ("last_week", "Last Week"),
             ("last_2_weeks", "Last 2 Weeks"),
@@ -59,15 +57,15 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
+            ("mystic_period", "Mystic Period"),
         ],
         default="this_month",
         index=True,
     )
-    trailing_days = fields.Integer(
-        string="Number of Days",
-        default=7,
-        help="How many whole days to show, ending with the day the dashboard "
-        "period ends (or today, when that day is still ahead)",
+    mystic_period_id = fields.Many2one(
+        "mystic.period",
+        ondelete="restrict",
+        help="A period relative to the dashboard period, or to today",
     )
     fixed_start_date = fields.Date()
     custom_start_date = fields.Datetime()
@@ -113,12 +111,12 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         string="Aggregatable Fields",
     )
 
-    @api.constrains("period_type", "trailing_days")
-    def _check_trailing_days(self):
+    @api.constrains("period_type", "mystic_period_id")
+    def _check_mystic_period(self):
         for record in self:
-            if record.period_type == "dashboard_trailing" and record.trailing_days < 1:
+            if record.period_type == "mystic_period" and not record.mystic_period_id:
                 raise exceptions.ValidationError(
-                    self.env._("The number of days must be at least 1.")
+                    self.env._("Choose the Mystic period to show.")
                 )
 
     @api.depends("date_field_id", "date_field_id.ttype")
@@ -229,8 +227,8 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             dashboard_period_config: Dict with keys: period, custom_start, custom_end,
                                     filter_type ('date' or 'datetime').
                                     Used as the period unless the widget overrides it;
-                                    a ``dashboard_trailing`` widget period still ends
-                                    where it ends.
+                                    a Mystic period of the widget's own is still
+                                    anchored on it.
 
         Returns:
             List: Domain for date filtering
@@ -246,12 +244,14 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             custom_start = dashboard_period_config.get("custom_start")
             custom_end = dashboard_period_config.get("custom_end")
             filter_type = dashboard_period_config.get("filter_type", "datetime")
+            period_id = dashboard_period_config.get("period_id")
         else:
             # Use widget's own period configuration
             period_type = self.period_type
             custom_start = self.custom_start_date
             custom_end = self.custom_end_date
             filter_type = "datetime"  # Widget-level always uses datetime
+            period_id = None
 
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
@@ -268,12 +268,16 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 (self.sudo().date_field_name, "<=", end_datetime),
             ]
 
-        if period_type == "dashboard_trailing":
+        if period_type == "mystic_period" and period_id is None:
+            # The widget's own Mystic period, anchored on the dashboard's
+            if not self.mystic_period_id:
+                return []
+            start, end = self.mystic_period_id.get_bounds(
+                self._dashboard_period_bounds(dashboard_period_config)
+            )
             dates = self._normalize_period_bounds(
-                *PeriodCalculator.get_trailing_days_dates(
-                    self.trailing_days,
-                    self._dashboard_period_anchor(dashboard_period_config),
-                ),
+                start,
+                end - timedelta(microseconds=1),
                 "datetime",
                 self.sudo().date_field_id.ttype,
             )
@@ -284,6 +288,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 custom_end,
                 filter_type,
                 self.sudo().date_field_id.ttype,
+                period_id=period_id,
             )
 
         if dates:
@@ -294,30 +299,6 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ]
 
         return []
-
-    def _dashboard_period_anchor(self, dashboard_period_config):
-        """The moment a trailing-days period counts back from, in the user's
-        timezone: the end of the dashboard period, or now when that end is
-        still ahead (a calendar month, say) or no dashboard period is set.
-        """
-        now = fields.Datetime.context_timestamp(self, fields.Datetime.now()).replace(
-            tzinfo=None
-        )
-        period = (dashboard_period_config or {}).get("period")
-        if not period:
-            return now
-        dates = PeriodCalculator.get_period_dates(
-            period,
-            custom_start=dashboard_period_config.get("custom_start"),
-            custom_end=dashboard_period_config.get("custom_end"),
-            reference_date=now,
-        )
-        if not dates:
-            return now
-        end = dates[1]
-        if period == "custom":
-            end = self._utc_to_user_datetime(end)
-        return min(end, now)
 
     def _build_custom_domain(self):
         """Build custom domain by evaluating domain field with safe_eval"""
@@ -344,7 +325,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         """Build complete domain from period filtering AND custom domain.
 
         The dashboard period is read from the context. A widget overriding it
-        still gets it: a trailing-days period is anchored on its end.
+        still gets it: a Mystic period is anchored on it.
         """
         self.ensure_one()
 
@@ -353,6 +334,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         if period:
             dashboard_period_config = {
                 "period": period,
+                "period_id": self.env.context.get("dashboard_period_id"),
                 "custom_start": self.env.context.get("dashboard_custom_start"),
                 "custom_end": self.env.context.get("dashboard_custom_end"),
                 "filter_type": self.env.context.get(

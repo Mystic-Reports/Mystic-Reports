@@ -183,6 +183,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                 source,
                 {
                     "period": dashboard_period,
+                    "period_id": self.env.context.get("dashboard_period_id"),
                     "custom_start": self.env.context.get("dashboard_custom_start"),
                     "custom_end": self.env.context.get("dashboard_custom_end"),
                     "filter_type": self.env.context.get(
@@ -317,6 +318,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             dashboard_period_config.get("custom_end"),
             filter_type,
             date_field_type,
+            period_id=dashboard_period_config.get("period_id"),
         )
 
         if not dates:
@@ -366,6 +368,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                 source,
                 {
                     "period": dashboard_period,
+                    "period_id": self.env.context.get("dashboard_period_id"),
                     "custom_start": self.env.context.get("dashboard_custom_start"),
                     "custom_end": self.env.context.get("dashboard_custom_end"),
                     "filter_type": self.env.context.get(

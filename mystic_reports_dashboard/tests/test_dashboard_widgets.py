@@ -1311,16 +1311,17 @@ class TestDashboardWidgets(TransactionCase):
 
         self.assertEqual(widget._get_user_timezone(), pytz.UTC)
 
-    def _create_trailing_days_widget(self, days):
-        return self._create_chart_widget(
+    def test_mystic_period_is_anchored_on_the_dashboard_period(self):
+        week_to_end = self.env["mystic.period"].create(
+            {"kind": "before_end", "span": 7, "unit": "day"}
+        )
+        widget = self._create_chart_widget(
             date_field_id=self.field_create_date.id,
             override_dashboard_period=True,
-            period_type="dashboard_trailing",
-            trailing_days=days,
-        ).with_context(tz="Europe/Kyiv")
-
-    def test_trailing_days_end_with_the_day_the_dashboard_period_ends(self):
-        widget = self._create_trailing_days_widget(7).with_context(
+            period_type="mystic_period",
+            mystic_period_id=week_to_end.id,
+        ).with_context(
+            tz="Europe/Kyiv",
             dashboard_period="custom",
             # 08:00 to 08:00 Kyiv, 24-25.09
             dashboard_custom_start=datetime(2026, 9, 24, 5, 0),
@@ -1340,37 +1341,155 @@ class TestDashboardWidgets(TransactionCase):
             ],
         )
 
-    def test_trailing_days_stop_at_today_when_the_dashboard_period_runs_ahead(self):
-        widget = self._create_trailing_days_widget(3)
+    def test_mystic_period_must_be_chosen_with_its_period_type(self):
+        with self.assertRaises(ValidationError):
+            self._create_chart_widget(
+                date_field_id=self.field_create_date.id,
+                override_dashboard_period=True,
+                period_type="mystic_period",
+            )
 
-        domain = widget._build_period_domain(
-            {
-                "period": "custom",
-                "custom_start": datetime(2099, 1, 1, 5, 0),
-                "custom_end": datetime(2099, 1, 2, 5, 0),
-                "filter_type": "datetime",
-            }
+    def _week_to_yesterday(self):
+        return self.env["mystic.period"].create(
+            {"kind": "to_date", "span": 7, "unit": "day", "include_anchor": False}
         )
 
+    def _local_midnight_utc(self, widget, days_ago):
         today = fields.Datetime.context_timestamp(widget, fields.Datetime.now()).date()
+        return widget._user_datetime_to_utc(
+            datetime.combine(today - timedelta(days=days_ago), time.min)
+        )
+
+    def test_dashboard_predefined_period_filters_every_widget(self):
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+        ).with_context(
+            tz="Europe/Kyiv",
+            dashboard_period="mystic_period",
+            dashboard_period_id=self._week_to_yesterday().id,
+            dashboard_filter_type="datetime",
+        )
+
+        domain = widget._build_domain()
+
         self.assertEqual(
             domain,
             [
-                (
-                    "create_date",
-                    ">=",
-                    widget._user_datetime_to_utc(
-                        datetime.combine(today - timedelta(days=2), time.min)
-                    ),
-                ),
+                "&",
+                ("create_date", ">=", self._local_midnight_utc(widget, 7)),
                 (
                     "create_date",
                     "<=",
-                    widget._user_datetime_to_utc(datetime.combine(today, time.max)),
+                    self._local_midnight_utc(widget, 0) - timedelta(microseconds=1),
                 ),
             ],
         )
 
-    def test_trailing_days_need_at_least_one_day(self):
-        with self.assertRaises(ValidationError):
-            self._create_trailing_days_widget(0)
+    def test_widget_period_is_anchored_on_a_predefined_dashboard_period(self):
+        previous = self.env["mystic.period"].create({"kind": "previous"})
+        widget = self._create_chart_widget(
+            date_field_id=self.field_create_date.id,
+            override_dashboard_period=True,
+            period_type="mystic_period",
+            mystic_period_id=previous.id,
+        ).with_context(
+            tz="Europe/Kyiv",
+            dashboard_period="mystic_period",
+            dashboard_period_id=self._week_to_yesterday().id,
+        )
+
+        domain = widget._build_domain()
+
+        # The seven days before the dashboard's seven days to yesterday
+        self.assertEqual(
+            domain,
+            [
+                "&",
+                ("create_date", ">=", self._local_midnight_utc(widget, 14)),
+                (
+                    "create_date",
+                    "<=",
+                    self._local_midnight_utc(widget, 7) - timedelta(microseconds=1),
+                ),
+            ],
+        )
+
+    def test_multi_widget_source_follows_a_predefined_dashboard_period(self):
+        multi_widget = self.MultiWidget.create(
+            {
+                "name": "Predefined Multi",
+                "chart_type": "mixed",
+                "x_axis_interval": "day",
+            }
+        ).with_context(tz="Europe/Kyiv")
+        source = self.env["mystic.dashboard.multi.widget.data.source"].create(
+            {
+                "multi_widget_id": multi_widget.id,
+                "label": "Partners",
+                "model_id": self.partner_model.id,
+                "date_field_id": self.field_create_date.id,
+            }
+        )
+
+        domain = multi_widget._build_period_domain_for_source(
+            source,
+            {
+                "period": "mystic_period",
+                "period_id": self._week_to_yesterday().id,
+                "filter_type": "datetime",
+            },
+        )
+
+        self.assertEqual(
+            domain,
+            [
+                ("create_date", ">=", self._local_midnight_utc(multi_widget, 7)),
+                (
+                    "create_date",
+                    "<=",
+                    self._local_midnight_utc(multi_widget, 0)
+                    - timedelta(microseconds=1),
+                ),
+            ],
+        )
+
+    def test_a_deleted_predefined_period_filters_nothing(self):
+        widget = self._create_chart_widget(date_field_id=self.field_create_date.id)
+
+        domain = widget._build_period_domain(
+            {"period": "mystic_period", "period_id": 999999, "filter_type": "datetime"}
+        )
+
+        self.assertEqual(domain, [])
+
+    def test_period_context_carries_the_predefined_period(self):
+        context = self.Dashboard._period_context(
+            {"period": "mystic_period", "period_id": "7"}
+        )
+
+        self.assertEqual(context["dashboard_period"], "mystic_period")
+        self.assertEqual(context["dashboard_period_id"], 7)
+
+    def test_default_predefined_period_round_trips_through_the_config(self):
+        period = self._week_to_yesterday()
+        dashboard = self.Dashboard.create({"name": "Opens on a predefined period"})
+
+        dashboard.write(
+            {"default_period": "mystic_period", "default_period_id": period.id}
+        )
+
+        self.assertEqual(
+            dashboard.default_config,
+            {
+                "period": "mystic_period",
+                "filterType": "datetime",
+                "periodId": period.id,
+            },
+        )
+        dashboard.invalidate_recordset(["default_period", "default_period_id"])
+        self.assertEqual(dashboard.default_period_id, period)
+
+        dashboard.default_period = "this_week"
+        self.assertNotIn("periodId", dashboard.default_config)
+        dashboard.invalidate_recordset(["default_period", "default_period_id"])
+        self.assertFalse(dashboard.default_period_id)
