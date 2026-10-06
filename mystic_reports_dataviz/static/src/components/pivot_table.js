@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
-import {formatFloat, formatFloatTime, formatInteger} from "@web/views/fields/formatters";
 import {Component} from "@odoo/owl";
+import {formatFloatTime} from "@web/views/fields/formatters";
+import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
@@ -72,6 +73,7 @@ export class PivotTable extends Component {
             if (measureConfig.format_as_time) {
                 return formatFloatTime(value);
             }
+            return formatNumber(value, measureConfig.decimals);
         }
         return value;
     }
@@ -84,7 +86,7 @@ export class PivotTable extends Component {
         if (measureConfig?.format_as_time) {
             return formatFloatTime(value);
         }
-        return Number.isInteger(value) ? formatInteger(value) : formatFloat(value);
+        return formatNumber(value, measureConfig?.decimals);
     }
 
     _measureIndex(colIndex) {

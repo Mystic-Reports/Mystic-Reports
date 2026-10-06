@@ -5,3 +5,6 @@
   or year — one series per year over the months, say. Until now a date
   series was always monthly. *View dataset* and *Add to Mystic dashboard*
   carry the interval both ways.
+- [ADD] *Decimals* on a pivot measure and on a chart's values: 0 to 3 digits
+  after the point, printed for every value so a column lines up. Left empty,
+  whole numbers print as such and anything else with two digits, as before.

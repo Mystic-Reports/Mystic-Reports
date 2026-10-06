@@ -289,6 +289,7 @@ class PivotToListAdapter(models.AbstractModel):
                         {
                             "field_name": "__count",
                             "aggregation": "count",
+                            "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
                             "title": measure.title,
                         }
@@ -305,6 +306,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "field_type": field_obj.ttype,
                             "field_description": field_obj.field_description,
                             "format_as_time": measure.format_as_time,
+                            "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
                             "title": measure.title,
                         }

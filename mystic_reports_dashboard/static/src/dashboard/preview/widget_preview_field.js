@@ -40,6 +40,7 @@ export class WidgetPreviewField extends Component {
             x_axis_interval: data.x_axis_interval,
             y_axis_measure_id: this._extractId(data.y_axis_measure_id),
             y_axis_aggregation: data.y_axis_aggregation,
+            y_axis_decimals: data.y_axis_decimals,
             series_field_id: this._extractId(data.series_field_id),
             series_display_field_id: this._extractId(data.series_display_field_id),
             series_interval: data.series_interval,

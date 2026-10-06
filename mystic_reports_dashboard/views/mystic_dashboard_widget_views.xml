@@ -89,6 +89,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
                                            help="Numeric field to aggregate per slice"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
                             </group>
 
@@ -131,6 +132,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
                                            help="Numeric field to measure on Y-axis"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
 
                                 <group string="Series/Grouping (Optional)" colspan="2">
@@ -201,6 +203,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
                                            help="Numeric field to measure on Y-axis"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
 
                                 <group string="Multiple Lines (Optional)" colspan="2">
@@ -322,6 +325,8 @@
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
                                                            invisible="field_type != 'float'"/>
+                                                    <field name="decimals"
+                                                           invisible="format_as_time"/>
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
                                                            help="Show the value as a share of its column, its row, or the whole table"/>
@@ -342,6 +347,9 @@
                                                        widget="boolean_toggle"
                                                        optional="show"
                                                        invisible="field_type != 'float'"/>
+                                                <field name="decimals"
+                                                       optional="show"
+                                                       invisible="format_as_time"/>
                                                 <field name="show_values_as"
                                                        optional="show"
                                                        readonly="aggregation not in ('count', 'sum')"/>

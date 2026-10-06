@@ -17,3 +17,5 @@
 - [IMP] The widget form opens with the widget's name as its title.
 - [ADD] *Time Granularity* beside a chart's series field when it is a date,
   as the axis already had.
+- [ADD] *Decimals* beside a pivot measure and a chart's measure, to print
+  values with 0 to 3 digits after the point.

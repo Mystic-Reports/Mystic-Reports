@@ -56,6 +56,17 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         help="Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)",
     )
 
+    decimals = fields.Selection(
+        [
+            ("0", "0"),
+            ("1", "1"),
+            ("2", "2"),
+            ("3", "3"),
+        ],
+        help="Digits after the decimal point. Leave empty to print whole "
+        "numbers as such and anything else with two.",
+    )
+
     show_values_as = fields.Selection(
         [
             ("absolute", "Absolute Value"),

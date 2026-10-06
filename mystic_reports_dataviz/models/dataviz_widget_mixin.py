@@ -126,6 +126,18 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
     )
 
+    y_axis_decimals = fields.Selection(
+        [
+            ("0", "0"),
+            ("1", "1"),
+            ("2", "2"),
+            ("3", "3"),
+        ],
+        string="Decimals",
+        help="Digits after the decimal point of the values. Leave empty to "
+        "print whole numbers as such and anything else with two.",
+    )
+
     # Series/Grouping Configuration
     series_field_id = fields.Many2one(
         "ir.model.fields",
@@ -781,6 +793,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "sequence": measure.sequence,
                     "show_values_as": measure.show_values_as,
                     "format_as_time": measure.format_as_time,
+                    "decimals": measure.decimals,
                     "title": measure.title,
                 },
             )

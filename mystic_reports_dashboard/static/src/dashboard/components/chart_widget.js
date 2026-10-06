@@ -2,9 +2,10 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
-import {formatFloat, formatInteger, formatPercentage} from "@web/views/fields/formatters";
+import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
+import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {getColor} from "@web/core/colors/colors";
 import {loadBundle} from "@web/core/assets";
@@ -214,6 +215,8 @@ export class ChartWidget extends Component {
             // clipping it would hide data
             scales.y.suggestedMax = 100;
             scales.y.ticks.callback = (value) => formatShare(value);
+        } else if (widget.y_axis_decimals) {
+            scales.y.ticks.callback = (value) => this.formatAbsolute(value);
         }
 
         return scales;
@@ -226,7 +229,7 @@ export class ChartWidget extends Component {
      * @returns {String}
      */
     formatAbsolute(value) {
-        return Number.isInteger(value) ? formatInteger(value) : formatFloat(value);
+        return formatNumber(value, this.props.widget.y_axis_decimals);
     }
 
     /**

@@ -20,6 +20,7 @@ WIDGET_FIELDS = {
             "show_stacked",
             "x_axis_label",
             "y_axis_label",
+            "y_axis_decimals",
         ],
     ),
     "mystic.dashboard.multi.widget": (
@@ -232,6 +233,7 @@ class MysticDashboardController(http.Controller):
             "x_axis_interval",
             "series_interval",
             "y_axis_aggregation",
+            "y_axis_decimals",
             "show_legend",
             "legend_position",
             "show_grid",
@@ -334,6 +336,7 @@ class MysticDashboardController(http.Controller):
                             "sequence": measure.get("sequence", 10),
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),
+                            "decimals": measure.get("decimals") or False,
                             "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
