@@ -146,6 +146,31 @@ registry.category("web_tour.tours").add("dashboard_render_tour", {
             content: "Verify config panel shows Custom Period label after apply",
             trigger: '.o_dashboard_period_button:contains("Custom Period")',
         },
+
+        // A predefined period: picked from its own list, applied at once
+        {
+            content: "Open config panel dropdown again",
+            trigger: ".o_dashboard_period_button",
+            run: "click",
+        },
+        {
+            content: "Switch to the predefined periods",
+            trigger: ".o_dashboard_period_dropdown #predefinedPeriodCheck",
+            run: "click",
+        },
+        {
+            content: "Pick the period a manager defined",
+            trigger: ".o_dashboard_period_dropdown .o_predefined_period_select",
+            run: "selectByLabel Tour Week",
+        },
+        {
+            content: "The dashboard is viewed for it",
+            trigger: '.o_dashboard_period_button:contains("Tour Week")',
+        },
+        {
+            content: "and its widgets loaded for it",
+            trigger: '.o_dashboard_widget:contains("Partners by Country (Bar)") canvas',
+        },
     ],
 });
 

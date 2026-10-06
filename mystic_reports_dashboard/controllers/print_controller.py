@@ -5,7 +5,7 @@ from odoo.http import content_disposition, request
 
 from .dashboard_controller import MysticDashboardController
 
-PERIOD_PARAMS = ("period", "filter_type", "custom_start", "custom_end")
+PERIOD_PARAMS = ("period", "period_id", "filter_type", "custom_start", "custom_end")
 
 
 def _period(params):

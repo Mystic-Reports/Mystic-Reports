@@ -403,3 +403,22 @@ class TestPercentageMode(DatavizTestCase):
                     }
                 ]
             )
+
+    def test_measure_decimals_reach_the_table(self):
+        widget = self._pivot(
+            [
+                {
+                    "aggregation": "avg",
+                    "field_id": self.field_latitude.id,
+                    "decimals": "0",
+                },
+                {"aggregation": "count"},
+            ]
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            [config.get("decimals") for config in data["measure_configs"]],
+            ["0", False],
+        )

@@ -126,6 +126,18 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
     )
 
+    y_axis_decimals = fields.Selection(
+        [
+            ("0", "0"),
+            ("1", "1"),
+            ("2", "2"),
+            ("3", "3"),
+        ],
+        string="Decimals",
+        help="Digits after the decimal point of the values. Leave empty to "
+        "print whole numbers as such and anything else with two.",
+    )
+
     # Series/Grouping Configuration
     series_field_id = fields.Many2one(
         "ir.model.fields",
@@ -147,6 +159,23 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Field of the related record to name the series with, instead "
         "of its display name",
         ondelete="set null",
+    )
+    series_field_type = fields.Selection(
+        related="series_field_id.ttype",
+        string="Series Field Type",
+        readonly=True,
+    )
+    series_interval = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Series Date Interval",
+        help="Grouping interval for a date series: one series per day, week, "
+        "month, quarter or year",
     )
 
     # Display options
@@ -305,6 +334,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Keep only the N categories with the highest values on a chart, "
         "highest first; 0 shows every category. Time axes are never cut.",
     )
+    top_n_others = fields.Boolean(
+        string="Group the rest as Others",
+        help="Show the categories Top N leaves out as one last category, so "
+        "the chart still describes the whole. Records with the field unset "
+        "count among them.",
+    )
 
     widget_display_name = fields.Char(
         string="Type",
@@ -418,6 +453,18 @@ class DatavizWidgetMixin(models.AbstractModel):
     @api.onchange("series_field_id")
     def _onchange_series_field_id(self):
         self.series_display_field_id = False
+        if self.series_field_type not in ("date", "datetime"):
+            self.series_interval = False
+
+    def _series_groupby_key(self):
+        """The series field as ``read_group`` groups by it: a date carries its
+        interval, monthly when none is chosen, as Odoo would group it anyway.
+        """
+        self.ensure_one()
+        field = self.sudo().series_field_id
+        if field.ttype in ("date", "datetime"):
+            return f"{field.name}:{self.series_interval or 'month'}"
+        return field.name
 
     @api.onchange("x_axis_type")
     def _onchange_x_axis_type(self):
@@ -752,6 +799,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "sequence": measure.sequence,
                     "show_values_as": measure.show_values_as,
                     "format_as_time": measure.format_as_time,
+                    "decimals": measure.decimals,
                     "title": measure.title,
                 },
             )

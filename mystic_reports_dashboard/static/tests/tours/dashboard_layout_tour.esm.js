@@ -54,10 +54,14 @@ registry.category("web_tour.tours").add("dashboard_layout_tour", {
             trigger:
                 ".o_dashboard_placement[data-x='0'][data-y='0'][data-w='6'][data-h='8'] ~ .o_dashboard_placement[data-x='6'][data-y='0'][data-w='6'][data-h='6']",
             async run() {
-                // The actions' paths, not their ids, name the address
-                const path = window.location.pathname;
-                if (!/\/odoo\/mystic-dashboards\/\d+\/mystic-dashboard$/.test(path)) {
-                    throw new Error(`the dashboard's address is ${path}`);
+                // The actions' paths, not their ids, name the address; the
+                // router pushes it a tick after the dashboard is on screen
+                const deadline = Date.now() + 2000;
+                while (!/\/odoo\/mystic-dashboards\/\d+\/mystic-dashboard$/.test(window.location.pathname)) {
+                    if (Date.now() > deadline) {
+                        throw new Error(`the dashboard's address is ${window.location.pathname}`);
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 50));
                 }
             },
         },

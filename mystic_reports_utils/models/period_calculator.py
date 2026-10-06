@@ -21,8 +21,9 @@ class PeriodCalculator:
         """Calculate start and end datetimes for a period type.
 
         Args:
-            period_type: One of: today, yesterday, this_week, last_week, last_2_weeks,
-                        this_month, last_month, this_quarter, last_quarter, this_year, custom
+            period_type: One of: today, yesterday, last_7_days, last_14_days,
+                        this_week, last_week, last_2_weeks, this_month, last_month,
+                        this_quarter, last_quarter, this_year, custom
             custom_start: datetime for custom period start (required if period_type='custom')
             custom_end: datetime for custom period end (required if period_type='custom')
             reference_date: datetime to use as "now" (defaults to current datetime)
@@ -166,13 +167,30 @@ class PeriodCalculator:
                 datetime.combine(last_day, datetime.max.time()),
             )
 
+        elif period_type == "last_7_days":
+            return PeriodCalculator.get_trailing_days_dates(7, now)
+
         elif period_type == "last_14_days":
-            ago_14_days = today - timedelta(days=13)
-            return (
-                datetime.combine(ago_14_days, datetime.min.time()),
-                datetime.combine(today, datetime.max.time()),
-            )
+            return PeriodCalculator.get_trailing_days_dates(14, now)
 
         else:
             _logger.warning("Unknown period type: %s", period_type)
             return None
+
+    @staticmethod
+    def get_trailing_days_dates(days, reference_date=None):
+        """The ``days`` whole days ending with the reference day.
+
+        The reference day counts as one of them: seven days up to a Thursday
+        start on the Friday before.
+
+        Returns:
+            tuple: (start_datetime, end_datetime), start of the first day to
+            end of the reference day
+        """
+        last_day = (reference_date or fields.Datetime.now()).date()
+        first_day = last_day - timedelta(days=days - 1)
+        return (
+            datetime.combine(first_day, datetime.min.time()),
+            datetime.combine(last_day, datetime.max.time()),
+        )

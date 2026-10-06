@@ -3,8 +3,9 @@
     "name": "Mystic Reports Utils",
     "summary": "Core report rendering infrastructure for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.0.1.20",
-    # any module necessary for this one to work correctly
-    # always loaded
+    "version": "18.0.0.1.21",
+    "data": [
+        "security/ir.model.access.csv",
+    ],
     "license": "OPL-1",
 }

@@ -42,6 +42,10 @@ class TestDashboardTour(odoo.tests.HttpCase):
         cls.env["mystic.dashboard"].create(
             {"name": "Empty Tour Dashboard", "visibility": "public"}
         )
+        # Offered in the dashboard's period picker
+        cls.env["mystic.period"].create(
+            {"name": "Tour Week", "kind": "to_date", "span": 7, "include_anchor": False}
+        )
 
         # Create chart widget (bar chart)
         chart_widget = cls.env["mystic.dashboard.widget"].create(

@@ -3,6 +3,8 @@
 from . import (
     common,
     test_field_selection,
+    test_chart_date_series,
+    test_format_share,
     test_percentage_mode,
     test_widget_copy,
     test_multi_widget_copy,

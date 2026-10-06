@@ -109,3 +109,74 @@ class TestChartTopN(TransactionCase):
         self.assertFalse(action["context"]["create"])
         self.assertNotIn("id", action)
         self.assertNotIn("xml_id", action)
+
+    def test_others_gathers_what_top_n_left_out(self):
+        self.widget.top_n_others = True
+
+        data = self.widget._format_read_group_data()
+
+        self.assertEqual(data["labels"], ["Ukraine", "Germany", "Others"])
+        self.assertEqual(data["datasets"][0]["data"], [3, 2, 1])
+        ua, de = (self.env.ref(f"base.{c}").id for c in ("ua", "de"))
+        self.assertEqual(data["raw_x_values"][-1], {"others_of": [ua, de]})
+
+    def test_others_has_a_part_in_every_series(self):
+        self.widget.write({"top_n_others": True, "series_field_id": self.field_type.id})
+
+        data = self.widget._format_read_group_data()
+
+        self.assertEqual(data["labels"], ["Ukraine", "Germany", "Others"])
+        self.assertEqual(data["datasets"][0]["data"], [3, 2, 1])
+
+    def test_others_is_aggregated_from_its_records_not_from_the_groups(self):
+        """An average of the rest is not a sum of the dropped groups' averages."""
+        for partner, latitude in zip(self.partners, (1, 2, 3, 4, 4, 10), strict=True):
+            partner.partner_latitude = latitude
+        self.widget.write(
+            {
+                "top_n": 1,
+                "top_n_others": True,
+                "y_axis_aggregation": "avg",
+                "y_axis_measure_id": self.env["ir.model.fields"]
+                ._get("res.partner", "partner_latitude")
+                .id,
+            }
+        )
+
+        data = self.widget._format_read_group_data()
+
+        # Poland alone averages 10; the rest, 1+2+3+4+4 over five partners
+        self.assertEqual(data["labels"], ["Poland", "Others"])
+        self.assertEqual(data["datasets"][0]["data"], [10, 2.8])
+
+    def test_others_counts_records_with_the_field_unset(self):
+        stateless = self.env["res.partner"].create({"name": "Nowhere"})
+        self.widget.write(
+            {
+                "top_n_others": True,
+                "domain": f"[('id', 'in', {(self.partners + stateless).ids})]",
+            }
+        )
+
+        data = self.widget._format_read_group_data()
+
+        self.assertEqual(data["datasets"][0]["data"], [3, 2, 2])
+
+    def test_others_is_absent_when_nothing_was_left_out(self):
+        self.widget.write({"top_n": 5, "top_n_others": True})
+
+        self.assertEqual(
+            self.widget._format_read_group_data()["labels"],
+            ["Ukraine", "Germany", "Poland"],
+        )
+
+    def test_a_drill_down_on_others_opens_the_records_outside_the_kept_categories(
+        self,
+    ):
+        ua, de = (self.env.ref(f"base.{c}").id for c in ("ua", "de"))
+
+        action = self.widget.get_chart_drilldown_action({"others_of": [ua, de]})
+
+        self.assertEqual(
+            self.env["res.partner"].search(action["domain"]), self.partners[5]
+        )

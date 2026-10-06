@@ -40,8 +40,10 @@ export class WidgetPreviewField extends Component {
             x_axis_interval: data.x_axis_interval,
             y_axis_measure_id: this._extractId(data.y_axis_measure_id),
             y_axis_aggregation: data.y_axis_aggregation,
+            y_axis_decimals: data.y_axis_decimals,
             series_field_id: this._extractId(data.series_field_id),
             series_display_field_id: this._extractId(data.series_display_field_id),
+            series_interval: data.series_interval,
 
             // Chart display
             show_legend: data.show_legend,
@@ -73,10 +75,12 @@ export class WidgetPreviewField extends Component {
             // custom domain included
             max_records: data.max_records,
             top_n: data.top_n,
+            top_n_others: data.top_n_others,
             date_field_id: this._extractId(data.date_field_id),
             domain: data.domain,
             override_dashboard_period: data.override_dashboard_period,
             period_type: data.period_type,
+            mystic_period_id: this._extractId(data.mystic_period_id),
             fixed_start_date: data.fixed_start_date ? serializeDate(data.fixed_start_date) : false,
             custom_start_date: data.custom_start_date ? serializeDateTime(data.custom_start_date) : false,
             custom_end_date: data.custom_end_date ? serializeDateTime(data.custom_end_date) : false,

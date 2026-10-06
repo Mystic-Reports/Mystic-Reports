@@ -193,6 +193,10 @@
                             <group>
                                 <group string="Default Time Period">
                                     <field name="default_period" readonly="system == True"/>
+                                    <field name="default_period_id" readonly="system == True"
+                                           invisible="default_period != 'mystic_period'"
+                                           required="default_period == 'mystic_period'"
+                                           options="{'no_create': True, 'no_quick_create': True}"/>
                                     <div class="text-muted">
                                         Default time period when opening this dashboard.
                                     </div>

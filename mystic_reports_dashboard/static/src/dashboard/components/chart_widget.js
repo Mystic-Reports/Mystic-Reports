@@ -1,10 +1,12 @@
 /** @odoo-module **/
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
-import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
-import {formatFloat, formatInteger, formatPercentage} from "@web/views/fields/formatters";
+import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
+import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
+import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
+import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {getColor} from "@web/core/colors/colors";
 import {loadBundle} from "@web/core/assets";
 import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
@@ -212,7 +214,9 @@ export class ChartWidget extends Component {
             // Suggested, not fixed: negatives push a share past 100% and
             // clipping it would hide data
             scales.y.suggestedMax = 100;
-            scales.y.ticks.callback = (value) => formatPercentage(value / 100);
+            scales.y.ticks.callback = (value) => formatShare(value);
+        } else if (widget.y_axis_decimals) {
+            scales.y.ticks.callback = (value) => this.formatAbsolute(value);
         }
 
         return scales;
@@ -225,7 +229,7 @@ export class ChartWidget extends Component {
      * @returns {String}
      */
     formatAbsolute(value) {
-        return Number.isInteger(value) ? formatInteger(value) : formatFloat(value);
+        return formatNumber(value, this.props.widget.y_axis_decimals);
     }
 
     /**
@@ -237,8 +241,7 @@ export class ChartWidget extends Component {
      */
     getPercentTooltipLabel(context) {
         const label = context.dataset.label || '';
-        // Shares travel as 0-100; formatPercentage takes a fraction
-        const share = formatPercentage(context.parsed.y / 100);
+        const share = formatShare(context.parsed.y);
         const absolute = context.dataset.data_absolute?.[context.dataIndex];
         const value = absolute === undefined
             ? share
@@ -277,7 +280,7 @@ export class ChartWidget extends Component {
                         const dataset = data.datasets[0];
                         if (!dataset) return 50;
 
-                        const labelCount = countVisibleLabels(dataset, data.labels);
+                        const labelCount = labelCandidates(dataset, data.labels).length;
                         return calculateDynamicPadding(labelCount);
                     }
                 } : {},
@@ -297,9 +300,8 @@ export class ChartWidget extends Component {
                     },
                     mysticBarLabels: {
                         enabled: showValueLabels,
-                        // Shares travel as 0-100; formatPercentage takes a fraction
                         format: (value) => data.value_format === 'percent'
-                            ? formatPercentage(value / 100)
+                            ? formatShare(value)
                             : this.formatAbsolute(value),
                         // Fallback for a bar too narrow for the full label
                         formatShort: (value) => data.value_format === 'percent'

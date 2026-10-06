@@ -5,6 +5,7 @@ from datetime import date, datetime
 from odoo import models
 
 from ..tools.drilldown import drilldown_action
+from .dataviz_data_formatter_mixin import excluding
 
 _logger = logging.getLogger(__name__)
 
@@ -289,6 +290,7 @@ class PivotToListAdapter(models.AbstractModel):
                         {
                             "field_name": "__count",
                             "aggregation": "count",
+                            "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
                             "title": measure.title,
                         }
@@ -305,6 +307,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "field_type": field_obj.ttype,
                             "field_description": field_obj.field_description,
                             "format_as_time": measure.format_as_time,
+                            "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
                             "title": measure.title,
                         }
@@ -914,6 +917,11 @@ class PivotToListAdapter(models.AbstractModel):
             field_name = dim_filter["field_name"]
             raw_val = dim_filter["value"]
 
+            # The Others category of a Top N chart: everything it did not keep
+            if isinstance(raw_val, dict) and "others_of" in raw_val:
+                domain.extend(excluding(field_name, raw_val["others_of"]))
+                continue
+
             # Get field type to validate value compatibility
             field_obj = target_model._fields.get(field_name)
 
@@ -996,7 +1004,7 @@ class PivotToListAdapter(models.AbstractModel):
                     else x_field.name
                 )
             if self_sudo.series_field_id:
-                groupbys.append(self_sudo.series_field_id.name)
+                groupbys.append(self._series_groupby_key())
             context = {"graph_mode": self.chart_type, "graph_groupbys": groupbys}
             if self.y_axis_aggregation != "count" and self_sudo.y_axis_measure_id:
                 context["graph_measure"] = self_sudo.y_axis_measure_id.name

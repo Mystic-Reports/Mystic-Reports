@@ -23,7 +23,7 @@
                         <select class="form-select form-select-sm"
                                 t-model="state.selectedPeriod"
                                 t-on-change="onPeriodChange"
-                                t-att-disabled="state.useCustomPeriod">
+                                t-att-disabled="state.useCustomPeriod or state.usePredefinedPeriod">
                             <t t-foreach="periodOptions" t-as="opt" t-key="opt.id">
                                 <option t-att-value="opt.id"
                                         t-att-selected="opt.id === state.selectedPeriod"
@@ -34,6 +34,32 @@
 
                     <!-- Divider -->
                     <hr class="my-2"/>
+
+                    <!-- Predefined periods, once a manager has defined some -->
+                    <t t-if="state.predefinedPeriods.length">
+                        <div class="form-check mb-3">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   id="predefinedPeriodCheck"
+                                   t-att-checked="state.usePredefinedPeriod"
+                                   t-on-change="onPredefinedPeriodToggle"/>
+                            <label class="form-check-label small fw-medium"
+                                   for="predefinedPeriodCheck">
+                                Predefined Period
+                            </label>
+                        </div>
+                        <div t-if="state.usePredefinedPeriod" class="mb-3 o_predefined_period_section">
+                            <select class="form-select form-select-sm o_predefined_period_select"
+                                    t-on-change="onPredefinedPeriodChange">
+                                <option value="" t-att-selected="!state.periodId">Select a period…</option>
+                                <t t-foreach="state.predefinedPeriods" t-as="period" t-key="period.id">
+                                    <option t-att-value="period.id"
+                                            t-att-selected="period.id === state.periodId"
+                                            t-esc="period.name"/>
+                                </t>
+                            </select>
+                        </div>
+                    </t>
 
                     <!-- Custom Period Checkbox -->
                     <div class="form-check mb-3">

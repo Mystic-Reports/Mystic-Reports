@@ -20,6 +20,7 @@ WIDGET_FIELDS = {
             "show_stacked",
             "x_axis_label",
             "y_axis_label",
+            "y_axis_decimals",
         ],
     ),
     "mystic.dashboard.multi.widget": (
@@ -40,7 +41,12 @@ WIDGET_FIELDS = {
 
 class MysticDashboardController(http.Controller):
     def _build_dashboard_context(
-        self, period=None, custom_start=None, custom_end=None, filter_type=None
+        self,
+        period=None,
+        custom_start=None,
+        custom_end=None,
+        filter_type=None,
+        period_id=None,
     ):
         """
         Build context dict from dashboard period parameters.
@@ -51,6 +57,7 @@ class MysticDashboardController(http.Controller):
         return request.env["mystic.dashboard"]._period_context(
             {
                 "period": period,
+                "period_id": period_id,
                 "filter_type": filter_type,
                 "custom_start": custom_start,
                 "custom_end": custom_end,
@@ -110,6 +117,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """Fetch data for specific widget with optional dashboard period config.
 
@@ -119,6 +127,8 @@ class MysticDashboardController(http.Controller):
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
+            dashboard_period_id: the predefined period, when dashboard_period
+                is "mystic_period"
         """
         widget = request.env["mystic.dashboard.widget"].browse(widget_id)
 
@@ -132,6 +142,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
 
             return widget.with_context(**context).get_widget_data()
@@ -147,6 +158,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """Fetch data for multi-source widget with optional dashboard period config.
 
@@ -172,6 +184,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
 
             return widget.with_context(**context).get_widget_data()
@@ -218,7 +231,9 @@ class MysticDashboardController(http.Controller):
             "chart_type",
             "table_mode",
             "x_axis_interval",
+            "series_interval",
             "y_axis_aggregation",
+            "y_axis_decimals",
             "show_legend",
             "legend_position",
             "show_grid",
@@ -230,6 +245,7 @@ class MysticDashboardController(http.Controller):
             "simple_sort_order",
             "max_records",
             "top_n",
+            "top_n_others",
             "domain",
             "override_dashboard_period",
             "period_type",
@@ -258,6 +274,7 @@ class MysticDashboardController(http.Controller):
             "pivot_col_field_id",
             "pivot_col_display_field_id",
             "date_field_id",
+            "mystic_period_id",
         ]
 
         for field in m2o_fields:
@@ -320,6 +337,7 @@ class MysticDashboardController(http.Controller):
                             "sequence": measure.get("sequence", 10),
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),
+                            "decimals": measure.get("decimals") or False,
                             "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
@@ -343,6 +361,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """Get drill-down action for pivot table cell.
 
@@ -357,6 +376,8 @@ class MysticDashboardController(http.Controller):
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
+            dashboard_period_id: the predefined period, when dashboard_period
+                is "mystic_period"
         """
         widget = request.env["mystic.dashboard.widget"].browse(widget_id)
 
@@ -380,6 +401,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
 
             action = widget.with_context(**context).get_cell_drilldown_action(
@@ -411,6 +433,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """The action opening every record a widget is drawn from, for the
         dashboard period the widget is shown for."""
@@ -430,6 +453,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
             return widget.with_context(**context).get_dataset_action()
         except Exception as e:
@@ -446,6 +470,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """Get drill-down action for chart data point.
 
@@ -459,6 +484,8 @@ class MysticDashboardController(http.Controller):
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
+            dashboard_period_id: the predefined period, when dashboard_period
+                is "mystic_period"
         """
         widget = request.env["mystic.dashboard.widget"].browse(widget_id)
 
@@ -482,6 +509,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
 
             action = widget.with_context(**context).get_chart_drilldown_action(
@@ -515,6 +543,7 @@ class MysticDashboardController(http.Controller):
         dashboard_custom_start=None,
         dashboard_custom_end=None,
         dashboard_filter_type=None,
+        dashboard_period_id=None,
     ):
         """Get drill-down action for multi-widget data source.
 
@@ -557,6 +586,7 @@ class MysticDashboardController(http.Controller):
                 dashboard_custom_start,
                 dashboard_custom_end,
                 dashboard_filter_type,
+                dashboard_period_id,
             )
 
             action = widget.with_context(**context).get_source_drilldown_action(

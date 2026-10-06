@@ -1,7 +1,7 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from odoo import api, fields, models
+from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
 from .period_bounds_mixin import PeriodBoundsMixin
@@ -45,6 +45,8 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         [
             ("today", "Today"),
             ("yesterday", "Yesterday"),
+            ("last_7_days", "Last 7 Days"),
+            ("last_14_days", "Last 14 Days"),
             ("this_week", "This Week"),
             ("last_week", "Last Week"),
             ("last_2_weeks", "Last 2 Weeks"),
@@ -55,10 +57,15 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             ("this_year", "This Year"),
             ("fixed_start", "Fixed Start Date"),
             ("custom", "Custom Period"),
-            ("last_14_days", "Last 14 Days"),
+            ("mystic_period", "Mystic Period"),
         ],
         default="this_month",
         index=True,
+    )
+    mystic_period_id = fields.Many2one(
+        "mystic.period",
+        ondelete="restrict",
+        help="A period relative to the dashboard period, or to today",
     )
     fixed_start_date = fields.Date()
     custom_start_date = fields.Datetime()
@@ -103,6 +110,14 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         compute="_compute_selectable_field_ids",
         string="Aggregatable Fields",
     )
+
+    @api.constrains("period_type", "mystic_period_id")
+    def _check_mystic_period(self):
+        for record in self:
+            if record.period_type == "mystic_period" and not record.mystic_period_id:
+                raise exceptions.ValidationError(
+                    self.env._("Choose the Mystic period to show.")
+                )
 
     @api.depends("date_field_id", "date_field_id.ttype")
     def _compute_period_type_mismatch(self):
@@ -210,9 +225,10 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
 
         Args:
             dashboard_period_config: Dict with keys: period, custom_start, custom_end,
-                                    filter_type ('date' or 'datetime')
-                                    If provided and use_dashboard_period=True,
-                                    uses dashboard period instead of widget's period_type.
+                                    filter_type ('date' or 'datetime').
+                                    Used as the period unless the widget overrides it;
+                                    a Mystic period of the widget's own is still
+                                    anchored on it.
 
         Returns:
             List: Domain for date filtering
@@ -228,12 +244,14 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             custom_start = dashboard_period_config.get("custom_start")
             custom_end = dashboard_period_config.get("custom_end")
             filter_type = dashboard_period_config.get("filter_type", "datetime")
+            period_id = dashboard_period_config.get("period_id")
         else:
             # Use widget's own period configuration
             period_type = self.period_type
             custom_start = self.custom_start_date
             custom_end = self.custom_end_date
             filter_type = "datetime"  # Widget-level always uses datetime
+            period_id = None
 
         # Handle fixed_start separately (from date to now)
         if period_type == "fixed_start" and self.fixed_start_date:
@@ -250,13 +268,28 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 (self.sudo().date_field_name, "<=", end_datetime),
             ]
 
-        dates = self._get_normalized_period_bounds(
-            period_type,
-            custom_start,
-            custom_end,
-            filter_type,
-            self.sudo().date_field_id.ttype,
-        )
+        if period_type == "mystic_period" and period_id is None:
+            # The widget's own Mystic period, anchored on the dashboard's
+            if not self.mystic_period_id:
+                return []
+            start, end = self.mystic_period_id.get_bounds(
+                self._dashboard_period_bounds(dashboard_period_config)
+            )
+            dates = self._normalize_period_bounds(
+                start,
+                end - timedelta(microseconds=1),
+                "datetime",
+                self.sudo().date_field_id.ttype,
+            )
+        else:
+            dates = self._get_normalized_period_bounds(
+                period_type,
+                custom_start,
+                custom_end,
+                filter_type,
+                self.sudo().date_field_id.ttype,
+                period_id=period_id,
+            )
 
         if dates:
             start_date, end_date = dates
@@ -291,23 +324,23 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.
 
-        Automatically extracts dashboard period config from context if available.
+        The dashboard period is read from the context. A widget overriding it
+        still gets it: a Mystic period is anchored on it.
         """
         self.ensure_one()
 
-        # Extract dashboard period config from context (unless widget overrides)
         dashboard_period_config = None
-        if not self.override_dashboard_period:
-            period = self.env.context.get("dashboard_period")
-            if period:
-                dashboard_period_config = {
-                    "period": period,
-                    "custom_start": self.env.context.get("dashboard_custom_start"),
-                    "custom_end": self.env.context.get("dashboard_custom_end"),
-                    "filter_type": self.env.context.get(
-                        "dashboard_filter_type", "datetime"
-                    ),
-                }
+        period = self.env.context.get("dashboard_period")
+        if period:
+            dashboard_period_config = {
+                "period": period,
+                "period_id": self.env.context.get("dashboard_period_id"),
+                "custom_start": self.env.context.get("dashboard_custom_start"),
+                "custom_end": self.env.context.get("dashboard_custom_end"),
+                "filter_type": self.env.context.get(
+                    "dashboard_filter_type", "datetime"
+                ),
+            }
 
         period_domain = self._build_period_domain(dashboard_period_config)
         custom_domain = self._build_custom_domain()

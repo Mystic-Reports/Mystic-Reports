@@ -25,6 +25,7 @@ export class DashboardPrintPage extends Component {
         const custom = (value) => (value ? deserializeDateTime(value) : null);
         this.dashboardConfig = useState({
             period: this.info.period || "this_month",
+            periodId: Number(this.info.period_id) || null,
             customStart: custom(this.info.custom_start),
             customEnd: custom(this.info.custom_end),
             filterType: this.info.filter_type || "datetime",

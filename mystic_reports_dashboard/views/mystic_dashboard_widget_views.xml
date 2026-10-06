@@ -37,9 +37,11 @@
                     <div class="row">
                         <!-- Left column: Form fields -->
                         <div class="col-lg-6">
+                            <div class="oe_title">
+                                <h1><field name="name" placeholder="Widget name"/></h1>
+                            </div>
                             <group>
                                 <group string="Basic Information">
-                                    <field name="name" placeholder="Widget Name..."/>
                                     <field name="widget_type" widget="radio"/>
                                     <field name="chart_type" invisible="widget_type != 'chart'"
                                            required="widget_type == 'chart'"/>
@@ -72,6 +74,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Dimension Type"
                                            readonly="1"/>
@@ -87,6 +91,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
                                            help="Numeric field to aggregate per slice"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
                             </group>
 
@@ -109,6 +114,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -129,6 +136,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
                                            help="Numeric field to measure on Y-axis"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
 
                                 <group string="Series/Grouping (Optional)" colspan="2">
@@ -141,6 +149,12 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_field_type" invisible="1"/>
+                                    <field name="series_interval"
+                                           string="Time Granularity"
+                                           invisible="series_field_type not in ('date', 'datetime')"
+                                           required="widget_type == 'chart' and chart_type == 'bar' and series_field_type in ('date', 'datetime')"
+                                           help="One series per day, week, month, quarter or year"/>
                                     <field name="show_stacked"
                                            string="Stacked"
                                            widget="boolean_toggle"
@@ -173,6 +187,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -193,6 +209,7 @@
                                            invisible="y_axis_aggregation == 'count'"
                                            required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
                                            help="Numeric field to measure on Y-axis"/>
+                                    <field name="y_axis_decimals"/>
                                 </group>
 
                                 <group string="Multiple Lines (Optional)" colspan="2">
@@ -205,6 +222,11 @@
                                            string="Name By"
                                            options="{'no_create': True, 'no_quick_create': True}"
                                            invisible="not series_relation_model_id"/>
+                                    <field name="series_interval"
+                                           string="Time Granularity"
+                                           invisible="series_field_type not in ('date', 'datetime')"
+                                           required="widget_type == 'chart' and chart_type == 'line' and series_field_type in ('date', 'datetime')"
+                                           help="One line per day, week, month, quarter or year"/>
                                 </group>
                             </group>
 
@@ -309,6 +331,8 @@
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
                                                            invisible="field_type != 'float'"/>
+                                                    <field name="decimals"
+                                                           invisible="format_as_time"/>
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
                                                            help="Show the value as a share of its column, its row, or the whole table"/>
@@ -329,6 +353,9 @@
                                                        widget="boolean_toggle"
                                                        optional="show"
                                                        invisible="field_type != 'float'"/>
+                                                <field name="decimals"
+                                                       optional="show"
+                                                       invisible="format_as_time"/>
                                                 <field name="show_values_as"
                                                        optional="show"
                                                        readonly="aggregation not in ('count', 'sum')"/>
@@ -374,6 +401,9 @@
                                            help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
                                     <field name="period_type"
                                            invisible="date_field_id == False or override_dashboard_period == False"/>
+                                    <field name="mystic_period_id"
+                                           invisible="period_type != 'mystic_period' or override_dashboard_period == False"
+                                           required="period_type == 'mystic_period' and override_dashboard_period == True"/>
                                     <field name="fixed_start_date"
                                            invisible="period_type != 'fixed_start' or override_dashboard_period == False"
                                            required="period_type == 'fixed_start' and override_dashboard_period == True"/>

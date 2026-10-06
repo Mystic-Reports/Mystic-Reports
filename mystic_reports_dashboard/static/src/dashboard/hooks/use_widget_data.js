@@ -84,6 +84,7 @@ export function useWidgetData(widgetId) {
         },
         () => [
             component.props.dashboardConfig?.period,
+            component.props.dashboardConfig?.periodId,
             component.props.dashboardConfig?.customStart,
             component.props.dashboardConfig?.customEnd,
             component.props.dashboardConfig?.filterType,
