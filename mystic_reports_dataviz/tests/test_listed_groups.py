@@ -480,6 +480,25 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["col_totals"][::3], [4, 2, 2])
         self.assertEqual(data["col_totals"][1::3], [100.0, 100.0, 100.0])
 
+    def test_dataset_follows_listed_only_but_not_others(self):
+        """View dataset opens the records the table is drawn from: the listed
+        ones under Listed only, every record under the other policies."""
+        listed = self._pivot([(self.field_country, "listed", [self.de, self.ua])])
+        folded = self._pivot([(self.field_country, "listed_others", [self.ua])])
+
+        listed_records = self.env["res.partner"].search(
+            listed.get_dataset_action()["domain"]
+        )
+        folded_records = self.env["res.partner"].search(
+            folded.get_dataset_action()["domain"]
+        )
+
+        self.assertEqual(
+            listed_records,
+            self.partners.filtered(lambda p: p.country_id in self.de | self.ua),
+        )
+        self.assertEqual(folded_records, self.partners)
+
     def test_sets_are_shared_and_followed(self):
         """Two widgets name one set; a line added to the set shows up in
         both, and a copied widget names the same set."""

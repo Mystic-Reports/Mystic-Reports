@@ -1202,10 +1202,26 @@ class PivotToListAdapter(models.AbstractModel):
         """
         self.ensure_one()
         view_type, view_context = self._dataset_view()
+        domain = self._build_domain()
+        if view_type == "pivot":
+            # Listed only draws the table from the listed records alone;
+            # the other policies draw it from every record
+            row_configs, col_config, _, _, _ = self._extract_multidim_config()
+            slots = row_configs + ([col_config] if col_config else [])
+            domain = expression.AND(
+                [
+                    domain,
+                    [
+                        (config["name"], "in", [g["value"] for g in config["listed"]])
+                        for config in slots
+                        if config["groups_policy"] == "listed"
+                    ],
+                ]
+            )
         return drilldown_action(
             self.env,
             self.model_name,
-            self._build_domain(),
+            domain,
             self.name,
             view_type=view_type,
             view_context=view_context,
