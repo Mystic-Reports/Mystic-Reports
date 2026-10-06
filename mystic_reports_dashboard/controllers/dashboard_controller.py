@@ -245,6 +245,7 @@ class MysticDashboardController(http.Controller):
             "simple_sort_order",
             "max_records",
             "top_n",
+            "top_n_others",
             "domain",
             "override_dashboard_period",
             "period_type",

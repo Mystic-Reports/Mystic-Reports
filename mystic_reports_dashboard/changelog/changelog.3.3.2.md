@@ -19,3 +19,7 @@
   as the axis already had.
 - [ADD] *Decimals* beside a pivot measure and a chart's measure, to print
   values with 0 to 3 digits after the point.
+- [IMP] A pie labels as many slices as fit around it, largest first, so
+  labels never overlap: a small widget names the few biggest slices and a
+  wide one names most of them. The rest keep their name in the tooltip and
+  the legend.

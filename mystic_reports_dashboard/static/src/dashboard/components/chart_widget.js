@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
-import {calculateDynamicPadding, countVisibleLabels, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
+import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {cookie} from "@web/core/browser/cookie";
@@ -280,7 +280,7 @@ export class ChartWidget extends Component {
                         const dataset = data.datasets[0];
                         if (!dataset) return 50;
 
-                        const labelCount = countVisibleLabels(dataset, data.labels);
+                        const labelCount = labelCandidates(dataset, data.labels).length;
                         return calculateDynamicPadding(labelCount);
                     }
                 } : {},

@@ -8,3 +8,7 @@
 - [ADD] *Decimals* on a pivot measure and on a chart's values: 0 to 3 digits
   after the point, printed for every value so a column lines up. Left empty,
   whole numbers print as such and anything else with two digits, as before.
+- [ADD] *Group the rest as Others* beside a chart's *Top N*: the categories
+  left out become one last category, so a pie or a 100% stacked bar still
+  describes the whole. Records with the field unset count among them, and
+  clicking *Others* opens those records.

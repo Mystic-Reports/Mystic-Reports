@@ -74,6 +74,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Dimension Type"
                                            readonly="1"/>
@@ -112,6 +114,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>
@@ -183,6 +187,8 @@
                                     <field name="top_n"
                                            invisible="x_axis_type == 'date'"
                                            help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                    <field name="top_n_others"
+                                           invisible="x_axis_type == 'date' or not top_n"/>
                                     <field name="x_axis_type"
                                            string="Type"
                                            readonly="1"/>

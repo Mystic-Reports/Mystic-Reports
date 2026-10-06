@@ -1,6 +1,10 @@
 from collections import defaultdict
 
 from odoo import models
+from odoo.osv import expression
+
+# The x value of the Others category, never a value a field holds
+OTHERS = "__others__"
 
 
 class DatavizDataFormatterMixin(models.AbstractModel):
@@ -71,13 +75,60 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         )
 
         # A time axis is a sequence, not a ranking
+        others = None
         if self.top_n > 0 and self.x_axis_type != "date":
             groups = self._top_groups(groups, x_key, agg_field, self.top_n)
+            if self.top_n_others:
+                others = self._others_groups(domain, fields, groups, x_key, x_field)
 
         if self.sudo().series_field_id:
-            return self._format_series_data(groups, x_key, agg_field)
+            return self._format_series_data(groups, x_key, agg_field, others)
 
-        return self._format_single_series_data(groups, x_key, agg_field)
+        return self._format_single_series_data(groups, x_key, agg_field, others)
+
+    @staticmethod
+    def _group_domain_value(raw_value):
+        """A group's value as a domain compares it: a relational group is
+        ``(id, name)``, anything else is itself."""
+        return raw_value[0] if isinstance(raw_value, tuple) else raw_value
+
+    @staticmethod
+    def _excluding(field_name, kept):
+        """Domain of the records whose ``field_name`` is none of ``kept``.
+        Unset values are among them, unless an unset value was kept."""
+        domain = [(field_name, "not in", [v for v in kept if v is not False])]
+        if False in kept:
+            domain.append((field_name, "!=", False))
+        return domain
+
+    def _others_groups(self, domain, fields, kept_groups, x_key, x_field):
+        """The aggregates of the categories Top N left out, from their own
+        records rather than from the groups' values: an average of the rest is
+        not a sum of the groups' averages.
+
+        :return: ``{"kept": [...], "groups": [...]}``, one group per series
+            (one in all without series), or ``None`` when nothing was left out
+        """
+        kept = []
+        for group in kept_groups:
+            value = self._group_domain_value(group.get(x_key))
+            if value not in kept:
+                kept.append(value)
+        groupby = [self._series_groupby_key()] if self.sudo().series_field_id else []
+        groups = self.env[self.model_name].read_group(
+            expression.AND([domain, self._excluding(x_field, kept)]),
+            fields,
+            groupby,
+            lazy=False,
+        )
+        groups = [group for group in groups if group.get("__count")]
+        if not groups:
+            return None
+        return {"kept": kept, "groups": groups}
+
+    def _others_raw_value(self, others):
+        """What the chart hands back when the Others category is clicked."""
+        return {"others_of": others["kept"]}
 
     def _top_groups(self, groups, x_key, agg_field, n):
         """The groups of the n categories with the largest totals, largest
@@ -110,7 +161,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         custom = self._try_custom_display(raw_value, display_field.name, field.relation)
         return custom or label
 
-    def _format_single_series_data(self, groups, x_key, agg_field):
+    def _format_single_series_data(self, groups, x_key, agg_field, others=None):
         """Format data for charts without series grouping"""
         labels = []
         data = []
@@ -139,6 +190,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             # Preserve raw values for drill-down
             raw_x_values.append(self._serialize_for_json(raw_value))
 
+        if others:
+            labels.append(self.env._("Others"))
+            data.append(others["groups"][0].get(agg_field, 0))
+            raw_x_values.append(self._others_raw_value(others))
+
         return {
             "labels": labels,
             "datasets": [{"data": data}],
@@ -147,7 +203,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
-    def _format_series_data(self, groups, x_key, agg_field):
+    def _format_series_data(self, groups, x_key, agg_field, others=None):
         """Format data for charts with series grouping (multiple lines/stacked bars)"""
         series_data = defaultdict(dict)
         x_values_ordered = []
@@ -182,6 +238,18 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             self._display_field_label(raw_x, x_field, x_display_field, x_value)
             for raw_x, x_value in zip(raw_x_values, x_values_ordered, strict=True)
         ]
+
+        if others:
+            # Last, with its own part in every series it has records in
+            labels.append(self.env._("Others"))
+            x_values_ordered.append(OTHERS)
+            raw_x_values.append(self._others_raw_value(others))
+            for group in others["groups"]:
+                raw_series = group.get(series_key, "Unknown")
+                series_value = self._serialize_value(raw_series)
+                if series_value not in raw_series_map:
+                    raw_series_map[series_value] = self._serialize_for_json(raw_series)
+                series_data[series_value][OTHERS] = group.get(agg_field, 0)
 
         datasets = []
         for series_value, x_dict in series_data.items():

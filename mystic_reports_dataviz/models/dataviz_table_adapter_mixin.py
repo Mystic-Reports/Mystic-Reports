@@ -916,6 +916,11 @@ class PivotToListAdapter(models.AbstractModel):
             field_name = dim_filter["field_name"]
             raw_val = dim_filter["value"]
 
+            # The Others category of a Top N chart: everything it did not keep
+            if isinstance(raw_val, dict) and "others_of" in raw_val:
+                domain.extend(self._excluding(field_name, raw_val["others_of"]))
+                continue
+
             # Get field type to validate value compatibility
             field_obj = target_model._fields.get(field_name)
 

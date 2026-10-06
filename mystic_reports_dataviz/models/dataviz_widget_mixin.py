@@ -334,6 +334,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Keep only the N categories with the highest values on a chart, "
         "highest first; 0 shows every category. Time axes are never cut.",
     )
+    top_n_others = fields.Boolean(
+        string="Group the rest as Others",
+        help="Show the categories Top N leaves out as one last category, so "
+        "the chart still describes the whole. Records with the field unset "
+        "count among them.",
+    )
 
     widget_display_name = fields.Char(
         string="Type",

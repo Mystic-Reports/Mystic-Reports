@@ -75,6 +75,7 @@ export class WidgetPreviewField extends Component {
             // custom domain included
             max_records: data.max_records,
             top_n: data.top_n,
+            top_n_others: data.top_n_others,
             date_field_id: this._extractId(data.date_field_id),
             domain: data.domain,
             override_dashboard_period: data.override_dashboard_period,
