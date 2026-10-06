@@ -25,7 +25,6 @@ class DatavizGroupSetLine(models.Model):
     # The set's target, for the pickers: a related or computed Selection has
     # no reflected ir.model.fields.selection rows, so the options come from
     # the registry field through fields_get instead
-    target_type = fields.Selection(related="set_id.target_type")
     res_model = fields.Char(related="set_id.res_model")
     field_model = fields.Char(related="set_id.field_model")
     field_name = fields.Char(related="set_id.field_name")

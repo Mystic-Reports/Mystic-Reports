@@ -12,8 +12,8 @@ from .dataviz_data_formatter_mixin import OTHERS, excluding
 
 
 def is_others(raw_value):
-    """Whether a grouped value is the Others group: everything a listed
-    dimension did not list, carried as the values it did."""
+    """Whether a grouped value is the Others group: everything a slot's group
+    set did not list, carried as the values it did."""
     return isinstance(raw_value, dict) and "others_of" in raw_value
 
 

@@ -306,8 +306,8 @@
                                                 </group>
 
                                             </form>
-                                            <!-- Not editable in place: a dimension's settings, listed groups
-                                                 included, are a form's worth, so clicking the line opens it -->
+                                            <!-- Not editable in place: a dimension's settings are a form's worth,
+                                                 so clicking the line opens it -->
                                             <list>
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="field_id"
