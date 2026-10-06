@@ -293,9 +293,38 @@
                                                            invisible="field_type not in ['date', 'datetime']"/>
                                                     <field name="title"
                                                            placeholder="Optional: custom column header"/>
+                                                    <field name="groups_policy"
+                                                           invisible="field_type not in ['many2one', 'selection']"/>
+                                                    <field name="others_label"
+                                                           invisible="groups_policy != 'listed_others'"
+                                                           placeholder="Others"/>
+                                                </group>
+                                                <group string="Listed Groups"
+                                                       invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']">
+                                                    <field name="group_ids" nolabel="1" colspan="2">
+                                                        <list editable="bottom">
+                                                            <field name="sequence" widget="handle"/>
+                                                            <field name="res_model" column_invisible="1"/>
+                                                            <field name="field_model" column_invisible="1"/>
+                                                            <field name="field_name" column_invisible="1"/>
+                                                            <field name="selection_value"
+                                                                   widget="dataviz_selection_value"
+                                                                   options="{'model_field': 'field_model', 'name_field': 'field_name'}"
+                                                                   column_invisible="parent.field_type != 'selection'"
+                                                                   required="parent.field_type == 'selection'"/>
+                                                            <field name="record_id"
+                                                                   widget="many2one_reference"
+                                                                   column_invisible="parent.field_type != 'many2one'"
+                                                                   required="parent.field_type == 'many2one'"
+                                                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                                                            <field name="name"/>
+                                                        </list>
+                                                    </field>
                                                 </group>
                                             </form>
-                                            <list editable="bottom">
+                                            <!-- Not editable in place: a dimension's settings, listed groups
+                                                 included, are a form's worth, so clicking the line opens it -->
+                                            <list>
                                                 <field name="sequence" widget="handle"/>
                                                 <field name="field_id"
                                                        domain="[('id', 'in', parent.groupable_field_ids)]"
@@ -313,6 +342,9 @@
                                                        invisible="field_type not in ['date', 'datetime']"/>
                                                 <field name="title" optional="show"
                                                        placeholder="Optional: custom column header"/>
+                                                <field name="groups_policy"
+                                                       optional="show"
+                                                       invisible="field_type not in ['many2one', 'selection']"/>
                                             </list>
                                         </field>
                                     </group>
@@ -333,6 +365,7 @@
                                                            invisible="field_type != 'float'"/>
                                                     <field name="decimals"
                                                            invisible="format_as_time"/>
+                                                    <field name="blank_zero"/>
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
                                                            help="Show the value as a share of its column, its row, or the whole table"/>
@@ -356,6 +389,9 @@
                                                 <field name="decimals"
                                                        optional="show"
                                                        invisible="format_as_time"/>
+                                                <field name="blank_zero"
+                                                       widget="boolean_toggle"
+                                                       optional="hide"/>
                                                 <field name="show_values_as"
                                                        optional="show"
                                                        readonly="aggregation not in ('count', 'sum')"/>
@@ -380,6 +416,32 @@
                                         <field name="pivot_col_is_date_field" invisible="1"/>
                                         <field name="pivot_col_date_granularity"
                                                invisible="not pivot_col_is_date_field"/>
+                                    <field name="pivot_col_field_type" invisible="1"/>
+                                        <field name="pivot_col_groups_policy"
+                                               invisible="pivot_col_field_type not in ['many2one', 'selection']"/>
+                                        <field name="pivot_col_others_label"
+                                               invisible="pivot_col_groups_policy != 'listed_others'"
+                                               placeholder="Others"/>
+                                        <field name="pivot_col_group_ids" colspan="2" nolabel="1"
+                                               invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']">
+                                            <list editable="bottom">
+                                                <field name="sequence" widget="handle"/>
+                                                <field name="res_model" column_invisible="1"/>
+                                                <field name="field_model" column_invisible="1"/>
+                                                <field name="field_name" column_invisible="1"/>
+                                                <field name="selection_value"
+                                                       widget="dataviz_selection_value"
+                                                       options="{'model_field': 'field_model', 'name_field': 'field_name'}"
+                                                       column_invisible="parent.pivot_col_field_type != 'selection'"
+                                                       required="parent.pivot_col_field_type == 'selection'"/>
+                                                <field name="record_id"
+                                                       widget="many2one_reference"
+                                                       column_invisible="parent.pivot_col_field_type != 'many2one'"
+                                                       required="parent.pivot_col_field_type == 'many2one'"
+                                                       options="{'no_create': True, 'no_quick_create': True}"/>
+                                                <field name="name"/>
+                                            </list>
+                                        </field>
                                     </group>
 
                                     <group string="Display Options">

@@ -1,11 +1,21 @@
+import itertools
 import logging
 from collections import defaultdict
 from datetime import date, datetime
 
 from odoo import models
+from odoo.osv import expression
 
 from ..tools.drilldown import drilldown_action
-from .dataviz_data_formatter_mixin import excluding
+from ..tools.listed_groups import listed_group_values, lists_groups
+from .dataviz_data_formatter_mixin import OTHERS, excluding
+
+
+def is_others(raw_value):
+    """Whether a grouped value is the Others group: everything a listed
+    dimension did not list, carried as the values it did."""
+    return isinstance(raw_value, dict) and "others_of" in raw_value
+
 
 _logger = logging.getLogger(__name__)
 
@@ -87,6 +97,9 @@ class PivotToListAdapter(models.AbstractModel):
         Pivot tables often repeat the same values (e.g., same country appears in many
         rows). Caching avoids redundant conversions for improved performance.
         """
+        if is_others(raw_value):
+            return (config or {}).get("others_label") or self.env._("Others")
+
         if not config:
             return self._label_group_value(
                 raw_value, self._serialize_value(raw_value), None
@@ -251,6 +264,12 @@ class PivotToListAdapter(models.AbstractModel):
                         if dim.sudo().display_field_id
                         else None
                     ),
+                    **self._groups_config(
+                        dim.sudo().field_id,
+                        dim.groups_policy,
+                        dim._groups(),
+                        dim.others_label,
+                    ),
                 }
             )
 
@@ -277,6 +296,12 @@ class PivotToListAdapter(models.AbstractModel):
                 "label": col_field.field_description,
                 "relation": col_field.relation,
                 "display_field": col_display_field.name if col_display_field else None,
+                **self._groups_config(
+                    col_field,
+                    self.pivot_col_groups_policy,
+                    self._pivot_col_groups(),
+                    self.pivot_col_others_label,
+                ),
             }
 
         measure_specs = []
@@ -292,6 +317,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "aggregation": "count",
                             "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
+                            "blank_zero": measure.blank_zero,
                             "title": measure.title,
                         }
                     )
@@ -309,6 +335,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "format_as_time": measure.format_as_time,
                             "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
+                            "blank_zero": measure.blank_zero,
                             "title": measure.title,
                         }
                     )
@@ -323,6 +350,186 @@ class PivotToListAdapter(models.AbstractModel):
             )
 
         return row_configs, col_config, measure_configs, groupby, measure_specs
+
+    def _groups_config(self, field, policy, groups, others_label):
+        """The listed-groups part of a slot's config: the policy as it applies
+        to the field, the listed groups in listed order — a group's value is
+        what a domain compares the field with, its key what read_group's
+        value serializes to — and the name of the Others group."""
+        return {
+            "groups_policy": policy if lists_groups(field, policy) else "found",
+            "listed": [
+                {
+                    "value": raw[0] if isinstance(raw, tuple) else raw,
+                    "raw": raw,
+                    "key": self._serialize_value(raw),
+                }
+                for raw in listed_group_values(field, policy, groups)
+            ],
+            "others_label": others_label or "",
+        }
+
+    def _listed_groups_domain(self, slots, as_others=()):
+        """What the listed groups keep of the records.
+
+        A slot (row dimension or column) whose policy drops unlisted values
+        (*Listed only*, *Listed, rest as Others*) keeps only its listed
+        values, so totals, shares and record counts see only the kept rows.
+        The slots in ``as_others`` (indexes into ``slots``) keep the unlisted
+        values instead: that is the Others group's share of the records,
+        unset values included.
+        """
+        domain = []
+        for index, config in enumerate(slots):
+            if config["groups_policy"] not in ("listed", "listed_others"):
+                continue
+            values = [group["value"] for group in config["listed"]]
+            if index in as_others:
+                domain.extend(excluding(config["name"], values))
+            else:
+                domain.append((config["name"], "in", values))
+        return domain
+
+    def _pivot_others_groups(self, domain, measure_specs, slots):
+        """The groups of the Others rows and columns, read from their own
+        records.
+
+        Adding up the displayed groups would be wrong for an average, a
+        minimum or a maximum, so each Others group is one more ``read_group``
+        over the records the listed groups left out, grouped by the other
+        slots (the sub-rows of an Others row, the column of an Others row,
+        the rows of an Others column). With several *Listed, rest as Others*
+        slots every combination of them being Others is one such query; the
+        main query is the combination where none is.
+
+        :return: groups shaped like the main query's, the Others slots
+            carrying ``{"others_of": [listed values]}``
+        """
+        others_slots = [
+            index
+            for index, config in enumerate(slots)
+            if config["groups_policy"] == "listed_others"
+        ]
+        target_model = self.env[self.model_name]
+        groups = []
+        for size in range(1, len(others_slots) + 1):
+            for as_others in itertools.combinations(others_slots, size):
+                groupby = [
+                    config["groupby_field"]
+                    for index, config in enumerate(slots)
+                    if index not in as_others
+                ]
+                found = target_model.read_group(
+                    expression.AND(
+                        [domain, self._listed_groups_domain(slots, as_others)]
+                    ),
+                    fields=measure_specs,
+                    groupby=groupby,
+                    orderby=",".join(groupby) or False,
+                    lazy=False,
+                )
+                for group in found:
+                    # Without groupby read_group reports one empty group
+                    if not group.get("__count"):
+                        continue
+                    for index in as_others:
+                        config = slots[index]
+                        group[config["groupby_field"]] = {
+                            "others_of": [g["value"] for g in config["listed"]]
+                        }
+                    groups.append(group)
+        return groups
+
+    def _group_key(self, raw_value):
+        """The dict key of one grouped value."""
+        return OTHERS if is_others(raw_value) else self._serialize_value(raw_value)
+
+    def _arrange_keys(self, key_tuples, raw_data, configs):
+        """The keys of the row dimensions (or of the column, as one-element
+        tuples) in display order, listed groups included even when the data
+        has none of their records.
+
+        At each level: the listed groups in listed order, then the groups the
+        data has that were not listed, as the data ordered them, then Others.
+        A listed group with no data gets a key that stops at its own level, so
+        it is drawn as one row of empty cells rather than as the parent of
+        nothing. Raw values of the added keys are put in ``raw_data``.
+        """
+
+        def arrange(level, prefix, prefix_raw, keys):
+            config = configs[level]
+            found = []
+            children = defaultdict(list)
+            for key in keys:
+                value = key[level]
+                if value not in children:
+                    found.append(value)
+                children[value].append(key)
+
+            listed = (
+                {group["key"]: group["raw"] for group in config["listed"]}
+                if config["groups_policy"] != "found"
+                else {}
+            )
+            ordered = list(listed)
+            ordered.extend(v for v in found if v not in listed and v != OTHERS)
+            if OTHERS in found:
+                ordered.append(OTHERS)
+
+            arranged = []
+            for value in ordered:
+                if value in children:
+                    raw = raw_data[children[value][0]][level]
+                else:
+                    raw = listed[value]
+                sub_prefix = prefix + (value,)
+                sub_raw = prefix_raw + [raw]
+                if level + 1 < len(configs):
+                    deeper = arrange(
+                        level + 1, sub_prefix, sub_raw, children.get(value, [])
+                    )
+                    if deeper:
+                        arranged.extend(deeper)
+                        continue
+                arranged.append(sub_prefix)
+                raw_data.setdefault(sub_prefix, sub_raw)
+            return arranged
+
+        return arrange(0, (), [], key_tuples)
+
+    def _arrange_col_keys(self, col_keys, col_raw_data, col_config):
+        """The column keys in display order, through ``_arrange_keys``.
+
+        :return: (col_keys, col_raw_data)
+        """
+        raw_by_tuple = {(key,): [col_raw_data[key]] for key in col_keys}
+        arranged = self._arrange_keys(
+            [(key,) for key in col_keys], raw_by_tuple, [col_config]
+        )
+        return (
+            [key_tuple[0] for key_tuple in arranged],
+            {key_tuple[0]: raw_by_tuple[key_tuple][0] for key_tuple in arranged},
+        )
+
+    def _blank_zero_cells(self, matrix_rows, measure_configs):
+        """Empty the zero cells of the *Blank when zero* measures.
+
+        Runs after the totals are summed: they stay numbers, a total of
+        nothing is still a total. The absolute values behind shares are
+        emptied alike, so a blank cell has no tooltip of 0.
+        """
+        blank = [bool(config.get("blank_zero")) for config in measure_configs]
+        if not any(blank):
+            return
+        num_measures = len(measure_configs)
+        for row in matrix_rows:
+            for name in ("cells", "cells_absolute"):
+                cells = row.get(name)
+                if not cells:
+                    continue
+                for index, value in enumerate(cells):
+                    if blank[index % num_measures] and not value:
+                        cells[index] = None
 
     def _parse_pivot_groups(self, groups, row_configs, col_config, measure_configs):
         """
@@ -351,7 +558,7 @@ class PivotToListAdapter(models.AbstractModel):
                 raw_val = group.get(row_config["groupby_field"], False)
 
                 row_raw_values.append(raw_val)
-                row_values.append(self._serialize_value(raw_val))
+                row_values.append(self._group_key(raw_val))
 
             row_key_tuple = tuple(row_values)
 
@@ -366,7 +573,7 @@ class PivotToListAdapter(models.AbstractModel):
                 # Use groupby_field for column too
                 col_raw = group.get(col_config["groupby_field"], False)
 
-                col_key = self._serialize_value(col_raw)
+                col_key = self._group_key(col_raw)
 
                 # Add to list only if not seen (preserves Odoo's order)
                 if col_key not in seen_col_keys:
@@ -576,7 +783,11 @@ class PivotToListAdapter(models.AbstractModel):
         if not row_configs:
             return {"error": "At least one row dimension required"}
 
-        domain = self._build_domain()
+        slots = row_configs + ([col_config] if col_config else [])
+        base_domain = self._build_domain()
+        # In the domain rather than filtered afterwards, so shares, totals
+        # and record counts see only the kept rows
+        domain = expression.AND([base_domain, self._listed_groups_domain(slots)])
         target_model = self.env[self.model_name]
 
         try:
@@ -590,6 +801,7 @@ class PivotToListAdapter(models.AbstractModel):
                 orderby=orderby,
                 lazy=False,
             )
+            groups += self._pivot_others_groups(base_domain, measure_specs, slots)
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
@@ -600,6 +812,11 @@ class PivotToListAdapter(models.AbstractModel):
             row_raw_data,
             col_raw_data,
         ) = self._parse_pivot_groups(groups, row_configs, col_config, measure_configs)
+        row_key_tuples = self._arrange_keys(row_key_tuples, row_raw_data, row_configs)
+        if col_config:
+            col_keys, col_raw_data = self._arrange_col_keys(
+                col_keys, col_raw_data, col_config
+            )
 
         # Display value cache: reduces redundant conversions for repeated values
         # (e.g., same country name converted once instead of 50 times)
@@ -653,6 +870,8 @@ class PivotToListAdapter(models.AbstractModel):
             grand_total = round(sum(col_totals), 2)
         elif show_row_totals:
             grand_total = round(sum(row_totals), 2)
+
+        self._blank_zero_cells(matrix_rows, measure_configs)
 
         # Prepare raw column values for drill-down (parallel to col_keys)
         col_raw_values = []
@@ -822,10 +1041,11 @@ class PivotToListAdapter(models.AbstractModel):
                 raw_values = row_raw_data[row_key_tuple]
 
                 # Parent values already shown in subtotal rows - leave empty
-                # to avoid repetition in the hierarchy display
+                # to avoid repetition in the hierarchy display. A listed
+                # group the data has nothing for stops at its own level.
                 row_labels = []
                 for idx in range(len(row_configs)):
-                    if idx < indent_level:
+                    if idx < indent_level or idx >= len(raw_values):
                         row_labels.append("")
                     else:
                         display_val = self._get_display_value(

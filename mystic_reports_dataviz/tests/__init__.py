@@ -6,6 +6,7 @@ from . import (
     test_chart_date_series,
     test_format_share,
     test_percentage_mode,
+    test_listed_groups,
     test_widget_copy,
     test_multi_widget_copy,
 )

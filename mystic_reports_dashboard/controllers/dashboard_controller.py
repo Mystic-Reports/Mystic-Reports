@@ -256,6 +256,8 @@ class MysticDashboardController(http.Controller):
             "pivot_show_col_totals",
             "table_header_orientation",
             "table_row_label_width",
+            "pivot_col_groups_policy",
+            "pivot_col_others_label",
         ]
 
         for field in simple_fields:
@@ -316,6 +318,9 @@ class MysticDashboardController(http.Controller):
                             ),
                             "sequence": dim.get("sequence", 10),
                             "title": dim.get("title"),
+                            "groups_policy": dim.get("groups_policy") or "found",
+                            "others_label": dim.get("others_label"),
+                            "group_ids": self._group_commands(dim.get("group_ids")),
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:
@@ -338,17 +343,40 @@ class MysticDashboardController(http.Controller):
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),
                             "decimals": measure.get("decimals") or False,
+                            "blank_zero": measure.get("blank_zero", False),
                             "title": measure.get("title"),
                         }
                         measure_commands.append((0, 0, measure_vals))
                 if measure_commands:
                     vals["pivot_measure_ids"] = measure_commands
 
+        if "pivot_col_group_ids" in config:
+            vals["pivot_col_group_ids"] = self._group_commands(
+                config["pivot_col_group_ids"]
+            )
+
         # Ensure name has a default
         if not vals.get("name"):
             vals["name"] = "Preview"
 
         return vals
+
+    @staticmethod
+    def _group_commands(groups):
+        """Listed group lines of the preview config as (0, 0, values) commands."""
+        return [
+            (
+                0,
+                0,
+                {
+                    "sequence": group.get("sequence", 10),
+                    "selection_value": group.get("selection_value") or False,
+                    "record_id": group.get("record_id") or False,
+                },
+            )
+            for group in groups or []
+            if isinstance(group, dict)
+        ]
 
     @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
     def cell_drilldown(

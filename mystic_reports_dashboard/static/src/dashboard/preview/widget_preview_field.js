@@ -64,6 +64,9 @@ export class WidgetPreviewField extends Component {
             // Pivot config
             pivot_col_field_id: this._extractId(data.pivot_col_field_id),
             pivot_col_display_field_id: this._extractId(data.pivot_col_display_field_id),
+            pivot_col_groups_policy: data.pivot_col_groups_policy,
+            pivot_col_others_label: data.pivot_col_others_label,
+            pivot_col_group_ids: this._extractRelatedRecords(data.pivot_col_group_ids),
             pivot_show_row_totals: data.pivot_show_row_totals,
             pivot_show_col_totals: data.pivot_show_col_totals,
             table_header_orientation: data.table_header_orientation,
@@ -127,7 +130,16 @@ export class WidgetPreviewField extends Component {
             const result = {};
             for (const [key, val] of Object.entries(data)) {
                 // Skip Odoo internal fields and relational metadata
-                if (!key.startsWith('_') && key !== 'id' && key !== 'display_name') {
+                if (key.startsWith('_') || key === 'id' || key === 'display_name') {
+                    continue;
+                }
+                if (val && typeof val === "object" && val.records) {
+                    // A nested list (a dimension's listed groups)
+                    result[key] = this._extractRelatedRecords(val);
+                } else if (val && typeof val === "object" && "resId" in val) {
+                    // A many2one_reference value
+                    result[key] = val.resId;
+                } else {
                     result[key] = val;
                 }
             }

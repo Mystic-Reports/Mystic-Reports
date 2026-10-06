@@ -3,6 +3,8 @@ from . import mystic_dashboard_widget_mixin
 from . import mystic_dashboard_widget
 from . import mystic_dashboard_widget_table_field
 from . import mystic_dashboard_widget_pivot_dimension
+from . import mystic_dashboard_widget_pivot_dimension_group
+from . import mystic_dashboard_widget_pivot_col_group
 from . import mystic_dashboard_widget_pivot_measure
 from . import mystic_dashboard_multi_widget_mixin
 from . import mystic_dashboard_multi_widget

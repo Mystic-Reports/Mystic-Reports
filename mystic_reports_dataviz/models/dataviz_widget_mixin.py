@@ -3,6 +3,14 @@ import logging
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
+from ..tools.listed_groups import (
+    GROUPS_POLICIES,
+    GROUPS_POLICY_HELP,
+    OTHERS_LABEL_HELP,
+    check_groups_configuration,
+    prepare_groups_copy,
+)
+
 _logger = logging.getLogger(__name__)
 
 
@@ -286,6 +294,28 @@ class DatavizWidgetMixin(models.AbstractModel):
         "Leave empty for default.",
     )
 
+    pivot_col_field_type = fields.Selection(
+        related="pivot_col_field_id.ttype",
+        string="Column Field Type",
+        readonly=True,
+    )
+
+    pivot_col_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="Column Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    pivot_col_others_label = fields.Char(
+        string="Column Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+
+    # Note: pivot_col_group_ids, the column's listed groups, must be defined
+    # in the concrete model
+
     # NEW: Multi-dimensional pivot configuration
     # Note: pivot_dimension_ids and pivot_measure_ids must be defined in concrete model
     # with correct comodel_name (e.g., mystic.dashboard.widget.pivot.dimension)
@@ -427,6 +457,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
+        self._reset_pivot_col_groups()
 
     # Switching widget type or table mode keeps the other configuration: the
     # form hides it, validation only checks the active one, and a switch is
@@ -445,6 +476,32 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_display_field_id = False
         if not self.pivot_col_is_date_field:
             self.pivot_col_date_granularity = False
+        self._reset_pivot_col_groups()
+
+    def _reset_pivot_col_groups(self):
+        """Another column field means other values: the listed groups belong
+        to the previous one."""
+        self.pivot_col_groups_policy = "found"
+        if "pivot_col_group_ids" in self._fields:
+            self.pivot_col_group_ids = [Command.clear()]
+
+    def _pivot_col_groups(self):
+        """The column's listed groups; the concrete model defines
+        ``pivot_col_group_ids``."""
+        self.ensure_one()
+        if "pivot_col_group_ids" not in self._fields:
+            return []
+        return self.sudo().pivot_col_group_ids
+
+    @api.constrains("pivot_col_field_id", "pivot_col_groups_policy")
+    def _check_pivot_col_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().pivot_col_field_id,
+                record.pivot_col_groups_policy,
+                record._pivot_col_groups(),
+            )
 
     @api.onchange("x_axis_field_id")
     def _onchange_x_axis_field_id(self):
@@ -725,6 +782,14 @@ class DatavizWidgetMixin(models.AbstractModel):
             if hasattr(self, "pivot_measure_ids") and "pivot_measure_ids" not in values:
                 values["pivot_measure_ids"] = self._prepare_pivot_measures_copy()
 
+            if (
+                hasattr(self, "pivot_col_group_ids")
+                and "pivot_col_group_ids" not in values
+            ):
+                values["pivot_col_group_ids"] = prepare_groups_copy(
+                    self.pivot_col_group_ids
+                )
+
         return copy_data_list
 
     def _prepare_table_fields_copy(self):
@@ -775,6 +840,9 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "date_granularity": dimension.date_granularity,
                     "sequence": dimension.sequence,
                     "title": dimension.title,
+                    "groups_policy": dimension.groups_policy,
+                    "others_label": dimension.others_label,
+                    "group_ids": prepare_groups_copy(dimension._groups()),
                 },
             )
             for dimension in self.pivot_dimension_ids
@@ -800,6 +868,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "show_values_as": measure.show_values_as,
                     "format_as_time": measure.format_as_time,
                     "decimals": measure.decimals,
+                    "blank_zero": measure.blank_zero,
                     "title": measure.title,
                 },
             )

@@ -14,3 +14,10 @@ class MysticDashboardWidgetPivotDimension(models.Model):
         ondelete="cascade",
         index=True,
     )
+
+    group_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.dimension.group",
+        "dimension_id",
+        string="Listed Groups",
+        help="The groups the table shows, in this order",
+    )

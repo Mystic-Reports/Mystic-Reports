@@ -50,6 +50,13 @@ class MysticDashboardWidget(models.Model):
         help="Calculated measures for pivot table cells",
     )
 
+    pivot_col_group_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.col.group",
+        "widget_id",
+        string="Column Listed Groups",
+        help="The column groups the table shows, in this order",
+    )
+
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------

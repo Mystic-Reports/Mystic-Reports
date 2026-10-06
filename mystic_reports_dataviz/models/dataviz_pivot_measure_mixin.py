@@ -67,6 +67,12 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         "numbers as such and anything else with two.",
     )
 
+    blank_zero = fields.Boolean(
+        string="Blank When Zero",
+        help="Print nothing instead of 0: a listed group the data has nothing "
+        "for and a real zero look the same. Totals are never blanked.",
+    )
+
     show_values_as = fields.Selection(
         [
             ("absolute", "Absolute Value"),
