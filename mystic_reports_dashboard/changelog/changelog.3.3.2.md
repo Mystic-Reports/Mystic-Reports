@@ -14,3 +14,4 @@
   has defined periods anchored on today (*Up to today*), a viewer picks one
   from its own list, and the dashboard, its print and its drilldowns show
   it. A dashboard can open on one by default.
+- [IMP] The widget form opens with the widget's name as its title.

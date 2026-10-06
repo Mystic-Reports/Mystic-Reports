@@ -37,9 +37,11 @@
                     <div class="row">
                         <!-- Left column: Form fields -->
                         <div class="col-lg-6">
+                            <div class="oe_title">
+                                <h1><field name="name" placeholder="Widget name"/></h1>
+                            </div>
                             <group>
                                 <group string="Basic Information">
-                                    <field name="name" placeholder="Widget Name..."/>
                                     <field name="widget_type" widget="radio"/>
                                     <field name="chart_type" invisible="widget_type != 'chart'"
                                            required="widget_type == 'chart'"/>
