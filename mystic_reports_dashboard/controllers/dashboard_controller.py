@@ -275,6 +275,7 @@ class MysticDashboardController(http.Controller):
             "simple_sort_field_id",
             "pivot_col_field_id",
             "pivot_col_display_field_id",
+            "pivot_col_group_set_id",
             "date_field_id",
             "mystic_period_id",
         ]
@@ -320,7 +321,11 @@ class MysticDashboardController(http.Controller):
                             "title": dim.get("title"),
                             "groups_policy": dim.get("groups_policy") or "found",
                             "others_label": dim.get("others_label"),
-                            "group_ids": self._group_commands(dim.get("group_ids")),
+                            "group_set_id": (
+                                dim.get("group_set_id")[0]
+                                if isinstance(dim.get("group_set_id"), list)
+                                else dim.get("group_set_id") or False
+                            ),
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:
@@ -350,33 +355,11 @@ class MysticDashboardController(http.Controller):
                 if measure_commands:
                     vals["pivot_measure_ids"] = measure_commands
 
-        if "pivot_col_group_ids" in config:
-            vals["pivot_col_group_ids"] = self._group_commands(
-                config["pivot_col_group_ids"]
-            )
-
         # Ensure name has a default
         if not vals.get("name"):
             vals["name"] = "Preview"
 
         return vals
-
-    @staticmethod
-    def _group_commands(groups):
-        """Listed group lines of the preview config as (0, 0, values) commands."""
-        return [
-            (
-                0,
-                0,
-                {
-                    "sequence": group.get("sequence", 10),
-                    "selection_value": group.get("selection_value") or False,
-                    "record_id": group.get("record_id") or False,
-                },
-            )
-            for group in groups or []
-            if isinstance(group, dict)
-        ]
 
     @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
     def cell_drilldown(

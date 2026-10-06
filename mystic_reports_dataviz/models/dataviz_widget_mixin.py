@@ -4,11 +4,11 @@ from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
 from ..tools.listed_groups import (
+    GROUP_SET_HELP,
     GROUPS_POLICIES,
     GROUPS_POLICY_HELP,
     OTHERS_LABEL_HELP,
     check_groups_configuration,
-    prepare_groups_copy,
 )
 
 _logger = logging.getLogger(__name__)
@@ -313,8 +313,12 @@ class DatavizWidgetMixin(models.AbstractModel):
         help=OTHERS_LABEL_HELP,
     )
 
-    # Note: pivot_col_group_ids, the column's listed groups, must be defined
-    # in the concrete model
+    pivot_col_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="Column Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
 
     # NEW: Multi-dimensional pivot configuration
     # Note: pivot_dimension_ids and pivot_measure_ids must be defined in concrete model
@@ -479,28 +483,21 @@ class DatavizWidgetMixin(models.AbstractModel):
         self._reset_pivot_col_groups()
 
     def _reset_pivot_col_groups(self):
-        """Another column field means other values: the listed groups belong
-        to the previous one."""
+        """Another column field means other values: the group set belongs to
+        the previous one."""
         self.pivot_col_groups_policy = "found"
-        if "pivot_col_group_ids" in self._fields:
-            self.pivot_col_group_ids = [Command.clear()]
+        self.pivot_col_group_set_id = False
 
-    def _pivot_col_groups(self):
-        """The column's listed groups; the concrete model defines
-        ``pivot_col_group_ids``."""
-        self.ensure_one()
-        if "pivot_col_group_ids" not in self._fields:
-            return []
-        return self.sudo().pivot_col_group_ids
-
-    @api.constrains("pivot_col_field_id", "pivot_col_groups_policy")
+    @api.constrains(
+        "pivot_col_field_id", "pivot_col_groups_policy", "pivot_col_group_set_id"
+    )
     def _check_pivot_col_groups(self):
         for record in self:
             check_groups_configuration(
                 self.env,
                 record.sudo().pivot_col_field_id,
                 record.pivot_col_groups_policy,
-                record._pivot_col_groups(),
+                record.pivot_col_group_set_id,
             )
 
     @api.onchange("x_axis_field_id")
@@ -782,14 +779,6 @@ class DatavizWidgetMixin(models.AbstractModel):
             if hasattr(self, "pivot_measure_ids") and "pivot_measure_ids" not in values:
                 values["pivot_measure_ids"] = self._prepare_pivot_measures_copy()
 
-            if (
-                hasattr(self, "pivot_col_group_ids")
-                and "pivot_col_group_ids" not in values
-            ):
-                values["pivot_col_group_ids"] = prepare_groups_copy(
-                    self.pivot_col_group_ids
-                )
-
         return copy_data_list
 
     def _prepare_table_fields_copy(self):
@@ -842,7 +831,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     "title": dimension.title,
                     "groups_policy": dimension.groups_policy,
                     "others_label": dimension.others_label,
-                    "group_ids": prepare_groups_copy(dimension._groups()),
+                    "group_set_id": dimension.group_set_id.id,
                 },
             )
             for dimension in self.pivot_dimension_ids

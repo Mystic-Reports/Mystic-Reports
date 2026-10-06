@@ -267,7 +267,7 @@ class PivotToListAdapter(models.AbstractModel):
                     **self._groups_config(
                         dim.sudo().field_id,
                         dim.groups_policy,
-                        dim._groups(),
+                        dim.sudo().group_set_id,
                         dim.others_label,
                     ),
                 }
@@ -299,7 +299,7 @@ class PivotToListAdapter(models.AbstractModel):
                 **self._groups_config(
                     col_field,
                     self.pivot_col_groups_policy,
-                    self._pivot_col_groups(),
+                    self.sudo().pivot_col_group_set_id,
                     self.pivot_col_others_label,
                 ),
             }
@@ -351,20 +351,24 @@ class PivotToListAdapter(models.AbstractModel):
 
         return row_configs, col_config, measure_configs, groupby, measure_specs
 
-    def _groups_config(self, field, policy, groups, others_label):
+    def _groups_config(self, field, policy, group_set, others_label):
         """The listed-groups part of a slot's config: the policy as it applies
-        to the field, the listed groups in listed order — a group's value is
-        what a domain compares the field with, its key what read_group's
-        value serializes to — and the name of the Others group."""
+        to the field, the listed groups in the set's order — a group's value
+        is what a domain compares the field with, its key what read_group's
+        value serializes to — and the name of the Others group. An empty set
+        lists nothing, so the groups are shown as found."""
+        listed = listed_group_values(field, policy, group_set)
         return {
-            "groups_policy": policy if lists_groups(field, policy) else "found",
+            "groups_policy": (
+                policy if lists_groups(field, policy) and listed else "found"
+            ),
             "listed": [
                 {
                     "value": raw[0] if isinstance(raw, tuple) else raw,
                     "raw": raw,
                     "key": self._serialize_value(raw),
                 }
-                for raw in listed_group_values(field, policy, groups)
+                for raw in listed
             ],
             "others_label": others_label or "",
         }

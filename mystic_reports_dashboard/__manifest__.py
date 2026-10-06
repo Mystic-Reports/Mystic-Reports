@@ -20,6 +20,7 @@
         "views/mystic_dashboard_static_widget_views.xml",
         "views/mystic_dashboard_item_views.xml",
         "views/mystic_period_views.xml",
+        "views/dataviz_group_set_views.xml",
         "views/mystic_dashboard_menus.xml",
         "views/print_templates.xml",
     ],

@@ -1,5 +1,7 @@
+- [ADD] *Group Sets*: named lists of records or selection values, in order,
+  defined once and shared by widgets.
 - [ADD] *Groups Shown* on a pivot row dimension over a Many2one or Selection
-  field: the table shows the groups it is told to. *Listed and found* always
+  field: the table shows the groups of a group set. *Listed and found* always
   shows the listed groups, zeros included, and whatever else the data has;
   *Listed only* shows the listed groups and nothing else, so totals and
   shares count only them; *Listed, rest as Others* folds every unlisted

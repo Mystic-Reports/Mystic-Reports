@@ -298,29 +298,13 @@
                                                     <field name="others_label"
                                                            invisible="groups_policy != 'listed_others'"
                                                            placeholder="Others"/>
+                                                    <field name="group_set_id"
+                                                           invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']"
+                                                           required="groups_policy != 'found' and field_type in ['many2one', 'selection']"
+                                                           domain="[('target_type', '=', field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', relation_model_id)]"
+                                                           context="{'default_target_type': field_type, 'default_model_id': relation_model_id or parent.model_id}"/>
                                                 </group>
-                                                <group string="Listed Groups"
-                                                       invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']">
-                                                    <field name="group_ids" nolabel="1" colspan="2">
-                                                        <list editable="bottom">
-                                                            <field name="sequence" widget="handle"/>
-                                                            <field name="res_model" column_invisible="1"/>
-                                                            <field name="field_model" column_invisible="1"/>
-                                                            <field name="field_name" column_invisible="1"/>
-                                                            <field name="selection_value"
-                                                                   widget="dataviz_selection_value"
-                                                                   options="{'model_field': 'field_model', 'name_field': 'field_name'}"
-                                                                   column_invisible="parent.field_type != 'selection'"
-                                                                   required="parent.field_type == 'selection'"/>
-                                                            <field name="record_id"
-                                                                   widget="many2one_reference"
-                                                                   column_invisible="parent.field_type != 'many2one'"
-                                                                   required="parent.field_type == 'many2one'"
-                                                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                                                            <field name="name"/>
-                                                        </list>
-                                                    </field>
-                                                </group>
+
                                             </form>
                                             <!-- Not editable in place: a dimension's settings, listed groups
                                                  included, are a form's worth, so clicking the line opens it -->
@@ -422,26 +406,11 @@
                                         <field name="pivot_col_others_label"
                                                invisible="pivot_col_groups_policy != 'listed_others'"
                                                placeholder="Others"/>
-                                        <field name="pivot_col_group_ids" colspan="2" nolabel="1"
-                                               invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']">
-                                            <list editable="bottom">
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="res_model" column_invisible="1"/>
-                                                <field name="field_model" column_invisible="1"/>
-                                                <field name="field_name" column_invisible="1"/>
-                                                <field name="selection_value"
-                                                       widget="dataviz_selection_value"
-                                                       options="{'model_field': 'field_model', 'name_field': 'field_name'}"
-                                                       column_invisible="parent.pivot_col_field_type != 'selection'"
-                                                       required="parent.pivot_col_field_type == 'selection'"/>
-                                                <field name="record_id"
-                                                       widget="many2one_reference"
-                                                       column_invisible="parent.pivot_col_field_type != 'many2one'"
-                                                       required="parent.pivot_col_field_type == 'many2one'"
-                                                       options="{'no_create': True, 'no_quick_create': True}"/>
-                                                <field name="name"/>
-                                            </list>
-                                        </field>
+                                        <field name="pivot_col_group_set_id"
+                                               invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']"
+                                               required="pivot_col_groups_policy != 'found' and pivot_col_field_type in ['many2one', 'selection']"
+                                               domain="[('target_type', '=', pivot_col_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', pivot_col_relation_model_id)]"
+                                               context="{'default_target_type': pivot_col_field_type, 'default_model_id': pivot_col_relation_model_id or model_id}"/>
                                     </group>
 
                                     <group string="Display Options">

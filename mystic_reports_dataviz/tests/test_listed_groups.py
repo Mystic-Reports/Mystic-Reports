@@ -1,5 +1,6 @@
-"""Listed groups on a pivot row dimension: the table shows the groups it is
-told to, zeros included, and folds the rest into Others."""
+"""Listed groups on pivot slots: a row dimension or the column names a group
+set, and the table shows the set's groups, zeros included, folding the rest
+into Others when told to."""
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -13,7 +14,9 @@ class TestListedGroups(DatavizTestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Widget = cls.env["mystic.dashboard.widget"]
+        cls.GroupSet = cls.env["dataviz.group.set"]
         cls.field_type = cls.env["ir.model.fields"]._get("res.partner", "type")
+        cls.country_model = cls.env["ir.model"]._get("res.country")
         cls.ua = cls.env.ref("base.ua")
         cls.de = cls.env.ref("base.de")
         cls.pl = cls.env.ref("base.pl")
@@ -42,29 +45,45 @@ class TestListedGroups(DatavizTestCase):
             ]
         )
         cls.test_domain = f"[('id', 'in', {cls.partners.ids})]"
-
         cls.type_labels = dict(
             cls.env["res.partner"]._fields["type"]._description_selection(cls.env)
         )
+
+    def _set(self, listed, field=None, model=None, name="LG set"):
+        """A group set of ``listed``: records (a set of records of their
+        model) or selection values (a set of values of ``field``, the
+        partner type by default)."""
+        values = {"name": name}
+        if listed and isinstance(listed[0], str) or field is not None:
+            field = field or self.field_type
+            values["target_type"] = "selection"
+            values["model_id"] = field.model_id.id
+            values["field_id"] = field.id
+            lines = [{"selection_value": value} for value in listed]
+        else:
+            values["target_type"] = "many2one"
+            values["model_id"] = (model or self.country_model).id
+            lines = [{"record_id": record.id} for record in listed]
+        values["line_ids"] = [
+            (0, 0, dict(line, sequence=sequence))
+            for sequence, line in enumerate(lines, start=1)
+        ]
+        return self.GroupSet.create(values)
 
     def _pivot(self, dimensions, measures=None, **kwargs):
         """Pivot widget over the test partners.
 
         :param dimensions: list of (field, policy, listed) where listed holds
-            selection values (str) or records
+            selection values (str) or records, or a group set
         """
         if measures is None:
             measures = [{"aggregation": "count"}]
         dimension_commands = []
         for index, (field, policy, listed) in enumerate(dimensions):
-            groups = []
-            for sequence, item in enumerate(listed, start=1):
-                values = {"sequence": sequence}
-                if isinstance(item, str):
-                    values["selection_value"] = item
-                else:
-                    values["record_id"] = item.id
-                groups.append((0, 0, values))
+            if listed and not isinstance(listed, list):
+                group_set = listed
+            else:
+                group_set = self._set(listed) if listed else self.GroupSet
             dimension_commands.append(
                 (
                     0,
@@ -73,7 +92,7 @@ class TestListedGroups(DatavizTestCase):
                         "field_id": field.id,
                         "sequence": (index + 1) * 10,
                         "groups_policy": policy,
-                        "group_ids": groups,
+                        "group_set_id": group_set.id,
                     },
                 )
             )
@@ -102,11 +121,9 @@ class TestListedGroups(DatavizTestCase):
         ]
 
     def test_listed_and_found_shows_listed_first_then_the_rest(self):
-        """Listed groups come in their listed order, zeros included; the
-        groups found besides them follow as the data ordered them."""
-        widget = self._pivot(
-            [(self.field_type, "listed_found", ["other", "contact"])],
-        )
+        """Listed groups come in the set's order, zeros included; the groups
+        found besides them follow as the data ordered them."""
+        widget = self._pivot([(self.field_type, "listed_found", ["other", "contact"])])
 
         data = widget.get_widget_data()
 
@@ -255,21 +272,63 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["col_totals"], [8, 360.0])
         self.assertTrue(data["measure_configs"][0]["blank_zero"])
 
-    def test_a_group_must_match_its_field(self):
-        """A record for a Selection field, a value for a Many2one field, a
-        value of another field, or a policy without groups are refused."""
+    def test_others_has_the_label_it_is_given(self):
+        widget = self._pivot([(self.field_country, "listed_others", [self.ua])])
+        widget.pivot_dimension_ids.others_label = "Інші"
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            [labels for labels, _, _ in self._rows(data)],
+            [[self.ua.display_name], ["Інші"]],
+        )
+
+    def test_an_empty_set_shows_the_groups_as_found(self):
+        """A shipped set an instance has not filled yet lists nothing."""
+        widget = self._pivot([(self.field_country, "listed", self._set([]))])
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(len(data["rows"]), 4)
+        self.assertEqual(data["col_totals"], [8])
+
+    def test_a_set_must_fit_the_field(self):
+        """The set's target must be the field's: records of its model, or
+        values it has. A listing policy needs a set; a value outside the
+        set's field is refused on the line, a field outside the set's model
+        on the set."""
+        partner_set = self._set(
+            [self.partners[0]], model=self.env["ir.model"]._get("res.partner")
+        )
+        company_type = self.env["ir.model.fields"]._get("res.partner", "company_type")
         with self.assertRaises(ValidationError):
             self._pivot([(self.field_type, "listed", [self.ua])])
         with self.assertRaises(ValidationError):
             self._pivot([(self.field_country, "listed", ["contact"])])
         with self.assertRaises(ValidationError):
+            self._pivot([(self.field_country, "listed", partner_set)])
+        with self.assertRaises(ValidationError):
+            self._pivot(
+                [(self.field_type, "listed", self._set(["person"], field=company_type))]
+            )
+        with self.assertRaises(ValidationError):
             self._pivot([(self.field_country, "listed", [])])
         with self.assertRaises(ValidationError):
-            self._pivot([(self.field_type, "listed", ["nonsense"])])
+            self._set(["nonsense"])
+        # A set's selection field is one of its model's
+        with self.assertRaises(ValidationError):
+            self.GroupSet.create(
+                {
+                    "name": "Mismatch",
+                    "target_type": "selection",
+                    "model_id": self.country_model.id,
+                    "field_id": self.field_type.id,
+                }
+            )
 
     def test_related_selection_is_listed_by_its_values(self):
-        """A related Selection has no reflected values of its own; its groups
-        are still named and validated from the registry field."""
+        """A related Selection has no reflected values of its own; a set of
+        the base field's values still serves it."""
         user_type = self.env["ir.model.fields"]._get("res.users", "type")
         self.assertEqual(user_type.related, "partner_id.type")
         users = self.env["res.users"].create(
@@ -294,9 +353,7 @@ class TestListedGroups(DatavizTestCase):
                         {
                             "field_id": user_type.id,
                             "groups_policy": "listed_found",
-                            "group_ids": [
-                                (0, 0, {"selection_value": "other"}),
-                            ],
+                            "group_set_id": self._set(["other"]).id,
                         },
                     )
                 ],
@@ -304,7 +361,9 @@ class TestListedGroups(DatavizTestCase):
         )
 
         labels = self.type_labels
-        self.assertEqual(widget.pivot_dimension_ids.group_ids.name, labels["other"])
+        self.assertEqual(
+            widget.pivot_dimension_ids.group_set_id.line_ids.name, labels["other"]
+        )
         self.assertEqual(
             self._rows(widget.get_widget_data()),
             [
@@ -314,23 +373,12 @@ class TestListedGroups(DatavizTestCase):
             ],
         )
 
-    def test_others_has_the_label_it_is_given(self):
-        widget = self._pivot([(self.field_country, "listed_others", [self.ua])])
-        widget.pivot_dimension_ids.others_label = "Інші"
-
-        data = widget.get_widget_data()
-
-        self.assertEqual(
-            [labels for labels, _, _ in self._rows(data)],
-            [[self.ua.display_name], ["Інші"]],
-        )
-
     def test_column_listed_and_found_adds_an_empty_column_first(self):
         widget = self._pivot(
             [(self.field_country, "found", [])],
             pivot_col_field_id=self.field_type.id,
             pivot_col_groups_policy="listed_found",
-            pivot_col_group_ids=[(0, 0, {"selection_value": "other"})],
+            pivot_col_group_set_id=self._set(["other"]).id,
         )
 
         data = widget.get_widget_data()
@@ -353,7 +401,7 @@ class TestListedGroups(DatavizTestCase):
             pivot_col_field_id=self.field_type.id,
             pivot_col_groups_policy="listed_others",
             pivot_col_others_label="Решта",
-            pivot_col_group_ids=[(0, 0, {"selection_value": "contact"})],
+            pivot_col_group_set_id=self._set(["contact"]).id,
         )
 
         data = widget.get_widget_data()
@@ -384,13 +432,13 @@ class TestListedGroups(DatavizTestCase):
             ),
         )
 
-    def test_column_groups_must_match_the_column_field_and_are_copied(self):
+    def test_column_set_must_fit_the_column_field(self):
         with self.assertRaises(ValidationError):
             self._pivot(
                 [(self.field_country, "found", [])],
                 pivot_col_field_id=self.field_type.id,
                 pivot_col_groups_policy="listed",
-                pivot_col_group_ids=[(0, 0, {"record_id": self.ua.id})],
+                pivot_col_group_set_id=self._set([self.ua]).id,
             )
         with self.assertRaises(ValidationError):
             self._pivot(
@@ -398,19 +446,6 @@ class TestListedGroups(DatavizTestCase):
                 pivot_col_field_id=self.field_type.id,
                 pivot_col_groups_policy="listed",
             )
-        widget = self._pivot(
-            [(self.field_country, "found", [])],
-            pivot_col_field_id=self.field_type.id,
-            pivot_col_groups_policy="listed",
-            pivot_col_group_ids=[(0, 0, {"selection_value": "contact"})],
-        )
-
-        copy = widget.copy()
-
-        self.assertEqual(copy.pivot_col_groups_policy, "listed")
-        self.assertEqual(copy.pivot_col_group_ids.selection_value, "contact")
-        self.assertEqual(copy.pivot_col_group_ids.name, self.type_labels["contact"])
-        self.assertNotEqual(copy.pivot_col_group_ids, widget.pivot_col_group_ids)
 
     def test_many2one_column_others_with_two_row_dimensions_and_shares(self):
         """The preview's shape: two found row dimensions, a Many2one column
@@ -425,10 +460,7 @@ class TestListedGroups(DatavizTestCase):
             pivot_col_field_id=self.field_country.id,
             pivot_col_groups_policy="listed_others",
             pivot_col_others_label="інші",
-            pivot_col_group_ids=[
-                (0, 0, {"record_id": self.ua.id}),
-                (0, 0, {"record_id": self.de.id}),
-            ],
+            pivot_col_group_set_id=self._set([self.ua, self.de]).id,
         )
 
         data = widget.get_widget_data()
@@ -448,27 +480,29 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["col_totals"][::3], [4, 2, 2])
         self.assertEqual(data["col_totals"][1::3], [100.0, 100.0, 100.0])
 
-    def test_group_labels_and_copy(self):
-        """A listed group is named like a found one, and a copied widget
-        lists the same groups."""
-        widget = self._pivot(
-            [
-                (self.field_country, "listed_found", [self.pl]),
-                (self.field_type, "listed_found", ["other"]),
-            ],
+    def test_sets_are_shared_and_followed(self):
+        """Two widgets name one set; a line added to the set shows up in
+        both, and a copied widget names the same set."""
+        group_set = self._set([self.pl])
+        first = self._pivot([(self.field_country, "listed", group_set)])
+        second = self._pivot(
+            [(self.field_country, "found", [])],
+            pivot_col_field_id=self.field_country.id,
+            pivot_col_groups_policy="listed",
+            pivot_col_group_set_id=group_set.id,
         )
-        dimensions = widget.pivot_dimension_ids.sorted("sequence")
+        self.assertEqual(group_set.line_ids.name, self.pl.display_name)
 
-        self.assertEqual(dimensions[0].group_ids.name, self.pl.display_name)
-        self.assertEqual(dimensions[1].group_ids.name, self.type_labels["other"])
+        group_set.line_ids = [(0, 0, {"record_id": self.de.id, "sequence": 0})]
 
-        copy = widget.copy()
-        copied = copy.pivot_dimension_ids.sorted("sequence")
         self.assertEqual(
-            [
-                (d.groups_policy, d.group_ids.record_id, d.group_ids.selection_value)
-                for d in copied
-            ],
-            [("listed_found", self.pl.id, False), ("listed_found", 0, "other")],
+            [labels for labels, _, _ in self._rows(first.get_widget_data())],
+            [[self.de.display_name], [self.pl.display_name]],
         )
-        self.assertNotEqual(copied.group_ids, dimensions.group_ids)
+        self.assertEqual(
+            second.get_widget_data()["col_keys"],
+            [self.de.display_name, self.pl.display_name],
+        )
+        copy = first.copy()
+        self.assertEqual(copy.pivot_dimension_ids.group_set_id, group_set)
+        self.assertEqual(copy.pivot_dimension_ids.groups_policy, "listed")
