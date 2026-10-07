@@ -17,9 +17,85 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid " (days from %s)"
+msgstr " (доба від %s)"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid " to yesterday"
+msgstr " до вчора"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s before the dashboard period"
+msgstr "%s до періоду дашборду"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s before the dashboard period ends"
+msgstr "%s перед кінцем періоду дашборду"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s ending with the dashboard period"
+msgstr "%s, що закінчуються періодом дашборду"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "A period must be at least one unit long."
+msgstr "Період має тривати щонайменше одну одиницю."
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+msgid "A period relative to the dashboard period, or to today"
+msgstr "Період відносно періоду дашборду або сьогоднішнього дня"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__aggregatable_field_ids
 msgid "Aggregatable Fields"
 msgstr "Поля для агрегації"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__before_end
+msgid "Before the dashboard period ends"
+msgstr "До кінця періоду дашборду"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__before_start
+msgid "Before the dashboard period starts"
+msgstr "До початку періоду дашборду"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+msgid "Choose the Mystic period to show."
+msgstr "Оберіть період Mystic для показу."
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__include_anchor
+msgid ""
+"Count the day the dashboard period ends (or today) as the last day of this "
+"period; otherwise the period stops before it."
+msgstr ""
+"Рахувати день, яким закінчується період дашборду (або сьогодні), останнім "
+"днем цього періоду; інакше період зупиняється перед ним."
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__create_uid
+msgid "Created by"
+msgstr "Створив"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__create_date
+msgid "Created on"
+msgstr "Створено"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
@@ -45,6 +121,17 @@ msgid "Custom Start Date"
 msgstr "Початкова дата власного періоду"
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "Dashboard period %s earlier"
+msgstr "Період дашборду на %s раніше"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__shifted
+msgid "Dashboard period shifted back"
+msgstr "Період дашборду, зсунутий назад"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__date_field_id
 msgid "Date Field"
 msgstr "Поле дати"
@@ -53,6 +140,26 @@ msgstr "Поле дати"
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__date_field_name
 msgid "Date Field Name"
 msgstr "Назва поля дати"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__day_cut
+msgid "Day starts at"
+msgstr "Початок доби"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__day
+msgid "Days"
+msgstr "Дні"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__display_name
+msgid "Display Name"
+msgstr "Відображувана назва"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__example
+msgid "Example"
+msgstr "Приклад"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__fixed_start_date
@@ -64,9 +171,29 @@ msgid "Fixed Start Date"
 msgstr "Фіксована дата початку"
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "For a dashboard period of today: %(start)s to %(end)s"
+msgstr "Для періоду дашборду «сьогодні»: з %(start)s до %(end)s"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__groupable_field_ids
 msgid "Groupable Fields"
 msgstr "Поля для групування"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__span
+msgid ""
+"How long the period is. The previous period is as long as the dashboard "
+"period itself."
+msgstr ""
+"Тривалість періоду. Попередній період триває стільки ж, скільки сам період "
+"дашборду."
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__id
+msgid "ID"
+msgstr "ID"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
@@ -78,11 +205,27 @@ msgstr ""
 "періоду дашборду."
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__include_anchor
+msgid "Include the last day"
+msgstr "Включати останній день"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
 msgstr ""
 "Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__kind
+msgid "Kind"
+msgstr "Вид"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "Last %s"
+msgstr "Останні %s"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_14_days
@@ -101,6 +244,14 @@ msgid "Last 2 Weeks"
 msgstr "Останні 2 тижні"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_7_days
+msgid "Last 7 Days"
+msgstr "Останні 7 днів"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_month
@@ -115,6 +266,16 @@ msgstr "Минулий місяць"
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_quarter
 msgid "Last Quarter"
 msgstr "Минулий квартал"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__write_uid
+msgid "Last Updated by"
+msgstr "Востаннє оновив"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__write_date
+msgid "Last Updated on"
+msgstr "Востаннє оновлено"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_week
@@ -135,6 +296,11 @@ msgid "Model Technical Name"
 msgstr "Технічна назва моделі"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__month
+msgid "Months"
+msgstr "Місяці"
+
+#. module: mystic_reports_utils
 #: model:ir.model,name:mystic_reports_utils.model_mystic_domain_builder_mixin
 msgid "Mystic Domain Builder Mixin"
 msgstr "Мікс конструктора домену Mystic"
@@ -145,14 +311,28 @@ msgid "Mystic Field Helper Mixin"
 msgstr "Мікс помічника полів Mystic"
 
 #. module: mystic_reports_utils
+#: model:ir.model,name:mystic_reports_utils.model_mystic_period
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__mystic_period
+msgid "Mystic Period"
+msgstr "Період Mystic"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__name
+msgid "Name"
+msgstr "Назва"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 msgstr ""
-"Додатковий фільтр домену як вираз Python. Доступні змінні: time, datetime, "
-"user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
+"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
@@ -168,6 +348,24 @@ msgstr "Тип періоду"
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid "Period Type Mismatch"
 msgstr "Невідповідність типу періоду"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__previous
+msgid "Previous period"
+msgstr "Попередній період"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__span
+msgid "Span"
+msgstr "Тривалість"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "The day must start at a time of day."
+msgstr "Початок доби має бути часом доби."
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_month
@@ -202,6 +400,15 @@ msgid "This Year"
 msgstr "Цей рік"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__day_cut
+msgid ""
+"Time of day a day begins at: 08:00 makes a day run from 08:00 to 08:00, as a "
+"daily report does."
+msgstr ""
+"Час, з якого починається доба: 08:00 означає добу з 08:00 до 08:00, як у "
+"добовому звіті."
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__today
@@ -210,12 +417,105 @@ msgid "Today"
 msgstr "Сьогодні"
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__unit
+msgid "Unit"
+msgstr "Одиниця"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__to_date
+msgid "Up to today"
+msgstr "До сьогодні"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__week
+msgid "Weeks"
+msgstr "Тижні"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__example
+msgid "What this period covers right now, for a dashboard period of today"
+msgstr "Що цей період охоплює зараз, для періоду дашборду «сьогодні»"
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__kind
+msgid ""
+"Where the period sits. The three dashboard-relative kinds count from the "
+"dashboard period a viewer has chosen; without one (an export, a preview) "
+"today stands in for it."
+msgstr ""
+"Де розташований період. Три види, відносні до дашборду, відлічуються від "
+"періоду дашборду, який обрав глядач; без нього (експорт, попередній "
+"перегляд) його заміняє сьогодні."
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__year
+msgid "Years"
+msgstr "Роки"
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__yesterday
 msgid "Yesterday"
 msgstr "Вчора"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "day"
+msgstr "день"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "days"
+msgstr "дн."
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "month"
+msgstr "місяць"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "months"
+msgstr "міс."
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "week"
+msgstr "тиждень"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "weeks"
+msgstr "тиж."
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "year"
+msgstr "рік"
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "years"
+msgstr "р."
+
+#~ msgid ""
+#~ "Optional domain filter as Python expression. Available variables: time, "
+#~ "datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
+#~ msgstr ""
+#~ "Додатковий фільтр домену як вираз Python. Доступні змінні: time, "
+#~ "datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
 
 #~ msgid "Start Date"
 #~ msgstr "Дата початку"
