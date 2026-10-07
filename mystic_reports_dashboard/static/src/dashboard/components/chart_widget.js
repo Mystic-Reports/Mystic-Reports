@@ -1,13 +1,12 @@
 /** @odoo-module **/
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
+import {assignColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
 import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
-import {cookie} from "@web/core/browser/cookie";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
-import {getColor} from "@web/core/colors/colors";
 import {loadBundle} from "@web/core/assets";
 import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
@@ -81,35 +80,47 @@ export class ChartWidget extends Component {
     }
 
     applyDatasetColorsAndLabel(data, chartType, theme) {
-        const colorScheme = cookie.get("color_scheme");
         const isPieChart = chartType === 'pie';
         // Slice separators should match the card surface, not pure white
         // (invisible-on-light, jarring-on-dark). theme.surface resolves the
         // active --mystic-bg token.
         const sliceBorder = theme?.surface || '#fff';
+        const palette = resolveChartPalette(this.canvasRef.el);
 
         if (data.datasets.length === 0) return;
 
         if (isPieChart) {
-            // Pie charts: one color per slice
-            const colors = [];
-            const hoverColors = [];
-            for (let i = 0; i < data.labels.length; i++) {
-                const color = getColor(i, colorScheme, data.labels.length);
-                colors.push(color);
-                hoverColors.push(this.lightenColor(color, 0.15));
-            }
+            // Pie charts: one colour per slice, by what the slice is
+            const raws = data.raw_x_values || data.labels;
+            const colors = assignColors(raws, data.label_colors, palette);
             data.datasets[0].backgroundColor = colors;
+            // A gap in the surface colour between slices keeps two slices
+            // apart even when, past the palette, they share a colour. Only
+            // slices wide enough to be seen get one: on a pie of many slivers
+            // the gaps would be most of what is drawn.
+            const values = data.datasets[0].data;
+            const total = values.reduce((sum, value) => sum + Math.abs(value || 0), 0);
+            const gapWidth = (context) =>
+                total && Math.abs(values[context.dataIndex] || 0) / total >= 0.02 ? 2 : 0;
             data.datasets[0].borderColor = sliceBorder;
-            data.datasets[0].borderWidth = 0;
+            data.datasets[0].borderWidth = gapWidth;
             data.datasets[0].borderAlign = 'center';
-            data.datasets[0].hoverBackgroundColor = hoverColors;
+            data.datasets[0].hoverBackgroundColor = colors.map((color) => this.lightenColor(color, 0.15));
             data.datasets[0].hoverBorderColor = sliceBorder;
-            data.datasets[0].hoverBorderWidth = 0;
+            data.datasets[0].hoverBorderWidth = gapWidth;
         } else {
-            // Bar/line charts: one color per dataset (series)
+            // Bar/line charts: one colour per series, by what the series is;
+            // a chart without series has one dataset, drawn in the first colour
+            const hasSeries = data.datasets.every((dataset) => "raw_series_value" in dataset);
+            const colors = hasSeries
+                ? assignColors(
+                      data.datasets.map((dataset) => dataset.raw_series_value),
+                      data.datasets.map((dataset) => dataset.color),
+                      palette
+                  )
+                : data.datasets.map(() => palette.series[0]);
             data.datasets.forEach((dataset, index) => {
-                const color = getColor(index, colorScheme, data.datasets.length);
+                const color = colors[index];
                 dataset.backgroundColor = color;
                 dataset.borderColor = color;
                 dataset.borderWidth = 2;

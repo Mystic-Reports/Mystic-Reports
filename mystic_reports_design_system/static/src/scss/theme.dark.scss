@@ -39,4 +39,32 @@
   --mystic-text-primary: #e4e4e4; // High-contrast body text
   --mystic-text-secondary: #a8a8a8; // Labels, metadata, less important text
   --mystic-table-header-text: #bdbdbd; // Compact table headers, tuned for AAA contrast
+
+  // Chart colours: the same hues, stepped lighter on the dark surface, where
+  // a lighter step gains contrast; they may pass the light band's ceiling
+  --mystic-chart-1: #3987e5;
+  --mystic-chart-2: #d95926;
+  --mystic-chart-3: #199e70;
+  --mystic-chart-4: #c98500;
+  --mystic-chart-5: #d55181;
+  --mystic-chart-6: #008300;
+  --mystic-chart-7: #9085e9;
+  --mystic-chart-8: #e66767;
+  --mystic-chart-9: #5ca4fe;
+  --mystic-chart-10: #f97645;
+  --mystic-chart-11: #43bb8b;
+  --mystic-chart-12: #e7a137;
+  --mystic-chart-13: #f56e9c;
+  --mystic-chart-14: #329f2e;
+  --mystic-chart-15: #aba4ff;
+  --mystic-chart-16: #ff8987;
+  --mystic-chart-17: #186bc7;
+  --mystic-chart-18: #b73e00;
+  --mystic-chart-19: #018059;
+  --mystic-chart-20: #a56d03;
+  --mystic-chart-21: #b63367;
+  --mystic-chart-22: #52bc4c;
+  --mystic-chart-23: #7669cb;
+  --mystic-chart-24: #c64b4d;
+  --mystic-chart-neutral: #8f8f8a;
 }

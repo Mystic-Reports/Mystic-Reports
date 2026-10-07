@@ -1,0 +1,1 @@
+- [ADD] A colour on a group set line: the group's colour on every chart.

@@ -367,12 +367,20 @@ class PivotToListAdapter(models.AbstractModel):
         Others group. An empty set lists nothing, so the groups are shown as
         found."""
         listed = listed_group_values(field, policy, group_set)
+        colors = {}
+        if listed:
+            for line in group_set.sudo().line_ids.sorted():
+                raw = line._raw_value()
+                if line.color and raw is not None:
+                    colors[self._serialize_value(raw)] = line.color
         return {
             "groups_policy": (
                 policy if lists_groups(field, policy) and listed else "found"
             ),
             "listed": [self._group_entry(raw) for raw in listed],
             "others_label": others_label or "",
+            # Chart colours the set assigns, by the group's key
+            "colors": colors,
         }
 
     def _group_key(self, raw_value):

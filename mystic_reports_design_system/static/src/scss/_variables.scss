@@ -34,6 +34,40 @@ $table-header-text: var(--mystic-table-header-text, #4f4f4f); // Compact table h
 // Background Colors
 $bg-white: var(--mystic-bg, #ffffff); // Main content background (page + cards/surfaces)
 
+// Chart Colors
+// Eight hues in a fixed order chosen for colour-vision safety of adjacent
+// pairs, each in three lightness steps (slots 1-8 base, 9-16 and 17-24 the
+// steps, about 9 OKLab units apart, darker on this light surface), plus one
+// neutral for the groups that stand for "the rest" (Others, Not set). Charts
+// read them off the canvas at draw time, so the light values live in the
+// chart code as fallbacks and only the dark bundle sets the properties. Keep
+// both lists in step: mystic_reports_dashboard static/src/utils/chart_colors.js.
+$chart-1: var(--mystic-chart-1, #2a78d6); // blue
+$chart-2: var(--mystic-chart-2, #eb6834); // orange
+$chart-3: var(--mystic-chart-3, #1baf7a); // aqua
+$chart-4: var(--mystic-chart-4, #eda100); // yellow
+$chart-5: var(--mystic-chart-5, #e87ba4); // magenta
+$chart-6: var(--mystic-chart-6, #008300); // green
+$chart-7: var(--mystic-chart-7, #4a3aa7); // violet
+$chart-8: var(--mystic-chart-8, #e34948); // red
+$chart-9: var(--mystic-chart-9, #005cb8); // blue step 1
+$chart-10: var(--mystic-chart-10, #cb4b0c); // orange step 1
+$chart-11: var(--mystic-chart-11, #009163); // aqua step 1
+$chart-12: var(--mystic-chart-12, #c88805); // yellow step 1
+$chart-13: var(--mystic-chart-13, #c95f89); // magenta step 1
+$chart-14: var(--mystic-chart-14, #006500); // green step 1
+$chart-15: var(--mystic-chart-15, #6156c5); // violet step 1
+$chart-16: var(--mystic-chart-16, #c3272d); // red step 1
+$chart-17: var(--mystic-chart-17, #4894f5); // blue step 2
+$chart-18: var(--mystic-chart-18, #a43800); // orange step 2
+$chart-19: var(--mystic-chart-19, #01724d); // aqua step 2
+$chart-20: var(--mystic-chart-20, #a56f00); // yellow step 2
+$chart-21: var(--mystic-chart-21, #ab446e); // magenta step 2
+$chart-22: var(--mystic-chart-22, #329f2e); // green step 2
+$chart-23: var(--mystic-chart-23, #7a72e3); // violet step 2
+$chart-24: var(--mystic-chart-24, #9f0117); // red step 2
+$chart-neutral: var(--mystic-chart-neutral, #8c8c87); // Others, Not set
+
 // =============================================================================
 // TYPOGRAPHY
 // =============================================================================

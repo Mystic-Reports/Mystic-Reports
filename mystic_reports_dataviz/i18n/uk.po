@@ -1600,3 +1600,17 @@ msgstr "Так"
 
 #~ msgid "Start Date"
 #~ msgstr "Дата початку"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid "Color"
+msgstr "Колір"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid ""
+"The colour this group has on charts. Leave empty for a colour chosen from "
+"the palette, the same for this group everywhere."
+msgstr ""
+"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з "
+"палітри — для цієї групи він буде однаковий усюди."
