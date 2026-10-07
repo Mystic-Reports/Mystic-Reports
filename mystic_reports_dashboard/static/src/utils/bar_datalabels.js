@@ -5,26 +5,95 @@ const BAR_LABEL_CONFIG = {
     FONT_WEIGHT: 600,
     // Room the label needs around itself before it is drawn
     PADDING: 4,
-    HALO_WIDTH: 3,
-    TEXT_COLOR: "#2c3e50",
-    HALO_COLOR: "#ffffff",
+    // A label is dark on a light block and white on a dark one, whichever
+    // contrasts more with the block's own fill; the theme plays no part,
+    // since the fills do not change with it
+    DARK_TEXT: "#2c3e50",
+    LIGHT_TEXT: "#ffffff",
+    SURFACE: "#ffffff",
 };
 
-// Labels are painted on the <canvas>, so they can't inherit CSS. Read the
-// `--mystic-*` tokens off the canvas the way the pie outlabels do: undefined
-// in light mode (getPropertyValue returns ""), overridden in dark mode.
-function resolveLabelColors(canvas) {
+// Labels are painted on the <canvas>, so they can't inherit CSS. The card
+// surface is read off the canvas the way the pie outlabels read their
+// tokens: undefined in light mode (getPropertyValue returns ""), overridden
+// in dark mode. A translucent fill is seen over it.
+function resolveSurface(canvas) {
     const styles = canvas ? getComputedStyle(canvas) : null;
-    const read = (name, fallback) => {
-        const value = styles ? styles.getPropertyValue(name).trim() : "";
-        return value || fallback;
+    const value = styles ? styles.getPropertyValue("--mystic-bg").trim() : "";
+    return value || BAR_LABEL_CONFIG.SURFACE;
+}
+
+/**
+ * A CSS colour as [r, g, b, a], or null for anything that is not one (a
+ * gradient, a pattern).
+ *
+ * @param {*} value
+ * @returns {Number[]|null}
+ */
+function parseColor(value) {
+    if (typeof value !== "string") {
+        return null;
+    }
+    // eslint-disable-next-line no-undef
+    const parsed = Chart.helpers.color(value);
+    if (!parsed || !parsed.valid) {
+        return null;
+    }
+    const {r, g, b, a} = parsed.rgb;
+    return [r, g, b, a];
+}
+
+/**
+ * Relative luminance of an opaque colour, as WCAG defines it.
+ *
+ * @param {Number[]} rgb
+ * @returns {Number}
+ */
+function luminance([r, g, b]) {
+    const channel = (c) => {
+        const v = c / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     };
-    return {
-        textColor: read("--mystic-text-primary", BAR_LABEL_CONFIG.TEXT_COLOR),
-        // The halo carries the contrast: a single text colour cannot read on
-        // every series colour, and the card surface always can
-        haloColor: read("--mystic-bg", BAR_LABEL_CONFIG.HALO_COLOR),
-    };
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrast(l1, l2) {
+    const [lighter, darker] = l1 > l2 ? [l1, l2] : [l2, l1];
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+// Computed on first use: Chart.js, whose colour parser this needs, is loaded
+// when the first chart mounts, not when this module is
+let textLuminances = null;
+function getTextLuminances() {
+    if (!textLuminances) {
+        textLuminances = {
+            dark: luminance(parseColor(BAR_LABEL_CONFIG.DARK_TEXT)),
+            light: luminance(parseColor(BAR_LABEL_CONFIG.LIGHT_TEXT)),
+        };
+    }
+    return textLuminances;
+}
+
+/**
+ * The text colour that reads best on a block of the given fill.
+ *
+ * @param {*} fill The block's background colour
+ * @param {Number[]} surface What a translucent fill is seen over
+ * @returns {String}
+ */
+function textColorOn(fill, surface) {
+    const color = parseColor(fill);
+    if (!color) {
+        return BAR_LABEL_CONFIG.DARK_TEXT;
+    }
+    const alpha = color[3];
+    const seen = color.map((c, i) => (i < 3 ? c * alpha + surface[i] * (1 - alpha) : 1));
+    const l = luminance(seen);
+    const {dark, light} = getTextLuminances();
+    return contrast(l, dark) >= contrast(l, light)
+        ? BAR_LABEL_CONFIG.DARK_TEXT
+        : BAR_LABEL_CONFIG.LIGHT_TEXT;
 }
 
 /**
@@ -80,17 +149,14 @@ export function registerBarDatalabelsPlugin() {
             }
 
             const {ctx} = chart;
-            const {textColor, haloColor} = resolveLabelColors(chart.canvas);
+            const surface = parseColor(resolveSurface(chart.canvas)) || [255, 255, 255, 1];
+            const textColors = new Map();
 
             ctx.save();
             // eslint-disable-next-line no-undef
             ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${Chart.defaults.font.family}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.lineJoin = "round";
-            ctx.lineWidth = BAR_LABEL_CONFIG.HALO_WIDTH;
-            ctx.strokeStyle = haloColor;
-            ctx.fillStyle = textColor;
 
             chart.data.datasets.forEach((dataset, datasetIndex) => {
                 const meta = chart.getDatasetMeta(datasetIndex);
@@ -112,12 +178,16 @@ export function registerBarDatalabelsPlugin() {
                     const height = Math.abs(base - y);
                     const centerY = (y + base) / 2;
                     const texts = labelCandidates(options, value);
+                    const fill = element.options.backgroundColor;
+                    if (!textColors.has(fill)) {
+                        textColors.set(fill, textColorOn(fill, surface));
+                    }
+                    ctx.fillStyle = textColors.get(fill);
 
                     const upright = texts.find((text) =>
                         fits(ctx.measureText(text).width, width, height)
                     );
                     if (upright) {
-                        ctx.strokeText(upright, x, centerY);
                         ctx.fillText(upright, x, centerY);
                         return;
                     }
@@ -131,7 +201,6 @@ export function registerBarDatalabelsPlugin() {
                     ctx.save();
                     ctx.translate(x, centerY);
                     ctx.rotate(-Math.PI / 2);
-                    ctx.strokeText(turned, 0, 0);
                     ctx.fillText(turned, 0, 0);
                     ctx.restore();
                 });

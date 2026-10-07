@@ -5,3 +5,5 @@
   the group set and the label of *Others*; so do a chart's axis and series,
   where *Top N* gives way to them.
 - [ADD] *Blank When Zero* on a pivot measure.
+- [IMP] Value labels on bar charts are drawn without the white outline: dark
+  on light blocks, white on dark ones.
