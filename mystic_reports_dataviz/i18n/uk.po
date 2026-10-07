@@ -53,9 +53,65 @@ msgid "% of total"
 msgstr "% від загального"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set.py:0
+msgid "%(field)s is a field of %(field_model)s, not of %(model)s."
+msgstr "%(field)s — поле моделі %(field_model)s, а не %(model)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
+msgid "%(set)s lists %(target)s; %(field)s is a %(type)s field."
+msgstr "%(set)s перелічує %(target)s; %(field)s — поле типу %(type)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
+msgid ""
+"%(set)s lists records of %(set_model)s; %(field)s refers to %(relation)s."
+msgstr ""
+"%(set)s перелічує записи %(set_model)s; %(field)s посилається на "
+"%(relation)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
+msgid "%(set)s lists values %(field)s does not have: %(values)s."
+msgstr "%(set)s перелічує значення, яких %(field)s не має: %(values)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "%(value)s is not a value of %(field)s."
+msgstr "%(value)s не є значенням поля %(field)s."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked_100
 msgid "100% Stacked"
 msgstr "100% стекування"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "A group of %(set)s is a record of %(model)s."
+msgstr "Група набору %(set)s — це запис %(model)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "A group of %(set)s is a value of %(field)s."
+msgstr "Група набору %(set)s — це значення поля %(field)s."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__mystic_period_id
+msgid "A period relative to the dashboard period, or to today"
+msgstr "Період відносно періоду дашборду або сьогоднішнього дня"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set.py:0
+msgid "A set of selection values needs the field the values belong to."
+msgstr "Набору значень вибору потрібне поле, якому належать значення."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__absolute
@@ -82,6 +138,18 @@ msgstr "Агрегація"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
 msgid "Aggregation Function"
 msgstr "Функція агрегації"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__found
+msgid "As found"
+msgstr "Як є в даних"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__asc
@@ -127,6 +195,11 @@ msgid "Bar Chart"
 msgstr "Ствопчаста діаграма"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__blank_zero
+msgid "Blank When Zero"
+msgstr "Порожньо замість нуля"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__bottom
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__bottom
 msgid "Bottom"
@@ -148,6 +221,14 @@ msgstr "Графік"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__chart_type
 msgid "Chart Type"
 msgstr "Тип графіку"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
+msgid "Choose the group set %(field)s must show, or show its groups as found."
+msgstr ""
+"Оберіть набір груп, який має показувати %(field)s, або показуйте групи як є "
+"в даних."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
@@ -175,6 +256,26 @@ msgid "Column Field Related Model"
 msgstr "Пов'язана модель поля стовпця"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_type
+msgid "Column Field Type"
+msgstr "Тип поля стовпця"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_group_set_id
+msgid "Column Group Set"
+msgstr "Набір груп стовпця"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_groups_policy
+msgid "Column Groups Shown"
+msgstr "Показані групи стовпця"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_others_label
+msgid "Column Others Label"
+msgstr "Назва «Інші» для стовпця"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__title
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__title
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
@@ -200,6 +301,18 @@ msgid ""
 msgstr ""
 "Агрегування кількості не повинно мати вибраного поля. Замість цього "
 "використовуйте агрегування поля (сума, середнє тощо)."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__create_uid
+msgid "Created by"
+msgstr "Створив"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__create_date
+msgid "Created on"
+msgstr "Створено"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
@@ -307,12 +420,20 @@ msgstr "Дата/час"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_interval__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__day
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_interval__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__day
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__day
 msgid "Day"
 msgstr "День"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__decimals
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_decimals
+msgid "Decimals"
+msgstr "Десяткові знаки"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__simple_sort_order__desc
@@ -321,9 +442,33 @@ msgid "Descending (largest/newest first)"
 msgstr "По спаданню (найбільший/найновіший перший)"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_decimals
+msgid ""
+"Digits after the decimal point of the values. Leave empty to print whole "
+"numbers as such and anything else with two."
+msgstr ""
+"Кількість знаків після коми у значеннях. Залиште порожнім, щоб цілі числа "
+"виводились як є, а решта — з двома знаками."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__decimals
+msgid ""
+"Digits after the decimal point. Leave empty to print whole numbers as such "
+"and anything else with two."
+msgstr ""
+"Кількість знаків після коми. Залиште порожнім, щоб цілі числа виводились як "
+"є, а решта — з двома знаками."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__display_field_id
 msgid "Display Field"
 msgstr "Поле для відображення"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__display_name
+msgid "Display Name"
+msgstr "Відображувана назва"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
@@ -382,6 +527,12 @@ msgstr ""
 "збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__field_name
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__field_name
+msgid "Field Name"
+msgstr "Назва поля"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__field_type
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__field_type
 msgid "Field Type"
@@ -392,6 +543,23 @@ msgstr "Тип поля"
 msgid "Field from the related model to use as display name"
 msgstr ""
 "Поле із пов'язаної модель, яке використовувати як назву для відображення"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_display_field_id
+msgid ""
+"Field of the related record to label the categories with, instead of its "
+"display name"
+msgstr ""
+"Поле пов'язаного запису для підпису категорій замість його відображуваної "
+"назви"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_display_field_id
+msgid ""
+"Field of the related record to name the series with, instead of its display "
+"name"
+msgstr ""
+"Поле пов'язаного запису для назви серій замість його відображуваної назви"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
@@ -426,9 +594,34 @@ msgid "Full Width"
 msgstr "Повна ширина"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_group_set
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__group_set_id
+msgid "Group Set"
+msgstr "Набір груп"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model,name:mystic_reports_dataviz.model_dataviz_group_set_line
+msgid "Group Set Line"
+msgstr "Рядок набору груп"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__top_n_others
+msgid "Group the rest as Others"
+msgstr "Об'єднати решту в «Інші»"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__groupable_field_ids
 msgid "Groupable Fields"
 msgstr "Поля для групування"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_interval
+msgid ""
+"Grouping interval for a date series: one series per day, week, month, "
+"quarter or year"
+msgstr ""
+"Інтервал групування серії за датою: одна серія на день, тиждень, місяць, "
+"квартал або рік"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_interval
@@ -449,6 +642,26 @@ msgid "Grouping interval for date/datetime fields. Leave empty for default."
 msgstr ""
 "Інтервал групування для полів дати/дати-часу. Залиште порожнім для значення "
 "за замовчуванням."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__line_ids
+msgid "Groups"
+msgstr "Групи"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__groups_policy
+msgid "Groups Shown"
+msgstr "Показані групи"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
+msgid ""
+"Groups can be listed for a Many2one or Selection field only; %(field)s is a %"
+"(type)s field."
+msgstr ""
+"Перелічувати групи можна лише для полів Many2one або Selection; %(field)s — "
+"поле типу %(type)s."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
@@ -501,6 +714,12 @@ msgstr ""
 "Як обраховувати значення по осі Y (агрегувати записи згруповані по осі X)"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__id
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
 msgid ""
 "If enabled, widget uses its own period configuration instead of the "
@@ -521,6 +740,32 @@ msgid "Is Date Field"
 msgstr "Поле дати"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__top_n
+msgid ""
+"Keep only the N categories with the highest values on a chart, highest "
+"first; 0 shows every category. Time axes are never cut."
+msgstr ""
+"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до"
+" меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
+msgid "Label"
+msgstr "Мітка"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__write_uid
+msgid "Last Updated by"
+msgstr "Востаннє оновив"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__write_date
+msgid "Last Updated on"
+msgstr "Востаннє оновлено"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__left
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__left
 msgid "Left"
@@ -536,6 +781,42 @@ msgstr "Розташування легенди"
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__chart_type__line
 msgid "Line Chart"
 msgstr "Лінійний графік"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed_found
+msgid "Listed and found"
+msgstr "Перелічені та наявні"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed
+msgid "Listed only"
+msgstr "Лише перелічені"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed_others
+msgid "Listed, rest as Others"
+msgstr "Перелічені, решта — «Інші»"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -555,12 +836,6 @@ msgstr "Максимальна к-сть записів"
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__max
 msgid "Maximum"
 msgstr "Максимум"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
-msgid "Maximum number of records to display in the table view (0 = no limit)"
-msgstr ""
-"Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
@@ -598,9 +873,18 @@ msgid "Minimum"
 msgstr "Мінімум"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__model_id
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__res_model
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__res_model
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_id
 msgid "Model"
 msgstr "Модель"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__field_model
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__field_model
+msgid "Model Name"
+msgstr "Назва моделі"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_name
@@ -610,17 +894,33 @@ msgstr "Технічна назва моделі"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_interval__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__month
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_interval__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__month
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__month
 msgid "Month"
 msgstr "Місяць"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__mystic_period_id
+msgid "Mystic Period"
+msgstr "Період Mystic"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__name
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__name
 msgid "Name"
 msgstr "Назва"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__others_label
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_others_label
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_others_label
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_others_label
+msgid "Name of the Others group. Leave empty for \"Others\"."
+msgstr "Назва групи «Інші». Залиште порожнім для «Інші»."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -650,12 +950,10 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 msgstr ""
-"Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: time, "
-"datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
+"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
@@ -666,6 +964,23 @@ msgstr "Опціонально: Створює кілька серій (ліні
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
 msgid "Order of dimensions (lower numbers appear first in hierarchy)"
 msgstr "Порядок вимірів (менше значення з'являється першим в ієрархії)"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__sequence
+msgid "Order of the groups in the table (lower numbers first)"
+msgstr "Порядок груп у таблиці (менші числа — першими)"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_data_formatter_mixin.py:0
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "Others"
+msgstr "Інші"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__others_label
+msgid "Others Label"
+msgstr "Назва «Інші»"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__override_dashboard_period
@@ -736,17 +1051,40 @@ msgstr "Основний вимір для групування"
 msgid ""
 "Print each bar's value inside it. A bar too small to hold its label is left "
 "blank rather than drawn over its neighbours."
-msgstr "Писати значення кожного стовпчика всередині нього. Стовпчик, замалий для підпису, лишається порожнім, а не перекриває сусідні."
+msgstr ""
+"Писати значення кожного стовпчика всередині нього. Стовпчик, замалий для "
+"підпису, лишається порожнім, а не перекриває сусідні."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__blank_zero
+msgid ""
+"Print nothing instead of 0: a listed group the data has nothing for and a "
+"real zero look the same. Totals are never blanked."
+msgstr ""
+"Не виводити нічого замість 0: перелічена група без даних і справжній нуль "
+"виглядають однаково. Підсумки ніколи не спорожнюються."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_interval__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_interval__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__quarter
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__quarter
 msgid "Quarter"
 msgstr "Квартал"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__record_id
+msgid "Record"
+msgstr "Запис"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set__target_type__many2one
+msgid "Records"
+msgstr "Записи"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
@@ -760,12 +1098,65 @@ msgid "Right"
 msgstr "Справа"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__max_records
+msgid "Rows a table shows; 0 shows every row its filters select"
+msgstr ""
+"Кількість рядків, які показує таблиця; 0 показує всі рядки, відібрані "
+"фільтрами"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__field_id
+msgid "Selection Field"
+msgstr "Поле вибору"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set__target_type__selection
+msgid "Selection values"
+msgstr "Значення вибору"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__sequence
 msgid "Sequence"
 msgstr "Послідовність"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_interval
+msgid "Series Date Interval"
+msgstr "Інтервал дати серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_display_field_id
+msgid "Series Display Field"
+msgstr "Поле для відображення серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_type
+msgid "Series Field Type"
+msgstr "Тип поля серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_group_set_id
+msgid "Series Group Set"
+msgstr "Набір груп серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_groups_policy
+msgid "Series Groups Policy"
+msgstr "Показані групи серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_others_label
+msgid "Series Others Label"
+msgstr "Назва «Інші» для серії"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_relation_model_id
+msgid "Series Relation Model"
+msgstr "Пов'язана модель серії"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -777,6 +1168,11 @@ msgstr "Серія/Група"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
 msgid "Series/Group Field"
 msgstr "Поле для групування"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__set_id
+msgid "Set"
+msgstr "Набір"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
@@ -811,6 +1207,15 @@ msgid ""
 msgstr ""
 "Показувати кожну серію як частку її категорії, щоб кожен стовпчик заповнював "
 "усю висоту (потребує «Скласти групи»)"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__top_n_others
+msgid ""
+"Show the categories Top N leaves out as one last category, so the chart "
+"still describes the whole. Records with the field unset count among them."
+msgstr ""
+"Показувати категорії, які Топ N відкинув, однією останньою категорією, щоб "
+"графік і далі описував ціле. Записи з незаповненим полем теж входять до неї."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -889,6 +1294,43 @@ msgstr ""
 "кількох вимірах"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__target_type
+msgid "Target Type"
+msgstr "Тип елементів"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__field_id
+msgid ""
+"The field whose values are listed. The set serves any field with the same "
+"values, a related copy of this one on another model included."
+msgstr ""
+"Поле, значення якого перелічено. Набір підходить для будь-якого поля з "
+"такими самими значеннями, зокрема для пов'язаної копії цього поля в іншій "
+"моделі."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__group_set_id
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_group_set_id
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_group_set_id
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_group_set_id
+msgid ""
+"The group set naming the groups to show: records of the field's model, or "
+"values of a Selection field with the same values. Shared by every widget "
+"that names it, so a group added to the set appears everywhere."
+msgstr ""
+"Набір груп, що визначає, які групи показувати: записи моделі поля або "
+"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів,"
+" які його використовують, тож додана до набору група з'являється всюди."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_id
+msgid ""
+"The model of the listed records, or the model whose Selection field the "
+"values belong to"
+msgstr ""
+"Модель перелічених записів або модель, полю вибору якої належать значення"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_relation_model_id
 msgid "The model referenced by the column field (for relational fields)"
 msgstr "Модель на яку посилається поле стовпця (для реляційних полів)"
@@ -899,10 +1341,41 @@ msgid "The model referenced by this field (for relational fields)"
 msgstr "Модель на яку посилається це поле (для реляційних полів)"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_relation_model_id
+msgid "The model the X-axis field refers to, when it is relational"
+msgstr "Модель, на яку посилається поле осі X, якщо воно реляційне"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_relation_model_id
+msgid "The model the series field refers to, when it is relational"
+msgstr "Модель, на яку посилається поле серії, якщо воно реляційне"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__record_id
+msgid "The record listed, for a set of records"
+msgstr "Перелічений запис, для набору записів"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__field_model
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__field_model
+msgid "The technical name of the model this field belongs to"
+msgstr "Технічна назва моделі, якій належить це поле"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
+msgid "The value listed, for a set of selection values"
+msgstr "Перелічене значення, для набору значень вибору"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__top
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__legend_position__top
 msgid "Top"
 msgstr "Зверху"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__top_n
+msgid "Top N"
+msgstr "Топ N"
 
 #. module: mystic_reports_dataviz
 #. odoo-javascript
@@ -942,6 +1415,11 @@ msgid "Type"
 msgstr "Тип"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
+msgid "Value"
+msgstr "Значення"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
 msgid "Value Labels"
 msgstr "Підписи значень"
@@ -955,12 +1433,45 @@ msgstr "Вертикально (90°)"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_interval__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__week
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_interval__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__week
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__week
 msgid "Week"
 msgstr "Тиждень"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__target_type
+msgid ""
+"What the groups are: records of a model, for Many2one fields, or values of a "
+"Selection field."
+msgstr ""
+"Чим є групи: записами моделі (для полів Many2one) або значеннями поля "
+"вибору."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__groups_policy
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_groups_policy
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_groups_policy
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_groups_policy
+msgid ""
+"Which groups of a Many2one or Selection field the table shows. As found: the "
+"groups the data has. Listed and found: the listed groups always, zeros "
+"included, plus whatever else the data has. Listed only: the listed groups "
+"and nothing else; totals and shares count only them. Listed, rest as Others: "
+"the listed groups, then every other value, records with the field unset "
+"included, as one Others group. The listed groups are the lines of the group "
+"set, in their order; an empty set shows the groups as found."
+msgstr ""
+"Які групи поля Many2one або Selection показує таблиця. Як є в даних: групи, "
+"наявні в даних. Перелічені та наявні: завжди перелічені групи, з нулями "
+"включно, плюс усе інше, що є в даних. Лише перелічені: перелічені групи й "
+"нічого більше; підсумки та частки рахують лише їх. Перелічені, решта — "
+"«Інші»: перелічені групи, а далі всі інші значення, разом із записами з "
+"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору"
+" груп у їхньому порядку; порожній набір показує групи як є в даних."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
@@ -974,15 +1485,30 @@ msgid "Wrap"
 msgstr "Переносити"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_relation_model_id
+msgid "X Axis Relation Model"
+msgstr "Пов'язана модель осі X"
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "X-Axis"
 msgstr "Вісь X"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_display_field_id
+msgid "X-Axis Display Field"
+msgstr "Поле для відображення осі X"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
 msgid "X-Axis Field"
 msgstr "Поле осі X"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_type
+msgid "X-Axis Field Type"
+msgstr "Тип поля осі X"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -991,9 +1517,24 @@ msgid "X-Axis Field is required for charts."
 msgstr "Поле осі X обов'язкове для діаграм."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_group_set_id
+msgid "X-Axis Group Set"
+msgstr "Набір груп осі X"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_groups_policy
+msgid "X-Axis Groups Shown"
+msgstr "Показані групи осі X"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_label
 msgid "X-Axis Label"
 msgstr "Позначка осі X"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_others_label
+msgid "X-Axis Others Label"
+msgstr "Назва «Інші» для осі X"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_type
@@ -1014,8 +1555,10 @@ msgstr "Вимірювання осі Y необхідне для агрегув
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__date_granularity__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_date_granularity__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_col_date_granularity__year
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__series_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_interval__year
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
@@ -1026,6 +1569,20 @@ msgstr "Рік"
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Yes"
 msgstr "Так"
+
+#~ msgid ""
+#~ "Maximum number of records to display in the table view (0 = no limit)"
+#~ msgstr ""
+#~ "Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
+
+#~ msgid ""
+#~ "Optional domain filter as Python expression. Available variables: time, "
+#~ "datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
+#~ msgstr ""
+#~ "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: "
+#~ "time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', "
+#~ "'=', user.id)]"
 
 #~ msgid ""
 #~ "Grouping interval for date/datetime column field. Leave empty for default "

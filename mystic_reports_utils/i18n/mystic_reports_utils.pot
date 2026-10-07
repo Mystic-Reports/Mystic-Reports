@@ -14,8 +14,82 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid " (days from %s)"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid " to yesterday"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s before the dashboard period"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s before the dashboard period ends"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "%s ending with the dashboard period"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "A period must be at least one unit long."
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+msgid "A period relative to the dashboard period, or to today"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__aggregatable_field_ids
 msgid "Aggregatable Fields"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__before_end
+msgid "Before the dashboard period ends"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__before_start
+msgid "Before the dashboard period starts"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+msgid "Choose the Mystic period to show."
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__include_anchor
+msgid ""
+"Count the day the dashboard period ends (or today) as the last day of this "
+"period; otherwise the period stops before it."
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__create_date
+msgid "Created on"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -42,6 +116,17 @@ msgid "Custom Start Date"
 msgstr ""
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "Dashboard period %s earlier"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__shifted
+msgid "Dashboard period shifted back"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__date_field_id
 msgid "Date Field"
 msgstr ""
@@ -49,6 +134,26 @@ msgstr ""
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__date_field_name
 msgid "Date Field Name"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__day_cut
+msgid "Day starts at"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__day
+msgid "Days"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__example
+msgid "Example"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -61,8 +166,26 @@ msgid "Fixed Start Date"
 msgstr ""
 
 #. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "For a dashboard period of today: %(start)s to %(end)s"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__groupable_field_ids
 msgid "Groupable Fields"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__span
+msgid ""
+"How long the period is. The previous period is as long as the dashboard "
+"period itself."
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__id
+msgid "ID"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -73,9 +196,25 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__include_anchor
+msgid "Include the last day"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid ""
 "Indicates if dashboard filter type doesn't match widget's date field type"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__kind
+msgid "Kind"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "Last %s"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -95,6 +234,14 @@ msgid "Last 2 Weeks"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_7_days
+msgid "Last 7 Days"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_month
@@ -108,6 +255,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_quarter
 msgid "Last Quarter"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__write_date
+msgid "Last Updated on"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -129,6 +286,11 @@ msgid "Model Technical Name"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__month
+msgid "Months"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model,name:mystic_reports_utils.model_mystic_domain_builder_mixin
 msgid "Mystic Domain Builder Mixin"
 msgstr ""
@@ -139,11 +301,25 @@ msgid "Mystic Field Helper Mixin"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model,name:mystic_reports_utils.model_mystic_period
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__mystic_period
+msgid "Mystic Period"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__name
+msgid "Name"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-"user.id)]"
+"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -159,6 +335,24 @@ msgstr ""
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
 msgid "Period Type Mismatch"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__previous
+msgid "Previous period"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__span
+msgid "Span"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "The day must start at a time of day."
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -194,6 +388,13 @@ msgid "This Year"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__day_cut
+msgid ""
+"Time of day a day begins at: 08:00 makes a day run from 08:00 to 08:00, as a"
+" daily report does."
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__today
@@ -202,9 +403,90 @@ msgid "Today"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__unit
+msgid "Unit"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__kind__to_date
+msgid "Up to today"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__week
+msgid "Weeks"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__example
+msgid "What this period covers right now, for a dashboard period of today"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period__kind
+msgid ""
+"Where the period sits. The three dashboard-relative kinds count from the "
+"dashboard period a viewer has chosen; without one (an export, a preview) "
+"today stands in for it."
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period__unit__year
+msgid "Years"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__yesterday
 msgid "Yesterday"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "day"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "days"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "month"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "months"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "week"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "weeks"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "year"
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/mystic_period.py:0
+msgid "years"
 msgstr ""
