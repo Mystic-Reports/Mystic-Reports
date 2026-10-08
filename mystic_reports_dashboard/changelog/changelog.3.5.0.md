@@ -3,3 +3,6 @@
   and *Not set* are grey. A group set line can fix a group's colour. Beyond
   eight categories the palette continues in lighter and darker steps of the
   same hues; pie slices are separated by a thin gap.
+- [ADD] *Measure Headers* under a pivot's display options: name the measure
+  under each column value when needed, always, or never for a single
+  measure, so a lone titled measure can do without its own header row.

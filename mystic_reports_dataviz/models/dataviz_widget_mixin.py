@@ -373,6 +373,21 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Display total row summing values down each column",
     )
 
+    pivot_measure_headers = fields.Selection(
+        [
+            ("auto", "When needed"),
+            ("always", "Always"),
+            ("never", "Never for a single measure"),
+        ],
+        string="Measure Headers",
+        default="auto",
+        required=True,
+        help="Whether a column header names the measure under the column "
+        "value. When needed: only for a share or a titled measure. Never: a "
+        "single measure gets no header row of its own, whatever it is. "
+        "Several measures are always named.",
+    )
+
     table_header_orientation = fields.Selection(
         [
             ("horizontal", "Horizontal"),

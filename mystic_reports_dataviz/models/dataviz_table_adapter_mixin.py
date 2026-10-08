@@ -538,13 +538,21 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_headers = []
         if col_config:
-            # A lone absolute measure is implied by its column value; a share
-            # still has to say what it is a share of
-            name_the_measure = len(measure_configs) > 1 or any(
-                config.get("show_values_as", "absolute") != "absolute"
-                or config.get("title")
-                for config in measure_configs
-            )
+            # Several measures must be named. A lone one is implied by its
+            # column value, unless it is a share or carries a title — or the
+            # widget says otherwise
+            if len(measure_configs) > 1:
+                name_the_measure = True
+            elif self.pivot_measure_headers == "always":
+                name_the_measure = True
+            elif self.pivot_measure_headers == "never":
+                name_the_measure = False
+            else:
+                name_the_measure = any(
+                    config.get("show_values_as", "absolute") != "absolute"
+                    or config.get("title")
+                    for config in measure_configs
+                )
 
             for col_key in col_keys:
                 display_val = self._get_display_value(

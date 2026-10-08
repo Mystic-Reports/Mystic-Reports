@@ -482,6 +482,7 @@
                                     <group string="Display Options">
                                         <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                         <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                                        <field name="pivot_measure_headers" invisible="not pivot_col_field_id"/>
                                     </group>
                                 </group>
                             </group>

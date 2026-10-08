@@ -265,6 +265,38 @@ class TestPercentageMode(DatavizTestCase):
         # The column value alone still identifies an absolute measure
         self.assertEqual([len(header) for header in absolute_headers], [1, 1])
 
+    def test_measure_headers_setting_overrides_the_rule(self):
+        """A lone titled measure loses its header row on Never; a lone plain
+        one gains it on Always; several measures keep theirs regardless."""
+        titled = self._pivot(
+            [{"aggregation": "count", "title": "К-сть"}],
+            with_column=True,
+            pivot_measure_headers="never",
+        )
+        plain = self._pivot(
+            [{"aggregation": "count"}],
+            with_column=True,
+            pivot_measure_headers="always",
+        )
+        two = self._pivot(
+            [{"aggregation": "count"}, {"aggregation": "count", "title": "Ще"}],
+            with_column=True,
+            pivot_measure_headers="never",
+        )
+
+        self.assertEqual(
+            [len(header) for header in titled.get_widget_data()["col_headers"]],
+            [1, 1],
+        )
+        self.assertEqual(
+            [header[1] for header in plain.get_widget_data()["col_headers"]],
+            ["Count", "Count"],
+        )
+        self.assertEqual(
+            [header[1] for header in two.get_widget_data()["col_headers"]],
+            ["Count", "Ще"] * 2,
+        )
+
     def test_titles_replace_derived_headers(self):
         """A configured title is the header, derived wording and all."""
         widget = self._pivot(

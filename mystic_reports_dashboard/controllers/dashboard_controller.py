@@ -254,6 +254,7 @@ class MysticDashboardController(http.Controller):
             "custom_end_date",
             "pivot_show_row_totals",
             "pivot_show_col_totals",
+            "pivot_measure_headers",
             "table_header_orientation",
             "table_row_label_width",
             "pivot_col_groups_policy",
