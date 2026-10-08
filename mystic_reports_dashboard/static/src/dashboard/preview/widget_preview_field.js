@@ -30,6 +30,7 @@ export class WidgetPreviewField extends Component {
         return {
             // Basic info
             name: data.name || "Preview",
+            note: data.note,
             widget_type: data.widget_type,
 
             // Chart config

@@ -1,12 +1,17 @@
 /** @odoo-module **/
 
+import {Component, markup} from "@odoo/owl";
 import {ChartWidget} from "../components/chart_widget";
-import {Component} from "@odoo/owl";
 import {StatCardWidget} from "../components/stat_card_widget";
 import {TableWidget} from "../components/table_widget";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
 
 export class WidgetPreview extends Component {
+
+    // The note is an Html field: sanitised by the server, trusted here
+    get noteMarkup() {
+        return markup(this.props.widgetConfig.note || "");
+    }
     static template = "mystic_reports_dashboard.WidgetPreview";
     static components = {ChartWidget, TableWidget, StatCardWidget};
     static props = {

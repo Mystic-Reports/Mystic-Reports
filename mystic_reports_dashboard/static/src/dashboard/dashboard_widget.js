@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component, useRef, useState} from "@odoo/owl";
+import {Component, markup, useRef, useState} from "@odoo/owl";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
@@ -214,6 +214,11 @@ function buildExcelExportPayload(tableData, title) {
 }
 
 export class DashboardWidget extends Component {
+
+    // The note is an Html field: sanitised by the server, trusted here
+    get noteMarkup() {
+        return markup(this.props.widget.note || "");
+    }
     static template = "mystic_reports_dashboard.DashboardWidget";
     static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {

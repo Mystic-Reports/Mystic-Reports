@@ -66,6 +66,10 @@
                             </list>
                         </field>
                     </group>
+                    <group string="Note">
+                        <field name="note" nolabel="1" colspan="2"
+                               placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                    </group>
                 </sheet>
             </form>
         </field>

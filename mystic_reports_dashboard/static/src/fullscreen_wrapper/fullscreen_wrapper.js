@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {Component, onWillUnmount, useRef, useState} from "@odoo/owl";
+import {isTyping} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 
 export class FullscreenWrapper extends Component {
     static template = "mystic_reports_dashboard.FullscreenWrapper";
@@ -26,7 +27,7 @@ export class FullscreenWrapper extends Component {
         };
 
         this.keydownHandler = (ev) => {
-            if (!ev.target.matches('input, textarea, select')) {
+            if (!isTyping(ev.target)) {
                 if (ev.key === 'f' || ev.key === 'F') {
                     ev.preventDefault();
                     this.toggleFullscreen();

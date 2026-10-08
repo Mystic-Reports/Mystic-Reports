@@ -196,6 +196,38 @@
     flex: 1;
     display: flex;
     flex-direction: column;
+    min-height: 0; // so a tall table scrolls inside the box instead of growing it
+  }
+
+  // With a note below it, the view yields the note's height instead of
+  // taking the whole box, and scrolls within what is left. The multi-source
+  // widget's card body is the same column.
+  .card-body:has(> .o_dashboard_widget_note) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .o_dashboard_widget_content:has(> .o_dashboard_widget_note) > .h-100,
+  .card-body:has(> .o_dashboard_widget_note) > .h-100 {
+    height: auto !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  // A caption under the content, in the box's remaining height
+  .o_dashboard_widget_note {
+    flex: 0 0 auto;
+    margin-top: var(--dashboard-header-spacing);
+    font-size: $font-size-sm;
+    color: $text-secondary;
+
+    p {
+      margin: 0;
+    }
   }
 
   .o_dashboard_widget_header {

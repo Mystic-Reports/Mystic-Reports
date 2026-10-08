@@ -3,6 +3,21 @@
 import {Component, onWillUnmount, useState} from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
 
+/**
+ * Whether a key pressed on this element is text being typed: a form control
+ * or an editable area such as the HTML editor of a widget's note.
+ *
+ * @param {EventTarget} target
+ * @returns {Boolean}
+ */
+export function isTyping(target) {
+    return Boolean(
+        target &&
+            (target.isContentEditable ||
+                target.closest?.("input, textarea, select, [contenteditable='true']"))
+    );
+}
+
 export class ToggleFullscreenButton extends Component {
     static template = "mystic_reports_dashboard.ToggleFullscreenButton";
     static props = {
@@ -51,7 +66,7 @@ export class ToggleFullscreenButton extends Component {
     }
 
     _onKeyDown(ev) {
-        if (!ev.target.matches('input, textarea, select')) {
+        if (!isTyping(ev.target)) {
             if (ev.key === 'f' || ev.key === 'F') {
                 ev.preventDefault();
                 this.toggleFullscreen();

@@ -12,6 +12,7 @@ WIDGET_FIELDS = {
         "data",
         [
             "name",
+            "note",
             "widget_type",
             "chart_type",
             "show_legend",
@@ -27,6 +28,7 @@ WIDGET_FIELDS = {
         "multi",
         [
             "name",
+            "note",
             "chart_type",
             "x_axis_interval",
             "show_legend",
@@ -227,6 +229,7 @@ class MysticDashboardController(http.Controller):
         # Direct mappings for simple fields
         simple_fields = [
             "name",
+            "note",
             "widget_type",
             "chart_type",
             "table_mode",

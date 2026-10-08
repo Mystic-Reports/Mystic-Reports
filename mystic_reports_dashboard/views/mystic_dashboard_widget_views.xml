@@ -545,6 +545,11 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                     </group>
                                 </page>
                             </notebook>
+
+                            <group string="Note">
+                                <field name="note" nolabel="1" colspan="2"
+                                       placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                            </group>
                         </div>
                         <!-- Right column: Preview -->
                         <div class="col-lg-6">

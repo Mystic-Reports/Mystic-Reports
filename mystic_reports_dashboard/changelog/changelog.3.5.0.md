@@ -6,3 +6,6 @@
 - [ADD] *Measure Headers* under a pivot's display options: name the measure
   under each column value when needed, always, or never for a single
   measure, so a lone titled measure can do without its own header row.
+- [ADD] *Note* on a widget: a caption shown under its content, on the
+  dashboard, in print and in the preview, for what the data includes or
+  where it comes from.

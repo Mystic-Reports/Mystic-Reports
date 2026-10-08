@@ -141,6 +141,46 @@ class TestDashboardController(HttpCase):
     # /mystic_dashboard/load endpoint tests
     # =========================================================================
 
+    def test_a_widget_s_note_reaches_the_page_sanitised(self):
+        """The note travels with the widget, markup kept, scripts dropped."""
+        widget = (
+            self.env["mystic.dashboard.widget"]
+            .with_context(default_dashboard_id=self.test_dashboard.id)
+            .create(
+                {
+                    "name": "Noted",
+                    "widget_type": "chart",
+                    "chart_type": "bar",
+                    "model_id": self.env["ir.model"]._get("res.partner").id,
+                    "x_axis_field_id": self.env["ir.model.fields"]
+                    ._get("res.partner", "country_id")
+                    .id,
+                    "note": "<p>Source: <b>partners</b></p><script>alert(1)</script>",
+                }
+            )
+        )
+        self.authenticate("admin", "admin")
+
+        response = self.url_open(
+            "/mystic_dashboard/load",
+            data=json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "method": "call",
+                    "params": {"dashboard_id": self.test_dashboard.id},
+                    "id": 1,
+                }
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+
+        loaded = [
+            w for w in response.json()["result"]["widgets"] if w["name"] == "Noted"
+        ]
+        self.assertEqual(len(loaded), 1)
+        self.assertEqual(loaded[0]["note"], "<p>Source: <b>partners</b></p>")
+        self.assertEqual(widget.note, "<p>Source: <b>partners</b></p>")
+
     def test_load_dashboard_success(self):
         """Test successful dashboard loading with all widget types."""
         # Authenticate as admin user

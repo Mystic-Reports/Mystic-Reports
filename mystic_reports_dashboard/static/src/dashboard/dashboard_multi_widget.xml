@@ -17,6 +17,7 @@
             </div>
             <div class="card-body">
                 <MultiChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
+                <div t-if="props.widget.note" class="o_dashboard_widget_note" t-out="noteMarkup"/>
             </div>
         </div>
     </t>
