@@ -141,6 +141,20 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["rows"][0]["raw_values"], ["other"])
         self.assertEqual(data["col_totals"], [8])
 
+    def test_a_set_line_names_its_group(self):
+        """A line's *Shown As* is the group's name on the table, with or
+        without data; the other lines keep the value's own name."""
+        group_set = self._set(["other", "contact"])
+        group_set.line_ids[0].label = "Elsewhere"
+        widget = self._pivot([(self.field_type, "listed_found", group_set)])
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            [labels for labels, _cells, _subtotal in self._rows(data)][:2],
+            [["Elsewhere"], [self.type_labels["contact"]]],
+        )
+
     def test_listed_only_keeps_the_listed_records_alone(self):
         """Unlisted values leave the rows, the totals and the shares."""
         widget = self._pivot(

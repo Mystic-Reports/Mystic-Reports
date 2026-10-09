@@ -106,6 +106,12 @@ class PivotToListAdapter(models.AbstractModel):
                 raw_value, self._serialize_value(raw_value), None
             )
 
+        # A name the group set gives the group replaces whatever the field
+        # or the display field would say
+        label = config.get("labels", {}).get(self._serialize_value(raw_value))
+        if label:
+            return label
+
         # Check cache first
         if display_cache is not None:
             cache_key = (self._serialize_value(raw_value), config.get("name"))
@@ -368,19 +374,26 @@ class PivotToListAdapter(models.AbstractModel):
         found."""
         listed = listed_group_values(field, policy, group_set)
         colors = {}
+        labels = {}
         if listed:
             for line in group_set.sudo().line_ids.sorted():
                 raw = line._raw_value()
-                if line.color and raw is not None:
-                    colors[self._serialize_value(raw)] = line.color
+                if raw is None:
+                    continue
+                key = self._serialize_value(raw)
+                if line.color:
+                    colors[key] = line.color
+                if line.label:
+                    labels[key] = line.label
         return {
             "groups_policy": (
                 policy if lists_groups(field, policy) and listed else "found"
             ),
             "listed": [self._group_entry(raw) for raw in listed],
             "others_label": others_label or "",
-            # Chart colours the set assigns, by the group's key
+            # Chart colours and the names the set gives its groups, by key
             "colors": colors,
+            "labels": labels,
         }
 
     def _group_key(self, raw_value):

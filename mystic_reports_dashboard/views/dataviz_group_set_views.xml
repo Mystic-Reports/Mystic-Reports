@@ -50,6 +50,7 @@
                                        required="parent.target_type == 'many2one'"
                                        options="{'no_create': True, 'no_quick_create': True}"/>
                                 <field name="name"/>
+                                <field name="label" placeholder="Own name"/>
                                 <field name="color" widget="color"/>
                             </list>
                         </field>
