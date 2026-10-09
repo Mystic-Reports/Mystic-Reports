@@ -573,28 +573,125 @@ class PivotToListAdapter(models.AbstractModel):
 
         return row_headers, col_headers
 
-    def _totals_to_show(self, measure_configs):
-        """Which of the configured totals are meaningful for these measures.
+    def _measure_total_axes(self, measure_config):
+        """Along which axes a measure can be totalled, and how its cells
+        combine into that total.
 
-        Summed along its own base a share reads 100%; along the other axis it
-        reads a number that means nothing, so that total is dropped rather than
-        rendered as an authoritative-looking percentage. A share of the parent
-        group has no base along either axis: down a column every group reads
-        100% again, so both totals go.
+        A count or sum adds up. The minimum or maximum over groups is the
+        minimum or maximum of theirs; the average over groups is not the
+        average of theirs, so an average has no total. A share adds up along
+        its own base only, to 100%: summed along the other axis it reads a
+        number that means nothing. A share of the whole table adds up along
+        both axes, a share of the parent group along neither (down a column
+        every group reads 100% again).
+
+        :return: (along_row, along_col, combine)
+        """
+        aggregation = measure_config["aggregation"]
+        mode = measure_config.get("show_values_as", "absolute")
+        combine = {"min": min, "max": max}.get(aggregation, sum)
+        if aggregation == "avg" or mode == "pct_parent":
+            return False, False, combine
+        if mode == "pct_row":
+            return True, False, combine
+        if mode == "pct_col":
+            return False, True, combine
+        return True, True, combine
+
+    def _totals_to_show(self, measure_configs):
+        """Which of the configured totals to show: an axis along which no
+        measure has a total would be a column or row of blanks.
 
         :return: (show_row_totals, show_col_totals)
         """
-        show_row = self.pivot_show_row_totals
-        show_col = self.pivot_show_col_totals
-
-        modes = {config.get("show_values_as", "absolute") for config in measure_configs}
-        if modes == {"pct_col"}:
-            show_row = False
-        elif modes == {"pct_row"}:
-            show_col = False
-        elif modes == {"pct_parent"}:
-            show_row = show_col = False
+        axes = [self._measure_total_axes(config) for config in measure_configs]
+        show_row = bool(self.pivot_show_row_totals and any(a[0] for a in axes))
+        show_col = bool(self.pivot_show_col_totals and any(a[1] for a in axes))
         return show_row, show_col
+
+    def _pivot_totals(self, matrix_rows, num_cols, measure_configs):
+        """The totals of a pivot, each measure on its own: a row's total of
+        each measure, each column's total, and the grand total of each
+        measure where the two meet.
+
+        A measure is combined its own way and only along the axes where that
+        means something; elsewhere its total is None, drawn blank. Column
+        and grand totals are taken over the leaf rows: a subtotal row is a
+        sum of those already. The grand total of a share is the whole
+        table's share of itself, 100%, or nothing on an empty base.
+
+        :return: (row_totals, col_totals, grand_total, show_row, show_col)
+            with one value per measure in each row total and in the grand
+            total, one per column in the column totals
+        """
+        num_measures = len(measure_configs)
+        axes = [self._measure_total_axes(config) for config in measure_configs]
+        show_row, show_col = self._totals_to_show(measure_configs)
+        leaf_rows = [
+            row for row in matrix_rows if not row["hierarchy_meta"].get("is_subtotal")
+        ]
+
+        def combined(combine, values):
+            values = list(values)
+            return round(combine(values), 2) if values else 0.0
+
+        row_totals = []
+        if show_row:
+            for row in matrix_rows:
+                row_totals.append(
+                    [
+                        (
+                            combined(combine, row["cells"][index::num_measures])
+                            if along_row
+                            else None
+                        )
+                        for index, (along_row, _along_col, combine) in enumerate(axes)
+                    ]
+                )
+
+        col_totals = []
+        if show_col:
+            for col_idx in range(num_cols):
+                _along_row, along_col, combine = axes[col_idx % num_measures]
+                col_totals.append(
+                    combined(
+                        combine,
+                        (
+                            row["cells"][col_idx]
+                            for row in leaf_rows
+                            if col_idx < len(row["cells"])
+                        ),
+                    )
+                    if along_col
+                    else None
+                )
+
+        grand_total = []
+        if show_row and show_col:
+            for index, (along_row, along_col, combine) in enumerate(axes):
+                config = measure_configs[index]
+                if not (along_row or along_col):
+                    grand_total.append(None)
+                elif config.get("show_values_as", "absolute") != "absolute":
+                    base = sum(
+                        value
+                        for row in leaf_rows
+                        for value in row["cells_absolute"][index::num_measures]
+                    )
+                    grand_total.append(100.0 if base else 0.0)
+                else:
+                    grand_total.append(
+                        combined(
+                            combine,
+                            (
+                                value
+                                for row in leaf_rows
+                                for value in row["cells"][index::num_measures]
+                            ),
+                        )
+                    )
+
+        return row_totals, col_totals, grand_total, show_row, show_col
 
     def _apply_pivot_percentages(
         self, matrix_rows, col_keys, measure_configs, data_map
@@ -746,31 +843,13 @@ class PivotToListAdapter(models.AbstractModel):
         # Before the totals below, so a total along a share's own base reads 100%
         self._apply_pivot_percentages(matrix_rows, col_keys, measure_configs, data_map)
 
-        # Calculate totals
-        row_totals = []
-        col_totals = []
-        grand_total = 0
-        show_row_totals, show_col_totals = self._totals_to_show(measure_configs)
-
-        if show_row_totals:
-            # Row total = sum of all cells in that row
-            for row in matrix_rows:
-                row_totals.append(round(sum(row["cells"]), 2))
-
-        if show_col_totals:
-            # Column totals: sum down each column (only data rows, not subtotals)
-            num_cols = len(col_headers)
-            for col_idx in range(num_cols):
-                col_total = sum(
-                    row["cells"][col_idx]
-                    for row in matrix_rows
-                    if col_idx < len(row["cells"])
-                    and not row.get("hierarchy_meta", {}).get("is_subtotal", False)
-                )
-                col_totals.append(round(col_total, 2))
-            grand_total = round(sum(col_totals), 2)
-        elif show_row_totals:
-            grand_total = round(sum(row_totals), 2)
+        (
+            row_totals,
+            col_totals,
+            grand_total,
+            show_row_totals,
+            show_col_totals,
+        ) = self._pivot_totals(matrix_rows, len(col_headers), measure_configs)
 
         self._blank_zero_cells(matrix_rows, measure_configs)
 
@@ -800,6 +879,10 @@ class PivotToListAdapter(models.AbstractModel):
             "col_raw_values": col_raw_values,  # Raw values parallel to col_keys
             "measure_count": len(measure_configs),
             "measure_configs": measure_configs,  # Pass measure metadata to frontend
+            # Headers of the Total column, one per measure
+            "measure_labels": [
+                self._measure_header_label(config) for config in measure_configs
+            ],
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):

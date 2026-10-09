@@ -280,8 +280,50 @@ class TestPercentageMode(DatavizTestCase):
         self.assertEqual(column_data["col_totals"], [100.0, 100.0])
         # Shares of the whole table add up along both axes
         self.assertEqual(total_data["col_totals"], [60.0, 40.0])
-        self.assertEqual(sorted(total_data["row_totals"]), [40.0, 60.0])
-        self.assertEqual(total_data["grand_total"], 100.0)
+        self.assertEqual(sorted(total_data["row_totals"]), [[40.0], [60.0]])
+        self.assertEqual(total_data["grand_total"], [100.0])
+
+    def test_totals_are_taken_per_measure(self):
+        """Beside a count, a share is totalled on its own and only along its
+        base; the count's totals are untouched by it."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "absolute"},
+                {"aggregation": "count", "show_values_as": "pct_row"},
+            ],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["measure_labels"], ["Count", "Count (% of row)"])
+        # 4 US and 6 FR partners; every row's shares add up to 100%
+        self.assertEqual(sorted(data["row_totals"]), [[4.0, 100.0], [6.0, 100.0]])
+        # 6 contacts, 4 invoice addresses; row shares have no column total
+        self.assertEqual(data["col_totals"], [6.0, None, 4.0, None])
+        self.assertEqual(data["grand_total"], [10.0, 100.0])
+
+    def test_minimum_and_average_totals(self):
+        """A minimum over groups is the least of theirs; an average over
+        groups is not the average of theirs, so it has no total."""
+        widget = self._pivot(
+            [
+                {"aggregation": "min", "field_id": self.field_latitude.id},
+                {"aggregation": "avg", "field_id": self.field_latitude.id},
+            ],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        # Latitude is 10 or 0 in the US, 4 or 0 in France
+        self.assertEqual(sorted(data["row_totals"]), [[0.0, None], [0.0, None]])
+        self.assertEqual(data["col_totals"], [4.0, None, 0.0, None])
+        self.assertEqual(data["grand_total"], [0.0, None])
 
     def test_measure_headers_name_the_share_base(self):
         """Measures over the same field are told apart by their header."""

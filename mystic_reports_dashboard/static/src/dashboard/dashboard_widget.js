@@ -110,6 +110,21 @@ function buildPivotHeaderRows(colHeaders) {
 }
 
 /**
+ * Export cells of one row's totals: one per measure, blank where the
+ * measure has no total along the axis. Nothing when row totals are off.
+ *
+ * @param {Object} tableData
+ * @param {Array|undefined} totals
+ * @returns {Object[]}
+ */
+function totalCells(tableData, totals) {
+    if (!tableData.show_row_totals) {
+        return [];
+    }
+    return (totals || []).map((value) => ({value: value ?? "", is_bold: true}));
+}
+
+/**
  * Build the /web/pivot/export_xlsx payload for a pivot table widget.
  *
  * @param {Object} tableData
@@ -123,13 +138,17 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
     const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
 
     const {colGroupHeaders, measureHeaders} = buildPivotHeaderRows(colHeaders);
+    const measureLabels = tableData.measure_labels || [];
     if (tableData.show_row_totals && tableData.show_col_totals) {
-        measureHeaders.push({
-            title: _t("Total"),
-            width: 1,
-            height: 1,
-            is_bold: true,
-        });
+        // One Total column per measure, named after it when there are several
+        for (const label of measureLabels) {
+            measureHeaders.push({
+                title: measureLabels.length > 1 ? `${_t("Total")}: ${label}` : _t("Total"),
+                width: 1,
+                height: 1,
+                is_bold: true,
+            });
+        }
     }
 
     const rows = (tableData.rows || []).map((row, rowIndex) => {
@@ -139,12 +158,7 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
             value: value ?? "",
             is_bold: Boolean(row.hierarchy_meta?.is_subtotal),
         }));
-        if (tableData.show_row_totals) {
-            values.push({
-                value: tableData.row_totals?.[rowIndex] ?? "",
-                is_bold: true,
-            });
-        }
+        values.push(...totalCells(tableData, tableData.row_totals?.[rowIndex]));
         return {
             title: titleLabel,
             indent: row.hierarchy_meta?.level || 0,
@@ -157,12 +171,7 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
             value: value ?? "",
             is_bold: true,
         }));
-        if (tableData.show_row_totals) {
-            totalValues.push({
-                value: tableData.grand_total ?? "",
-                is_bold: true,
-            });
-        }
+        totalValues.push(...totalCells(tableData, tableData.grand_total));
         rows.push({
             title: _t("Total"),
             indent: 0,
