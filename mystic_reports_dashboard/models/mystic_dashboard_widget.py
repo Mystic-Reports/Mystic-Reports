@@ -4,8 +4,17 @@ import logging
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
+from odoo.tools import is_html_empty
 
 _logger = logging.getLogger(__name__)
+
+
+def drop_blank_note(vals):
+    """Store no note rather than the empty paragraph an editor leaves
+    behind when its text is deleted: a note that is there is drawn under the
+    widget and takes a line."""
+    if "note" in vals and is_html_empty(vals["note"]):
+        vals["note"] = False
 
 
 class MysticDashboardWidget(models.Model):
@@ -70,6 +79,8 @@ class MysticDashboardWidget(models.Model):
         ctx_dashboard_id = self.env.context.get("default_dashboard_id")
         ctx_sequence = self.env.context.get("default_sequence", 10)
 
+        for vals in vals_list:
+            drop_blank_note(vals)
         records = super().create(vals_list)
         for record in records:
             record._validate_chart_config()
@@ -314,6 +325,7 @@ class MysticDashboardWidget(models.Model):
         :return: Success status
         :rtype: bool
         """
+        drop_blank_note(vals)
         result = super().write(vals)
 
         # Fields that require chart validation

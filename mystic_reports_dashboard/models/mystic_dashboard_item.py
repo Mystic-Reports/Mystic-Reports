@@ -216,13 +216,21 @@ class MysticDashboardItem(models.Model):
         return "line" if widget.chart_type == "line" else "bar"
 
     def _min_layout_size(self):
-        """Smallest placement, as (width, height) in cells, that stays readable."""
+        """Smallest placement, as (width, height) in cells, that stays readable.
+        A table scrolls inside its box, so a header and a line or two is a
+        usable table; a chart needs the room to draw."""
         self.ensure_one()
         widget = self.item_ref
         if self.item_model == "mystic.dashboard.static.widget" and widget:
             if widget.static_type == "page_break":
                 return (LAYOUT_COLUMNS, 1)
             return (2, 1)
+        if (
+            self.item_model == "mystic.dashboard.widget"
+            and widget
+            and widget.widget_type == "table"
+        ):
+            return (4, 2)
         return (4, 4)
 
     def _default_layout_width(self):

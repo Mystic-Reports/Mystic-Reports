@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 
+from .mystic_dashboard_widget import drop_blank_note
+
 
 class MysticDashboardMultiWidget(models.Model):
     """Dashboard widget combining multiple model data sources.
@@ -105,6 +107,8 @@ class MysticDashboardMultiWidget(models.Model):
         ctx_dashboard_id = self.env.context.get("default_dashboard_id")
         ctx_sequence = self.env.context.get("default_sequence", 10)
 
+        for vals in vals_list:
+            drop_blank_note(vals)
         records = super().create(vals_list)
 
         # Auto-create dashboard items when widget is created from dashboard
@@ -133,6 +137,7 @@ class MysticDashboardMultiWidget(models.Model):
 
     def write(self, vals):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
+        drop_blank_note(vals)
         return super().write(vals)
 
     def unlink(self):

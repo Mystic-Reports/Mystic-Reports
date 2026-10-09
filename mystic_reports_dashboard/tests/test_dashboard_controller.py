@@ -181,6 +181,26 @@ class TestDashboardController(HttpCase):
         self.assertEqual(loaded[0]["note"], "<p>Source: <b>partners</b></p>")
         self.assertEqual(widget.note, "<p>Source: <b>partners</b></p>")
 
+    def test_a_cleared_note_is_no_note(self):
+        """The empty paragraph an editor leaves behind is stored as no note,
+        so nothing is drawn under the widget."""
+        widget = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Cleared",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "x_axis_field_id": self.env["ir.model.fields"]
+                ._get("res.partner", "country_id")
+                .id,
+                "note": "<p>Source: partners</p>",
+            }
+        )
+
+        widget.note = '<p class="o-paragraph"><br></p>'
+
+        self.assertFalse(widget.note)
+
     def test_load_dashboard_success(self):
         """Test successful dashboard loading with all widget types."""
         # Authenticate as admin user
