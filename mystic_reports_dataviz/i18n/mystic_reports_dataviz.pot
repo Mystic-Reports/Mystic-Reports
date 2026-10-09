@@ -20,6 +20,12 @@ msgid "% of Column"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_parent
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_parent
+msgid "% of Parent Group"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_row
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_row
 msgid "% of Row"
@@ -35,6 +41,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "% of column"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "% of parent group"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -135,6 +147,12 @@ msgid "Aggregation Function"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__always
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__always
+msgid "Always"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__found
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_col_groups_policy__found
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__series_groups_policy__found
@@ -219,6 +237,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
 msgid "Choose the group set %(field)s must show, or show its groups as found."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid "Color"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -463,8 +486,9 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__show_values_as
 msgid ""
-"Display each value as a share of its column, of its row, or of the whole "
-"table instead of the absolute aggregate"
+"Display each value as a share of its column, of its row, of the whole table,"
+" or of the row group above it (within the same column) instead of the "
+"absolute aggregate"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -796,6 +820,11 @@ msgid "Measure Field"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
+msgid "Measure Headers"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid ""
@@ -871,6 +900,12 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_others_label
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_others_label
 msgid "Name of the Others group. Leave empty for \"Others\"."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__never
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__never
+msgid "Never for a single measure"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1230,6 +1265,13 @@ msgid "Target Type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid ""
+"The colour this group has on charts. Leave empty for a colour chosen from "
+"the palette, the same for this group everywhere."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__field_id
 msgid ""
 "The field whose values are listed. The set serves any field with the same "
@@ -1368,6 +1410,20 @@ msgstr ""
 msgid ""
 "What the groups are: records of a model, for Many2one fields, or values of a"
 " Selection field."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__auto
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__auto
+msgid "When needed"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
+msgid ""
+"Whether a column header names the measure under the column value. When "
+"needed: only for a share or a titled measure. Never: a single measure gets "
+"no header row of its own, whatever it is. Several measures are always named."
 msgstr ""
 
 #. module: mystic_reports_dataviz

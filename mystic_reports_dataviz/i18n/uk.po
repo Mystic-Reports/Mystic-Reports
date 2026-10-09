@@ -23,6 +23,12 @@ msgid "% of Column"
 msgstr "% від стовпця"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_parent
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_parent
+msgid "% of Parent Group"
+msgstr "% від батьківської групи"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_row
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_row
 msgid "% of Row"
@@ -39,6 +45,12 @@ msgstr "% від загального"
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "% of column"
 msgstr "% від стовпця"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "% of parent group"
+msgstr "% від батьківської групи"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -70,8 +82,8 @@ msgstr "%(set)s перелічує %(target)s; %(field)s — поле типу %
 msgid ""
 "%(set)s lists records of %(set_model)s; %(field)s refers to %(relation)s."
 msgstr ""
-"%(set)s перелічує записи %(set_model)s; %(field)s посилається на "
-"%(relation)s."
+"%(set)s перелічує записи %(set_model)s; %(field)s посилається на %"
+"(relation)s."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -138,6 +150,12 @@ msgstr "Агрегація"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_aggregation
 msgid "Aggregation Function"
 msgstr "Функція агрегації"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__always
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__always
+msgid "Always"
+msgstr "Завжди"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_dimension_mixin__groups_policy__found
@@ -229,6 +247,11 @@ msgid "Choose the group set %(field)s must show, or show its groups as found."
 msgstr ""
 "Оберіть набір груп, який має показувати %(field)s, або показуйте групи як є "
 "в даних."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid "Color"
+msgstr "Колір"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
@@ -478,11 +501,13 @@ msgstr "Відображати десяткові години у форматі
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__show_values_as
 msgid ""
-"Display each value as a share of its column, of its row, or of the whole "
-"table instead of the absolute aggregate"
+"Display each value as a share of its column, of its row, of the whole table, "
+"or of the row group above it (within the same column) instead of the "
+"absolute aggregate"
 msgstr ""
-"Показувати кожне значення як частку його стовпця, його рядка або всієї "
-"таблиці замість абсолютного агрегованого значення"
+"Показувати кожне значення як частку його стовпця, його рядка, всієї таблиці "
+"або групи рядків рівнем вище (у межах того самого стовпця) замість "
+"абсолютного агрегованого значення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__sequence
@@ -745,8 +770,8 @@ msgid ""
 "Keep only the N categories with the highest values on a chart, highest "
 "first; 0 shows every category. Time axes are never cut."
 msgstr ""
-"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до"
-" меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
+"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до "
+"меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
@@ -843,6 +868,11 @@ msgid "Measure Field"
 msgstr "Поле вимірювання"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
+msgid "Measure Headers"
+msgstr "Заголовки вимірювань"
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid ""
@@ -921,6 +951,12 @@ msgstr "Назва"
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_others_label
 msgid "Name of the Others group. Leave empty for \"Others\"."
 msgstr "Назва групи «Інші». Залиште порожнім для «Інші»."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__never
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__never
+msgid "Never for a single measure"
+msgstr "Ніколи для єдиного вимірювання"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -1299,6 +1335,15 @@ msgid "Target Type"
 msgstr "Тип елементів"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__color
+msgid ""
+"The colour this group has on charts. Leave empty for a colour chosen from "
+"the palette, the same for this group everywhere."
+msgstr ""
+"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з палітри "
+"— для цієї групи він буде однаковий усюди."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__field_id
 msgid ""
 "The field whose values are listed. The set serves any field with the same "
@@ -1319,8 +1364,8 @@ msgid ""
 "that names it, so a group added to the set appears everywhere."
 msgstr ""
 "Набір груп, що визначає, які групи показувати: записи моделі поля або "
-"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів,"
-" які його використовують, тож додана до набору група з'являється всюди."
+"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів, "
+"які його використовують, тож додана до набору група з'являється всюди."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_id
@@ -1448,8 +1493,25 @@ msgid ""
 "What the groups are: records of a model, for Many2one fields, or values of a "
 "Selection field."
 msgstr ""
-"Чим є групи: записами моделі (для полів Many2one) або значеннями поля "
-"вибору."
+"Чим є групи: записами моделі (для полів Many2one) або значеннями поля вибору."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__auto
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__auto
+msgid "When needed"
+msgstr "За потреби"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
+msgid ""
+"Whether a column header names the measure under the column value. When "
+"needed: only for a share or a titled measure. Never: a single measure gets "
+"no header row of its own, whatever it is. Several measures are always named."
+msgstr ""
+"Чи називає заголовок стовпця вимірювання під значенням стовпця. За потреби: "
+"лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
+"вимірювання не отримує власного рядка заголовка, яким би воно не було. "
+"Кілька вимірювань називаються завжди."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__groups_policy
@@ -1470,8 +1532,8 @@ msgstr ""
 "включно, плюс усе інше, що є в даних. Лише перелічені: перелічені групи й "
 "нічого більше; підсумки та частки рахують лише їх. Перелічені, решта — "
 "«Інші»: перелічені групи, а далі всі інші значення, разом із записами з "
-"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору"
-" груп у їхньому порядку; порожній набір показує групи як є в даних."
+"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору "
+"груп у їхньому порядку; порожній набір показує групи як є в даних."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
@@ -1571,6 +1633,13 @@ msgid "Yes"
 msgstr "Так"
 
 #~ msgid ""
+#~ "Display each value as a share of its column, of its row, or of the whole "
+#~ "table instead of the absolute aggregate"
+#~ msgstr ""
+#~ "Показувати кожне значення як частку його стовпця, його рядка або всієї "
+#~ "таблиці замість абсолютного агрегованого значення"
+
+#~ msgid ""
 #~ "Maximum number of records to display in the table view (0 = no limit)"
 #~ msgstr ""
 #~ "Максимальна кількість записів які відображати в таблиці (0 = без обмежень)"
@@ -1600,49 +1669,3 @@ msgstr "Так"
 
 #~ msgid "Start Date"
 #~ msgstr "Дата початку"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__color
-msgid "Color"
-msgstr "Колір"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__color
-msgid ""
-"The colour this group has on charts. Leave empty for a colour chosen from "
-"the palette, the same for this group everywhere."
-msgstr ""
-"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з "
-"палітри — для цієї групи він буде однаковий усюди."
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
-msgid "Measure Headers"
-msgstr "Заголовки вимірювань"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_measure_headers
-msgid ""
-"Whether a column header names the measure under the column value. When "
-"needed: only for a share or a titled measure. Never: a single measure gets "
-"no header row of its own, whatever it is. Several measures are always named."
-msgstr ""
-"Чи називає заголовок стовпця вимірювання під значенням стовпця. За потреби: "
-"лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
-"вимірювання не отримує власного рядка заголовка, яким би воно не було. "
-"Кілька вимірювань називаються завжди."
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__auto
-msgid "When needed"
-msgstr "За потреби"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__always
-msgid "Always"
-msgstr "Завжди"
-
-#. module: mystic_reports_dataviz
-#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__never
-msgid "Never for a single measure"
-msgstr "Ніколи для єдиного вимірювання"

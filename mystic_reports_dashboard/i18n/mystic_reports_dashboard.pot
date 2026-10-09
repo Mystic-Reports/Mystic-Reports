@@ -923,8 +923,9 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__show_values_as
 msgid ""
-"Display each value as a share of its column, of its row, or of the whole "
-"table instead of the absolute aggregate"
+"Display each value as a share of its column, of its row, of the whole table,"
+" or of the row group above it (within the same column) instead of the "
+"absolute aggregate"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -977,6 +978,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
 msgid "Drag one onto the grid, or click it to drop it in the first free spot."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
+msgid "Drag to resize the panel"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1757,6 +1764,11 @@ msgid "Measure Field"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid "Measure Headers"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Measures"
 msgstr ""
@@ -1906,6 +1918,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
 msgid "No data to export"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Note"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2566,7 +2586,9 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
-msgid "Show the value as a share of its column, its row, or the whole table"
+msgid ""
+"Show the value as a share of its column, its row, the whole table, or the "
+"row group above it"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2574,6 +2596,20 @@ msgstr ""
 msgid ""
 "Shown on the dashboard's card. Without one the card shows an outline of the "
 "dashboard's layout."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+msgid ""
+"Shown under the widget, on screen and on paper: what the data includes, "
+"where it comes from, how to read it."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Shown under the widget: what the data includes, where it comes from..."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3131,6 +3167,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
 msgid "Where this page ends"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid ""
+"Whether a column header names the measure under the column value. When "
+"needed: only for a share or a titled measure. Never: a single measure gets "
+"no header row of its own, whatever it is. Several measures are always named."
 msgstr ""
 
 #. module: mystic_reports_dashboard
