@@ -32,9 +32,11 @@
                             class="text-center fw-semibold align-middle mystic-table-col-header table-col-data"
                             t-esc="prev_col_val"
                             t-att-title="prev_col_val"/>
+                        <!-- One total per measure: several measures get their own labels below -->
                         <th t-if="props.tableData.show_row_totals"
-                            rowspan="2"
-                            t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                            t-att-colspan="props.tableData.measure_count"
+                            t-att-rowspan="props.tableData.measure_count > 1 ? null : 2"
+                            t-att-class="'text-center fw-bold align-middle mystic-table-total-header table-col-number ' + (props.tableData.measure_count > 1 ? '' : headerClass)"
                             title="Total">
                             <span class="d-block">Total</span>
                         </th>
@@ -59,11 +61,22 @@
                                 <span class="d-block" t-esc="ch[0]"/>
                             </t>
                         </th>
-                        <th t-if="props.tableData.show_row_totals and (props.tableData.col_headers.length === 0 or props.tableData.col_headers[0].length === 1)"
-                            t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
-                            title="Total">
-                            <span class="d-block">Total</span>
-                        </th>
+                        <t t-if="props.tableData.show_row_totals">
+                            <t t-if="props.tableData.col_headers.length === 0 or props.tableData.col_headers[0].length === 1">
+                                <th t-foreach="props.tableData.measure_labels" t-as="label" t-key="label_index"
+                                    t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                                    t-att-title="label">
+                                    <span class="d-block">Total</span>
+                                </th>
+                            </t>
+                            <t t-elif="props.tableData.measure_count > 1">
+                                <th t-foreach="props.tableData.measure_labels" t-as="label" t-key="label_index"
+                                    t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                                    t-att-title="label">
+                                    <span class="d-block" t-esc="label"/>
+                                </th>
+                            </t>
+                        </t>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,10 +94,12 @@
                             t-att-style="!row.hierarchy_meta?.is_subtotal ? 'cursor: pointer;' : ''"
                             t-esc="this.formatCellValue(cell, cell_index)"
                             t-att-title="this.formatCellTitle(row, cell_index)"/>
-                        <td t-if="props.tableData.show_row_totals"
-                            class="text-end font-monospace fw-bold mystic-table-row-total-cell table-col-number"
-                            t-esc="this.formatTotal(props.tableData.row_totals[row_index])"
-                            t-att-title="this.formatTotal(props.tableData.row_totals[row_index])"/>
+                        <t t-if="props.tableData.show_row_totals">
+                            <td t-foreach="props.tableData.row_totals[row_index]" t-as="total" t-key="total_index"
+                                class="text-end font-monospace fw-bold mystic-table-row-total-cell table-col-number"
+                                t-esc="this.formatTotal(total, total_index)"
+                                t-att-title="this.formatTotal(total, total_index)"/>
+                        </t>
                     </tr>
                 </tbody>
                 <tfoot t-if="props.tableData.show_col_totals">
@@ -94,12 +109,14 @@
                             title="Total">Total</td>
                         <td t-foreach="props.tableData.col_totals" t-as="total" t-key="total_index"
                             class="text-end fw-bold font-monospace border mystic-table-grand-total-cell table-col-number"
-                            t-esc="this.formatCellValue(total, total_index)"
-                            t-att-title="this.formatCellValue(total, total_index)"/>
-                        <td t-if="props.tableData.show_row_totals"
-                            class="text-end fw-bold fs-5 font-monospace border mystic-table-grand-total-cell mystic-table-grand-total-final table-col-number"
-                            t-esc="this.formatTotal(props.tableData.grand_total)"
-                            t-att-title="this.formatTotal(props.tableData.grand_total)"/>
+                            t-esc="this.formatTotal(total, this._measureIndex(total_index))"
+                            t-att-title="this.formatTotal(total, this._measureIndex(total_index))"/>
+                        <t t-if="props.tableData.show_row_totals">
+                            <td t-foreach="props.tableData.grand_total" t-as="total" t-key="total_index"
+                                class="text-end fw-bold fs-5 font-monospace border mystic-table-grand-total-cell mystic-table-grand-total-final table-col-number"
+                                t-esc="this.formatTotal(total, total_index)"
+                                t-att-title="this.formatTotal(total, total_index)"/>
+                        </t>
                     </tr>
                 </tfoot>
             </table>

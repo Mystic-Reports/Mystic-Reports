@@ -119,13 +119,19 @@ export class PivotTable extends Component {
         return this.formatCellValue(row.cells[colIndex], colIndex);
     }
 
-    formatTotal(value) {
-        // Totals (row/grand): only format if single time measure
-        const measureConfigs = this.props.tableData.measure_configs || [];
-        if (measureConfigs.length === 1) {
-            return this._formatValue(value, 0);
+    /**
+     * A row, column or grand total of one measure; a measure with no total
+     * along that axis is blank.
+     *
+     * @param {Number|null} value
+     * @param {Number} measureIdx
+     * @returns {String}
+     */
+    formatTotal(value, measureIdx) {
+        if (value === null || value === undefined) {
+            return "";
         }
-        return value;
+        return this._formatValue(value, measureIdx);
     }
 
     async onCellClick(rowIndex, colIndex) {

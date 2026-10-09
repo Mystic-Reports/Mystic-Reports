@@ -176,8 +176,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         """The label of one grouped value of the axis or the series."""
         if is_others(raw_value):
             return config["others_label"] or self.env._("Others")
+        serialized = self._serialize_value(raw_value)
+        label = config.get("labels", {}).get(serialized)
+        if label:
+            return label
         label = self._get_field_label(
-            self.sudo().model_id.model, field.name, self._serialize_value(raw_value)
+            self.sudo().model_id.model, field.name, serialized
         )
         label = self._label_group_value(raw_value, label, field.ttype)
         return self._display_field_label(raw_value, field, display_field, label)

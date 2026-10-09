@@ -226,6 +226,27 @@ class TestChartListedGroups(DatavizTestCase):
             [dataset["color"] for dataset in data["datasets"]], ["#445566", None]
         )
 
+    def test_set_labels_reach_the_chart(self):
+        """A line's *Shown As* names its category and its series."""
+        countries = self._countries(self.ua, self.de)
+        countries.line_ids[0].label = "Home"
+        types = self._types("contact")
+        types.line_ids.label = "People"
+        chart = self._chart(
+            x_axis_groups_policy="listed_others",
+            x_axis_group_set_id=countries.id,
+            series_field_id=self.field_type.id,
+            series_groups_policy="listed_others",
+            series_group_set_id=types.id,
+        )
+
+        data = chart._format_read_group_data()
+
+        self.assertEqual(data["labels"], ["Home", self.de.display_name, "Others"])
+        self.assertEqual(
+            [dataset["label"] for dataset in data["datasets"]], ["People", "Others"]
+        )
+
     def test_a_set_must_fit_the_axis_and_the_series(self):
         with self.assertRaises(ValidationError):
             self._chart(
