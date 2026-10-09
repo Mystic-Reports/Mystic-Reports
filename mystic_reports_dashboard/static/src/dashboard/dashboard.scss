@@ -885,6 +885,7 @@
 }
 
 .o_dashboard_palette {
+  position: relative;
   width: 16rem;
   flex: 0 0 16rem;
   display: flex;
@@ -894,6 +895,23 @@
   border: 1px solid $border-color;
   border-radius: 4px;
   background: $bg-white;
+
+  // Grab zone straddling the left border
+  .o_dashboard_palette_resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+
+    &:hover,
+    &:active {
+      background: $primary;
+      opacity: 0.4;
+    }
+  }
 
   // The palette takes the room left and scrolls on its own
   .o_dashboard_panel_widgets {

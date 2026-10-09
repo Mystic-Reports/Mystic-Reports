@@ -9,3 +9,6 @@
 - [ADD] *Note* on a widget: a caption shown under its content, on the
   dashboard, in print and in the preview, for what the data includes or
   where it comes from.
+- [IMP] The layout editor's side panel can be resized by dragging its left
+  edge; the width is remembered in the browser. A waiting widget's full name
+  shows on hover where it is cut short.
