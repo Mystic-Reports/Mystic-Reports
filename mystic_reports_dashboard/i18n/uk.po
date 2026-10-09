@@ -954,11 +954,13 @@ msgstr "Відображати десяткові години у форматі
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__show_values_as
 msgid ""
-"Display each value as a share of its column, of its row, or of the whole "
-"table instead of the absolute aggregate"
+"Display each value as a share of its column, of its row, of the whole table, "
+"or of the row group above it (within the same column) instead of the "
+"absolute aggregate"
 msgstr ""
-"Показувати кожне значення як частку його стовпця, його рядка або всієї "
-"таблиці замість абсолютного агрегованого значення"
+"Показувати кожне значення як частку його стовпця, його рядка, всієї таблиці "
+"або групи рядків рівнем вище (у межах того самого стовпця) замість "
+"абсолютного агрегованого значення"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__label
@@ -1014,6 +1016,12 @@ msgid "Drag one onto the grid, or click it to drop it in the first free spot."
 msgstr ""
 "Перетягніть віджет на сітку або клацніть, щоб поставити його на перше вільне "
 "місце."
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
+msgid "Drag to resize the panel"
+msgstr "Потягніть, щоб змінити ширину панелі"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -1364,8 +1372,8 @@ msgid ""
 "Groups whose members edit this dashboard as its owner does. Members who are "
 "not dashboard managers only see it."
 msgstr ""
-"Групи, учасники яких редагують цей дашборд як його власник. Учасники, які не"
-" є менеджерами дашбордів, лише переглядають його."
+"Групи, учасники яких редагують цей дашборд як його власник. Учасники, які не "
+"є менеджерами дашбордів, лише переглядають його."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
@@ -1594,8 +1602,8 @@ msgid ""
 "Keep only the N categories with the highest values on a chart, highest "
 "first; 0 shows every category. Time axes are never cut."
 msgstr ""
-"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до"
-" меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
+"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до "
+"меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -1603,8 +1611,8 @@ msgid ""
 "Keep only the N categories with the highest values, highest first; 0 keeps "
 "them all"
 msgstr ""
-"Лишити лише N категорій з найбільшими значеннями, від більшого до меншого; 0"
-" лишає всі"
+"Лишити лише N категорій з найбільшими значеннями, від більшого до меншого; 0 "
+"лишає всі"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -1842,6 +1850,11 @@ msgid "Measure Field"
 msgstr "Поле вимірювання"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid "Measure Headers"
+msgstr "Заголовки вимірювань"
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Measures"
 msgstr "Вимірювання"
@@ -1992,6 +2005,14 @@ msgstr "Дашборд не обрано"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
 msgid "No data to export"
 msgstr "Немає даних для експорту"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Note"
+msgstr "Примітка"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2686,9 +2707,12 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
-msgid "Show the value as a share of its column, its row, or the whole table"
+msgid ""
+"Show the value as a share of its column, its row, the whole table, or the "
+"row group above it"
 msgstr ""
-"Показувати значення як частку його стовпця, його рядка або всієї таблиці"
+"Показувати значення як частку його стовпця, його рядка, всієї таблиці або "
+"групи рядків рівнем вище"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__image
@@ -2698,6 +2722,22 @@ msgid ""
 msgstr ""
 "Показується на картці дашборду. Без зображення картка показує схему макета "
 "дашборду."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+msgid ""
+"Shown under the widget, on screen and on paper: what the data includes, "
+"where it comes from, how to read it."
+msgstr ""
+"Показується під віджетом, на екрані та на папері: що охоплюють дані, звідки "
+"вони, як їх читати."
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Shown under the widget: what the data includes, where it comes from..."
+msgstr "Показується під віджетом: що охоплюють дані, звідки вони..."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -2945,8 +2985,8 @@ msgid ""
 "that names it, so a group added to the set appears everywhere."
 msgstr ""
 "Набір груп, що визначає, які групи показувати: записи моделі поля або "
-"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів,"
-" які його використовують, тож додана до набору група з'являється всюди."
+"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів, "
+"які його використовують, тож додана до набору група з'являється всюди."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
@@ -3268,6 +3308,18 @@ msgid "Where this page ends"
 msgstr "Тут закінчується сторінка"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid ""
+"Whether a column header names the measure under the column value. When "
+"needed: only for a share or a titled measure. Never: a single measure gets "
+"no header row of its own, whatever it is. Several measures are always named."
+msgstr ""
+"Чи називає заголовок стовпця вимірювання під значенням стовпця. За потреби: "
+"лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
+"вимірювання не отримує власного рядка заголовка, яким би воно не було. "
+"Кілька вимірювань називаються завжди."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__is_owner
 msgid "Whether the current user is the owner of this dashboard"
 msgstr "Чи є поточний користувач власником цього дашборду"
@@ -3318,8 +3370,8 @@ msgstr ""
 "включно, плюс усе інше, що є в даних. Лише перелічені: перелічені групи й "
 "нічого більше; підсумки та частки рахують лише їх. Перелічені, решта — "
 "«Інші»: перелічені групи, а далі всі інші значення, разом із записами з "
-"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору"
-" груп у їхньому порядку; порожній набір показує групи як є в даних."
+"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору "
+"груп у їхньому порядку; порожній набір показує групи як є в даних."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_id
@@ -3583,6 +3635,26 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_kanban
 msgid "· <i class=\"fa fa-print\" title=\"Has a print layout\"/>"
 msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\"/>"
+
+#~ msgid ""
+#~ "Display each value as a share of its column, of its row, or of the whole "
+#~ "table instead of the absolute aggregate"
+#~ msgstr ""
+#~ "Показувати кожне значення як частку його стовпця, його рядка або всієї "
+#~ "таблиці замість абсолютного агрегованого значення"
+
+#~ msgid "Show the value as a share of its column, its row, or the whole table"
+#~ msgstr ""
+#~ "Показувати значення як частку його стовпця, його рядка або всієї таблиці"
+
+#~ msgid "When needed"
+#~ msgstr "За потреби"
+
+#~ msgid "Always"
+#~ msgstr "Завжди"
+
+#~ msgid "Never for a single measure"
+#~ msgstr "Ніколи для єдиного вимірювання"
 
 #~ msgid ""
 #~ "<i class=\"fa fa-info-circle\"/>\n"
@@ -3856,57 +3928,3 @@ msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\
 
 #~ msgid "Failed to open print dialog: %s"
 #~ msgstr "Не вдалося відкрити діалог друку: %s"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
-msgid "Measure Headers"
-msgstr "Заголовки вимірювань"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
-msgid ""
-"Whether a column header names the measure under the column value. When "
-"needed: only for a share or a titled measure. Never: a single measure gets "
-"no header row of its own, whatever it is. Several measures are always named."
-msgstr ""
-"Чи називає заголовок стовпця вимірювання під значенням стовпця. За потреби: "
-"лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
-"вимірювання не отримує власного рядка заголовка, яким би воно не було. "
-"Кілька вимірювань називаються завжди."
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__auto
-msgid "When needed"
-msgstr "За потреби"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__always
-msgid "Always"
-msgstr "Завжди"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__never
-msgid "Never for a single measure"
-msgstr "Ніколи для єдиного вимірювання"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__note
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
-msgid "Note"
-msgstr "Примітка"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__note
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
-msgid ""
-"Shown under the widget, on screen and on paper: what the data includes, "
-"where it comes from, how to read it."
-msgstr ""
-"Показується під віджетом, на екрані та на папері: що охоплюють дані, звідки "
-"вони, як їх читати."
-
-#. module: mystic_reports_dashboard
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
-msgid "Shown under the widget: what the data includes, where it comes from..."
-msgstr "Показується під віджетом: що охоплюють дані, звідки вони..."
