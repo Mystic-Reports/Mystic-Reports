@@ -79,11 +79,13 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
             ("pct_col", "% of Column"),
             ("pct_row", "% of Row"),
             ("pct_total", "% of Total"),
+            ("pct_parent", "% of Parent Group"),
         ],
         default="absolute",
         required=True,
-        help="Display each value as a share of its column, of its row, or of "
-        "the whole table instead of the absolute aggregate",
+        help="Display each value as a share of its column, of its row, of the "
+        "whole table, or of the row group above it (within the same column) "
+        "instead of the absolute aggregate",
     )
 
     @api.constrains("aggregation", "show_values_as")

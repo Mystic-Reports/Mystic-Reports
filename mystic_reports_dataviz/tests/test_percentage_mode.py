@@ -191,6 +191,71 @@ class TestPercentageMode(DatavizTestCase):
         self.assertEqual(sorted(subtotals), [[40.0], [60.0]])
         self.assertEqual(sorted(leaves), [[10.0], [10.0], [30.0], [50.0]])
 
+    def test_parent_group_share_is_taken_within_the_group(self):
+        """A leaf is a share of its parent's subtotal; a top-level row, of
+        the column — so the mode answers "what share of this country's
+        partners is of each type" rather than "of all partners"."""
+        widget = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_parent"}],
+            dimensions=[self.field_country, self.field_type],
+        )
+
+        data = widget.get_widget_data()
+
+        subtotals = {
+            row["row_labels"][0]: row["cells"]
+            for row in data["rows"]
+            if row["hierarchy_meta"]["is_subtotal"]
+        }
+        leaves = {
+            tuple(row["hierarchy_meta"]["group_key"]): row["cells"]
+            for row in data["rows"]
+            if not row["hierarchy_meta"]["is_subtotal"]
+        }
+        self.assertEqual(
+            subtotals, {self.country_us.name: [40.0], self.country_fr.name: [60.0]}
+        )
+        # 1 of 4 US partners is a contact; 5 of 6 FR ones are
+        self.assertEqual(
+            leaves,
+            {
+                (self.country_us.name, "contact"): [25.0],
+                (self.country_us.name, "invoice"): [75.0],
+                (self.country_fr.name, "contact"): [83.33],
+                (self.country_fr.name, "invoice"): [16.67],
+            },
+        )
+
+    def test_parent_group_share_has_no_totals(self):
+        """Down a column every group reads 100% again and across a row the
+        bases differ, so neither total is shown; with a single row dimension
+        the group is the column."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count", "show_values_as": "pct_parent"},
+                {"aggregation": "count", "show_values_as": "pct_col"},
+            ],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+        lone = self._pivot(
+            [{"aggregation": "count", "show_values_as": "pct_parent"}],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+        lone_data = lone.get_widget_data()
+
+        for cells in self._cells_by_country(data).values():
+            self.assertEqual(cells[0::2], cells[1::2])
+        self.assertFalse(lone_data["show_row_totals"])
+        self.assertFalse(lone_data["show_col_totals"])
+        self.assertEqual(lone_data["row_totals"], [])
+        self.assertEqual(lone_data["col_totals"], [])
+
     def test_totals_only_along_the_share_base(self):
         """A share totals along its own base; the other total is dropped."""
         by_column = self._pivot(
@@ -226,6 +291,7 @@ class TestPercentageMode(DatavizTestCase):
                 {"aggregation": "count", "show_values_as": "pct_col"},
                 {"aggregation": "count", "show_values_as": "pct_row"},
                 {"aggregation": "count", "show_values_as": "pct_total"},
+                {"aggregation": "count", "show_values_as": "pct_parent"},
             ],
             with_column=True,
         )
@@ -240,6 +306,7 @@ class TestPercentageMode(DatavizTestCase):
                 "Count (% of column)",
                 "Count (% of row)",
                 "Count (% of total)",
+                "Count (% of parent group)",
             ]
             * 2,
         )

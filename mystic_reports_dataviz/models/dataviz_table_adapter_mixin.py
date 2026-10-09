@@ -507,6 +507,7 @@ class PivotToListAdapter(models.AbstractModel):
             "pct_col": self.env._("% of column"),
             "pct_row": self.env._("% of row"),
             "pct_total": self.env._("% of total"),
+            "pct_parent": self.env._("% of parent group"),
         }
         share_label = share_labels.get(measure_config.get("show_values_as"))
         return f"{label} ({share_label})" if share_label else label
@@ -577,7 +578,9 @@ class PivotToListAdapter(models.AbstractModel):
 
         Summed along its own base a share reads 100%; along the other axis it
         reads a number that means nothing, so that total is dropped rather than
-        rendered as an authoritative-looking percentage.
+        rendered as an authoritative-looking percentage. A share of the parent
+        group has no base along either axis: down a column every group reads
+        100% again, so both totals go.
 
         :return: (show_row_totals, show_col_totals)
         """
@@ -589,6 +592,8 @@ class PivotToListAdapter(models.AbstractModel):
             show_row = False
         elif modes == {"pct_row"}:
             show_col = False
+        elif modes == {"pct_parent"}:
+            show_row = show_col = False
         return show_row, show_col
 
     def _apply_pivot_percentages(
@@ -599,6 +604,10 @@ class PivotToListAdapter(models.AbstractModel):
         Denominators are summed from ``data_map``, i.e. over leaf groups only,
         so a share depends neither on which totals the widget displays nor on
         subtotal rows. Absolute values stay in ``cells_absolute``.
+
+        The parent group of a row is the row group one level up, in the same
+        column: a top-level row's parent is the column itself, so with a
+        single row dimension this mode reads as the share of the column.
 
         Mutates ``matrix_rows`` in place.
         """
@@ -612,13 +621,18 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_denominators = defaultdict(float)
         total_denominators = defaultdict(float)
-        for (_row_key, col_key, measure_idx), value in data_map.items():
+        # Every prefix of a row key, down to the empty one (the column total)
+        group_denominators = defaultdict(float)
+        for (row_key, col_key, measure_idx), value in data_map.items():
             col_denominators[(col_key, measure_idx)] += value
             total_denominators[measure_idx] += value
+            for depth in range(len(row_key) + 1):
+                group_denominators[(row_key[:depth], col_key, measure_idx)] += value
 
         for row in matrix_rows:
             cells = row["cells"]
             row["cells_absolute"] = list(cells)
+            parent_key = tuple(row["hierarchy_meta"]["group_key"][:-1])
 
             row_denominators = defaultdict(float)
             for index, value in enumerate(cells):
@@ -634,6 +648,9 @@ class PivotToListAdapter(models.AbstractModel):
                     denominator = col_denominators[(col_key, measure_idx)]
                 elif mode == "pct_row":
                     denominator = row_denominators[measure_idx]
+                elif mode == "pct_parent":
+                    col_key = col_positions[index // num_measures]
+                    denominator = group_denominators[(parent_key, col_key, measure_idx)]
                 else:
                     denominator = total_denominators[measure_idx]
                 # An empty base has no share to report
@@ -904,6 +921,7 @@ class PivotToListAdapter(models.AbstractModel):
                         "hierarchy_meta": {
                             "level": indent_level,
                             "is_subtotal": True,
+                            "group_key": list(node["full_key"]),
                         },
                     }
                 )
@@ -965,6 +983,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "level": indent_level,
                             "highlight_column": highlight_column,
                             "is_subtotal": False,
+                            "group_key": list(row_key_tuple),
                         },
                     }
                 )
