@@ -2,7 +2,10 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.DashboardLayoutPanel">
-        <aside class="o_dashboard_palette">
+        <aside class="o_dashboard_palette" t-att-style="paletteStyle">
+            <div class="o_dashboard_palette_resizer"
+                 title="Drag to resize the panel"
+                 t-on-pointerdown.prevent="startResize"/>
             <section class="o_dashboard_panel_section o_dashboard_layout_kind">
                 <h6>Layouts</h6>
                 <t t-foreach="layoutKinds" t-as="item" t-key="item.kind">
@@ -79,7 +82,9 @@
                     <i class="fa fa-arrows text-muted"/>
                     <t t-set="others" t-value="otherLayouts(widget)"/>
                     <div class="flex-grow-1 min-w-0">
-                        <div class="text-truncate" t-esc="widget.name || 'Untitled Widget'"/>
+                        <div class="text-truncate"
+                             t-att-data-tooltip="widget.name"
+                             t-esc="widget.name || 'Untitled Widget'"/>
                         <!-- Where else it is placed -->
                         <div t-if="others.length" class="d-flex gap-1 o_dashboard_palette_placed">
                             <span t-foreach="others" t-as="other" t-key="other.kind"

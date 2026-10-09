@@ -12,6 +12,7 @@ WIDGET_FIELDS = {
         "data",
         [
             "name",
+            "note",
             "widget_type",
             "chart_type",
             "show_legend",
@@ -27,6 +28,7 @@ WIDGET_FIELDS = {
         "multi",
         [
             "name",
+            "note",
             "chart_type",
             "x_axis_interval",
             "show_legend",
@@ -227,6 +229,7 @@ class MysticDashboardController(http.Controller):
         # Direct mappings for simple fields
         simple_fields = [
             "name",
+            "note",
             "widget_type",
             "chart_type",
             "table_mode",
@@ -254,6 +257,7 @@ class MysticDashboardController(http.Controller):
             "custom_end_date",
             "pivot_show_row_totals",
             "pivot_show_col_totals",
+            "pivot_measure_headers",
             "table_header_orientation",
             "table_row_label_width",
             "pivot_col_groups_policy",

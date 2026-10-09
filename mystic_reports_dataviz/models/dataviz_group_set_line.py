@@ -37,6 +37,10 @@ class DatavizGroupSetLine(models.Model):
         model_field="res_model",
         help="The record listed, for a set of records",
     )
+    color = fields.Char(
+        help="The colour this group has on charts. Leave empty for a colour "
+        "chosen from the palette, the same for this group everywhere.",
+    )
     name = fields.Char(compute="_compute_name", string="Label")
 
     @api.depends(

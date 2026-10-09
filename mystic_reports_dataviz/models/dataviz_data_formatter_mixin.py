@@ -219,6 +219,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 for x in x_order
             ],
             "raw_x_values": [self._serialize_for_json(x_raw[x]) for x in x_order],
+            "label_colors": [x_config["colors"].get(x) for x in x_order],
             "record_count": record_count,
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
@@ -241,6 +242,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 ),
                 "data": [values.get((x, series), 0) for x in x_order],
                 "raw_series_value": self._serialize_for_json(series_raw[series]),
+                "color": series_config["colors"].get(series),
             }
             for series in series_order
         ]

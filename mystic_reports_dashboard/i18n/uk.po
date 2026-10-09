@@ -3856,3 +3856,57 @@ msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\
 
 #~ msgid "Failed to open print dialog: %s"
 #~ msgstr "Не вдалося відкрити діалог друку: %s"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid "Measure Headers"
+msgstr "Заголовки вимірювань"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
+msgid ""
+"Whether a column header names the measure under the column value. When "
+"needed: only for a share or a titled measure. Never: a single measure gets "
+"no header row of its own, whatever it is. Several measures are always named."
+msgstr ""
+"Чи називає заголовок стовпця вимірювання під значенням стовпця. За потреби: "
+"лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
+"вимірювання не отримує власного рядка заголовка, яким би воно не було. "
+"Кілька вимірювань називаються завжди."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__auto
+msgid "When needed"
+msgstr "За потреби"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__always
+msgid "Always"
+msgstr "Завжди"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__never
+msgid "Never for a single measure"
+msgstr "Ніколи для єдиного вимірювання"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Note"
+msgstr "Примітка"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__note
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
+msgid ""
+"Shown under the widget, on screen and on paper: what the data includes, "
+"where it comes from, how to read it."
+msgstr ""
+"Показується під віджетом, на екрані та на папері: що охоплюють дані, звідки "
+"вони, як їх читати."
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Shown under the widget: what the data includes, where it comes from..."
+msgstr "Показується під віджетом: що охоплюють дані, звідки вони..."

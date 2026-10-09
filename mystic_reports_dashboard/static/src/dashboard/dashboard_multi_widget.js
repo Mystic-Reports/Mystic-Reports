@@ -1,12 +1,17 @@
 /** @odoo-module **/
 
-import {Component, useRef} from "@odoo/owl";
+import {Component, markup, useRef} from "@odoo/owl";
 import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
 
 export class DashboardMultiWidget extends Component {
+
+    // The note is an Html field: sanitised by the server, trusted here
+    get noteMarkup() {
+        return markup(this.props.widget.note || "");
+    }
     static template = "mystic_reports_dashboard.DashboardMultiWidget";
     static components = {ToggleFullscreenButton, MultiChartWidgetView};
     static props = {

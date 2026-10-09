@@ -54,6 +54,7 @@
                 <t t-elif="props.widget.widget_type === 'table'">
                     <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
                 </t>
+                <div t-if="props.widget.note" class="o_dashboard_widget_note" t-out="noteMarkup"/>
             </div>
         </div>
     </t>

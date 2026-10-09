@@ -499,6 +499,26 @@ registry.category("web_tour.tours").add("dashboard_layout_remove_tour", {
             run: "click",
         },
         {
+            content: "Widen the panel by dragging its edge onto the canvas",
+            trigger: ".o_dashboard_palette_resizer",
+            async run(helpers) {
+                await helpers.drag_and_drop(".o_dashboard_canvas");
+            },
+        },
+        {
+            content: "The panel is wider than its 16rem default, and remembers it",
+            trigger: ".o_dashboard_palette",
+            run() {
+                const width = this.anchor.getBoundingClientRect().width;
+                if (width <= 300) {
+                    throw new Error(`The panel is ${width}px wide`);
+                }
+                if (!localStorage.getItem("mystic_dashboard_palette_width")) {
+                    throw new Error("The panel width was not stored");
+                }
+            },
+        },
+        {
             content: "Leave layout mode",
             trigger: ".o_dashboard_layout_save",
             run: "click",

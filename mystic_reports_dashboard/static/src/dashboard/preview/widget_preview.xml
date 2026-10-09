@@ -65,6 +65,7 @@
                             data="preview.data"/>
                 </div>
             </t>
+            <div t-if="props.widgetConfig.note and preview.data" class="o_dashboard_widget_note px-2 pb-2" t-out="noteMarkup"/>
         </div>
     </t>
 

@@ -36,6 +36,11 @@ class MysticDashboardMultiWidget(models.Model):
         help="System widgets cannot be edited or deleted",
     )
 
+    note = fields.Html(
+        help="Shown under the widget, on screen and on paper: what the data "
+        "includes, where it comes from, how to read it.",
+    )
+
     chart_type = fields.Selection(
         [
             ("bar", "Bar Chart"),

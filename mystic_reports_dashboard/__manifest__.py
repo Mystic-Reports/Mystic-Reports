@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.3.4.1",
+    "version": "18.0.3.5.0",
     "depends": [
         "web",
         "mail",

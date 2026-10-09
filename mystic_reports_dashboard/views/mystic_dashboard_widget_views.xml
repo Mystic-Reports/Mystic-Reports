@@ -418,7 +418,7 @@
                                                     <field name="blank_zero"/>
                                                     <field name="show_values_as"
                                                            readonly="aggregation not in ('count', 'sum')"
-                                                           help="Show the value as a share of its column, its row, or the whole table"/>
+                                                           help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
                                                     <field name="title"
                                                            placeholder="Optional: custom column header"/>
                                                 </group>
@@ -482,6 +482,7 @@
                                     <group string="Display Options">
                                         <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                         <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                                        <field name="pivot_measure_headers" invisible="not pivot_col_field_id"/>
                                     </group>
                                 </group>
                             </group>
@@ -544,6 +545,11 @@ e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
                                     </group>
                                 </page>
                             </notebook>
+
+                            <group string="Note">
+                                <field name="note" nolabel="1" colspan="2"
+                                       placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                            </group>
                         </div>
                         <!-- Right column: Preview -->
                         <div class="col-lg-6">

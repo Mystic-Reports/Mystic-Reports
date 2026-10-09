@@ -204,6 +204,28 @@ class TestChartListedGroups(DatavizTestCase):
             opened, self.partners.filtered(lambda p: p.country_id == self.ua)
         )
 
+    def test_set_colours_reach_the_chart(self):
+        """A colour on a set line travels with its category and its series;
+        unlisted ones and Others carry none."""
+        countries = self._countries(self.ua, self.de)
+        countries.line_ids[0].color = "#112233"
+        types = self._types("contact")
+        types.line_ids.color = "#445566"
+        chart = self._chart(
+            x_axis_groups_policy="listed_others",
+            x_axis_group_set_id=countries.id,
+            series_field_id=self.field_type.id,
+            series_groups_policy="listed_others",
+            series_group_set_id=types.id,
+        )
+
+        data = chart._format_read_group_data()
+
+        self.assertEqual(data["label_colors"], ["#112233", None, None])
+        self.assertEqual(
+            [dataset["color"] for dataset in data["datasets"]], ["#445566", None]
+        )
+
     def test_a_set_must_fit_the_axis_and_the_series(self):
         with self.assertRaises(ValidationError):
             self._chart(

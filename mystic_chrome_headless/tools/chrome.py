@@ -327,6 +327,15 @@ def render_pdf(
         if navigation.get("errorText"):
             raise ChromeError(f"{url} could not be loaded: {navigation['errorText']}")
         status = _answered_with(devtools, page)
+        if status == 404:
+            # Odoo serves a session's database only for a host its dbfilter
+            # accepts; otherwise the request runs without one, where this
+            # page does not exist
+            raise ChromeError(
+                f"{url} answered 404: the page is not served at this address. "
+                "Check base_url in [mystic_chrome_headless] against the "
+                "server's dbfilter for that host."
+            )
         if status >= 400:
             raise ChromeError(f"{url} answered {status}")
 

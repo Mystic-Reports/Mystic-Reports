@@ -43,6 +43,11 @@ class MysticDashboardWidget(models.Model):
         help="Row dimensions for hierarchical grouping in pivot tables",
     )
 
+    note = fields.Html(
+        help="Shown under the widget, on screen and on paper: what the data "
+        "includes, where it comes from, how to read it.",
+    )
+
     pivot_measure_ids = fields.One2many(
         "mystic.dashboard.widget.pivot.measure",
         "widget_id",

@@ -367,12 +367,20 @@ class PivotToListAdapter(models.AbstractModel):
         Others group. An empty set lists nothing, so the groups are shown as
         found."""
         listed = listed_group_values(field, policy, group_set)
+        colors = {}
+        if listed:
+            for line in group_set.sudo().line_ids.sorted():
+                raw = line._raw_value()
+                if line.color and raw is not None:
+                    colors[self._serialize_value(raw)] = line.color
         return {
             "groups_policy": (
                 policy if lists_groups(field, policy) and listed else "found"
             ),
             "listed": [self._group_entry(raw) for raw in listed],
             "others_label": others_label or "",
+            # Chart colours the set assigns, by the group's key
+            "colors": colors,
         }
 
     def _group_key(self, raw_value):
@@ -499,6 +507,7 @@ class PivotToListAdapter(models.AbstractModel):
             "pct_col": self.env._("% of column"),
             "pct_row": self.env._("% of row"),
             "pct_total": self.env._("% of total"),
+            "pct_parent": self.env._("% of parent group"),
         }
         share_label = share_labels.get(measure_config.get("show_values_as"))
         return f"{label} ({share_label})" if share_label else label
@@ -530,13 +539,21 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_headers = []
         if col_config:
-            # A lone absolute measure is implied by its column value; a share
-            # still has to say what it is a share of
-            name_the_measure = len(measure_configs) > 1 or any(
-                config.get("show_values_as", "absolute") != "absolute"
-                or config.get("title")
-                for config in measure_configs
-            )
+            # Several measures must be named. A lone one is implied by its
+            # column value, unless it is a share or carries a title — or the
+            # widget says otherwise
+            if len(measure_configs) > 1:
+                name_the_measure = True
+            elif self.pivot_measure_headers == "always":
+                name_the_measure = True
+            elif self.pivot_measure_headers == "never":
+                name_the_measure = False
+            else:
+                name_the_measure = any(
+                    config.get("show_values_as", "absolute") != "absolute"
+                    or config.get("title")
+                    for config in measure_configs
+                )
 
             for col_key in col_keys:
                 display_val = self._get_display_value(
@@ -561,7 +578,9 @@ class PivotToListAdapter(models.AbstractModel):
 
         Summed along its own base a share reads 100%; along the other axis it
         reads a number that means nothing, so that total is dropped rather than
-        rendered as an authoritative-looking percentage.
+        rendered as an authoritative-looking percentage. A share of the parent
+        group has no base along either axis: down a column every group reads
+        100% again, so both totals go.
 
         :return: (show_row_totals, show_col_totals)
         """
@@ -573,6 +592,8 @@ class PivotToListAdapter(models.AbstractModel):
             show_row = False
         elif modes == {"pct_row"}:
             show_col = False
+        elif modes == {"pct_parent"}:
+            show_row = show_col = False
         return show_row, show_col
 
     def _apply_pivot_percentages(
@@ -583,6 +604,10 @@ class PivotToListAdapter(models.AbstractModel):
         Denominators are summed from ``data_map``, i.e. over leaf groups only,
         so a share depends neither on which totals the widget displays nor on
         subtotal rows. Absolute values stay in ``cells_absolute``.
+
+        The parent group of a row is the row group one level up, in the same
+        column: a top-level row's parent is the column itself, so with a
+        single row dimension this mode reads as the share of the column.
 
         Mutates ``matrix_rows`` in place.
         """
@@ -596,13 +621,18 @@ class PivotToListAdapter(models.AbstractModel):
 
         col_denominators = defaultdict(float)
         total_denominators = defaultdict(float)
-        for (_row_key, col_key, measure_idx), value in data_map.items():
+        # Every prefix of a row key, down to the empty one (the column total)
+        group_denominators = defaultdict(float)
+        for (row_key, col_key, measure_idx), value in data_map.items():
             col_denominators[(col_key, measure_idx)] += value
             total_denominators[measure_idx] += value
+            for depth in range(len(row_key) + 1):
+                group_denominators[(row_key[:depth], col_key, measure_idx)] += value
 
         for row in matrix_rows:
             cells = row["cells"]
             row["cells_absolute"] = list(cells)
+            parent_key = tuple(row["hierarchy_meta"]["group_key"][:-1])
 
             row_denominators = defaultdict(float)
             for index, value in enumerate(cells):
@@ -618,6 +648,9 @@ class PivotToListAdapter(models.AbstractModel):
                     denominator = col_denominators[(col_key, measure_idx)]
                 elif mode == "pct_row":
                     denominator = row_denominators[measure_idx]
+                elif mode == "pct_parent":
+                    col_key = col_positions[index // num_measures]
+                    denominator = group_denominators[(parent_key, col_key, measure_idx)]
                 else:
                     denominator = total_denominators[measure_idx]
                 # An empty base has no share to report
@@ -888,6 +921,7 @@ class PivotToListAdapter(models.AbstractModel):
                         "hierarchy_meta": {
                             "level": indent_level,
                             "is_subtotal": True,
+                            "group_key": list(node["full_key"]),
                         },
                     }
                 )
@@ -949,6 +983,7 @@ class PivotToListAdapter(models.AbstractModel):
                             "level": indent_level,
                             "highlight_column": highlight_column,
                             "is_subtotal": False,
+                            "group_key": list(row_key_tuple),
                         },
                     }
                 )
