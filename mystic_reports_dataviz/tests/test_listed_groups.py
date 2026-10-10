@@ -244,6 +244,29 @@ class TestListedGroups(DatavizTestCase):
             ["4", "1", "Nothing: all taken by the lines above"],
         )
 
+    def test_records_sharing_a_name_are_two_groups(self):
+        """A group is what it is, not what it reads as."""
+        twins = self.env["res.partner"].create(
+            [{"name": "LG Twin", "is_company": True} for _ in range(2)]
+        )
+        self.partners[0].parent_id = twins[0]
+        self.partners[1:3].parent_id = twins[1]
+        widget = self._pivot(
+            [
+                (
+                    self.env["ir.model.fields"]._get("res.partner", "parent_id"),
+                    "found",
+                    None,
+                )
+            ],
+            domain=f"[('id', 'in', {self.partners.ids})]",
+        )
+
+        data = widget.get_widget_data()
+
+        rows = [(labels, cells) for labels, cells, _subtotal in self._rows(data)]
+        self.assertEqual(sorted(rows[:2]), [(["LG Twin"], [1]), (["LG Twin"], [2])])
+
     def test_a_set_line_names_its_group(self):
         """A line's *Shown As* is the group's name on the table, with or
         without data; the other lines keep the value's own name."""
@@ -635,10 +658,7 @@ class TestListedGroups(DatavizTestCase):
             [labels for labels, _, _ in self._rows(first.get_widget_data())],
             [[self.de.display_name], [self.pl.display_name]],
         )
-        self.assertEqual(
-            second.get_widget_data()["col_keys"],
-            [self.de.display_name, self.pl.display_name],
-        )
+        self.assertEqual(second.get_widget_data()["col_keys"], [self.de.id, self.pl.id])
         copy = first.copy()
         self.assertEqual(copy.pivot_dimension_ids.group_set_id, group_set)
         self.assertEqual(copy.pivot_dimension_ids.groups_policy, "listed")

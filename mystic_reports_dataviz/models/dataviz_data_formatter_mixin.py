@@ -152,15 +152,15 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         first; with series, a category's total is summed over them."""
         totals = defaultdict(float)
         for group in groups:
-            totals[self._serialize_value(group.get(x_key))] += group.get(agg_field) or 0
+            totals[self._group_key(group.get(x_key))] += group.get(agg_field) or 0
         rank = {
             x: position
             for position, x in enumerate(
                 sorted(totals, key=totals.get, reverse=True)[:n]
             )
         }
-        kept = [g for g in groups if self._serialize_value(g.get(x_key)) in rank]
-        return sorted(kept, key=lambda g: rank[self._serialize_value(g.get(x_key))])
+        kept = [g for g in groups if self._group_key(g.get(x_key)) in rank]
+        return sorted(kept, key=lambda g: rank[self._group_key(g.get(x_key))])
 
     def _display_field_label(self, raw_value, field, display_field, label):
         """The label a chosen display field gives a grouped record, else the
@@ -184,12 +184,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             return config["others_label"] or self.env._("Others")
         if is_folded(raw_value):
             return raw_value["label"]
-        serialized = self._serialize_value(raw_value)
-        label = config.get("labels", {}).get(serialized)
+        label = config.get("labels", {}).get(self._group_key(raw_value))
         if label:
             return label
         label = self._get_field_label(
-            self.sudo().model_id.model, field.name, serialized
+            self.sudo().model_id.model, field.name, self._serialize_value(raw_value)
         )
         label = self._label_group_value(raw_value, label, field.ttype)
         return self._display_field_label(raw_value, field, display_field, label)

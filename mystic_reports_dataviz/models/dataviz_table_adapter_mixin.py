@@ -113,13 +113,14 @@ class PivotToListAdapter(models.AbstractModel):
 
         # A name the group set gives the group replaces whatever the field
         # or the display field would say
-        label = config.get("labels", {}).get(self._serialize_value(raw_value))
+        key = self._group_key(raw_value)
+        label = config.get("labels", {}).get(key)
         if label:
             return label
 
         # Check cache first
         if display_cache is not None:
-            cache_key = (self._serialize_value(raw_value), config.get("name"))
+            cache_key = (key, config.get("name"))
             if cache_key in display_cache:
                 return display_cache[cache_key]
 
@@ -141,7 +142,6 @@ class PivotToListAdapter(models.AbstractModel):
 
         # Store in cache if provided
         if display_cache is not None:
-            cache_key = (self._serialize_value(raw_value), config.get("name"))
             display_cache[cache_key] = result
 
         return result
@@ -373,7 +373,7 @@ class PivotToListAdapter(models.AbstractModel):
         return {
             "values": [group_value(raw_value)],
             "raw": raw_value,
-            "key": self._serialize_value(raw_value),
+            "key": self._group_key(raw_value),
         }
 
     def _groups_config(self, field, policy, group_set, others_label):
@@ -394,7 +394,7 @@ class PivotToListAdapter(models.AbstractModel):
                         "label": line.label or line.name,
                     }
                     folded[key] = raw
-                    fold.update({self._serialize_value(r): key for r in raws})
+                    fold.update({self._group_key(r): key for r in raws})
                     entry = {"values": raw["group_of"], "raw": raw, "key": key}
                 else:
                     entry = self._group_entry(raws[0])
@@ -417,8 +417,9 @@ class PivotToListAdapter(models.AbstractModel):
         }
 
     def _group_key(self, raw_value):
-        """The dict key of one grouped value."""
-        return OTHERS if is_others(raw_value) else self._serialize_value(raw_value)
+        """The dict key of one grouped value: what it is, not what it reads
+        as, so two records sharing a name stay two groups."""
+        return OTHERS if is_others(raw_value) else group_value(raw_value)
 
     def _fold_group_value(self, raw_value, config):
         """(key, raw value) of one grouped value under a slot: a value a set

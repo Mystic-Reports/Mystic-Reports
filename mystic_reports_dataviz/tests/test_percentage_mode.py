@@ -219,10 +219,10 @@ class TestPercentageMode(DatavizTestCase):
         self.assertEqual(
             leaves,
             {
-                (self.country_us.name, "contact"): [25.0],
-                (self.country_us.name, "invoice"): [75.0],
-                (self.country_fr.name, "contact"): [83.33],
-                (self.country_fr.name, "invoice"): [16.67],
+                (self.country_us.id, "contact"): [25.0],
+                (self.country_us.id, "invoice"): [75.0],
+                (self.country_fr.id, "contact"): [83.33],
+                (self.country_fr.id, "invoice"): [16.67],
             },
         )
 
