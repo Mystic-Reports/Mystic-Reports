@@ -329,10 +329,12 @@ msgstr "Назва"
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
-"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (поточний користувач). Приклад: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
@@ -366,6 +368,12 @@ msgstr "Тривалість"
 #: code:addons/mystic_reports_utils/models/mystic_period.py:0
 msgid "The day must start at a time of day."
 msgstr "Початок доби має бути часом доби."
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+msgid "The domain cannot be evaluated: %(error)s"
+msgstr "Домен неможливо обчислити: %(error)s"
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_month
@@ -507,15 +515,3 @@ msgstr "рік"
 #: code:addons/mystic_reports_utils/models/mystic_period.py:0
 msgid "years"
 msgstr "р."
-
-#~ msgid ""
-#~ "Optional domain filter as Python expression. Available variables: time, "
-#~ "datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-#~ "user.id)]"
-#~ msgstr ""
-#~ "Додатковий фільтр домену як вираз Python. Доступні змінні: time, "
-#~ "datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', '=', "
-#~ "user.id)]"
-
-#~ msgid "Start Date"
-#~ msgstr "Дата початку"

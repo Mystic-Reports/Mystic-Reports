@@ -568,6 +568,11 @@ msgid "Computed reference field for easy access"
 msgstr "Обраховане поле-посилання для зручного доступу"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__condition
+msgid "Condition"
+msgstr "Умова"
+
+#. module: mystic_reports_dashboard
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_configuration
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 msgid "Configuration"
@@ -1893,6 +1898,7 @@ msgstr "Вибір моделі"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__model_name
 msgid "Model Technical Name"
 msgstr "Технічна назва моделі"
 
@@ -2068,6 +2074,15 @@ msgid "One series per day, week, month, quarter or year"
 msgstr "Одна серія на день, тиждень, місяць, квартал або рік"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__condition
+msgid ""
+"Only the records this domain matches are aggregated; for % Matching, the "
+"records counted as matching. The current user is uid."
+msgstr ""
+"Агрегуються лише записи, що відповідають цьому домену; для «% відповідних» "
+"— записи, які вважаються відповідними. Поточний користувач — uid."
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Open the page this dashboard is printed from"
@@ -2077,19 +2092,21 @@ msgstr "Відкрити сторінку, з якої друкується це
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid ""
 "Optional custom domain filter... e.g. [('state', '=', 'done'), ('user_id', "
-"'=', user.id)]"
+"'=', uid)]"
 msgstr ""
 "Необов'язковий фільтр домену... напр. [('state', '=', 'done'), ('user_id', "
-"'=', user.id)]"
+"'=', uid)]"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
-"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (поточний користувач). Приклад: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__domain
@@ -2165,6 +2182,11 @@ msgstr "Назва «Інші»"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__override_dashboard_period
 msgid "Override Dashboard Period"
 msgstr "Перевизначити період дешборду"
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.dataviz_group_set_view_form
+msgid "Own name"
+msgstr "Власна назва"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
@@ -3635,296 +3657,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_kanban
 msgid "· <i class=\"fa fa-print\" title=\"Has a print layout\"/>"
 msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\"/>"
-
-#~ msgid ""
-#~ "Display each value as a share of its column, of its row, or of the whole "
-#~ "table instead of the absolute aggregate"
-#~ msgstr ""
-#~ "Показувати кожне значення як частку його стовпця, його рядка або всієї "
-#~ "таблиці замість абсолютного агрегованого значення"
-
-#~ msgid "Show the value as a share of its column, its row, or the whole table"
-#~ msgstr ""
-#~ "Показувати значення як частку його стовпця, його рядка або всієї таблиці"
-
-#~ msgid "When needed"
-#~ msgstr "За потреби"
-
-#~ msgid "Always"
-#~ msgstr "Завжди"
-
-#~ msgid "Never for a single measure"
-#~ msgstr "Ніколи для єдиного вимірювання"
-
-#~ msgid ""
-#~ "<i class=\"fa fa-info-circle\"/>\n"
-#~ "                        <strong>Note:</strong>\n"
-#~ "                        This will create an independent copy of the "
-#~ "selected widget.\n"
-#~ "                        Changes to the copy won't affect the original "
-#~ "widget."
-#~ msgstr ""
-#~ "<i class=\"fa fa-info-circle\"/>\n"
-#~ "                        <strong>Примітка:</strong>\n"
-#~ "                        Буде створено незалежну копію вибраного віджета.\n"
-#~ "                        Зміни у копії не впливатимуть на оригінальний "
-#~ "віджет."
-
-#~ msgid ""
-#~ "<strong>Tip:</strong>\n"
-#~ "                Use the \"Copy Widget\" button in dashboard edit mode\n"
-#~ "                to quickly duplicate widgets within a dashboard."
-#~ msgstr ""
-#~ "<strong>Підказка:</strong>\n"
-#~ "                Використовуйте кнопку \"Копіювати віджет\" у режимі "
-#~ "редагування дашборду\n"
-#~ "                для швидкого дублювання віджетів."
-
-#~ msgid "Add Existing Widget"
-#~ msgstr "Додати існуючий віджет"
-
-#~ msgid "Add existing widget"
-#~ msgstr "Додати існуючий віджет"
-
-#~ msgid "Add groups who can edit this dashboard..."
-#~ msgstr "Додайте групи, які можуть редагувати цей дашборд..."
-
-#~ msgid "Add users who can edit this dashboard..."
-#~ msgstr "Додайте користувачів, які можуть редагувати цей дашборд..."
-
-#~ msgid "Add widgets to this dashboard to visualize your data"
-#~ msgstr "Додайте віджети до цього дешборду щоб візуалізувати ваші дані"
-
-#~ msgid "Bar Charts"
-#~ msgstr "Стовпчикові діаграми"
-
-#~ msgid ""
-#~ "Browse and manage all widgets from your dashboards.\n"
-#~ "                You can clone, archive, or edit any widget from here."
-#~ msgstr ""
-#~ "Переглядайте та керуйте всіма віджетами своїх дашбордів.\n"
-#~ "                Тут можна клонувати, архівувати або редагувати будь-який "
-#~ "віджет."
-
-#~ msgid "Cannot modify items in system dashboard '%s'"
-#~ msgstr "Неможливо змінити елементи в системному дашборді '%s'"
-
-#~ msgid "Charts"
-#~ msgstr "Діаграми"
-
-#~ msgid "Choose a widget to clone into this dashboard"
-#~ msgstr "Оберіть віджет для кланування в цей дешборд"
-
-#~ msgid "Choose a widget..."
-#~ msgstr "Виберіть віджет..."
-
-#~ msgid "Clone Existing Widget"
-#~ msgstr "Клонувати існуючий віджет"
-
-#~ msgid "Clone Widget"
-#~ msgstr "Клонувати віджет"
-
-#~ msgid "Create a copy of this widget"
-#~ msgstr "Створити копію цього віджета"
-
-#~ msgid ""
-#~ "Create static widgets (text/page breaks) by adding them to your "
-#~ "dashboards."
-#~ msgstr ""
-#~ "Створюйте статичні віджети (текст/розриви сторінок), додаючи їх до своїх "
-#~ "дашбордів."
-
-#~ msgid "Create widgets by adding them to your dashboards."
-#~ msgstr "Створюйте віджети, додаючи їх до своїх дашбордів."
-
-#~ msgid "Dashboard PDF Preview"
-#~ msgstr "Попередній перегляд PDF дашборду"
-
-#~ msgid "Dashboard to add the widget to"
-#~ msgstr "Дешборд до якого додати віджет"
-
-#~ msgid "Groups whose members can edit this dashboard (write access)"
-#~ msgstr "Групи, члени яких можуть редагувати цей дашборд (доступ на запис)"
-
-#~ msgid "Invalid widget selection format"
-#~ msgstr "Неправильний формат вибірки віджета"
-
-#~ msgid "Line Charts"
-#~ msgstr "Лінійні діаграми"
-
-#~ msgid ""
-#~ "Maximum number of records to display in the table view (0 = no limit)"
-#~ msgstr ""
-#~ "Максимальна кількість записів для відображення в таблиці (0 = без "
-#~ "обмежень)Максимальна кількість записів для відображення у вигляді таблиці "
-#~ "(0 = без обмеження)"
-
-#~ msgid "Maximum records to display (0 = unlimited, default: 10)"
-#~ msgstr ""
-#~ "Максимум записів для відображення (0 = без обмежень, за замовчуванням: 10)"
-
-#~ msgid "My Data Widgets"
-#~ msgstr "Мої віджети даних"
-
-#~ msgid "My Static Widgets"
-#~ msgstr "Мої статичні віджети"
-
-#~ msgid "My Widgets"
-#~ msgstr "Мої віджети"
-
-#~ msgid "No Widgets"
-#~ msgstr "Відсутні віджети"
-
-#~ msgid "No static widgets found"
-#~ msgstr "Статичні віджети не знайдено"
-
-#~ msgid "No widgets found"
-#~ msgstr "Віджети не знайдено"
-
-#~ msgid ""
-#~ "Optional domain filter as Python expression. Available variables: time, "
-#~ "datetime, user, env. Example: [('state', '=', 'done'), ('user_id', '=', "
-#~ "user.id)]"
-#~ msgstr ""
-#~ "Необов'язковий фільтр домену у вигляді виразу Python. Доступні змінні: "
-#~ "time, datetime, user, env. Приклад: [('state', '=', 'done'), ('user_id', "
-#~ "'=', user.id)]"
-
-#~ msgid "Page Breaks"
-#~ msgstr "Розриви сторінок"
-
-#~ msgid "Pie Charts"
-#~ msgstr "Кругові діаграми"
-
-#~ msgid "Pivot Tables"
-#~ msgstr "Зведені таблиці"
-
-#~ msgid "Please select a widget to add"
-#~ msgstr "Будь ласка оберіть віджет який додати"
-
-#~ msgid "Search Static Widgets"
-#~ msgstr "Пошук статичних віджетів"
-
-#~ msgid "Search Widgets"
-#~ msgstr "Пошук віджетів"
-
-#~ msgid "Select Widget"
-#~ msgstr "Оберіть віджет"
-
-#~ msgid "Select a widget from your dashboards to clone into"
-#~ msgstr "Виберіть віджет зі своїх дашбордів для клонування у"
-
-#~ msgid ""
-#~ "Select a widget type and choose an existing widget, or use the \"Add "
-#~ "Widget\" or \"Add Static\n"
-#~ "                            HTML\"\n"
-#~ "                            buttons on the dashboard form to create new "
-#~ "widgets."
-#~ msgstr ""
-#~ "Виберіть тип віджета та оберіть існуючий віджет, або використовуйте "
-#~ "кнопки \"Додати віджет\" або \"Додати статичний HTML\"\n"
-#~ "                            на формі дашборду для створення нових "
-#~ "віджетів."
-
-#~ msgid "Selected widget no longer exists"
-#~ msgstr "Обраний віджет більше не існує"
-
-#~ msgid "Show Widget Library"
-#~ msgstr "Показати бібліотеку віджетів"
-
-#~ msgid "Simple Tables"
-#~ msgstr "Прості таблиці"
-
-#~ msgid "Tables"
-#~ msgstr "Таблиці"
-
-#~ msgid "Target Dashboard"
-#~ msgstr "Цільовий дешборд"
-
-#~ msgid "Text/Headings"
-#~ msgstr "Текст/Заголовки"
-
-#~ msgid ""
-#~ "The following groups are in both viewers and editors: %s. Please remove "
-#~ "them from viewers as editors already have write access."
-#~ msgstr ""
-#~ "Наступні групи знаходяться одночасно у глядачах і редакторах: %s. "
-#~ "Видаліть їх із глядачів, оскільки редактори вже мають доступ на запис."
-
-#~ msgid ""
-#~ "The following users are in both viewers and editors: %s. Please remove "
-#~ "them from viewers as editors already have write access."
-#~ msgstr ""
-#~ "Наступні користувачі знаходяться одночасно у глядачах і редакторах: %s. "
-#~ "Видаліть їх із глядачів, оскільки редактори вже мають доступ на запис."
-
-#~ msgid "Used In"
-#~ msgstr "Використовується у"
-
-#~ msgid "Users who can edit this dashboard (write access)"
-#~ msgstr "Користувачі, які можуть редагувати цей дашборд (доступ на запис)"
-
-#~ msgid "Users with Edit Access"
-#~ msgstr "Користувачі з доступом для редагування"
-
-#~ msgid ""
-#~ "Whether the current user can arrange this dashboard's widgets. A system "
-#~ "dashboard's content comes from code, but its arrangement is the "
-#~ "deployment's: managers lay it out."
-#~ msgstr ""
-#~ "Чи може поточний користувач розміщувати віджети цього дашборду. Вміст "
-#~ "системного дашборду задано кодом, але розміщення належить розгортанню: "
-#~ "його визначають менеджери."
-
-#~ msgid "Whether the current user can edit this dashboard"
-#~ msgstr "Чи може поточний користувач редагувати цей дашборд"
-
-#~ msgid "Whether to show widget library features (My Widgets, Add Existing)"
-#~ msgstr ""
-#~ "Чи показувати функції бібліотеки віджетів (Мої віджети, Додати існуючий)"
-
-#~ msgid ""
-#~ "Widget '%(widget_name)s' has been cloned to dashboard '%(dashboard_id)s'"
-#~ msgstr "Віджет '%(widget_name)s' скопійовано до дашборду '%(dashboard_id)s'"
-
-#~ msgid "Widget Added"
-#~ msgstr "Віджет додано"
-
-#~ msgid "Widget Name..."
-#~ msgstr "Назва віджета..."
-
-#~ msgid "Widget Selector Wizard"
-#~ msgstr "Майстер вибору віджета"
-
-#~ msgid "Width of the cloned widget in the dashboard"
-#~ msgstr "Ширина клонованого віджета на дешборді"
-
-#~ msgid "Your Widget Library"
-#~ msgstr "Ваша бібліотека віджетів"
-
-#~ msgid "Cannot clone widget: widget no longer exists"
-#~ msgstr "Невдалось клонувати віджет: віджет більше не існує"
-
-#~ msgid "Cannot clone widget: widget reference is missing"
-#~ msgstr "Невдалось клонувати віджет: відсутнє посилання на віджет"
-
-#~ msgid "Clone a widget from your other dashboards"
-#~ msgstr "Клонувати віджет з інших ваших дашбордів"
-
-#~ msgid "Copy Widget"
-#~ msgstr "Копіювати віджет"
-
-#~ msgid "Error"
-#~ msgstr "Помилка"
-
-#~ msgid "Failed to clone widget: %s"
-#~ msgstr "Не вдалось клонувати віджет: %s"
-
-#~ msgid "No dashboard loaded"
-#~ msgstr "Дашборд не завантажено"
-
-#~ msgid "Widget Cloned"
-#~ msgstr "Віджет клоновано"
-
-#~ msgid "Failed to open print dialog: %s"
-#~ msgstr "Не вдалося відкрити діалог друку: %s"

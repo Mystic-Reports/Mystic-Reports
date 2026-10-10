@@ -545,6 +545,11 @@ msgid "Computed reference field for easy access"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__condition
+msgid "Condition"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_configuration
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 msgid "Configuration"
@@ -1807,6 +1812,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__model_name
 msgid "Model Technical Name"
 msgstr ""
 
@@ -1980,6 +1986,13 @@ msgid "One series per day, week, month, quarter or year"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__condition
+msgid ""
+"Only the records this domain matches are aggregated; for % Matching, the "
+"records counted as matching. The current user is uid."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Open the page this dashboard is printed from"
@@ -1989,14 +2002,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid ""
 "Optional custom domain filter... e.g. [('state', '=', 'done'), ('user_id', "
-"'=', user.id)]"
+"'=', uid)]"
 msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2069,6 +2083,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__override_dashboard_period
 msgid "Override Dashboard Period"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.dataviz_group_set_view_form
+msgid "Own name"
 msgstr ""
 
 #. module: mystic_reports_dashboard
