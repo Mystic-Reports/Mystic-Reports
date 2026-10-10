@@ -30,15 +30,11 @@ def migrate(cr, version):
         )
         if not cr.fetchone():
             continue  # abstract
-        cr.execute(
-            sql.SQL(
-                r"""
+        cr.execute(sql.SQL(r"""
                 UPDATE {table}
                 SET domain = regexp_replace(domain, '\muser\.id\M', 'uid', 'g')
                 WHERE domain ~ '\muser\.id\M'
-                """
-            ).format(table=sql.Identifier(table))
-        )
+                """).format(table=sql.Identifier(table)))
         cr.execute(
             sql.SQL(r"SELECT id FROM {table} WHERE domain ~ '\muser\M'").format(
                 table=sql.Identifier(table)

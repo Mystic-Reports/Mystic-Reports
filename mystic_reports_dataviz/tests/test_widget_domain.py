@@ -24,7 +24,9 @@ class TestWidgetDomain(DatavizTestCase):
     def test_the_current_user_is_uid(self):
         widget = self._widget("[('create_uid', '=', uid)]")
 
-        self.assertEqual(widget._build_custom_domain(), [("create_uid", "=", self.env.uid)])
+        self.assertEqual(
+            widget._build_custom_domain(), [("create_uid", "=", self.env.uid)]
+        )
 
     def test_a_domain_that_cannot_be_evaluated_selects_nothing(self):
         """A stored filter that fails shows nothing, not every record."""
