@@ -421,8 +421,7 @@ class PivotToListAdapter(models.AbstractModel):
         """The listed-groups part of a slot's config: the policy as it applies
         to the field, the listed groups in the set's order and the name of the
         Others group. An empty set lists nothing, so the groups are shown as
-        found. A line of several values is one folded group: its values are
-        keyed to the group, which is shown and drilled into as a whole."""
+        found. A line of several values is one folded group."""
         listed, fold, folded, colors, labels = [], {}, {}, {}, {}
         if lists_groups(field, policy) and group_set:
             for line, raws, _total in group_set.sudo()._line_values():
@@ -471,30 +470,15 @@ class PivotToListAdapter(models.AbstractModel):
             return group_key, config["folded"][group_key]
         return key, raw_value
 
-    def _folding_specs(self, slots, measure_configs):
-        """Extra ``read_group`` fields when a slot folds groups: an average
-        over folded groups is their total over their count, not the average
-        of their averages, so sum and count of each averaged field come
-        along, aliased by the measure's index."""
-        if not any(config.get("fold") for config in slots if config):
-            return []
-        specs = []
-        for index, config in enumerate(measure_configs):
-            if config["aggregation"] == "avg":
-                field_name = config["field_name"]
-                specs.append(f"__fold_sum_{index}:sum({field_name})")
-                specs.append(f"__fold_count_{index}:count({field_name})")
-        return specs
-
     def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
-        """Take the values the cells and totals carry as parts; a row keeps
-        the two counts behind each share in ``cells_ratio``, for its tooltip.
+        """Take the values cells and totals carry as parts; a row keeps the
+        two counts behind each share in ``cells_ratio``, for its tooltip.
 
         :return: (row_totals, col_totals, grand_total), settled
         """
 
         def settled(values):
-            return [settle(value) for value in values]
+            return [settle(value, 2) for value in values]
 
         for row in matrix_rows:
             ratios = [
@@ -555,10 +539,8 @@ class PivotToListAdapter(models.AbstractModel):
         """
         Parse read_group results into pivot data structures.
 
-        ``filtered_groups`` holds ``(measure indexes, groups)`` per condition:
-        the groups of the records it matches, which those measures are read
-        from. Cells carry the values of ``tools.aggregates`` until the table
-        is settled.
+        ``filtered_groups`` holds ``(measure indexes, groups)`` per condition,
+        the groups those measures are read from.
 
         Returns:
             tuple: (row_key_tuples, col_keys, data_map, row_raw_data, col_raw_data)
@@ -588,8 +570,8 @@ class PivotToListAdapter(models.AbstractModel):
                 seen_col_keys.add(col_key)
                 col_raw_data[col_key] = col_raw
 
-            # Groups folded into one cell add up; a share takes its base, all
-            # the cell's records, from here
+            # Groups folded into one cell add up; a share's base is all the
+            # cell's records
             for measure_idx, measure_config in enumerate(measure_configs):
                 if measure_config["aggregation"] == "share":
                     value = Share(0, group["__count"])
@@ -734,11 +716,10 @@ class PivotToListAdapter(models.AbstractModel):
     def _measure_total_axes(self, measure_config):
         """Along which axes a measure can be totalled.
 
-        Every aggregate adds up by the parts its cells carry. A percentage
-        of a base adds up along that base only, to 100%: summed along the
-        other axis it reads a number that means nothing. A share of the whole
-        table adds up along both axes, a share of the parent group along
-        neither (down a column every group reads 100% again).
+        A percentage of a base adds up along that base only, to 100%; along
+        the other axis it reads a number that means nothing. A share of the
+        whole table adds up both ways, a share of the parent group neither
+        (down a column every group reads 100% again).
 
         :return: (along_row, along_col)
         """
@@ -946,8 +927,7 @@ class PivotToListAdapter(models.AbstractModel):
                 lazy=False,
             )
             groups += others_groups(target_model, base_domain, measure_specs, slots)
-            # The records each condition matches, grouped the same way: one
-            # query for every measure that names it
+            # One query per condition, for every measure naming it
             by_condition = {}
             for index, config in enumerate(measure_configs):
                 if self._measure_is_filtered(config):
@@ -1356,8 +1336,8 @@ class PivotToListAdapter(models.AbstractModel):
         a pivot with its rows, column and measures, anything else as a list.
 
         A starting point rather than a copy: Odoo aggregates a field with
-        the field's own aggregator, and has no top N, display fields or
-        shares of a total.
+        the field's own aggregator, and has no top N, display fields, shares
+        or measure conditions.
         """
         self.ensure_one()
         view_type, view_context = self._dataset_view()

@@ -137,7 +137,10 @@ class DatavizGroupSetLine(models.Model):
             return []
         records = record
         if self.tree:
-            records = record.search([("id", "child_of", record.id)])
+            # Archived records keep their data
+            records = record.with_context(active_test=False).search(
+                [("id", "child_of", record.id)]
+            )
             if self.tree == "subtree_only":
                 records -= record
         return [(rec.id, rec.display_name) for rec in records]

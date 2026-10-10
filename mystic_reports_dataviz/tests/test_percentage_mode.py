@@ -315,6 +315,20 @@ class TestPercentageMode(DatavizTestCase):
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(opened.mapped("name"), ["PCT-US-invoice-0"])
 
+    def test_condition_cannot_reach_a_record(self):
+        """A record in the condition's context would let a widget editor run
+        any method as superuser; the current user is there as uid only."""
+        escalation = "[('id', 'in', user.sudo().env['res.users'].search([]).ids)]"
+        with self.assertRaises(ValidationError):
+            self._pivot([{"aggregation": "count", "condition": escalation}])
+
+        widget = self._pivot(
+            [{"aggregation": "count", "condition": "[('create_uid', '=', uid)]"}]
+        )
+        self.assertEqual(
+            sum(row["cells"][0] for row in widget.get_widget_data()["rows"]), 10
+        )
+
     def test_matching_share_needs_a_condition(self):
         for condition in (False, "[]"):
             with self.assertRaises(ValidationError):

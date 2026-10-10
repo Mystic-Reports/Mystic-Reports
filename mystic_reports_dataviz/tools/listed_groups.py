@@ -70,17 +70,6 @@ def listed_values(config):
     return [value for group in config["listed"] for value in group["values"]]
 
 
-def combine_aggregates(aggregation, current, value):
-    """One aggregate over two groups folded together. A count or sum adds
-    up; the minimum or maximum over both is the least or greatest. An
-    average is not combined here: the caller carries sum and count."""
-    if aggregation == "min":
-        return min(current, value)
-    if aggregation == "max":
-        return max(current, value)
-    return current + value
-
-
 def selection_labels(env, model_name, field_name):
     """``{value: label}`` of a Selection field from the registry, translated;
     empty when the field is unknown or not a Selection. Related and computed

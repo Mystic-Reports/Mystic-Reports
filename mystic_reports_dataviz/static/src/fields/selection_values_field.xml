@@ -2,23 +2,17 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dataviz.SelectionValuesField">
-        <t t-if="props.readonly">
-            <span t-esc="string"/>
-        </t>
-        <t t-else="">
-            <!-- Sized to its options, so every value is in view -->
-            <select class="o_input pe-3"
-                    multiple="multiple"
-                    t-att-size="Math.min(Math.max(options.length, 2), 6)"
-                    t-att-id="props.id"
-                    t-on-change="onChange"
-                    t-on-click.stop="() => {}">
-                <option t-foreach="options" t-as="option" t-key="option[0]"
-                        t-att-selected="values.includes(option[0])"
-                        t-att-value="option[0]"
-                        t-esc="option[1]"/>
-            </select>
-        </t>
+        <span t-if="props.readonly" t-esc="string"/>
+        <!-- A click on a value must not reach the list row -->
+        <div t-else="" class="d-flex flex-column" t-on-click.stop="() => {}">
+            <label t-foreach="state.options" t-as="option" t-key="option[0]"
+                   class="form-check mb-0">
+                <input type="checkbox" class="form-check-input"
+                       t-att-checked="values.includes(option[0])"
+                       t-on-change="() => this.toggle(option[0])"/>
+                <span class="form-check-label" t-esc="option[1]"/>
+            </label>
+        </div>
     </t>
 
 </templates>

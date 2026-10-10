@@ -47,9 +47,9 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
     )
 
     condition = fields.Char(
-        help="Only the records this domain matches are aggregated. For % "
-        "Matching, the records counted as matching: the value is their share "
-        "of the cell's records.",
+        help="Only the records this domain matches are aggregated; for % "
+        "Matching, the records counted as matching. The current user is "
+        "uid.",
     )
 
     field_type = fields.Selection(
@@ -141,13 +141,13 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
                 )
 
     def _condition_domain(self):
-        """The condition as a domain. Evaluated without ``env``, like a
-        widget's own domain: a manager writes it, every viewer runs it."""
+        """The condition as a domain. Its context holds plain values only: a
+        record would let the expression call methods, ``sudo()`` included."""
         self.ensure_one()
         if not self.condition:
             return []
         return safe_eval(
-            self.condition, {"datetime": datetime, "time": time, "user": self.env.user}
+            self.condition, {"datetime": datetime, "time": time, "uid": self.env.uid}
         )
 
     @api.onchange("aggregation")

@@ -9,7 +9,7 @@ class TestGroupSetFormTour(odoo.tests.HttpCase):
 
     def test_a_line_of_several_selection_values(self):
         field_type = self.env["ir.model.fields"]._get("res.partner", "type")
-        self.env["dataviz.group.set"].create(
+        group_set = self.env["dataviz.group.set"].create(
             {
                 "name": "Tour types",
                 "target_type": "selection",
@@ -19,6 +19,9 @@ class TestGroupSetFormTour(odoo.tests.HttpCase):
             }
         )
         self.start_tour("/odoo", "group_set_selection_values_tour", login="admin")
+
+        group_set.invalidate_recordset()
+        self.assertEqual(group_set.line_ids.selection_value, "invoice,other")
 
     def test_a_record_with_its_subtree(self):
         company = self.env["res.partner"].create(

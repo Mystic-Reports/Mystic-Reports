@@ -1,15 +1,13 @@
-"""Values a pivot cell carries while the table is built.
+"""Values a pivot cell or chart point carries while it is built.
 
-A count or a sum is a number and adds up as one. The other aggregates are
-carried by parts that add up as well, so a subtotal, a total or a folded
-group is the aggregate of its records rather than a sum or a mean of its
-cells. ``settle()`` takes the value once the table is complete. ``sum()``
-starts from 0 and a cell without records reads 0, so adding a zero leaves a
-value as it is.
+A count or a sum is a number. The other aggregates carry parts that add up,
+so a subtotal, a total or a folded group is the aggregate of its records,
+not a sum or mean of its cells. Adding 0, an empty cell or ``sum()``'s
+start, leaves a value as it is.
 """
 
 
-class _Parts:
+class Parts:
     __slots__ = ()
 
     def __radd__(self, other):
@@ -19,8 +17,8 @@ class _Parts:
         return self
 
 
-class Share(_Parts):
-    """Records matching a condition out of all the records of a cell."""
+class Share(Parts):
+    """Records matching a condition out of all the records."""
 
     __slots__ = ("matched", "total")
 
@@ -34,10 +32,10 @@ class Share(_Parts):
         return self if not other else NotImplemented
 
     def settle(self):
-        return round(self.matched / self.total * 100, 2) if self.total else 0.0
+        return self.matched / self.total * 100 if self.total else 0.0
 
 
-class Mean(_Parts):
+class Mean(Parts):
     """The sum and the count of values behind an average."""
 
     __slots__ = ("total", "count")
@@ -52,10 +50,10 @@ class Mean(_Parts):
         return self if not other else NotImplemented
 
     def settle(self):
-        return round(self.total / self.count, 2) if self.count else 0.0
+        return self.total / self.count if self.count else 0.0
 
 
-class Extreme(_Parts):
+class Extreme(Parts):
     """A minimum or a maximum; ``None`` while no record has a value."""
 
     __slots__ = ("pick", "value")
@@ -74,9 +72,12 @@ class Extreme(_Parts):
         return self if not other else NotImplemented
 
     def settle(self):
-        return round(self.value, 2) if self.value is not None else 0.0
+        return self.value if self.value is not None else 0.0
 
 
-def settle(value):
-    """The value of a cell or a total once the table is complete."""
-    return value.settle() if isinstance(value, _Parts) else value
+def settle(value, ndigits=None):
+    """The final value of what a cell or point carries."""
+    if not isinstance(value, Parts):
+        return value
+    value = value.settle()
+    return round(value, ndigits) if ndigits is not None else value

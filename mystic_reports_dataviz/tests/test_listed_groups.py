@@ -220,6 +220,13 @@ class TestListedGroups(DatavizTestCase):
                 (["Others"], [6, 54.0], False),
             ],
         )
+        # An archived contact leaves the data, the records under it stay in
+        # the subtree
+        self.partners[1].active = False
+        self.assertEqual(
+            rows("subtree")[0], ([company.display_name], [3, 26.67], False)
+        )
+        self.partners[1].active = True
 
         # The whole subtree listed after the company and the subtree alone
         # has nothing left: it is not a group, and the form says so
