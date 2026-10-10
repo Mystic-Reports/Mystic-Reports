@@ -47,8 +47,9 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
     )
 
     condition = fields.Char(
-        help="For % Matching: the records counted as matching, a domain on the "
-        "widget's model. The value is their share of the cell's records.",
+        help="Only the records this domain matches are aggregated. For % "
+        "Matching, the records counted as matching: the value is their share "
+        "of the cell's records.",
     )
 
     field_type = fields.Selection(
@@ -115,22 +116,24 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
     def _check_measure_config(self):
         """Validate measure configuration"""
         for record in self:
-            if record.aggregation == "share":
-                try:
-                    condition = record._condition_domain()
-                except Exception:
-                    condition = None
-                if not condition or not isinstance(condition, list):
-                    raise exceptions.ValidationError(
-                        self.env._(
-                            "%% Matching needs a condition: the records it "
-                            "counts as matching."
-                        )
+            try:
+                condition = record._condition_domain()
+            except Exception:
+                condition = None
+            if not isinstance(condition, list):
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "%(condition)s is not a domain.", condition=record.condition
                     )
-                continue
-            if record.aggregation == "count":
-                continue
-            if not record.field_id:
+                )
+            if record.aggregation == "share" and not condition:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "% Matching needs a condition: the records it counts as "
+                        "matching."
+                    )
+                )
+            if record.aggregation not in ("count", "share") and not record.field_id:
                 raise exceptions.ValidationError(
                     self.env._(
                         "%(agg)s aggregation requires a field", agg=record.aggregation
@@ -152,7 +155,5 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         """Clear what the new aggregation does not use"""
         if self.aggregation in ("count", "share"):
             self.field_id = False
-        if self.aggregation != "share":
-            self.condition = False
         if self.aggregation not in ("count", "sum"):
             self.show_values_as = "absolute"

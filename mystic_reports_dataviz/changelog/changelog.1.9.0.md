@@ -12,3 +12,11 @@
   all flights of a model in a unit. Subtotals and totals are the share of
   their records, not an average of percentages; the tooltip shows the two
   counts, and a click opens the matching records.
+- [ADD] A *Condition* on any pivot measure: only the records it matches are
+  counted, summed, averaged or compared, such as the average flight time of
+  successful flights next to the count of all flights. The column header
+  says *(filtered)*, and a click opens the matching records.
+- [FIX] A subtotal row of an Average, Minimum or Maximum measure shows the
+  average, minimum or maximum of its records instead of the sum of the rows
+  under it. Average measures get totals, exact ones, and a Minimum or
+  Maximum total no longer takes an empty cell as a zero.

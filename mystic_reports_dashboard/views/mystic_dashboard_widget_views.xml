@@ -414,7 +414,6 @@
                                                     <field name="condition"
                                                            widget="domain"
                                                            options="{'model': 'model_name'}"
-                                                           invisible="aggregation != 'share'"
                                                            required="aggregation == 'share'"/>
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
