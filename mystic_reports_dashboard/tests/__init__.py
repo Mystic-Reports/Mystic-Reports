@@ -15,3 +15,4 @@ from . import test_widget_from_view
 from . import test_add_to_dashboard_tour
 from . import test_view_dataset_tour
 from . import test_data_access
+from . import test_group_set_form_tour

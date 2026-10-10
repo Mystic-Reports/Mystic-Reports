@@ -53,6 +53,34 @@ def is_others(raw_value):
     return isinstance(raw_value, dict) and "others_of" in raw_value
 
 
+def is_folded(raw_value):
+    """Whether a grouped value is a group a set line folds several values
+    into, carried as those values and the line's name."""
+    return isinstance(raw_value, dict) and "group_of" in raw_value
+
+
+def group_value(raw_value):
+    """The value a domain compares the field with: a record's id, a
+    Selection's stored value."""
+    return raw_value[0] if isinstance(raw_value, tuple) else raw_value
+
+
+def listed_values(config):
+    """Every value of the field a slot's listed groups stand for."""
+    return [value for group in config["listed"] for value in group["values"]]
+
+
+def combine_aggregates(aggregation, current, value):
+    """One aggregate over two groups folded together. A count or sum adds
+    up; the minimum or maximum over both is the least or greatest. An
+    average is not combined here: the caller carries sum and count."""
+    if aggregation == "min":
+        return min(current, value)
+    if aggregation == "max":
+        return max(current, value)
+    return current + value
+
+
 def selection_labels(env, model_name, field_name):
     """``{value: label}`` of a Selection field from the registry, translated;
     empty when the field is unknown or not a Selection. Related and computed
@@ -69,19 +97,6 @@ def lists_groups(field, policy):
     """Whether a slot on ``field`` (an ``ir.model.fields`` record) shown
     with ``policy`` names the groups it shows."""
     return policy in LISTING_POLICIES and field.ttype in LISTABLE_FIELD_TYPES
-
-
-def listed_group_values(field, policy, group_set):
-    """The group set's values as ``read_group`` returns them, in the set's
-    order: ``(id, display name)`` for a Many2one, the stored value for a
-    Selection. A listed record that no longer exists is left out: it cannot
-    have data either."""
-    if not lists_groups(field, policy) or not group_set:
-        return []
-    # Sorted explicitly: a line added in this transaction sits at the end of
-    # the cached one2many whatever its sequence
-    values = [line._raw_value() for line in group_set.sudo().line_ids.sorted()]
-    return [value for value in values if value is not None]
 
 
 def check_groups_configuration(env, field, policy, group_set):
@@ -133,9 +148,10 @@ def check_groups_configuration(env, field, policy, group_set):
     if field.ttype == "selection":
         labels = selection_labels(env, field.model, field.name)
         unknown = [
-            line.selection_value
+            value
             for line in group_set.line_ids
-            if labels and line.selection_value not in labels
+            for value in line._selection_values()
+            if labels and value not in labels
         ]
         if unknown:
             raise exceptions.ValidationError(
@@ -150,8 +166,9 @@ def check_groups_configuration(env, field, policy, group_set):
 
 # A slot config, as the pivot adapter and the chart formatter build it, is a
 # dict with ``name`` (the field), ``groupby_field`` (the read_group spec),
-# ``groups_policy``, ``listed`` ({"value", "raw", "key"} per listed group,
-# in order) and ``others_label``.
+# ``groups_policy``, ``listed`` ({"values", "raw", "key"} per listed group,
+# in order), ``others_label``, and ``fold`` / ``folded``: the key of each
+# folded value → its group's key, and that key → the group's raw value.
 
 
 def listed_groups_domain(slots, as_others=()):
@@ -167,7 +184,7 @@ def listed_groups_domain(slots, as_others=()):
     for index, config in enumerate(slots):
         if config["groups_policy"] not in ("listed", "listed_others"):
             continue
-        values = [group["value"] for group in config["listed"]]
+        values = listed_values(config)
         if index in as_others:
             domain.extend(excluding(config["name"], values))
         else:
@@ -216,7 +233,7 @@ def others_groups(model, domain, measure_specs, slots):
                 for index in as_others:
                     config = slots[index]
                     group[config["groupby_field"]] = {
-                        "others_of": [g["value"] for g in config["listed"]]
+                        "others_of": listed_values(config)
                     }
                 groups.append(group)
     return groups

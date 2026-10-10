@@ -141,6 +141,109 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["rows"][0]["raw_values"], ["other"])
         self.assertEqual(data["col_totals"], [8])
 
+    def test_a_line_of_several_values_is_one_group(self):
+        """Two address types on one line are one row, their records folded
+        together, drilled into as a whole; the first line claims a value."""
+        group_set = self._set(["other"])
+        group_set.line_ids.create(
+            [
+                {
+                    "set_id": group_set.id,
+                    "sequence": 2,
+                    "selection_value": "invoice,delivery",
+                    "label": "Shipping",
+                },
+                # Already in the group above: adds nothing
+                {"set_id": group_set.id, "sequence": 3, "selection_value": "invoice"},
+            ]
+        )
+        widget = self._pivot([(self.field_type, "listed_others", group_set)])
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            self._rows(data),
+            [
+                ([self.type_labels["other"]], [0], False),
+                (["Shipping"], [2], False),
+                (["Others"], [6], False),
+            ],
+        )
+        self.assertEqual(
+            data["rows"][1]["raw_values"],
+            [{"group_of": ["invoice", "delivery"], "label": "Shipping"}],
+        )
+        action = widget.get_cell_drilldown_action(data["rows"][1]["raw_values"])
+        self.assertIn(("type", "in", ["invoice", "delivery"]), action["domain"])
+
+    def test_a_record_with_its_subtree_is_one_group(self):
+        """Grouped by parent, a company's subtree is one row: records under
+        the company and under its contacts fold together, and an average
+        over the group is over its records, not over the groups folded.
+        The subtree alone leaves out the records directly under the
+        company."""
+        company = self.env["res.partner"].create({"name": "LG Co", "is_company": True})
+        self.partners[0].parent_id = company
+        self.partners[1:3].parent_id = self.partners[0]
+        self.partners[3].parent_id = self.partners[1]
+        group_set = self._set([company], model=self.partner_model)
+        first_line = group_set.line_ids
+        parent_field = self.env["ir.model.fields"]._get("res.partner", "parent_id")
+
+        def rows(tree):
+            first_line.tree = tree
+            widget = self._pivot(
+                [(parent_field, "listed_others", group_set)],
+                measures=[
+                    {"aggregation": "count"},
+                    {"aggregation": "avg", "field_id": self.field_latitude.id},
+                ],
+                domain=f"[('id', 'in', {(self.partners + company).ids})]",
+            )
+            return self._rows(widget.get_widget_data())
+
+        # Under the company, its contact and that contact's two: four partners
+        # (10, 20, 30, 40), 25.0 on average rather than a mean of group means.
+        # The company has no latitude, so it never counts in an average
+        self.assertEqual(
+            rows("subtree"),
+            [
+                ([company.display_name], [4, 25.0], False),
+                (["Others"], [5, 65.0], False),
+            ],
+        )
+        # The subtree without the company itself: records under its contacts
+        self.assertEqual(
+            rows("subtree_only"),
+            [
+                ([company.display_name], [3, 30.0], False),
+                (["Others"], [6, 54.0], False),
+            ],
+        )
+
+        # The whole subtree listed after the company and the subtree alone
+        # has nothing left: it is not a group, and the form says so
+        group_set.line_ids.create(
+            [
+                {"set_id": group_set.id, "sequence": 2, "record_id": company.id},
+                {
+                    "set_id": group_set.id,
+                    "sequence": 3,
+                    "record_id": company.id,
+                    "tree": "subtree",
+                    "label": "Whole",
+                },
+            ]
+        )
+        self.assertEqual(
+            [labels for labels, _cells, _subtotal in rows("subtree_only")],
+            [[company.display_name], [company.display_name], ["Others"]],
+        )
+        self.assertEqual(
+            group_set.line_ids.sorted().mapped("members"),
+            ["4", "1", "Nothing: all taken by the lines above"],
+        )
+
     def test_a_set_line_names_its_group(self):
         """A line's *Shown As* is the group's name on the table, with or
         without data; the other lines keep the value's own name."""

@@ -10,10 +10,13 @@ from ..tools.listed_groups import (
     OTHERS,
     arrange_flat_keys,
     arrange_keys,
+    combine_aggregates,
     excluding,
+    group_value,
+    is_folded,
     is_others,
-    listed_group_values,
     listed_groups_domain,
+    listed_values,
     lists_groups,
     others_groups,
 )
@@ -100,6 +103,8 @@ class PivotToListAdapter(models.AbstractModel):
         """
         if is_others(raw_value):
             return (config or {}).get("others_label") or self.env._("Others")
+        if is_folded(raw_value):
+            return raw_value["label"]
 
         if not config:
             return self._label_group_value(
@@ -356,13 +361,17 @@ class PivotToListAdapter(models.AbstractModel):
                 }
             )
 
+        measure_specs += self._folding_specs(
+            row_configs + [col_config], measure_configs
+        )
         return row_configs, col_config, measure_configs, groupby, measure_specs
 
     def _group_entry(self, raw_value):
-        """One listed group: the value a domain compares the field with, the
-        raw value as read_group returns it, the key it serializes to."""
+        """One listed group of one value: the value a domain compares the
+        field with, the raw value as read_group returns it, the key it
+        serializes to."""
         return {
-            "value": raw_value[0] if isinstance(raw_value, tuple) else raw_value,
+            "values": [group_value(raw_value)],
             "raw": raw_value,
             "key": self._serialize_value(raw_value),
         }
@@ -371,34 +380,69 @@ class PivotToListAdapter(models.AbstractModel):
         """The listed-groups part of a slot's config: the policy as it applies
         to the field, the listed groups in the set's order and the name of the
         Others group. An empty set lists nothing, so the groups are shown as
-        found."""
-        listed = listed_group_values(field, policy, group_set)
-        colors = {}
-        labels = {}
-        if listed:
-            for line in group_set.sudo().line_ids.sorted():
-                raw = line._raw_value()
-                if raw is None:
+        found. A line of several values is one folded group: its values are
+        keyed to the group, which is shown and drilled into as a whole."""
+        listed, fold, folded, colors, labels = [], {}, {}, {}, {}
+        if lists_groups(field, policy) and group_set:
+            for line, raws, _total in group_set.sudo()._line_values():
+                if not raws:
                     continue
-                key = self._serialize_value(raw)
+                if line._is_folded():
+                    key = f"__group__{line.id}"
+                    raw = {
+                        "group_of": [group_value(r) for r in raws],
+                        "label": line.label or line.name,
+                    }
+                    folded[key] = raw
+                    fold.update({self._serialize_value(r): key for r in raws})
+                    entry = {"values": raw["group_of"], "raw": raw, "key": key}
+                else:
+                    entry = self._group_entry(raws[0])
+                listed.append(entry)
                 if line.color:
-                    colors[key] = line.color
+                    colors[entry["key"]] = line.color
                 if line.label:
-                    labels[key] = line.label
+                    labels[entry["key"]] = line.label
         return {
             "groups_policy": (
                 policy if lists_groups(field, policy) and listed else "found"
             ),
-            "listed": [self._group_entry(raw) for raw in listed],
+            "listed": listed,
             "others_label": others_label or "",
             # Chart colours and the names the set gives its groups, by key
             "colors": colors,
             "labels": labels,
+            "fold": fold,
+            "folded": folded,
         }
 
     def _group_key(self, raw_value):
         """The dict key of one grouped value."""
         return OTHERS if is_others(raw_value) else self._serialize_value(raw_value)
+
+    def _fold_group_value(self, raw_value, config):
+        """(key, raw value) of one grouped value under a slot: a value a set
+        line folds into a group is keyed and carried as that group."""
+        key = self._group_key(raw_value)
+        group_key = config.get("fold", {}).get(key)
+        if group_key:
+            return group_key, config["folded"][group_key]
+        return key, raw_value
+
+    def _folding_specs(self, slots, measure_configs):
+        """Extra ``read_group`` fields when a slot folds groups: an average
+        over folded groups is their total over their count, not the average
+        of their averages, so sum and count of each averaged field come
+        along, aliased by the measure's index."""
+        if not any(config.get("fold") for config in slots if config):
+            return []
+        specs = []
+        for index, config in enumerate(measure_configs):
+            if config["aggregation"] == "avg":
+                field_name = config["field_name"]
+                specs.append(f"__fold_sum_{index}:sum({field_name})")
+                specs.append(f"__fold_count_{index}:count({field_name})")
+        return specs
 
     def _blank_zero_cells(self, matrix_rows, measure_configs):
         """Empty the zero cells of the *Blank when zero* measures.
@@ -433,6 +477,7 @@ class PivotToListAdapter(models.AbstractModel):
         row_key_tuples = []  # Preserve Odoo's order from read_group
         col_keys = []
         data_map = {}
+        avg_parts = {}
         row_raw_data = {}
         col_raw_data = {}
         seen_row_keys = set()
@@ -445,9 +490,10 @@ class PivotToListAdapter(models.AbstractModel):
             for idx, row_config in enumerate(row_configs):
                 # Use groupby_field which includes interval (e.g., "date:month")
                 raw_val = group.get(row_config["groupby_field"], False)
+                key, raw_val = self._fold_group_value(raw_val, row_config)
 
                 row_raw_values.append(raw_val)
-                row_values.append(self._group_key(raw_val))
+                row_values.append(key)
 
             row_key_tuple = tuple(row_values)
 
@@ -461,8 +507,7 @@ class PivotToListAdapter(models.AbstractModel):
             if col_config:
                 # Use groupby_field for column too
                 col_raw = group.get(col_config["groupby_field"], False)
-
-                col_key = self._group_key(col_raw)
+                col_key, col_raw = self._fold_group_value(col_raw, col_config)
 
                 # Add to list only if not seen (preserves Odoo's order)
                 if col_key not in seen_col_keys:
@@ -470,10 +515,29 @@ class PivotToListAdapter(models.AbstractModel):
                     seen_col_keys.add(col_key)
                     col_raw_data[col_key] = col_raw
 
+            # Groups folded into one cell combine; an average is rebuilt
+            # from the sum and count fetched for it
             for measure_idx, measure_config in enumerate(measure_configs):
-                field_name = measure_config["field_name"]
-                measure_val = group.get(field_name, 0) or 0
-                data_map[(row_key_tuple, col_key, measure_idx)] = round(measure_val, 2)
+                cell = (row_key_tuple, col_key, measure_idx)
+                aggregation = measure_config["aggregation"]
+                if aggregation == "avg" and f"__fold_sum_{measure_idx}" in group:
+                    total, count = avg_parts.get(cell, (0.0, 0))
+                    avg_parts[cell] = (
+                        total + (group[f"__fold_sum_{measure_idx}"] or 0),
+                        count + (group[f"__fold_count_{measure_idx}"] or 0),
+                    )
+                    continue
+                measure_val = group.get(measure_config["field_name"], 0) or 0
+                if cell in data_map:
+                    measure_val = combine_aggregates(
+                        aggregation, data_map[cell], measure_val
+                    )
+                data_map[cell] = measure_val
+
+        for cell, (total, count) in avg_parts.items():
+            data_map[cell] = total / count if count else 0
+        for cell, value in data_map.items():
+            data_map[cell] = round(value, 2)
 
         # Return data in the order Odoo provided via orderby parameter
         return (
@@ -1137,8 +1201,12 @@ class PivotToListAdapter(models.AbstractModel):
             raw_val = dim_filter["value"]
 
             # The Others category of a Top N chart: everything it did not keep
-            if isinstance(raw_val, dict) and "others_of" in raw_val:
+            if is_others(raw_val):
                 domain.extend(excluding(field_name, raw_val["others_of"]))
+                continue
+            # A group a set line folds several values into
+            if is_folded(raw_val):
+                domain.append((field_name, "in", raw_val["group_of"]))
                 continue
 
             # Get field type to validate value compatibility
@@ -1210,7 +1278,7 @@ class PivotToListAdapter(models.AbstractModel):
             [
                 self._build_domain(),
                 [
-                    (config["name"], "in", [g["value"] for g in config["listed"]])
+                    (config["name"], "in", listed_values(config))
                     for config in slots
                     if config["groups_policy"] == "listed"
                 ],

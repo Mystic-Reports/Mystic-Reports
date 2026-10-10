@@ -88,3 +88,38 @@ export const selectionValueField = {
 };
 
 registry.category("fields").add("dataviz_selection_value", selectionValueField);
+
+/**
+ * The same, holding several values separated by commas: a multiple select
+ * in edit, the labels joined in read.
+ */
+export class SelectionValuesField extends SelectionValueField {
+    static template = "mystic_reports_dataviz.SelectionValuesField";
+
+    get values() {
+        return (this.props.record.data[this.props.name] || "")
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean);
+    }
+
+    get string() {
+        const labels = new Map(this.options);
+        return this.values.map((value) => labels.get(value) || value).join(", ");
+    }
+
+    onChange(ev) {
+        const selected = [...ev.target.selectedOptions].map((option) => option.value);
+        this.props.record.update(
+            {[this.props.name]: selected.join(",") || false},
+            {save: this.props.autosave}
+        );
+    }
+}
+
+export const selectionValuesField = {
+    ...selectionValueField,
+    component: SelectionValuesField,
+};
+
+registry.category("fields").add("dataviz_selection_values", selectionValuesField);

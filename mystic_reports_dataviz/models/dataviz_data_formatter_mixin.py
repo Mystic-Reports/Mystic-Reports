@@ -5,6 +5,8 @@ from odoo.osv import expression
 
 from ..tools.listed_groups import (
     arrange_flat_keys,
+    combine_aggregates,
+    is_folded,
     is_others,
     listed_groups_domain,
     others_groups,
@@ -84,6 +86,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         if self.sudo().y_axis_measure_id and self.y_axis_aggregation != "count":
             measure_name = self.sudo().y_axis_measure_id.name
             fields.append(f"{measure_name}:{self.y_axis_aggregation}")
+            fields += self._folding_specs(
+                slots,
+                [{"aggregation": self.y_axis_aggregation, "field_name": measure_name}],
+            )
         else:
             fields.append("__count")
 
@@ -176,6 +182,8 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         """The label of one grouped value of the axis or the series."""
         if is_others(raw_value):
             return config["others_label"] or self.env._("Others")
+        if is_folded(raw_value):
+            return raw_value["label"]
         serialized = self._serialize_value(raw_value)
         label = config.get("labels", {}).get(serialized)
         if label:
@@ -196,22 +204,41 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         series_key = series_config["groupby_field"] if series_config else None
 
         values = {}
+        avg_parts = {}
         x_order, x_raw = [], {}
         series_order, series_raw = [], {}
+        aggregation = self.y_axis_aggregation
         for group in groups:
             raw_x = group.get(x_key, False)
-            x_value = self._group_key(raw_x)
+            x_value, raw_x = self._fold_group_value(raw_x, x_config)
             if x_value not in x_raw:
                 x_order.append(x_value)
                 x_raw[x_value] = raw_x
             series_value = None
             if series_config:
                 raw_series = group.get(series_key, False)
-                series_value = self._group_key(raw_series)
+                series_value, raw_series = self._fold_group_value(
+                    raw_series, series_config
+                )
                 if series_value not in series_raw:
                     series_order.append(series_value)
                     series_raw[series_value] = raw_series
-            values[(x_value, series_value)] = group.get(agg_field, 0)
+            # Groups folded into one point combine; an average is rebuilt
+            # from the sum and count fetched for it
+            point = (x_value, series_value)
+            if aggregation == "avg" and "__fold_sum_0" in group:
+                total, count = avg_parts.get(point, (0.0, 0))
+                avg_parts[point] = (
+                    total + (group["__fold_sum_0"] or 0),
+                    count + (group["__fold_count_0"] or 0),
+                )
+                continue
+            value = group.get(agg_field, 0) or 0
+            if point in values:
+                value = combine_aggregates(aggregation, values[point], value)
+            values[point] = value
+        for point, (total, count) in avg_parts.items():
+            values[point] = total / count if count else 0
 
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
