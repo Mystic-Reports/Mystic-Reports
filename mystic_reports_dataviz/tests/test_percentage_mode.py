@@ -219,10 +219,10 @@ class TestPercentageMode(DatavizTestCase):
         self.assertEqual(
             leaves,
             {
-                (self.country_us.name, "contact"): [25.0],
-                (self.country_us.name, "invoice"): [75.0],
-                (self.country_fr.name, "contact"): [83.33],
-                (self.country_fr.name, "invoice"): [16.67],
+                (self.country_us.id, "contact"): [25.0],
+                (self.country_us.id, "invoice"): [75.0],
+                (self.country_fr.id, "contact"): [83.33],
+                (self.country_fr.id, "invoice"): [16.67],
             },
         )
 
@@ -255,6 +255,86 @@ class TestPercentageMode(DatavizTestCase):
         self.assertFalse(lone_data["show_col_totals"])
         self.assertEqual(lone_data["row_totals"], [])
         self.assertEqual(lone_data["col_totals"], [])
+
+    def test_matching_share_is_taken_within_each_cell(self):
+        """% Matching divides a cell's matching records by its records; a
+        subtotal, a total and the grand total are the share of their parts,
+        not a sum or mean of percentages."""
+        # One partner of each country and type is number 0: 1 of 1 US
+        # contact, 1 of 3 US invoice addresses, 1 of 5 FR contacts, 1 of 1
+        # FR invoice address
+        share = {
+            "aggregation": "share",
+            "condition": "[('name', 'like', '-0')]",
+            "title": "First",
+        }
+        widget = self._pivot(
+            [{"aggregation": "count"}, share],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        cells = self._cells_by_country(data)
+        self.assertEqual(cells[self.country_us.name], [1, 100.0, 3, 33.33])
+        self.assertEqual(cells[self.country_fr.name], [5, 20.0, 1, 100.0])
+        # 2 of 4 US partners, 2 of 6 FR ones; not 66.67 and 60.0
+        totals = {
+            row["row_labels"][0]: total
+            for row, total in zip(data["rows"], data["row_totals"], strict=True)
+        }
+        self.assertEqual(totals[self.country_us.name], [4, 50.0])
+        self.assertEqual(totals[self.country_fr.name], [6, 33.33])
+        self.assertEqual(data["col_totals"], [6, 33.33, 4, 50.0])
+        self.assertEqual(data["grand_total"], [10, 40.0])
+        # The parts behind each share, for the tooltip
+        us_row = next(
+            row for row in data["rows"] if row["row_labels"][0] == self.country_us.name
+        )
+        self.assertEqual(us_row["cells_ratio"], [None, [1, 1], None, [1, 3]])
+
+        # Grouped by country and type, a country's subtotal is its share
+        nested = self._pivot(
+            [share], dimensions=[self.field_country, self.field_type]
+        ).get_widget_data()
+        subtotals = {
+            row["row_labels"][0]: row["cells"]
+            for row in nested["rows"]
+            if row["hierarchy_meta"]["is_subtotal"]
+        }
+        self.assertEqual(
+            subtotals, {self.country_us.name: [50.0], self.country_fr.name: [33.33]}
+        )
+
+        # Its drilldown opens the matching records of the cell
+        action = widget.get_cell_drilldown_action(
+            us_row["raw_values"], col_value="invoice", measure_idx=1
+        )
+        opened = self.env["res.partner"].search(action["domain"])
+        self.assertEqual(opened.mapped("name"), ["PCT-US-invoice-0"])
+
+    def test_condition_cannot_reach_a_record(self):
+        """A record in the condition's context would let a widget editor run
+        any method as superuser; the current user is there as uid only."""
+        escalation = "[('id', 'in', user.sudo().env['res.users'].search([]).ids)]"
+        with self.assertRaises(ValidationError):
+            self._pivot([{"aggregation": "count", "condition": escalation}])
+
+        widget = self._pivot(
+            [{"aggregation": "count", "condition": "[('create_uid', '=', uid)]"}]
+        )
+        self.assertEqual(
+            sum(row["cells"][0] for row in widget.get_widget_data()["rows"]), 10
+        )
+
+    def test_matching_share_needs_a_condition(self):
+        for condition in (False, "[]"):
+            with self.assertRaises(ValidationError):
+                self._pivot([{"aggregation": "share", "condition": condition}])
+        with self.assertRaises(ValidationError):
+            self._pivot([{"aggregation": "count", "condition": "1"}])
 
     def test_totals_only_along_the_share_base(self):
         """A share totals along its own base; the other total is dropped."""
@@ -307,7 +387,7 @@ class TestPercentageMode(DatavizTestCase):
 
     def test_minimum_and_average_totals(self):
         """A minimum over groups is the least of theirs; an average over
-        groups is not the average of theirs, so it has no total."""
+        groups is the average of their records, not of their averages."""
         widget = self._pivot(
             [
                 {"aggregation": "min", "field_id": self.field_latitude.id},
@@ -320,10 +400,88 @@ class TestPercentageMode(DatavizTestCase):
 
         data = widget.get_widget_data()
 
-        # Latitude is 10 or 0 in the US, 4 or 0 in France
-        self.assertEqual(sorted(data["row_totals"]), [[0.0, None], [0.0, None]])
-        self.assertEqual(data["col_totals"], [4.0, None, 0.0, None])
-        self.assertEqual(data["grand_total"], [0.0, None])
+        # Latitude: 10 for the US contact, 4 for each of the 5 FR contacts,
+        # 0 for every invoice address
+        totals = dict(
+            zip(self._cells_by_country(data), data["row_totals"], strict=True)
+        )
+        self.assertEqual(totals[self.country_us.name], [0.0, 2.5])
+        self.assertEqual(totals[self.country_fr.name], [0.0, 3.33])
+        self.assertEqual(data["col_totals"], [4.0, 5.0, 0.0, 0.0])
+        self.assertEqual(data["grand_total"], [0.0, 3.0])
+
+        # A country's subtotal averages its partners, not its address types
+        nested = self._pivot(
+            [
+                {"aggregation": "min", "field_id": self.field_latitude.id},
+                {"aggregation": "avg", "field_id": self.field_latitude.id},
+            ],
+            dimensions=[self.field_country, self.field_type],
+        ).get_widget_data()
+        subtotals = {
+            row["row_labels"][0]: row["cells"]
+            for row in nested["rows"]
+            if row["hierarchy_meta"]["is_subtotal"]
+        }
+        self.assertEqual(
+            subtotals,
+            {self.country_us.name: [0.0, 2.5], self.country_fr.name: [0.0, 3.33]},
+        )
+
+    def test_condition_on_any_measure(self):
+        """A measure with a condition aggregates the records it matches; an
+        empty cell does not count as a zero in a minimum's total."""
+        contacts = "[('type', '=', 'contact')]"
+        latitude = self.field_latitude.id
+        widget = self._pivot(
+            [
+                {"aggregation": "count"},
+                {"aggregation": "count", "condition": contacts},
+                {"aggregation": "avg", "field_id": latitude, "condition": contacts},
+                {
+                    "aggregation": "min",
+                    "field_id": latitude,
+                    "condition": "[('partner_latitude', '>', 0)]",
+                },
+            ],
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        cells = self._cells_by_country(data)
+        self.assertEqual(cells[self.country_us.name], [4, 1, 10.0, 10.0])
+        self.assertEqual(cells[self.country_fr.name], [6, 5, 4.0, 4.0])
+        # 6 contacts averaging 5.0; the least positive latitude is 4
+        self.assertEqual(data["col_totals"], [10, 6, 5.0, 4.0])
+        self.assertEqual(
+            [header[0] for header in data["col_headers"]][:2],
+            ["Count", "Count (filtered)"],
+        )
+        us_row = next(
+            row for row in data["rows"] if row["row_labels"][0] == self.country_us.name
+        )
+        action = widget.get_cell_drilldown_action(us_row["raw_values"], measure_idx=2)
+        opened = self.env["res.partner"].search(action["domain"])
+        self.assertEqual(opened.mapped("type"), ["contact"])
+
+        with_empty_cell = self._pivot(
+            [
+                {
+                    "aggregation": "min",
+                    "field_id": latitude,
+                    "condition": "[('partner_latitude', '>', 0)]",
+                }
+            ],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        ).get_widget_data()
+        # No invoice address has a positive latitude: an empty cell, read as
+        # 0 but not taken as one by the totals
+        self.assertEqual(sorted(with_empty_cell["row_totals"]), [[4.0], [10.0]])
+        self.assertEqual(with_empty_cell["col_totals"], [4.0, 0.0])
+        self.assertEqual(with_empty_cell["grand_total"], [4.0])
 
     def test_measure_headers_name_the_share_base(self):
         """Measures over the same field are told apart by their header."""

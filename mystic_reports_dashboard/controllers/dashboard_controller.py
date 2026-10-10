@@ -342,6 +342,7 @@ class MysticDashboardController(http.Controller):
                         measure_vals = {
                             "field_id": self._m2o_id(measure.get("field_id")),
                             "aggregation": measure.get("aggregation", "sum"),
+                            "condition": measure.get("condition") or False,
                             "sequence": measure.get("sequence", 10),
                             "show_values_as": measure.get("show_values_as", "absolute"),
                             "format_as_time": measure.get("format_as_time", False),

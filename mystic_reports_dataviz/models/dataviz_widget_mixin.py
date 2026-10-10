@@ -777,8 +777,8 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
-            # Validate aggregation requires field (except count)
-            if measure.aggregation != "count" and not measure.field_id:
+            # Validate aggregation requires field (except count and share)
+            if measure.aggregation not in ("count", "share") and not measure.field_id:
                 agg_label = dict(measure._fields["aggregation"].selection).get(
                     measure.aggregation, measure.aggregation
                 )

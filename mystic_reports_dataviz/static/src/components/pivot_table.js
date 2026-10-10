@@ -62,12 +62,20 @@ export class PivotTable extends Component {
         return null;
     }
 
+    _isShare(measureConfig) {
+        return Boolean(
+            measureConfig &&
+                (measureConfig.aggregation === "share" ||
+                    (measureConfig.show_values_as &&
+                        measureConfig.show_values_as !== "absolute"))
+        );
+    }
+
     _formatValue(value, measureIdx) {
         const measureConfig = this._measureConfig(measureIdx);
         if (measureConfig && typeof value === "number") {
-            const showAs = measureConfig.show_values_as;
             // Checked before format_as_time: a share is never a duration
-            if (showAs && showAs !== "absolute") {
+            if (this._isShare(measureConfig)) {
                 return formatShare(value);
             }
             if (measureConfig.format_as_time) {
@@ -108,12 +116,12 @@ export class PivotTable extends Component {
     formatCellTitle(row, colIndex) {
         const measureIdx = this._measureIndex(colIndex);
         const measureConfig = this._measureConfig(measureIdx);
+        const ratio = row.cells_ratio?.[colIndex];
+        if (ratio) {
+            return `${formatNumber(ratio[0])} / ${formatNumber(ratio[1])}`;
+        }
         const absolute = row.cells_absolute?.[colIndex];
-
-        const isShare =
-            measureConfig?.show_values_as &&
-            measureConfig.show_values_as !== "absolute";
-        if (isShare && absolute !== undefined) {
+        if (this._isShare(measureConfig) && absolute !== undefined) {
             return this._formatAbsolute(absolute, measureIdx);
         }
         return this.formatCellValue(row.cells[colIndex], colIndex);

@@ -226,6 +226,31 @@ class TestChartListedGroups(DatavizTestCase):
             [dataset["color"] for dataset in data["datasets"]], ["#445566", None]
         )
 
+    def test_a_folded_group_is_one_category(self):
+        """A line of several values is one bar, drilled into as its records."""
+        types = self._types("contact")
+        types.line_ids.create(
+            {
+                "set_id": types.id,
+                "sequence": 2,
+                "selection_value": "invoice,delivery",
+                "label": "Shipping",
+            }
+        )
+        chart = self._chart(
+            x_axis_field_id=self.field_type.id,
+            x_axis_groups_policy="listed_others",
+            x_axis_group_set_id=types.id,
+        )
+
+        data = chart._format_read_group_data()
+
+        # Nothing is left for Others, so there is no such bar
+        self.assertEqual(data["labels"], [self.type_labels["contact"], "Shipping"])
+        self.assertEqual(data["datasets"][0]["data"], [6, 2])
+        action = chart.get_chart_drilldown_action(data["raw_x_values"][1])
+        self.assertIn(("type", "in", ["invoice", "delivery"]), action["domain"])
+
     def test_set_labels_reach_the_chart(self):
         """A line's *Shown As* names its category and its series."""
         countries = self._countries(self.ua, self.de)

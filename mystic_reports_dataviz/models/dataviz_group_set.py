@@ -1,6 +1,8 @@
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
+from ..tools.listed_groups import group_value
+
 
 class DatavizGroupSet(models.Model):
     """A named list of groups, records of a model or values of a Selection
@@ -27,6 +29,11 @@ class DatavizGroupSet(models.Model):
         "field the values belong to",
     )
     res_model = fields.Char(related="model_id.model")
+    model_has_parent = fields.Boolean(
+        compute="_compute_model_has_parent",
+        help="Whether the records form a tree, so a line can take a record "
+        "with everything under it",
+    )
     field_id = fields.Many2one(
         "ir.model.fields",
         string="Selection Field",
@@ -44,6 +51,31 @@ class DatavizGroupSet(models.Model):
         string="Groups",
         copy=True,
     )
+
+    @api.depends("model_id")
+    def _compute_model_has_parent(self):
+        for group_set in self:
+            model = self.env.get(group_set.res_model) if group_set.res_model else None
+            group_set.model_has_parent = bool(
+                model is not None and model._parent_name in model._fields
+            )
+
+    def _line_values(self):
+        """What each line holds, in the set's order: ``(line, values, total)``
+        with the values of the field the line stands for, as ``read_group``
+        returns them, and how many it would hold on its own. The first line
+        claims a value, so a line keeps what the lines above did not take."""
+        self.ensure_one()
+        claimed = set()
+        result = []
+        # Sorted explicitly: a line added in this transaction sits at the
+        # end of the cached one2many whatever its sequence
+        for line in self.line_ids.sorted():
+            raws = line._raw_values()
+            left = [raw for raw in raws if group_value(raw) not in claimed]
+            claimed.update(group_value(raw) for raw in left)
+            result.append((line, left, len(raws)))
+        return result
 
     @api.constrains("target_type", "model_id", "field_id")
     def _check_target(self):

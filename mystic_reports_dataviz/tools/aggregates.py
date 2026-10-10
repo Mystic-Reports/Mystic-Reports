@@ -1,0 +1,83 @@
+"""Values a pivot cell or chart point carries while it is built.
+
+A count or a sum is a number. The other aggregates carry parts that add up,
+so a subtotal, a total or a folded group is the aggregate of its records,
+not a sum or mean of its cells. Adding 0, an empty cell or ``sum()``'s
+start, leaves a value as it is.
+"""
+
+
+class Parts:
+    __slots__ = ()
+
+    def __radd__(self, other):
+        return self + other
+
+    def __round__(self, ndigits=None):
+        return self
+
+
+class Share(Parts):
+    """Records matching a condition out of all the records."""
+
+    __slots__ = ("matched", "total")
+
+    def __init__(self, matched=0, total=0):
+        self.matched = matched
+        self.total = total
+
+    def __add__(self, other):
+        if isinstance(other, Share):
+            return Share(self.matched + other.matched, self.total + other.total)
+        return self if not other else NotImplemented
+
+    def settle(self):
+        return self.matched / self.total * 100 if self.total else 0.0
+
+
+class Mean(Parts):
+    """The sum and the count of values behind an average."""
+
+    __slots__ = ("total", "count")
+
+    def __init__(self, total=0, count=0):
+        self.total = total
+        self.count = count
+
+    def __add__(self, other):
+        if isinstance(other, Mean):
+            return Mean(self.total + other.total, self.count + other.count)
+        return self if not other else NotImplemented
+
+    def settle(self):
+        return self.total / self.count if self.count else 0.0
+
+
+class Extreme(Parts):
+    """A minimum or a maximum; ``None`` while no record has a value."""
+
+    __slots__ = ("pick", "value")
+
+    def __init__(self, pick, value=None):
+        self.pick = pick
+        self.value = value
+
+    def __add__(self, other):
+        if isinstance(other, Extreme):
+            if self.value is None:
+                return other
+            if other.value is None:
+                return self
+            return Extreme(self.pick, self.pick(self.value, other.value))
+        return self if not other else NotImplemented
+
+    def settle(self):
+        return self.value if self.value is not None else 0.0
+
+
+def settle(value, ndigits=None):
+    """The final value of what a cell or point carries."""
+    if not isinstance(value, Parts):
+        return value
+    value = value.settle()
+    return round(value, ndigits) if ndigits is not None else value

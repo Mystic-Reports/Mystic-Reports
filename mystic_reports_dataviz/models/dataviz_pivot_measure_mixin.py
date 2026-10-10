@@ -1,4 +1,9 @@
 from odoo import api, exceptions, fields, models
+from odoo.tools.safe_eval import safe_eval
+
+from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import (
+    domain_eval_context,
+)
 
 
 class DatavizPivotMeasureMixin(models.AbstractModel):
@@ -34,6 +39,7 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
     aggregation = fields.Selection(
         [
             ("count", "Count"),
+            ("share", "% Matching"),
             ("sum", "Sum"),
             ("avg", "Average"),
             ("min", "Minimum"),
@@ -42,6 +48,12 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
         default="sum",
         required=True,
         help="How to aggregate values",
+    )
+
+    condition = fields.Char(
+        help="Only the records this domain matches are aggregated; for % "
+        "Matching, the records counted as matching. The current user is "
+        "uid.",
     )
 
     field_type = fields.Selection(
@@ -104,21 +116,45 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
                     )
                 )
 
-    @api.constrains("aggregation", "field_id")
+    @api.constrains("aggregation", "field_id", "condition")
     def _check_measure_config(self):
         """Validate measure configuration"""
         for record in self:
-            if record.aggregation == "count":
-                continue
-            if not record.field_id:
+            try:
+                condition = record._condition_domain()
+            except Exception:
+                condition = None
+            if not isinstance(condition, list):
                 raise exceptions.ValidationError(
-                    self.env("%s aggregation requires a field", record.aggregation)
+                    self.env._(
+                        "%(condition)s is not a domain.", condition=record.condition
+                    )
                 )
+            if record.aggregation == "share" and not condition:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "% Matching needs a condition: the records it counts as "
+                        "matching."
+                    )
+                )
+            if record.aggregation not in ("count", "share") and not record.field_id:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "%(agg)s aggregation requires a field", agg=record.aggregation
+                    )
+                )
+
+    def _condition_domain(self):
+        """The condition as a domain, evaluated like a widget's own."""
+        self.ensure_one()
+        if not self.condition:
+            return []
+        return safe_eval(self.condition, domain_eval_context(self.env))
 
     @api.onchange("aggregation")
     def _onchange_aggregation(self):
-        """Clear field when switching to count"""
-        if self.aggregation == "count":
+        """Clear what the new aggregation does not use"""
+        if self.aggregation in ("count", "share"):
             self.field_id = False
         if self.aggregation not in ("count", "sum"):
             self.show_values_as = "absolute"

@@ -1,7 +1,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
-from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
@@ -120,13 +120,16 @@ class TestDataAccess(TransactionCase):
             "a widget the viewer cannot read carries its error, not data",
         )
 
-    @mute_logger("odoo.addons.mystic_reports_utils.models.domain_builder_mixin")
     def test_a_domain_cannot_reach_other_models(self):
-        """A domain is evaluated for every viewer, so it gets no `env` to
-        read other models through; such a domain is refused, not applied."""
-        self.chart.sudo().domain = "[('id', 'in', env['res.partner'].search([]).ids)]"
-
-        self.assertEqual(self.chart.with_user(self.viewer)._build_custom_domain(), [])
+        """A domain is evaluated for every viewer, so it gets nothing to
+        reach the ORM through: no `env`, and no record whose methods it
+        could call, `sudo()` included. Such a domain is refused on save."""
+        for domain in (
+            "[('id', 'in', env['res.partner'].search([]).ids)]",
+            "[('id', 'in', user.sudo().env['res.partner'].search([]).ids)]",
+        ):
+            with self.assertRaises(ValidationError):
+                self.chart.sudo().domain = domain
 
     def test_a_model_the_viewer_cannot_read_gives_an_error_and_no_data(self):
         data = self.crons.with_user(self.viewer).get_widget_data()

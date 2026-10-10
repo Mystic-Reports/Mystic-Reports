@@ -408,8 +408,13 @@
                                                     <field name="field_id"
                                                            domain="[('id', 'in', parent.aggregatable_field_ids)]"
                                                            options="{'no_create': True, 'no_quick_create': True}"
-                                                           invisible="aggregation == 'count'"
-                                                           required="aggregation != 'count'"/>
+                                                           invisible="aggregation in ('count', 'share')"
+                                                           required="aggregation not in ('count', 'share')"/>
+                                                    <field name="model_name" invisible="1"/>
+                                                    <field name="condition"
+                                                           widget="domain"
+                                                           options="{'model': 'model_name'}"
+                                                           required="aggregation == 'share'"/>
                                                     <field name="field_type" invisible="1"/>
                                                     <field name="format_as_time"
                                                            invisible="field_type != 'float'"/>
@@ -423,14 +428,13 @@
                                                            placeholder="Optional: custom column header"/>
                                                 </group>
                                             </form>
-                                            <list editable="bottom">
+                                            <!-- Opened in the form above: a condition's editor
+                                                 does not fit a cell -->
+                                            <list>
                                                 <field name="sequence" widget="handle"/>
-                                                <field name="aggregation" required="True"/>
-                                                <field name="field_id"
-                                                       domain="[('id', 'in', parent.aggregatable_field_ids)]"
-                                                       options="{'no_create': True, 'no_quick_create': True}"
-                                                       invisible="aggregation == 'count'"
-                                                       required="aggregation != 'count'"/>
+                                                <field name="aggregation"/>
+                                                <field name="field_id"/>
+                                                <field name="condition" optional="hide"/>
                                                 <field name="field_type" column_invisible="1"/>
                                                 <field name="format_as_time"
                                                        widget="boolean_toggle"
@@ -518,7 +522,7 @@
                                    options="{'model': 'model_name'}"
                                    nolabel="1"
                                    placeholder="Optional custom domain filter...
-e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
+e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                             <group>
 
                                 <field name="max_records"

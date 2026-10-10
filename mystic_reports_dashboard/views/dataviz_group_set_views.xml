@@ -27,6 +27,7 @@
                         <field name="target_type" widget="radio"/>
                         <field name="model_id"
                                options="{'no_create': True, 'no_quick_create': True}"/>
+                        <field name="model_has_parent" invisible="1"/>
                         <field name="field_id"
                                invisible="target_type != 'selection'"
                                required="target_type == 'selection'"
@@ -40,7 +41,7 @@
                                 <field name="field_model" column_invisible="1"/>
                                 <field name="field_name" column_invisible="1"/>
                                 <field name="selection_value"
-                                       widget="dataviz_selection_value"
+                                       widget="dataviz_selection_values"
                                        options="{'model_field': 'field_model', 'name_field': 'field_name'}"
                                        column_invisible="parent.target_type != 'selection'"
                                        required="parent.target_type == 'selection'"/>
@@ -49,7 +50,10 @@
                                        column_invisible="parent.target_type != 'many2one'"
                                        required="parent.target_type == 'many2one'"
                                        options="{'no_create': True, 'no_quick_create': True}"/>
-                                <field name="name"/>
+                                <field name="tree"
+                                       column_invisible="parent.target_type != 'many2one' or not parent.model_has_parent"/>
+                                <field name="name" optional="hide"/>
+                                <field name="members"/>
                                 <field name="label" placeholder="Own name"/>
                                 <field name="color" widget="color"/>
                             </list>

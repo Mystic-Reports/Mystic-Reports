@@ -181,6 +181,43 @@ class TestDashboardController(HttpCase):
         self.assertEqual(loaded[0]["note"], "<p>Source: <b>partners</b></p>")
         self.assertEqual(widget.note, "<p>Source: <b>partners</b></p>")
 
+    def test_preview_takes_the_condition_of_a_matching_share(self):
+        """The unsaved form's % Matching measure is drawn with its condition,
+        not as every record matching."""
+        self.env["res.partner"].create(
+            [{"name": f"PVS-{index}", "type": "contact"} for index in range(4)]
+        )
+        self.authenticate("admin", "admin")
+        config = {
+            "name": "Preview share",
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "model_id": self.env["ir.model"]._get("res.partner").id,
+            "domain": "[('name', 'like', 'PVS-')]",
+            "pivot_dimension_ids": [
+                {"field_id": self.env["ir.model.fields"]._get("res.partner", "type").id}
+            ],
+            "pivot_measure_ids": [
+                {"aggregation": "share", "condition": "[('name', '=', 'PVS-0')]"}
+            ],
+        }
+
+        response = self.url_open(
+            "/mystic_dashboard/widget_preview",
+            data=json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "method": "call",
+                    "params": {"widget_config": config},
+                    "id": 1,
+                }
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+
+        result = response.json()["result"]
+        self.assertEqual(result["rows"][0]["cells"], [25.0])
+
     def test_a_cleared_note_is_no_note(self):
         """The empty paragraph an editor leaves behind is stored as no note,
         so nothing is drawn under the widget."""

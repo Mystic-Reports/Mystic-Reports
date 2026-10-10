@@ -1,10 +1,10 @@
-from collections import defaultdict
-
 from odoo import models
 from odoo.osv import expression
 
+from ..tools.aggregates import settle
 from ..tools.listed_groups import (
     arrange_flat_keys,
+    is_folded,
     is_others,
     listed_groups_domain,
     others_groups,
@@ -80,12 +80,13 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         if series_config:
             groupby.insert(0, series_config["groupby_field"])
 
-        fields = []
-        if self.sudo().y_axis_measure_id and self.y_axis_aggregation != "count":
-            measure_name = self.sudo().y_axis_measure_id.name
-            fields.append(f"{measure_name}:{self.y_axis_aggregation}")
-        else:
-            fields.append("__count")
+        # Read like a pivot measure, so folded groups add up exactly
+        measure_field = self.sudo().y_axis_measure_id
+        measure = {
+            "aggregation": (self.y_axis_aggregation if measure_field else "count"),
+            "field_name": measure_field.name,
+        }
+        fields = ["__count"] + self._measure_specs(0, measure)
 
         orderby = x_key if series_config and self.x_axis_type == "date" else False
 
@@ -103,12 +104,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
-        agg_field = (
-            "__count"
-            if self.y_axis_aggregation == "count"
-            else self.sudo().y_axis_measure_id.name
-        )
-
         # Top N ranks the categories a policy has not already chosen; a time
         # axis is a sequence, not a ranking. The kept categories then act as
         # the axis's listed groups, Others included when asked for.
@@ -117,7 +112,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             and self.x_axis_type != "date"
             and x_config["groups_policy"] == "found"
         ):
-            groups = self._top_groups(groups, x_key, agg_field, self.top_n)
+            groups = self._top_groups(groups, x_key, measure, self.top_n)
             kept = []
             for group in groups:
                 raw = group.get(x_key)
@@ -138,23 +133,20 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             return {"labels": [], "datasets": [], "record_count": 0}
 
         return self._format_chart_data(
-            groups, x_config, series_config, agg_field, record_count
+            groups, x_config, series_config, measure, record_count
         )
 
-    def _top_groups(self, groups, x_key, agg_field, n):
-        """The groups of the n categories with the largest totals, largest
-        first; with series, a category's total is summed over them."""
-        totals = defaultdict(float)
+    def _top_groups(self, groups, x_key, measure, n):
+        """The groups of the n categories with the largest values, largest
+        first; with series, a category's value is taken over all of them."""
+        totals = {}
         for group in groups:
-            totals[self._serialize_value(group.get(x_key))] += group.get(agg_field) or 0
-        rank = {
-            x: position
-            for position, x in enumerate(
-                sorted(totals, key=totals.get, reverse=True)[:n]
-            )
-        }
-        kept = [g for g in groups if self._serialize_value(g.get(x_key)) in rank]
-        return sorted(kept, key=lambda g: rank[self._serialize_value(g.get(x_key))])
+            key = self._group_key(group.get(x_key))
+            totals[key] = totals.get(key, 0) + self._measure_value(0, measure, group)
+        ranked = sorted(totals, key=lambda x: settle(totals[x]), reverse=True)
+        rank = {x: position for position, x in enumerate(ranked[:n])}
+        kept = [g for g in groups if self._group_key(g.get(x_key)) in rank]
+        return sorted(kept, key=lambda g: rank[self._group_key(g.get(x_key))])
 
     def _display_field_label(self, raw_value, field, display_field, label):
         """The label a chosen display field gives a grouped record, else the
@@ -176,18 +168,19 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         """The label of one grouped value of the axis or the series."""
         if is_others(raw_value):
             return config["others_label"] or self.env._("Others")
-        serialized = self._serialize_value(raw_value)
-        label = config.get("labels", {}).get(serialized)
+        if is_folded(raw_value):
+            return raw_value["label"]
+        label = config.get("labels", {}).get(self._group_key(raw_value))
         if label:
             return label
         label = self._get_field_label(
-            self.sudo().model_id.model, field.name, serialized
+            self.sudo().model_id.model, field.name, self._serialize_value(raw_value)
         )
         label = self._label_group_value(raw_value, label, field.ttype)
         return self._display_field_label(raw_value, field, display_field, label)
 
     def _format_chart_data(
-        self, groups, x_config, series_config, agg_field, record_count
+        self, groups, x_config, series_config, measure, record_count
     ):
         """Labels and datasets from the groups: categories in display order
         (listed first, then found, then Others), one dataset per series in
@@ -200,18 +193,24 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         series_order, series_raw = [], {}
         for group in groups:
             raw_x = group.get(x_key, False)
-            x_value = self._group_key(raw_x)
+            x_value, raw_x = self._fold_group_value(raw_x, x_config)
             if x_value not in x_raw:
                 x_order.append(x_value)
                 x_raw[x_value] = raw_x
             series_value = None
             if series_config:
                 raw_series = group.get(series_key, False)
-                series_value = self._group_key(raw_series)
+                series_value, raw_series = self._fold_group_value(
+                    raw_series, series_config
+                )
                 if series_value not in series_raw:
                     series_order.append(series_value)
                     series_raw[series_value] = raw_series
-            values[(x_value, series_value)] = group.get(agg_field, 0)
+            # Groups folded into one point add up
+            point = (x_value, series_value)
+            values[point] = values.get(point, 0) + self._measure_value(
+                0, measure, group
+            )
 
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
@@ -229,7 +228,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         }
 
         if not series_config:
-            result["datasets"] = [{"data": [values.get((x, None), 0) for x in x_order]}]
+            result["datasets"] = [
+                {"data": [settle(values.get((x, None), 0)) for x in x_order]}
+            ]
             return result
 
         series_order, series_raw = arrange_flat_keys(
@@ -244,7 +245,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                     self.sudo().series_display_field_id,
                     series_config,
                 ),
-                "data": [values.get((x, series), 0) for x in x_order],
+                "data": [settle(values.get((x, series), 0)) for x in x_order],
                 "raw_series_value": self._serialize_for_json(series_raw[series]),
                 "color": series_config["colors"].get(series),
             }

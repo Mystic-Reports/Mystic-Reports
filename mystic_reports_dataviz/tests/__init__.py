@@ -11,3 +11,4 @@ from . import (
     test_widget_copy,
     test_multi_widget_copy,
 )
+from . import test_widget_domain
