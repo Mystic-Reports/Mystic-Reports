@@ -20,6 +20,7 @@ from ..tools.listed_groups import (
     lists_groups,
     others_groups,
 )
+from ..tools.share import Share
 
 _logger = logging.getLogger(__name__)
 
@@ -321,12 +322,13 @@ class PivotToListAdapter(models.AbstractModel):
 
         if measures:
             for measure in measures:
-                if measure.aggregation == "count":
+                if measure.aggregation in ("count", "share"):
                     measure_specs.append("__count")
                     measure_configs.append(
                         {
                             "field_name": "__count",
-                            "aggregation": "count",
+                            "aggregation": measure.aggregation,
+                            "condition": measure._condition_domain(),
                             "decimals": measure.decimals,
                             "show_values_as": measure.show_values_as,
                             "blank_zero": measure.blank_zero,
@@ -445,6 +447,29 @@ class PivotToListAdapter(models.AbstractModel):
                 specs.append(f"__fold_count_{index}:count({field_name})")
         return specs
 
+    def _settle_shares(self, matrix_rows, row_totals, col_totals, grand_total):
+        """Turn the shares the cells and totals still carry as parts into
+        percentages; a row keeps each cell's parts in ``cells_ratio`` for its
+        tooltip.
+
+        :return: (row_totals, col_totals, grand_total), settled
+        """
+
+        def settle(values):
+            return [v.percent() if isinstance(v, Share) else v for v in values]
+
+        for row in matrix_rows:
+            ratios = [
+                [v.matched, v.total] if isinstance(v, Share) else None
+                for v in row["cells"]
+            ]
+            if any(ratios):
+                row["cells_ratio"] = ratios
+            row["cells"] = settle(row["cells"])
+            if "cells_absolute" in row:
+                row["cells_absolute"] = settle(row["cells_absolute"])
+        return [settle(t) for t in row_totals], settle(col_totals), settle(grand_total)
+
     def _blank_zero_cells(self, matrix_rows, measure_configs):
         """Empty the zero cells of the *Blank when zero* measures.
 
@@ -465,12 +490,32 @@ class PivotToListAdapter(models.AbstractModel):
                     if blank[index % num_measures] and not value:
                         cells[index] = None
 
-    def _parse_pivot_groups(self, groups, row_configs, col_config, measure_configs):
+    def _group_cell(self, group, row_configs, col_config):
+        """Where one ``read_group`` group lands: (row key, row raw values,
+        column key, column raw value), folded groups already folded."""
+        row_values = []
+        row_raw_values = []
+        for row_config in row_configs:
+            # groupby_field includes the interval (e.g., "date:month")
+            raw_val = group.get(row_config["groupby_field"], False)
+            key, raw_val = self._fold_group_value(raw_val, row_config)
+            row_raw_values.append(raw_val)
+            row_values.append(key)
+        col_key = col_raw = None
+        if col_config:
+            col_raw = group.get(col_config["groupby_field"], False)
+            col_key, col_raw = self._fold_group_value(col_raw, col_config)
+        return tuple(row_values), row_raw_values, col_key, col_raw
+
+    def _parse_pivot_groups(
+        self, groups, row_configs, col_config, measure_configs, matched_groups=None
+    ):
         """
         Parse read_group results into pivot data structures.
 
-        Dict keys must be hashable - raw values (tuples/lists from Odoo) aren't
-        guaranteed stable. Serialization normalizes them for use as dict keys.
+        ``matched_groups`` holds, per *% Matching* measure index, the groups of
+        the records its condition matches; a cell of such a measure is a
+        ``Share`` of them in the cell's records until the table is settled.
 
         Returns:
             tuple: (row_key_tuples, col_keys, data_map, row_raw_data, col_raw_data)
@@ -485,18 +530,9 @@ class PivotToListAdapter(models.AbstractModel):
         seen_col_keys = set()
 
         for group in groups:
-            row_values = []
-            row_raw_values = []
-
-            for idx, row_config in enumerate(row_configs):
-                # Use groupby_field which includes interval (e.g., "date:month")
-                raw_val = group.get(row_config["groupby_field"], False)
-                key, raw_val = self._fold_group_value(raw_val, row_config)
-
-                row_raw_values.append(raw_val)
-                row_values.append(key)
-
-            row_key_tuple = tuple(row_values)
+            row_key_tuple, row_raw_values, col_key, col_raw = self._group_cell(
+                group, row_configs, col_config
+            )
 
             # Add to list only if not seen (preserves Odoo's order)
             if row_key_tuple not in seen_row_keys:
@@ -504,17 +540,11 @@ class PivotToListAdapter(models.AbstractModel):
                 seen_row_keys.add(row_key_tuple)
                 row_raw_data[row_key_tuple] = row_raw_values
 
-            col_key = None
-            if col_config:
-                # Use groupby_field for column too
-                col_raw = group.get(col_config["groupby_field"], False)
-                col_key, col_raw = self._fold_group_value(col_raw, col_config)
-
-                # Add to list only if not seen (preserves Odoo's order)
-                if col_key not in seen_col_keys:
-                    col_keys.append(col_key)
-                    seen_col_keys.add(col_key)
-                    col_raw_data[col_key] = col_raw
+            # Add to list only if not seen (preserves Odoo's order)
+            if col_config and col_key not in seen_col_keys:
+                col_keys.append(col_key)
+                seen_col_keys.add(col_key)
+                col_raw_data[col_key] = col_raw
 
             # Groups folded into one cell combine; an average is rebuilt
             # from the sum and count fetched for it
@@ -529,11 +559,21 @@ class PivotToListAdapter(models.AbstractModel):
                     )
                     continue
                 measure_val = group.get(measure_config["field_name"], 0) or 0
+                if aggregation == "share":
+                    measure_val = Share(0, measure_val)
                 if cell in data_map:
                     measure_val = combine_aggregates(
                         aggregation, data_map[cell], measure_val
                     )
                 data_map[cell] = measure_val
+
+        for measure_idx, matched in (matched_groups or {}).items():
+            for group in matched:
+                row_key_tuple, _, col_key, _ = self._group_cell(
+                    group, row_configs, col_config
+                )
+                cell = (row_key_tuple, col_key, measure_idx)
+                data_map[cell] = data_map.get(cell, 0) + Share(group["__count"], 0)
 
         for cell, (total, count) in avg_parts.items():
             data_map[cell] = total / count if count else 0
@@ -559,7 +599,9 @@ class PivotToListAdapter(models.AbstractModel):
         if measure_config.get("title"):
             return measure_config["title"]
 
-        if measure_config["aggregation"] == "count":
+        if measure_config["aggregation"] == "share":
+            label = self.env._("% Matching")
+        elif measure_config["aggregation"] == "count":
             label = self.env._("Count")
         else:
             field_name = measure_config["field_name"]
@@ -878,6 +920,24 @@ class PivotToListAdapter(models.AbstractModel):
                 lazy=False,
             )
             groups += others_groups(target_model, base_domain, measure_specs, slots)
+            # The records each % Matching measure counts as matching, grouped
+            # the same way
+            matched_groups = {}
+            for index, config in enumerate(measure_configs):
+                if config["aggregation"] != "share":
+                    continue
+                condition = config["condition"]
+                matched_groups[index] = target_model.read_group(
+                    expression.AND([domain, condition]),
+                    fields=["__count"],
+                    groupby=groupby,
+                    lazy=False,
+                ) + others_groups(
+                    target_model,
+                    expression.AND([base_domain, condition]),
+                    ["__count"],
+                    slots,
+                )
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
@@ -887,7 +947,9 @@ class PivotToListAdapter(models.AbstractModel):
             data_map,
             row_raw_data,
             col_raw_data,
-        ) = self._parse_pivot_groups(groups, row_configs, col_config, measure_configs)
+        ) = self._parse_pivot_groups(
+            groups, row_configs, col_config, measure_configs, matched_groups
+        )
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
             col_keys, col_raw_data = arrange_flat_keys(
@@ -928,6 +990,9 @@ class PivotToListAdapter(models.AbstractModel):
             show_row_totals,
             show_col_totals,
         ) = self._pivot_totals(matrix_rows, len(col_headers), measure_configs)
+        row_totals, col_totals, grand_total = self._settle_shares(
+            matrix_rows, row_totals, col_totals, grand_total
+        )
 
         self._blank_zero_cells(matrix_rows, measure_configs)
 
@@ -1351,7 +1416,7 @@ class PivotToListAdapter(models.AbstractModel):
         base_domain = self._build_domain()
 
         # Extract pivot configuration
-        row_configs, col_config, _, _, _ = self._extract_multidim_config()
+        row_configs, col_config, measure_configs, _, _ = self._extract_multidim_config()
 
         # Build dimension filters list
         dimension_filters = []
@@ -1380,6 +1445,13 @@ class PivotToListAdapter(models.AbstractModel):
 
         # Combine domains
         final_domain = expression.AND([base_domain, cell_domain])
+        # A % Matching cell opens the records it counts as matching
+        if 0 <= measure_idx < len(measure_configs):
+            measure_config = measure_configs[measure_idx]
+            if measure_config["aggregation"] == "share":
+                final_domain = expression.AND(
+                    [final_domain, measure_config["condition"]]
+                )
 
         return self._make_drilldown_action(final_domain)
 

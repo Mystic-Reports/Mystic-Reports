@@ -244,6 +244,39 @@ class TestListedGroups(DatavizTestCase):
             ["4", "1", "Nothing: all taken by the lines above"],
         )
 
+    def test_matching_share_of_folded_groups_and_others(self):
+        """A folded group and Others count their matching records from
+        their own records."""
+        group_set = self._set(["contact"])
+        group_set.line_ids.create(
+            {
+                "set_id": group_set.id,
+                "sequence": 2,
+                "selection_value": "invoice,delivery",
+                "label": "Shipping",
+            }
+        )
+        share = {"aggregation": "share", "condition": "[('partner_latitude', '>', 25)]"}
+
+        folded = self._pivot([(self.field_type, "listed_found", group_set)], [share])
+        rest = self._pivot([(self.field_type, "listed_others", ["contact"])], [share])
+
+        # Latitude above 25: 4 of the 6 contacts, both shipping addresses
+        self.assertEqual(
+            self._rows(folded.get_widget_data()),
+            [
+                ([self.type_labels["contact"]], [66.67], False),
+                (["Shipping"], [100.0], False),
+            ],
+        )
+        self.assertEqual(
+            self._rows(rest.get_widget_data()),
+            [
+                ([self.type_labels["contact"]], [66.67], False),
+                (["Others"], [100.0], False),
+            ],
+        )
+
     def test_records_sharing_a_name_are_two_groups(self):
         """A group is what it is, not what it reads as."""
         twins = self.env["res.partner"].create(

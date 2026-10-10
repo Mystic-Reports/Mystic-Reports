@@ -14,3 +14,5 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         ondelete="cascade",
         index=True,
     )
+    # The model the condition's domain editor offers fields of
+    model_name = fields.Char(related="widget_id.model_name")

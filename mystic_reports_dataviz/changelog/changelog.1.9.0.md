@@ -7,3 +7,8 @@
   Averages over a folded group are taken over its records.
 - [FIX] Two records sharing a name are two groups on a pivot or a chart,
   not one.
+- [ADD] *% Matching* among a pivot measure's aggregations: the share of a
+  cell's records that match a condition, such as successful flights out of
+  all flights of a model in a unit. Subtotals and totals are the share of
+  their records, not an average of percentages; the tooltip shows the two
+  counts, and a click opens the matching records.

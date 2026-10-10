@@ -256,6 +256,70 @@ class TestPercentageMode(DatavizTestCase):
         self.assertEqual(lone_data["row_totals"], [])
         self.assertEqual(lone_data["col_totals"], [])
 
+    def test_matching_share_is_taken_within_each_cell(self):
+        """% Matching divides a cell's matching records by its records; a
+        subtotal, a total and the grand total are the share of their parts,
+        not a sum or mean of percentages."""
+        # One partner of each country and type is number 0: 1 of 1 US
+        # contact, 1 of 3 US invoice addresses, 1 of 5 FR contacts, 1 of 1
+        # FR invoice address
+        share = {
+            "aggregation": "share",
+            "condition": "[('name', 'like', '-0')]",
+            "title": "First",
+        }
+        widget = self._pivot(
+            [{"aggregation": "count"}, share],
+            with_column=True,
+            pivot_show_row_totals=True,
+            pivot_show_col_totals=True,
+        )
+
+        data = widget.get_widget_data()
+
+        cells = self._cells_by_country(data)
+        self.assertEqual(cells[self.country_us.name], [1, 100.0, 3, 33.33])
+        self.assertEqual(cells[self.country_fr.name], [5, 20.0, 1, 100.0])
+        # 2 of 4 US partners, 2 of 6 FR ones; not 66.67 and 60.0
+        totals = {
+            row["row_labels"][0]: total
+            for row, total in zip(data["rows"], data["row_totals"], strict=True)
+        }
+        self.assertEqual(totals[self.country_us.name], [4, 50.0])
+        self.assertEqual(totals[self.country_fr.name], [6, 33.33])
+        self.assertEqual(data["col_totals"], [6, 33.33, 4, 50.0])
+        self.assertEqual(data["grand_total"], [10, 40.0])
+        # The parts behind each share, for the tooltip
+        us_row = next(
+            row for row in data["rows"] if row["row_labels"][0] == self.country_us.name
+        )
+        self.assertEqual(us_row["cells_ratio"], [None, [1, 1], None, [1, 3]])
+
+        # Grouped by country and type, a country's subtotal is its share
+        nested = self._pivot(
+            [share], dimensions=[self.field_country, self.field_type]
+        ).get_widget_data()
+        subtotals = {
+            row["row_labels"][0]: row["cells"]
+            for row in nested["rows"]
+            if row["hierarchy_meta"]["is_subtotal"]
+        }
+        self.assertEqual(
+            subtotals, {self.country_us.name: [50.0], self.country_fr.name: [33.33]}
+        )
+
+        # Its drilldown opens the matching records of the cell
+        action = widget.get_cell_drilldown_action(
+            us_row["raw_values"], col_value="invoice", measure_idx=1
+        )
+        opened = self.env["res.partner"].search(action["domain"])
+        self.assertEqual(opened.mapped("name"), ["PCT-US-invoice-0"])
+
+    def test_matching_share_needs_a_condition(self):
+        for condition in (False, "[]"):
+            with self.assertRaises(ValidationError):
+                self._pivot([{"aggregation": "share", "condition": condition}])
+
     def test_totals_only_along_the_share_base(self):
         """A share totals along its own base; the other total is dropped."""
         by_column = self._pivot(
