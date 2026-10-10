@@ -505,7 +505,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 
 #. module: mystic_reports_export_gs

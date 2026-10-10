@@ -319,7 +319,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -353,6 +354,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_utils/models/mystic_period.py:0
 msgid "The day must start at a time of day."
+msgstr ""
+
+#. module: mystic_reports_utils
+#. odoo-python
+#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+msgid "The domain cannot be evaluated: %(error)s"
 msgstr ""
 
 #. module: mystic_reports_utils

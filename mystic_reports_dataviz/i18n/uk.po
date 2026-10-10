@@ -17,6 +17,21 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__share
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__share
+msgid "% Matching"
+msgstr "% відповідних"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "% Matching needs a condition: the records it counts as matching."
+msgstr ""
+"Для «% відповідних» потрібна умова: записи, які вважаються відповідними."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_col
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_col
 msgid "% of Column"
@@ -66,9 +81,27 @@ msgstr "% від загального"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "%(agg)s aggregation requires a field"
+msgstr "Агрегування %(agg)s потребує поля"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "%(condition)s is not a domain."
+msgstr "%(condition)s не є доменом."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_group_set.py:0
 msgid "%(field)s is a field of %(field_model)s, not of %(model)s."
 msgstr "%(field)s — поле моделі %(field_model)s, а не %(model)s."
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "%(left)s of %(total)s, the rest taken by the lines above"
+msgstr "%(left)s з %(total)s, решту забрали рядки вище"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -304,6 +337,11 @@ msgstr "Назва «Інші» для стовпця"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
 msgid "Column Title"
 msgstr "Заголовок стовпця"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__condition
+msgid "Condition"
+msgstr "Умова"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -608,6 +646,16 @@ msgid "Fixed Start Date"
 msgstr "Фіксована дата початку"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__tree
+msgid ""
+"For records that form a tree: whether everything under this record joins its "
+"group, with or without the record itself. Leave empty for the record alone."
+msgstr ""
+"Для записів, що утворюють дерево: чи входить до групи все, що під цим "
+"записом, разом із самим записом чи без нього. Залиште порожнім, щоб група "
+"містила лише сам запис."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
 msgid "Format as Time (HH:mm)"
 msgstr "Формат часу (ГГ:хх)"
@@ -774,11 +822,6 @@ msgstr ""
 "меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
 
 #. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
-msgid "Label"
-msgstr "Мітка"
-
-#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__write_uid
 msgid "Last Updated by"
@@ -889,6 +932,11 @@ msgid "Measure with aggregation '%s' requires a field to be selected."
 msgstr "Вимірювання з агреганням '%s' потребує вибрання поля."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__members
+msgid "Members"
+msgstr "Склад"
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Min"
@@ -909,6 +957,12 @@ msgstr "Мінімум"
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_id
 msgid "Model"
 msgstr "Модель"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__model_has_parent
+msgid "Model Has Parent"
+msgstr "Модель має батьківський запис"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__field_model
@@ -940,6 +994,7 @@ msgstr "Період Mystic"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__name
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__name
 msgid "Name"
 msgstr "Назва"
@@ -971,6 +1026,12 @@ msgid "Not set"
 msgstr "Не встановлено"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "Nothing: all taken by the lines above"
+msgstr "Нічого: усе забрали рядки вище"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__numeric
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__numeric
 msgid "Numeric"
@@ -983,13 +1044,24 @@ msgstr ""
 "Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__condition
+msgid ""
+"Only the records this domain matches are aggregated; for % Matching, the "
+"records counted as matching. The current user is uid."
+msgstr ""
+"Агрегуються лише записи, що відповідають цьому домену; для «% відповідних» "
+"— записи, які вважаються відповідними. Поточний користувач — uid."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
-"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (поточний користувач). Приклад: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_field_id
@@ -1118,9 +1190,20 @@ msgid "Record"
 msgstr "Запис"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set_line__tree__subtree
+msgid "Record and whole subtree"
+msgstr "Запис і все піддерево"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set__target_type__many2one
 msgid "Records"
 msgstr "Записи"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "Records of %(model)s have nothing under them."
+msgstr "Записи %(model)s не мають підлеглих."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__relation_model_id
@@ -1254,6 +1337,11 @@ msgstr ""
 "графік і далі описував ціле. Записи з незаповненим полем теж входять до неї."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__label
+msgid "Shown As"
+msgstr "Показувати як"
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Sort"
@@ -1284,6 +1372,11 @@ msgstr "Скласти групи"
 msgid "Stack series values on top of each other (requires Series field)"
 msgstr ""
 "Скласти значення груп одне на одне (вимагає вказати поле для групування)"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set_line__tree__subtree_only
+msgid "Subtree only"
+msgstr "Лише піддерево"
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -1368,6 +1461,15 @@ msgstr ""
 "які його використовують, тож додана до набору група з'являється всюди."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__label
+msgid ""
+"The group's name on every widget showing this set. Leave empty for the "
+"record's or value's own name."
+msgstr ""
+"Назва групи на кожному віджеті, що показує цей набір. Залиште порожнім, щоб "
+"показувати власну назву запису чи значення."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_id
 msgid ""
 "The model of the listed records, or the model whose Selection field the "
@@ -1408,8 +1510,12 @@ msgstr "Технічна назва моделі, якій належить це
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
-msgid "The value listed, for a set of selection values"
-msgstr "Перелічене значення, для набору значень вибору"
+msgid ""
+"The value listed, for a set of selection values; several, separated by "
+"commas, are one group"
+msgstr ""
+"Перелічене значення, для набору значень вибору; кілька значень через кому "
+"утворюють одну групу"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__legend_position__top
@@ -1427,6 +1533,11 @@ msgstr "Топ N"
 #: code:addons/mystic_reports_dataviz/static/src/components/pivot_table.xml:0
 msgid "Total"
 msgstr "Загалом"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__tree
+msgid "Tree"
+msgstr "Дерево"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_is_date_field
@@ -1460,14 +1571,14 @@ msgid "Type"
 msgstr "Тип"
 
 #. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
-msgid "Value"
-msgstr "Значення"
-
-#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
 msgid "Value Labels"
 msgstr "Підписи значень"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
+msgid "Values"
+msgstr "Значення"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__vertical
@@ -1496,6 +1607,15 @@ msgstr ""
 "Чим є групи: записами моделі (для полів Many2one) або значеннями поля вибору."
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__members
+msgid ""
+"What the line holds on the widgets, once the lines above it have taken "
+"theirs: the first line in the set's order claims a value."
+msgstr ""
+"Що рядок містить на віджетах після того, як рядки вище забрали своє: "
+"значення належить першому рядку в порядку набору."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__auto
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__auto
 msgid "When needed"
@@ -1512,6 +1632,16 @@ msgstr ""
 "лише для частки або вимірювання з власним заголовком. Ніколи: єдине "
 "вимірювання не отримує власного рядка заголовка, яким би воно не було. "
 "Кілька вимірювань називаються завжди."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__model_has_parent
+msgid ""
+"Whether the records form a tree, so a line can take a record with everything "
+"under it"
+msgstr ""
+"Чи утворюють записи дерево, тож рядок може взяти запис разом з усім, що під "
+"ним"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__groups_policy
@@ -1631,6 +1761,30 @@ msgstr "Рік"
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Yes"
 msgstr "Так"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "filtered"
+msgstr "з фільтром"
+
+#~ msgid "Label"
+#~ msgstr "Мітка"
+
+#~ msgid ""
+#~ "Optional domain filter as Python expression. Available variables: time, "
+#~ "datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
+#~ msgstr ""
+#~ "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
+#~ "datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
+
+#~ msgid "The value listed, for a set of selection values"
+#~ msgstr "Перелічене значення, для набору значень вибору"
+
+#~ msgid "Value"
+#~ msgstr "Значення"
 
 #~ msgid ""
 #~ "Display each value as a share of its column, of its row, or of the whole "

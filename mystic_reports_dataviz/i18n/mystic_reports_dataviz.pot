@@ -14,6 +14,20 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__aggregation__share
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__aggregation__share
+msgid "% Matching"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "% Matching needs a condition: the records it counts as matching."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_pivot_measure_mixin__show_values_as__pct_col
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_col
 msgid "% of Column"
@@ -63,8 +77,26 @@ msgstr ""
 
 #. module: mystic_reports_dataviz
 #. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "%(agg)s aggregation requires a field"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
+msgid "%(condition)s is not a domain."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_group_set.py:0
 msgid "%(field)s is a field of %(field_model)s, not of %(model)s."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "%(left)s of %(total)s, the rest taken by the lines above"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -294,6 +326,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__title
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
 msgid "Column Title"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__condition
+msgid "Condition"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -581,6 +618,13 @@ msgid "Fixed Start Date"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__tree
+msgid ""
+"For records that form a tree: whether everything under this record joins its"
+" group, with or without the record itself. Leave empty for the record alone."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__format_as_time
 msgid "Format as Time (HH:mm)"
 msgstr ""
@@ -726,11 +770,6 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
-msgid "Label"
-msgstr ""
-
-#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__write_uid
 msgid "Last Updated by"
@@ -839,6 +878,11 @@ msgid "Measure with aggregation '%s' requires a field to be selected."
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__members
+msgid "Members"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Min"
@@ -858,6 +902,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__res_model
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__model_id
 msgid "Model"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__model_has_parent
+msgid "Model Has Parent"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -890,6 +940,7 @@ msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__name
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__name
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__name
 msgid "Name"
 msgstr ""
@@ -921,6 +972,12 @@ msgid "Not set"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "Nothing: all taken by the lines above"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__x_axis_type__numeric
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__x_axis_type__numeric
 msgid "Numeric"
@@ -932,10 +989,18 @@ msgid "Numeric field to aggregate (leave empty for record count)"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__condition
+msgid ""
+"Only the records this domain matches are aggregated; for % Matching, the "
+"records counted as matching. The current user is uid."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1057,8 +1122,19 @@ msgid "Record"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set_line__tree__subtree
+msgid "Record and whole subtree"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set__target_type__many2one
 msgid "Records"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_group_set_line.py:0
+msgid "Records of %(model)s have nothing under them."
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1187,6 +1263,11 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__label
+msgid "Shown As"
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
 msgid "Sort"
@@ -1215,6 +1296,11 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_stacked
 msgid "Stack series values on top of each other (requires Series field)"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_group_set_line__tree__subtree_only
+msgid "Subtree only"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1290,6 +1376,13 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__label
+msgid ""
+"The group's name on every widget showing this set. Leave empty for the "
+"record's or value's own name."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_id
 msgid ""
 "The model of the listed records, or the model whose Selection field the "
@@ -1329,7 +1422,9 @@ msgstr ""
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
-msgid "The value listed, for a set of selection values"
+msgid ""
+"The value listed, for a set of selection values; several, separated by "
+"commas, are one group"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1347,6 +1442,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dataviz/static/src/components/pivot_table.xml:0
 msgid "Total"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__tree
+msgid "Tree"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1378,13 +1478,13 @@ msgid "Type"
 msgstr ""
 
 #. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
-msgid "Value"
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
+msgid "Value Labels"
 msgstr ""
 
 #. module: mystic_reports_dataviz
-#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_value_labels
-msgid "Value Labels"
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__selection_value
+msgid "Values"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1413,6 +1513,13 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__members
+msgid ""
+"What the line holds on the widgets, once the lines above it have taken "
+"theirs: the first line in the set's order claims a value."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__pivot_measure_headers__auto
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__mystic_dashboard_widget__pivot_measure_headers__auto
 msgid "When needed"
@@ -1424,6 +1531,14 @@ msgid ""
 "Whether a column header names the measure under the column value. When "
 "needed: only for a share or a titled measure. Never: a single measure gets "
 "no header row of its own, whatever it is. Several measures are always named."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__model_has_parent
+msgid ""
+"Whether the records form a tree, so a line can take a record with everything"
+" under it"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1536,4 +1651,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
 msgid "Yes"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_table_adapter_mixin.py:0
+msgid "filtered"
 msgstr ""

@@ -541,10 +541,12 @@ msgstr "Властивість при видаленні для полів many2
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
-"datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 msgstr ""
 "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
-"datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', user.id)]"
+"datetime, uid (поточний користувач). Приклад: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
@@ -817,6 +819,15 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent
 msgid "Whether values for this field is company dependent"
 msgstr "Чи залежать значення цього поля від компанії"
+
+#~ msgid ""
+#~ "Optional domain filter as Python expression. Available variables: time, "
+#~ "datetime, user. Example: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
+#~ msgstr ""
+#~ "Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
+#~ "datetime, user. Приклад: [('state', '=', 'done'), ('user_id', '=', "
+#~ "user.id)]"
 
 #~ msgid ""
 #~ "Optional domain filter as Python expression. Available variables: time, "
