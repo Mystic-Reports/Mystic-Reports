@@ -522,7 +522,7 @@
                                    options="{'model': 'model_name'}"
                                    nolabel="1"
                                    placeholder="Optional custom domain filter...
-e.g. [('state', '=', 'done'), ('user_id', '=', user.id)]"/>
+e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                             <group>
 
                                 <field name="max_records"

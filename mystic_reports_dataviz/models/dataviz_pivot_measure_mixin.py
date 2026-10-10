@@ -1,5 +1,9 @@
 from odoo import api, exceptions, fields, models
-from odoo.tools.safe_eval import datetime, safe_eval, time
+from odoo.tools.safe_eval import safe_eval
+
+from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import (
+    domain_eval_context,
+)
 
 
 class DatavizPivotMeasureMixin(models.AbstractModel):
@@ -141,14 +145,11 @@ class DatavizPivotMeasureMixin(models.AbstractModel):
                 )
 
     def _condition_domain(self):
-        """The condition as a domain. Its context holds plain values only: a
-        record would let the expression call methods, ``sudo()`` included."""
+        """The condition as a domain, evaluated like a widget's own."""
         self.ensure_one()
         if not self.condition:
             return []
-        return safe_eval(
-            self.condition, {"datetime": datetime, "time": time, "uid": self.env.uid}
-        )
+        return safe_eval(self.condition, domain_eval_context(self.env))
 
     @api.onchange("aggregation")
     def _onchange_aggregation(self):

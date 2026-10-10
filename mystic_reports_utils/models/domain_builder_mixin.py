@@ -3,10 +3,18 @@ from datetime import datetime, timedelta
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
+from odoo.tools.safe_eval import datetime as safe_datetime, safe_eval, time as safe_time
 
 from .period_bounds_mixin import PeriodBoundsMixin
 
 _logger = logging.getLogger(__name__)
+
+
+def domain_eval_context(env):
+    """What a stored domain may use: plain values only. A record would let
+    the expression call methods, ``sudo()`` included, so the current user is
+    there as ``uid``."""
+    return {"datetime": safe_datetime, "time": safe_time, "uid": env.uid}
 
 
 class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
@@ -37,8 +45,8 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         string="Custom Domain",
         default="[]",
         help="Optional domain filter as Python expression. "
-        "Available variables: time, datetime, user. "
-        "Example: [('state', '=', 'done'), ('user_id', '=', user.id)]",
+        "Available variables: time, datetime, uid (the current user). "
+        "Example: [('state', '=', 'done'), ('user_id', '=', uid)]",
     )
 
     period_type = fields.Selection(
@@ -300,26 +308,35 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
 
         return []
 
-    def _build_custom_domain(self):
-        """Build custom domain by evaluating domain field with safe_eval"""
-        from odoo.tools.safe_eval import datetime, safe_eval, time
+    @api.constrains("domain")
+    def _check_domain(self):
+        for record in self:
+            try:
+                record._eval_domain()
+            except Exception as error:
+                raise exceptions.ValidationError(
+                    self.env._("The domain cannot be evaluated: %(error)s", error=error)
+                ) from error
 
+    def _eval_domain(self):
+        """The domain as a list; raises when it cannot be evaluated."""
         self.ensure_one()
-        if not self.domain or self.domain.strip() == "[]":
+        if not self.domain:
             return []
+        domain = safe_eval(self.domain, domain_eval_context(self.env))
+        if not isinstance(domain, list):
+            raise ValueError(f"{self.domain!r} is not a list")
+        return domain
 
-        # No `env`: a domain is written by a manager and evaluated for every
-        # viewer, and `env[...].sudo()` would let it match on any model's data
-        eval_context = {
-            "datetime": datetime,
-            "time": time,
-            "user": self.env.user,
-        }
+    def _build_custom_domain(self):
+        """The domain, evaluated. One that cannot be evaluated selects
+        nothing: a filter that fails must not show everything."""
+        self.ensure_one()
         try:
-            return safe_eval(self.domain, eval_context)
+            return self._eval_domain()
         except Exception:
             _logger.error("Cannot eval domain: %s", self.domain, exc_info=True)
-            return []
+            return expression.FALSE_DOMAIN
 
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.
