@@ -119,27 +119,20 @@ class MysticDashboardMultiWidget(models.Model):
             drop_blank_note(vals)
         records = super().create(vals_list)
 
-        # Auto-create dashboard items when widget is created from dashboard
+        # Created from a dashboard, the widget gets its item there, full width
         if ctx_dashboard_id:
-            for record in records:
-                # Check if item already exists
-                existing_item = self.env["mystic.dashboard.item"].search(
-                    [
-                        ("item_model", "=", self._name),
-                        ("item_id", "=", record.id),
-                    ],
-                    limit=1,
-                )
-                if not existing_item:
-                    self.env["mystic.dashboard.item"].create(
-                        {
-                            "dashboard_id": ctx_dashboard_id,
-                            "item_model": self._name,
-                            "item_id": record.id,
-                            "sequence": ctx_sequence,
-                            "size": "4",  # Full width for multi-source charts
-                        }
-                    )
+            self.env["mystic.dashboard.item"].create(
+                [
+                    {
+                        "dashboard_id": ctx_dashboard_id,
+                        "item_model": self._name,
+                        "item_id": record.id,
+                        "sequence": ctx_sequence,
+                        "size": "4",
+                    }
+                    for record in records
+                ]
+            )
 
         return records
 

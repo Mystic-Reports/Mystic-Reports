@@ -294,17 +294,9 @@ function drawPieOutlabels(chart) {
     ctx.restore();
 }
 
-export function createPieOutlabelsPlugin() {
-    return {
-        id: 'pieOutlabels',
-        afterDraw: drawPieOutlabels
-    };
-}
-
-export function registerPieOutlabelsPlugin() {
-    // eslint-disable-next-line no-undef
-    if (!Chart.registry.plugins.get('pieOutlabels')) {
-        // eslint-disable-next-line no-undef
-        Chart.register(createPieOutlabelsPlugin());
-    }
-}
+// Given to each pie that wants it, not registered: a registered plugin
+// would draw on every Chart.js pie on the page, Odoo's own included
+export const pieOutlabelsPlugin = {
+    id: 'pieOutlabels',
+    afterDraw: drawPieOutlabels
+};

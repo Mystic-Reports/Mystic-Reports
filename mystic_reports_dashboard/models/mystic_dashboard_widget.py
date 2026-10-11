@@ -77,7 +77,7 @@ class MysticDashboardWidget(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create to validate widget configuration.
+        """Create the widgets; made from a dashboard, each gets its item there.
 
         :param list vals_list: List of value dictionaries for creating widgets
         :return: Created widget records
@@ -89,9 +89,6 @@ class MysticDashboardWidget(models.Model):
         for vals in vals_list:
             drop_blank_note(vals)
         records = super().create(vals_list)
-        for record in records:
-            record._validate_chart_config()
-            record._validate_table_config()
 
         # Created from a dashboard, the widget gets its item on it
         if ctx_dashboard_id:
@@ -326,48 +323,34 @@ class MysticDashboardWidget(models.Model):
         )
 
     def write(self, vals):
-        """Override write to revalidate widget configuration on relevant changes.
-
-        :param dict vals: Values to update
-        :return: Success status
-        :rtype: bool
-        """
         drop_blank_note(vals)
-        result = super().write(vals)
+        return super().write(vals)
 
-        # Fields that require chart validation
-        chart_fields = {
-            "model_id",
-            "widget_type",
-            "chart_type",
-            "x_axis_field_id",
-            "x_axis_interval",
-            "y_axis_measure_id",
-            "y_axis_aggregation",
-            "series_field_id",
-        }
+    @api.constrains(
+        "model_id",
+        "widget_type",
+        "chart_type",
+        "x_axis_field_id",
+        "x_axis_interval",
+        "y_axis_measure_id",
+        "y_axis_aggregation",
+        "series_field_id",
+    )
+    def _check_chart_config(self):
+        for record in self:
+            record._validate_chart_config()
 
-        # Fields that require table validation
-        table_fields = {
-            "model_id",
-            "widget_type",
-            "table_mode",
-            "table_field_ids",
-            "pivot_col_field_id",
-            "pivot_dimension_ids",
-            "pivot_measure_ids",
-        }
-
-        # Only validate if relevant fields were changed
-        if chart_fields & set(vals.keys()):
-            for record in self:
-                record._validate_chart_config()
-
-        if table_fields & set(vals.keys()):
-            for record in self:
-                record._validate_table_config()
-
-        return result
+    @api.constrains(
+        "model_id",
+        "widget_type",
+        "table_mode",
+        "table_field_ids",
+        "pivot_dimension_ids",
+        "pivot_measure_ids",
+    )
+    def _check_table_config(self):
+        for record in self:
+            record._validate_table_config()
 
     def copy(self, default=None):
         """Override copy to handle widget cloning with full configuration preservation.

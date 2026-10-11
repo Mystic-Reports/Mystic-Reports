@@ -79,3 +79,31 @@ class TestChartDisplayField(TransactionCase):
 
         self.assertIn("Hub", data["labels"])
         self.assertNotIn("UA", data["labels"])
+
+    def test_pivot_rows_and_columns_take_their_display_fields(self):
+        country_code = self.env["ir.model.fields"]._get("res.country", "code")
+        pivot = self.widget.copy(
+            {
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "pivot_dimension_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_country.id,
+                            "display_field_id": country_code.id,
+                        },
+                    )
+                ],
+                "pivot_col_field_id": self.field_parent.id,
+                "pivot_col_display_field_id": self.partner_ref.id,
+            }
+        )
+
+        data = pivot.get_widget_data()
+
+        self.assertEqual(
+            sorted(row["row_labels"][0] for row in data["rows"]), ["PL", "UA"]
+        )
+        self.assertIn(["HUB"], data["col_headers"])

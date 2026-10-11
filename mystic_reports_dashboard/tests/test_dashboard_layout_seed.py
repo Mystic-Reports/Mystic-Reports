@@ -119,6 +119,17 @@ class TestDashboardLayoutSeed(TransactionCase):
             copy._get_layout("screen").placement_ids.item_id.dashboard_id, copy
         )
 
+    def test_a_copy_keeps_archived_items(self):
+        self.items[1].active = False
+
+        copy = self.dashboard.copy()
+
+        archived = copy.with_context(active_test=False).item_ids.filtered(
+            lambda item: not item.active
+        )
+        self.assertEqual(archived.item_name, self.items[1].item_name)
+        self.assertNotEqual(archived.item_id, self.items[1].item_id)
+
     def test_a_copy_leaves_out_a_placement_whose_widget_is_gone(self):
         """A dangling item is not copied; its placement must not be either."""
         self.dashboard.ensure_layout("screen")

@@ -394,65 +394,40 @@ class TestDashboardController(HttpCase):
         self.assertIn("labels", data)
         self.assertIn("datasets", data)
 
-    def test_widget_data_with_period_filter(self):
-        """Test widget data with period filtering."""
+    def test_widget_data_follows_the_dashboard_period(self):
+        """Today keeps the partners made now; a custom range in 2024 none."""
         self.authenticate("admin", "admin")
-
-        response = self.url_open(
-            "/mystic_dashboard/widget_data",
-            data=json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "method": "call",
-                    "params": {
-                        "widget_id": self.chart_widget.id,
-                        "dashboard_period": "today",
-                        "dashboard_filter_type": "datetime",
-                    },
-                    "id": 1,
-                }
-            ),
-            headers={"Content-Type": "application/json"},
+        create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
+        widget = self.Widget.create(
+            {
+                "name": "Partners by name",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.partner_model.id,
+                "x_axis_field_id": self.field_name.id,
+                "date_field_id": create_date.id,
+                "domain": f"[('id', 'in', {self.test_partners.ids})]",
+            }
         )
 
-        result = response.json()
-        data = result["result"]
+        def labels(**period):
+            return self.make_jsonrpc_request(
+                "/mystic_dashboard/widget_data",
+                {"widget_id": widget.id, "dashboard_filter_type": "datetime", **period},
+            )["labels"]
 
-        # Should succeed even with period filter
-        self.assertNotIn("error", data)
-        # Chart data has labels/datasets structure
-        self.assertIn("labels", data)
-
-    def test_widget_data_with_custom_period(self):
-        """Test widget data with custom date range."""
-        self.authenticate("admin", "admin")
-
-        response = self.url_open(
-            "/mystic_dashboard/widget_data",
-            data=json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "method": "call",
-                    "params": {
-                        "widget_id": self.chart_widget.id,
-                        "dashboard_period": "custom",
-                        "dashboard_custom_start": "2024-01-01 00:00:00",
-                        "dashboard_custom_end": "2024-12-31 23:59:59",
-                        "dashboard_filter_type": "datetime",
-                    },
-                    "id": 1,
-                }
-            ),
-            headers={"Content-Type": "application/json"},
+        self.assertEqual(
+            sorted(labels(dashboard_period="today")),
+            sorted(self.test_partners.mapped("name")),
         )
-
-        result = response.json()
-        data = result["result"]
-
-        # Should succeed with custom period
-        self.assertNotIn("error", data)
-        # Chart data has labels/datasets structure
-        self.assertIn("labels", data)
+        self.assertEqual(
+            labels(
+                dashboard_period="custom",
+                dashboard_custom_start="2024-01-01 00:00:00",
+                dashboard_custom_end="2024-12-31 23:59:59",
+            ),
+            [],
+        )
 
     def test_widget_data_not_found(self):
         """Test fetching data for non-existent widget."""

@@ -2,13 +2,13 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {assignColors, orderedColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
-import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
+import {calculateDynamicPadding, labelCandidates, pieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {loadBundle} from "@web/core/assets";
-import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
+import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class ChartWidget extends Component {
@@ -44,25 +44,6 @@ export class ChartWidget extends Component {
         }, () => [this.props.data]);
     }
 
-    enhanceCanvasQuality(canvas) {
-        const ctx = canvas.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-
-        // Enable high-quality rendering
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        // For retina displays, ensure sharp rendering
-        if (dpr > 1) {
-            const rect = canvas.getBoundingClientRect();
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            canvas.style.width = `${rect.width}px`;
-            canvas.style.height = `${rect.height}px`;
-            ctx.scale(dpr, dpr);
-        }
-    }
-
     renderChart() {
         if (this.chart) {
             this.chart.destroy();
@@ -71,8 +52,6 @@ export class ChartWidget extends Component {
         if (!this.canvasRef.el || !this.props.data) {
             return;
         }
-
-        this.enhanceCanvasQuality(this.canvasRef.el);
 
         const config = this.getChartConfig();
         // eslint-disable-next-line no-undef
@@ -332,17 +311,7 @@ export class ChartWidget extends Component {
             }
         };
 
-        // Register custom plugin for pie chart outlabels
-        if (chartType === 'pie' && !this.pieOutlabelsRegistered) {
-            registerPieOutlabelsPlugin();
-            this.pieOutlabelsRegistered = true;
-        }
-
-        if (showValueLabels && !this.barLabelsRegistered) {
-            registerBarDatalabelsPlugin();
-            this.barLabelsRegistered = true;
-        }
-
+        config.plugins = [chartType === 'pie' ? pieOutlabelsPlugin : barDatalabelsPlugin];
         return config;
     }
 

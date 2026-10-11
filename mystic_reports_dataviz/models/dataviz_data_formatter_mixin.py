@@ -148,23 +148,15 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         kept = [g for g in groups if self._group_key(g.get(x_key)) in rank]
         return sorted(kept, key=lambda g: rank[self._group_key(g.get(x_key))])
 
-    def _display_field_label(self, raw_value, field, display_field, label):
-        """The label a chosen display field gives a grouped record, else the
-        label as it was.
-
-        :param raw_value: the group's value, ``(id, display_name)`` for a
-            relational field
-        :param field: the ``ir.model.fields`` grouped by
-        :param display_field: ``ir.model.fields`` of the record it refers to,
-            possibly empty; one left over from another field is ignored
-            rather than looked up by id in the wrong model
-        """
+    def _chart_display_values(self, field, display_field, raws):
+        """The display field's values for an axis's records; one left over
+        from another field is ignored rather than looked up by id in the
+        wrong model."""
         if not display_field or display_field.model_id.model != field.relation:
-            return label
-        custom = self._try_custom_display(raw_value, display_field.name, field.relation)
-        return custom or label
+            return {}
+        return self._read_display_values(display_field.name, field.relation, raws)
 
-    def _group_label(self, raw_value, field, display_field, config):
+    def _group_label(self, raw_value, field, config, display_values):
         """The label of one grouped value of the axis or the series."""
         if is_others(raw_value):
             return config["others_label"] or self.env._("Others")
@@ -177,7 +169,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             self.sudo().model_id.model, field.name, self._serialize_value(raw_value)
         )
         label = self._label_group_value(raw_value, label, field.ttype)
-        return self._display_field_label(raw_value, field, display_field, label)
+        return self._custom_display(raw_value, display_values) or label
 
     def _format_chart_data(
         self, groups, x_config, series_config, measure, record_count
@@ -214,11 +206,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
+        x_display = self._chart_display_values(
+            x_field, self.sudo().x_axis_display_field_id, x_raw.values()
+        )
         result = {
             "labels": [
-                self._group_label(
-                    x_raw[x], x_field, self.sudo().x_axis_display_field_id, x_config
-                )
+                self._group_label(x_raw[x], x_field, x_config, x_display)
                 for x in x_order
             ],
             "raw_x_values": [self._serialize_for_json(x_raw[x]) for x in x_order],
@@ -237,13 +230,13 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             series_order, series_raw, series_config
         )
         series_field = self.sudo().series_field_id
+        series_display = self._chart_display_values(
+            series_field, self.sudo().series_display_field_id, series_raw.values()
+        )
         datasets = [
             {
                 "label": self._group_label(
-                    series_raw[series],
-                    series_field,
-                    self.sudo().series_display_field_id,
-                    series_config,
+                    series_raw[series], series_field, series_config, series_display
                 ),
                 "data": [settle(values.get((x, series), 0)) for x in x_order],
                 "raw_series_value": self._serialize_for_json(series_raw[series]),

@@ -30,8 +30,9 @@ registry.category("web_tour.tours").add("palette_form_tour", {
             run: "click",
         },
         {
+            // The dashboards' list stays on screen until the palettes' loads
             content: "A new palette",
-            trigger: ".o_list_button_add",
+            trigger: '.o_control_panel:has(.o_breadcrumb:contains("Palettes")) .o_list_button_add',
             run: "click",
         },
         {

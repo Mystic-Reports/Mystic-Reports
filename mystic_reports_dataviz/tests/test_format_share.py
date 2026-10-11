@@ -16,9 +16,19 @@ class TestFormatShare(HttpCase):
             const started = Date.now();
             (function check() {
                 const mod = odoo.loader.modules.get(%(module)r);
-                if (!mod) {
+                // The module loads before the localization it formats with
+                const localization = odoo.loader.modules.get(
+                    "@web/core/l10n/localization"
+                );
+                let ready = false;
+                try {
+                    ready = Boolean(mod && localization.localization.grouping);
+                } catch {
+                    ready = false;
+                }
+                if (!ready) {
                     if (Date.now() - started > 20000) {
-                        throw new Error("%(module)s never loaded");
+                        throw new Error("%(module)s or the localization never loaded");
                     }
                     return setTimeout(check, 50);
                 }

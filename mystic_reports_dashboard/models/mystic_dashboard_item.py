@@ -36,6 +36,14 @@ TABLE_MODE_DISPLAY = {
 }
 
 
+# The models of the widgets an item can hold
+ITEM_MODELS = [
+    ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
+    ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
+    ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
+]
+
+
 class MysticDashboardItem(models.Model):
     """Polymorphic wrapper for dashboard widgets.
 
@@ -80,11 +88,7 @@ class MysticDashboardItem(models.Model):
     )
 
     item_model = fields.Selection(
-        [
-            ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
-            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
-            ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
-        ],
+        ITEM_MODELS,
         string="Item Type",
         required=True,
         help="Type of widget this item references",
@@ -99,7 +103,7 @@ class MysticDashboardItem(models.Model):
 
     item_ref = fields.Reference(
         string="Widget Reference",
-        selection="_selection_item_models",
+        selection=ITEM_MODELS,
         compute="_compute_item_ref",
         store=False,
         help="Computed reference field for easy access",
@@ -117,13 +121,6 @@ class MysticDashboardItem(models.Model):
         compute="_compute_item_details",
         store=False,
         help="Display type (Chart, Table, Heading, etc.)",
-    )
-
-    item_is_system = fields.Boolean(
-        string="Widget is System",
-        compute="_compute_item_details",
-        store=False,
-        help="Whether the referenced widget is a system widget",
     )
 
     size = fields.Selection(
@@ -256,19 +253,6 @@ class MysticDashboardItem(models.Model):
             height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
         return max(height, self._min_layout_size()[1])
 
-    @api.model
-    def _selection_item_models(self):
-        """Return available models for Reference field.
-
-        :return: List of (model, label) tuples
-        :rtype: list
-        """
-        return [
-            ("mystic.dashboard.widget", "Data Widget"),
-            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
-            ("mystic.dashboard.static.widget", "Static Widget"),
-        ]
-
     @api.depends("item_model", "item_id")
     def _compute_item_ref(self):
         """Compute reference field from model and ID.
@@ -292,7 +276,6 @@ class MysticDashboardItem(models.Model):
             if not item.item_model or not item.item_id:
                 item.item_name = False
                 item.item_type_display = False
-                item.item_is_system = False
                 continue
 
             try:
@@ -300,12 +283,10 @@ class MysticDashboardItem(models.Model):
                 if not widget.exists():
                     item.item_name = self.env._("Deleted Widget")
                     item.item_type_display = "N/A"
-                    item.item_is_system = False
                     continue
 
                 item.item_name = widget.name
                 item.item_type_display = item._get_widget_type_display(widget)
-                item.item_is_system = widget.system
 
             except Exception as e:
                 _logger.warning(
@@ -313,7 +294,6 @@ class MysticDashboardItem(models.Model):
                 )
                 item.item_name = self.env._("Error Loading Widget")
                 item.item_type_display = "Error"
-                item.item_is_system = False
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES

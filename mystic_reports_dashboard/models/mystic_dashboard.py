@@ -10,10 +10,38 @@ from .mystic_dashboard_widget_mixin import check_system_flag
 _logger = logging.getLogger(__name__)
 
 
-# Prefix of a widget's key in a print snapshot, matching its data hook's loader key
-SNAPSHOT_KEYS = {
-    "mystic.dashboard.widget": "data",
-    "mystic.dashboard.multi.widget": "multi",
+# Data widgets by model: the key their data goes by (a print snapshot's
+# prefix, matching the data hook's loader key) and the fields the dashboard
+# view reads of them before fetching their data
+DATA_WIDGETS = {
+    "mystic.dashboard.widget": (
+        "data",
+        [
+            "name",
+            "note",
+            "widget_type",
+            "chart_type",
+            "show_legend",
+            "legend_position",
+            "show_grid",
+            "x_axis_label",
+            "y_axis_label",
+            "y_axis_decimals",
+        ],
+    ),
+    "mystic.dashboard.multi.widget": (
+        "multi",
+        [
+            "name",
+            "note",
+            "chart_type",
+            "show_legend",
+            "legend_position",
+            "show_grid",
+            "x_axis_label",
+            "y_axis_label",
+        ],
+    ),
 }
 
 
@@ -211,6 +239,46 @@ class MysticDashboard(models.Model):
         no dashboard at all takes the default one."""
         return self.palette_id or self.env["mystic.dashboard.palette"]._get_default()
 
+    def _view_data(self, layout_kind="screen"):
+        """What the dashboard view draws: the dashboard, its widgets in order
+        with their palettes and layout hints, and its layout of this kind —
+        the flow until one is edited."""
+        self.ensure_one()
+        widgets = []
+        palette = self._palette()
+        for item in self.item_ids.sorted("sequence"):
+            widget = item.item_ref
+            if not widget:
+                continue
+            try:
+                if item.item_model == "mystic.dashboard.static.widget":
+                    widget_data = widget.get_widget_data()
+                    widget_data["_widget_model"] = widget.static_type
+                else:
+                    key, names = DATA_WIDGETS[item.item_model]
+                    widget_data = widget.read(names)[0]
+                    widget_data["_widget_model"] = key
+                    widget_data["palette"] = widget._chart_palette(palette)
+                widget_data.update(
+                    item._layout_hints(), sequence=item.sequence, size=item.size
+                )
+                widgets.append(widget_data)
+            except Exception as e:
+                _logger.warning(
+                    "Failed to load widget for item %s: %s", item.id, str(e)
+                )
+
+        layout = self._get_layout(layout_kind)
+        return {
+            "dashboard": self.read(["name", "sequence", "default_config"])[0],
+            "widgets": widgets,
+            "layout": (
+                layout._get_layout_data() if layout else self._flow_layout_data()
+            ),
+            "can_edit": self.can_edit,
+            "can_edit_layout": self.can_edit_layout,
+        }
+
     def _get_layout(self, kind="screen"):
         """The layout of this kind, or an empty recordset."""
         self.ensure_one()
@@ -313,10 +381,10 @@ class MysticDashboard(models.Model):
         context = self._period_context(period or {})
         snapshot = {}
         for item in self.item_ids:
-            key = SNAPSHOT_KEYS.get(item.item_model)
             widget = item.item_ref
-            if not key or not widget:
+            if item.item_model not in DATA_WIDGETS or not widget:
                 continue
+            key = DATA_WIDGETS[item.item_model][0]
             try:
                 snapshot[f"{key}_{widget.id}"] = widget.with_context(
                     **context
@@ -595,66 +663,28 @@ class MysticDashboard(models.Model):
         return self.action_view_dashboard(params={"layout_mode": True})
 
     def copy(self, default=None):
-        """Override copy to handle dashboard cloning with full item and widget preservation.
-
-        Implements smart cloning:
-        - Copies all dashboard items
-        - Copies underlying widgets for each item
-        - Links new items to new widgets
-        - System dashboards are copied as regular (non-system) dashboards
-
-        :param dict default: Optional default values for copied record
-        :return: Newly created dashboard copy
-        :rtype: mystic.dashboard
-        """
+        """Copy the dashboard with copies of its items, archived ones too,
+        of their widgets and of its layouts."""
         self.ensure_one()
-        if default is None:
-            default = {}
-
-        # Generate copy name if not provided
-        if "name" not in default:
-            default["name"] = f"{self.name} (copy)"
-
-        # Don't copy items in default - we'll handle them manually
-        default["item_ids"] = False
-
-        # Create the new dashboard
+        default = dict(default or {})
+        default.setdefault("name", f"{self.name} (copy)")
         new_dashboard = super().copy(default)
 
-        # Copy items and their underlying widgets
         new_items = {}
-        for item in self.item_ids:
-            if not item.item_model or not item.item_id:
+        for item in self.with_context(active_test=False).item_ids:
+            widget = (
+                item.item_model
+                and self.env[item.item_model].browse(item.item_id).exists()
+            )
+            if not widget:
                 continue
-
-            # Copy the underlying widget (skip copy suffix in context of dashboard copy)
-            widget = self.env[item.item_model].browse(item.item_id)
-            if not widget.exists():
-                continue
-
             new_widget = widget.with_context(from_dashboard_copy=True).copy()
-
-            # Create new item linking to the new widget
-            new_items[item] = self.env["mystic.dashboard.item"].create(
-                {
-                    "dashboard_id": new_dashboard.id,
-                    "sequence": item.sequence,
-                    "item_model": item.item_model,
-                    "item_id": new_widget.id,
-                    "size": item.size,
-                    "active": item.active,
-                }
+            new_items[item] = item.copy(
+                {"dashboard_id": new_dashboard.id, "item_id": new_widget.id}
             )
 
-        # The arrangement goes with the dashboard
         for layout in self.layout_ids:
-            self.env["mystic.dashboard.layout"].create(
-                {
-                    "dashboard_id": new_dashboard.id,
-                    "kind": layout.kind,
-                    "paper": layout.paper,
-                    "orientation": layout.orientation,
-                }
-            )._copy_placements_from(layout, new_items)
-
+            layout.copy({"dashboard_id": new_dashboard.id})._copy_placements_from(
+                layout, new_items
+            )
         return new_dashboard

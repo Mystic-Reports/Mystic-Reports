@@ -8,7 +8,8 @@ export class DashboardTextWidget extends Component {
         widget: Object,
     };
 
-    get textStyleClass() {
+    // The element the text style is written as
+    get tag() {
         const styleMap = {
             'heading_1': 'h1',
             'heading_2': 'h2',
@@ -19,13 +20,15 @@ export class DashboardTextWidget extends Component {
         return styleMap[this.props.widget.text_style] || 'h2';
     }
 
-    get textAlignClass() {
+    get textClass() {
         const alignMap = {
             'left': 'text-start',
             'center': 'text-center',
             'right': 'text-end',
         };
-        return alignMap[this.props.widget.text_align] || 'text-start';
+        const styleClass = {p: 'mb-0', small: 'text-muted'}[this.tag];
+        const align = alignMap[this.props.widget.text_align] || 'text-start';
+        return styleClass ? `${styleClass} ${align}` : align;
     }
 
     get textContent() {

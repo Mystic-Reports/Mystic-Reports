@@ -121,20 +121,13 @@ class MysticDashboardLayout(models.Model):
         self.ensure_one()
         if items is None:
             items = {item: item for item in source.placement_ids.item_id}
+        placements = source.placement_ids.filtered(lambda p: p.item_id in items)
         self.env["mystic.dashboard.layout.placement"].create(
             [
-                {
-                    "layout_id": self.id,
-                    "item_id": items[placement.item_id].id,
-                    "x": placement.x,
-                    "y": placement.y,
-                    "w": placement.w,
-                    "h": placement.h,
-                    "allow_page_break": placement.allow_page_break,
-                    "page_break_before": placement.page_break_before,
-                }
-                for placement in source.placement_ids
-                if placement.item_id in items
+                {**vals, "layout_id": self.id, "item_id": items[placement.item_id].id}
+                for placement, vals in zip(
+                    placements, placements.copy_data(), strict=True
+                )
             ]
         )
 
