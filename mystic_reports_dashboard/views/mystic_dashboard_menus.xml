@@ -34,4 +34,20 @@
             action="action_dataviz_group_set"
             sequence="11"/>
 
+    <menuitem
+            id="mystic_dashboard_menu_palettes"
+            name="Palettes"
+            parent="mystic_dashboard_menu_configuration"
+            action="action_mystic_dashboard_palette"
+            groups="group_mystic_dashboard_admin"
+            sequence="12"/>
+
+    <menuitem
+            id="mystic_dashboard_menu_settings"
+            name="Settings"
+            parent="mystic_dashboard_menu_configuration"
+            action="action_mystic_dashboard_settings"
+            groups="base.group_system"
+            sequence="90"/>
+
 </odoo>

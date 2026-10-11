@@ -73,6 +73,12 @@ class MysticDashboard(models.Model):
         store=False,
         domain=[("kind", "=", "to_date")],
     )
+    palette_id = fields.Many2one(
+        "mystic.dashboard.palette",
+        ondelete="set null",
+        help="The colours of the dashboard's charts that name no palette of "
+        "their own. Empty: the default palette.",
+    )
 
     # Visibility and Access Control
     visibility = fields.Selection(
@@ -197,6 +203,11 @@ class MysticDashboard(models.Model):
                 raise AccessError(
                     self.env._("You are not allowed to change %s.", dashboard.name)
                 )
+
+    def _palette(self):
+        """The palette of the dashboard's charts that name none of their own;
+        no dashboard at all takes the default one."""
+        return self.palette_id or self.env["mystic.dashboard.palette"]._get_default()
 
     def _get_layout(self, kind="screen"):
         """The layout of this kind, or an empty recordset."""

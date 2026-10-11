@@ -28,6 +28,9 @@ export class WidgetPreviewField extends Component {
         const data = record.data;
 
         return {
+            // The saved widget, to draw with the palette of its dashboard
+            widget_id: record.resId,
+
             // Basic info
             name: data.name || "Preview",
             note: data.note,
@@ -59,6 +62,7 @@ export class WidgetPreviewField extends Component {
             show_stacked: data.show_stacked,
             show_stacked_100: data.show_stacked_100,
             show_value_labels: data.show_value_labels,
+            palette_id: this._extractId(data.palette_id),
             x_axis_label: data.x_axis_label,
             y_axis_label: data.y_axis_label,
 

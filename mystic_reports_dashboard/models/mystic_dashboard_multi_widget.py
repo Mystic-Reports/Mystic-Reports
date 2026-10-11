@@ -13,7 +13,10 @@ class MysticDashboardMultiWidget(models.Model):
     """
 
     _name = "mystic.dashboard.multi.widget"
-    _inherit = ["mystic.dashboard.multi.widget.mixin"]
+    _inherit = [
+        "mystic.dashboard.multi.widget.mixin",
+        "mystic.dashboard.palette.mixin",
+    ]
     _description = "Multi-Source Dashboard Widget"
     _order = "sequence, id"
 

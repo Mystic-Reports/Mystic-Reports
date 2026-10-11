@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="mystic_dashboard_palette_view_list" model="ir.ui.view">
+        <field name="name">mystic.dashboard.palette.view.list</field>
+        <field name="model">mystic.dashboard.palette</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="kind"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mystic_dashboard_palette_view_form" model="ir.ui.view">
+        <field name="name">mystic.dashboard.palette.view.form</field>
+        <field name="model">mystic.dashboard.palette</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Colour-blind safe"/></h1>
+                    </div>
+                    <group>
+                        <field name="kind" widget="radio"/>
+                    </group>
+                    <group string="Colors">
+                        <div class="text-muted" colspan="2" invisible="kind != 'categorical'">
+                            Each value keeps its colour on every chart drawn
+                            with this palette. <i>Others</i> and <i>Not set</i>
+                            are grey.
+                        </div>
+                        <div class="text-muted" colspan="2" invisible="kind != 'sequential'">
+                            A gradient from the first colour to the last: the
+                            values take colours along it in their order.
+                            <i>Others</i> and <i>Not set</i> are grey.
+                        </div>
+                        <field name="color_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="color" widget="mystic_color"/>
+                                <field name="dark_color" widget="mystic_color"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_palette" model="ir.actions.act_window">
+        <field name="name">Palettes</field>
+        <field name="res_model">mystic.dashboard.palette</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a chart palette</p>
+            <p>The colours charts give their categories and series. A dashboard
+            or a single chart can name a palette; the default one, chosen in
+            the settings, draws the charts of every dashboard that names none.</p>
+        </field>
+    </record>
+
+</odoo>

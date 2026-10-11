@@ -1,0 +1,113 @@
+/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
+
+import {registry} from "@web/core/registry";
+
+const PIE = '.o_dashboard_widget:contains("Palette Tour Pie")';
+const SOURCES = '.o_dashboard_widget:contains("Palette Tour Sources")';
+const MONTHS = '.o_dashboard_widget:contains("Palette Tour Months")';
+const PINNED = '.o_dashboard_widget:contains("Palette Tour Pinned")';
+const PALETTE = ["#aa0000", "#00aa00", "#0000aa"];
+
+/**
+ * The colours the chart on this canvas is drawn with, once it is drawn.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @returns {Promise<Array>} The background of each dataset
+ */
+async function drawnColors(canvas) {
+    for (let attempt = 0; attempt < 50 && !window.Chart.getChart(canvas); attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return window.Chart.getChart(canvas).data.datasets.map((dataset) => dataset.backgroundColor);
+}
+
+/**
+ * Fail unless the pie's slices take every colour of the palette, one each.
+ *
+ * @param {HTMLCanvasElement} canvas
+ */
+async function checkSlices(canvas) {
+    const [slices] = await drawnColors(canvas);
+    if ([...slices].sort().join() !== [...PALETTE].sort().join()) {
+        throw new Error(`The slices are ${slices}, not the palette's ${PALETTE}`);
+    }
+}
+
+registry.category("web_tour.tours").add("chart_palette_tour", {
+    url: "/odoo",
+    steps: () => [
+        {
+            content: "Open the apps menu",
+            trigger: ".o_navbar_apps_menu button",
+            run: "click",
+        },
+        {
+            content: "Mystic Dashboards",
+            trigger: '.o_app[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_root"]',
+            run: "click",
+        },
+        {
+            content: "Dashboards",
+            trigger: '[data-menu-xmlid="mystic_reports_dashboard.mystic_dashboard_menu_dashboards"]',
+            run: "click",
+        },
+        {
+            content: "Open the tour dashboard",
+            trigger: '.o_list_view .o_data_row:contains("Palette Tour Dashboard") button[name="action_view_dashboard"]',
+            run: "click",
+        },
+        {
+            content: "The pie's slices take the dashboard's palette",
+            trigger: `${PIE} canvas`,
+            async run() {
+                await checkSlices(this.anchor);
+            },
+        },
+        {
+            content: "The sources take the palette's colours in order",
+            trigger: `${SOURCES} canvas`,
+            async run() {
+                const colors = await drawnColors(this.anchor);
+                if (colors.join() !== PALETTE.slice(0, 2).join()) {
+                    throw new Error(`The sources are ${colors}, not ${PALETTE.slice(0, 2)}`);
+                }
+            },
+        },
+        {
+            content: "A sequential palette keeps the months in order, lightest first",
+            trigger: `${MONTHS} canvas`,
+            async run() {
+                await drawnColors(this.anchor);
+                const [dataset] = window.Chart.getChart(this.anchor).data.datasets;
+                const [first, , last] = dataset.backgroundColor;
+                if (dataset.data.join() !== "1,3,2" || first !== "#c9daf8" || last !== "#1c4587") {
+                    throw new Error(`The months are ${dataset.data} in ${dataset.backgroundColor}`);
+                }
+            },
+        },
+        {
+            content: "A pinned colour stays on its slice when the slices are reordered",
+            trigger: `${PINNED} canvas`,
+            async run() {
+                const [colors] = await drawnColors(this.anchor);
+                const {raw_x_values: raws} = window.Chart.getChart(this.anchor).data;
+                if (colors[raws.indexOf("invoice")] !== "#123456") {
+                    throw new Error(`The slices ${raws} are ${colors}`);
+                }
+            },
+        },
+        {
+            // The widget's buttons are shown on hover, which the tour cannot do
+            content: "Edit the pie",
+            trigger: `${PIE} .o_widget_edit_btn:not(:visible)`,
+            run: "click",
+        },
+        {
+            content: "Its preview takes the palette of the dashboard it is on",
+            trigger: ".modal .o_widget_preview canvas",
+            async run() {
+                await checkSlices(this.anchor);
+            },
+        },
+    ],
+});

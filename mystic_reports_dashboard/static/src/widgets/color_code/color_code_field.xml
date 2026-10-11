@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.ColorCodeField">
+        <div class="o_field_mystic_color d-flex align-items-center gap-2">
+            <!-- Out of the tab order: the keyboard, and a list focusing a
+                 cell, go to the code -->
+            <span class="o_mystic_color_swatch flex-shrink-0 rounded-circle border"
+                  t-attf-style="background: {{ swatch or 'transparent' }}">
+                <input t-if="!props.readonly" type="color" class="w-100 h-100 opacity-0"
+                       tabindex="-1"
+                       t-att-value="swatch or '#000000'"
+                       t-on-click.stop="" t-on-change="onPick"/>
+            </span>
+            <span t-if="props.readonly" t-esc="color"/>
+            <input t-else="" t-ref="input" type="text" class="o_input"
+                   t-att-id="props.id" placeholder="#c9daf8"/>
+        </div>
+    </t>
+
+</templates>

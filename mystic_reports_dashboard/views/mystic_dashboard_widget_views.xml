@@ -541,6 +541,9 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                             <field name="show_value_labels" widget="boolean_toggle"
                                                    invisible="chart_type != 'bar'"
                                                    help="Print each bar's value inside it; a bar too small to hold its label stays blank"/>
+                                            <field name="palette_id"
+                                                   placeholder="The dashboard's palette"
+                                                   options="{'no_create': True, 'no_quick_create': True}"/>
                                         </group>
                                         <group>
                                             <field name="x_axis_label" invisible="chart_type == 'pie'"/>

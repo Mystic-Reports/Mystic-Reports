@@ -30,7 +30,11 @@ class MysticDashboardWidget(models.Model):
     """
 
     _name = "mystic.dashboard.widget"
-    _inherit = ["dataviz.widget.mixin", "mystic.dashboard.widget.mixin"]
+    _inherit = [
+        "dataviz.widget.mixin",
+        "mystic.dashboard.widget.mixin",
+        "mystic.dashboard.palette.mixin",
+    ]
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
 

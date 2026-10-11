@@ -55,7 +55,7 @@
                                 <field name="name" optional="hide"/>
                                 <field name="members"/>
                                 <field name="label" placeholder="Own name"/>
-                                <field name="color" widget="color"/>
+                                <field name="color" widget="mystic_color"/>
                             </list>
                         </field>
                     </group>
