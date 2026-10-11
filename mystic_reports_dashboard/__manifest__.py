@@ -14,6 +14,7 @@
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
+        "data/mystic_dashboard_palette_data.xml",
         "views/mystic_dashboard_views.xml",
         "views/mystic_dashboard_widget_views.xml",
         "views/mystic_dashboard_multi_widget_views.xml",

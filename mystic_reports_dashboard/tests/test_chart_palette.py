@@ -1,6 +1,7 @@
 """Which palette a chart is drawn with, as the dashboard and the preview send it."""
 
-from odoo.exceptions import ValidationError
+from odoo import Command
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 
@@ -134,6 +135,39 @@ class TestChartPalette(HttpCase):
             self.dashboard_palette.color_ids = [(5, 0, 0)]
         with self.assertRaises(ValidationError):
             self.dashboard_palette.kind = "sequential"
+
+    def test_the_shipped_palettes_pass_the_checks(self):
+        shipped = self.Palette.search([]).filtered("is_system")
+        self.assertEqual(len(shipped), 3)
+        shipped._check_color_ids()
+        shipped.color_ids._check_color_codes()
+
+    def test_a_shipped_palette_is_archived_or_duplicated_not_changed(self):
+        admin = self.env.ref("base.user_admin")
+        blues = self.env.ref("mystic_reports_dashboard.palette_blues").with_user(admin)
+        Colors = self.env["mystic.dashboard.palette.color"].with_user(admin)
+        changes = {
+            "rename": lambda: blues.write({"name": "Mine"}),
+            "recolour": lambda: blues.color_ids[0].write({"color": "#000000"}),
+            "add a colour": lambda: Colors.create(
+                {"palette_id": blues.id, "color": "#000000"}
+            ),
+            "add through the palette": lambda: blues.write(
+                {"color_ids": [Command.create({"color": "#000000"})]}
+            ),
+            "remove a colour": lambda: blues.color_ids[0].unlink(),
+            "delete": blues.unlink,
+        }
+        for change, run in changes.items():
+            with self.subTest(change=change), self.assertRaises(UserError):
+                run()
+        blues.action_archive()
+        self.assertFalse(blues.active)
+        variant = blues.copy()
+        self.assertFalse(variant.is_system)
+        self.assertEqual(variant.name, "Blues (copy)")
+        variant.color_ids[0].color = "#000000"
+        self.assertEqual(variant.color_ids[0].color, "#000000")
 
     def test_a_colour_is_a_six_digit_code(self):
         for code in ("red", "#abc", "c9daf8"):

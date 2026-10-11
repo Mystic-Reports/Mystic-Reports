@@ -12,17 +12,38 @@
         </field>
     </record>
 
+    <record id="mystic_dashboard_palette_view_search" model="ir.ui.view">
+        <field name="name">mystic.dashboard.palette.view.search</field>
+        <field name="model">mystic.dashboard.palette</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
     <record id="mystic_dashboard_palette_view_form" model="ir.ui.view">
         <field name="name">mystic.dashboard.palette.view.form</field>
         <field name="model">mystic.dashboard.palette</field>
         <field name="arch" type="xml">
             <form>
+                <field name="is_system" invisible="1"/>
+                <div class="alert alert-info mb-0" role="status" invisible="not is_system">
+                    This palette ships with Mystic Dashboards and cannot be
+                    changed: archive it if it is not wanted, or duplicate it to
+                    make a variant.
+                </div>
                 <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
                     <div class="oe_title">
-                        <h1><field name="name" placeholder="e.g. Colour-blind safe"/></h1>
+                        <h1><field name="name" placeholder="e.g. Brigade colours"
+                                   readonly="is_system"/></h1>
                     </div>
                     <group>
-                        <field name="kind" widget="radio"/>
+                        <field name="kind" widget="radio" readonly="is_system"/>
                     </group>
                     <group string="Colors">
                         <div class="text-muted" colspan="2" invisible="kind != 'categorical'">
@@ -35,7 +56,7 @@
                             values take colours along it in their order.
                             <i>Others</i> and <i>Not set</i> are grey.
                         </div>
-                        <field name="color_ids" nolabel="1" colspan="2">
+                        <field name="color_ids" nolabel="1" colspan="2" readonly="is_system">
                             <list editable="bottom">
                                 <field name="sequence" widget="handle"/>
                                 <field name="color" widget="mystic_color"/>

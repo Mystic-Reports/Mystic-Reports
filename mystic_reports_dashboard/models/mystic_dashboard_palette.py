@@ -3,7 +3,7 @@
 import re
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 # The ir.config_parameter naming the default palette
 DEFAULT_PALETTE_PARAM = "mystic_reports_dashboard.default_palette_id"
@@ -19,6 +19,13 @@ class MysticDashboardPalette(models.Model):
     _order = "name, id"
 
     name = fields.Char(required=True, translate=True)
+    active = fields.Boolean(default=True)
+    is_system = fields.Boolean(
+        string="System",
+        compute="_compute_is_system",
+        help="Shipped with the module: it can be archived or duplicated, not "
+        "changed.",
+    )
     kind = fields.Selection(
         [("categorical", "Categorical"), ("sequential", "Sequential")],
         string="Type",
@@ -35,8 +42,57 @@ class MysticDashboardPalette(models.Model):
         copy=True,
     )
 
+    def _compute_is_system(self):
+        shipped = set(
+            self.env["ir.model.data"]
+            .sudo()
+            .search(
+                [
+                    ("model", "=", self._name),
+                    ("module", "=", "mystic_reports_dashboard"),
+                    ("res_id", "in", self.ids),
+                ]
+            )
+            .mapped("res_id")
+        )
+        for palette in self:
+            palette.is_system = palette.id in shipped
+
+    def _check_not_system(self):
+        """Refuse to change the palettes the module ships."""
+        if self.env.su:
+            return
+        system = self.filtered("is_system")
+        if system:
+            raise UserError(
+                self.env._(
+                    "%s ships with Mystic Dashboards and cannot be changed: "
+                    "archive it, or duplicate it to make a variant.",
+                    ", ".join(system.mapped("name")),
+                )
+            )
+
+    def write(self, vals):
+        if set(vals) - {"active"}:
+            self._check_not_system()
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        self._check_not_system()
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default)
+        if "name" not in (default or {}):
+            for palette, vals in zip(self, vals_list, strict=True):
+                vals["name"] = self.env._("%s (copy)", palette.name)
+        return vals_list
+
     @api.constrains("kind", "color_ids")
     def _check_color_ids(self):
+        # A data file adds a palette's colours after the palette itself
+        if self.env.su and self.env.context.get("install_mode"):
+            return
         for palette in self:
             if not palette.color_ids:
                 raise ValidationError(
@@ -96,6 +152,22 @@ class MysticDashboardPaletteColor(models.Model):
         string="Dark Mode Color",
         help="The colour in dark mode. Empty: the same colour.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        colors = super().create(vals_list)
+        colors.palette_id._check_not_system()
+        return colors
+
+    def write(self, vals):
+        self.palette_id._check_not_system()
+        if vals.get("palette_id"):
+            self.palette_id.browse(vals["palette_id"])._check_not_system()
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        self.palette_id._check_not_system()
 
     @api.constrains("color", "dark_color")
     def _check_color_codes(self):
