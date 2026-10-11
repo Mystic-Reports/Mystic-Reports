@@ -6,3 +6,16 @@
 - [FIX] A copy of a dashboard keeps its archived widgets.
 - [FIX] The labels Mystic Dashboards draws beside pie slices no longer appear
   on other charts of the page, such as Odoo's own pies.
+- [FIX] A dashboard prints when a pivot measure's condition compares with a
+  date.
+- [FIX] Deleting a dashboard deletes its widgets, and removing a widget from a
+  dashboard keeps it on the other dashboards that show it.
+- [FIX] A multi-source chart's filter can use dates and the current user as a
+  widget's filter does; a filter that cannot be read shows nothing instead of
+  every record.
+- [FIX] In the layout editor, a drag started while a widget is still being
+  placed no longer pushes other widgets around without moving the dragged
+  one, and an auto-refresh finishing after the editor opens no longer undoes
+  the first moves.
+- [FIX] The layout sketch of a long dashboard draws the widgets of its last
+  row instead of near-empty boxes.

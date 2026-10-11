@@ -8,7 +8,7 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <script type="text/javascript">
                     odoo.__session_info__ = <t t-out="json.dumps(session_info)"/>;
-                    odoo.__mystic_print__ = <t t-out="json.dumps(print_info)"/>;
+                    odoo.__mystic_print__ = <t t-out="print_info"/>;
                 </script>
                 <t t-call-assets="mystic_reports_dashboard.print_assets"/>
             </t>

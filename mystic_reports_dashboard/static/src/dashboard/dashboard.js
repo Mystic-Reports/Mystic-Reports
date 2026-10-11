@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component, onPatched, onWillUnmount, useRef, useState} from "@odoo/owl";
+import {Component, onPatched, onWillUnmount, toRaw, useRef, useState} from "@odoo/owl";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
@@ -467,6 +467,15 @@ export class Dashboard extends Component {
                   };
 
         const byId = new Map(this.placements.map((other) => [other.id, other]));
+        // The layout was replaced (a server answer) or a widget removed under
+        // the drag: what it holds is no longer what is shown
+        if (
+            toRaw(byId.get(placement.id)) !== toRaw(placement) ||
+            this.gesture.snapshot.some((saved) => !byId.has(saved.id))
+        ) {
+            this.stopGesture();
+            return;
+        }
         for (const saved of this.gesture.snapshot) {
             Object.assign(byId.get(saved.id), saved);
         }

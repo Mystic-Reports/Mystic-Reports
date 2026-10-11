@@ -1,6 +1,16 @@
 """Data source configuration for multi-model widgets."""
 
+import logging
+
 from odoo import api, fields, models
+from odoo.osv import expression
+from odoo.tools.safe_eval import safe_eval
+
+from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import (
+    domain_eval_context,
+)
+
+_logger = logging.getLogger(__name__)
 
 
 class MysticDashboardMultiWidgetDataSource(models.Model):
@@ -97,6 +107,19 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         default="[]",
         help="Optional filter (e.g., [('state', '=', 'done')])",
     )
+
+    def _custom_domain(self):
+        """The filter as a domain, evaluated as a widget's own. One that
+        cannot be evaluated selects nothing: a filter that fails must not
+        show everything."""
+        self.ensure_one()
+        if not (self.domain or "").strip():
+            return []
+        try:
+            return safe_eval(self.domain, domain_eval_context(self.env))
+        except Exception:
+            _logger.error("Cannot eval domain: %s", self.domain, exc_info=True)
+            return expression.FALSE_DOMAIN
 
     @api.onchange("model_id")
     def _onchange_model_id(self):

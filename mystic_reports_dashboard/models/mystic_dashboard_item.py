@@ -1,6 +1,7 @@
 """Dashboard item polymorphic wrapper for unified widget management."""
 
 import logging
+from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -363,15 +364,38 @@ class MysticDashboardItem(models.Model):
                 )
 
     def unlink(self):
-        """Delete the items and the widgets they held: a widget lives on its
-        dashboard, not in a library."""
-        widgets = [item.item_ref for item in self if item.item_ref]
+        """Delete the items, and the widgets no other item holds: a widget
+        lives on its dashboards, not in a library."""
+        widget_ids = self._widget_ids_by_model()
         result = super().unlink()
-        # The item could be taken off its dashboard (_unlink_except_system);
-        # the widget, now on no dashboard, would answer to its creator alone
-        for widget in widgets:
-            widget.sudo().unlink()
+        self._unlink_unheld_widgets(widget_ids)
         return result
+
+    def _widget_ids_by_model(self):
+        """The ids of the widgets these items hold, by model."""
+        widget_ids = defaultdict(set)
+        for item in self:
+            if item.item_model and item.item_id:
+                widget_ids[item.item_model].add(item.item_id)
+        return widget_ids
+
+    @api.model
+    def _unlink_unheld_widgets(self, widget_ids):
+        """Delete those of these widgets no item, archived ones included,
+        holds any more.
+
+        As superuser: the item could be taken off its dashboard
+        (_unlink_except_system), and a widget on no dashboard would answer
+        to its creator alone.
+
+        :param widget_ids: dict of sets of widget ids by model
+        """
+        items = self.sudo().with_context(active_test=False)
+        for model, ids in widget_ids.items():
+            held = items.search(
+                [("item_model", "=", model), ("item_id", "in", list(ids))]
+            ).mapped("item_id")
+            self.env[model].sudo().browse(ids - set(held)).exists().unlink()
 
     # -------------------------------------------------------------------------
     # CONSTRAINT METHODS

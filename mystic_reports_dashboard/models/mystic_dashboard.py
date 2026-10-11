@@ -640,6 +640,16 @@ class MysticDashboard(models.Model):
         if not self.env.su and any(self.mapped("system")):
             raise UserError(self.env._("System dashboards cannot be deleted."))
 
+    def unlink(self):
+        """Delete the dashboards with the widgets no other dashboard holds:
+        the database deletes their items without going through the items'
+        unlink."""
+        items = self.with_context(active_test=False).item_ids
+        widget_ids = items._widget_ids_by_model()
+        result = super().unlink()
+        self.env["mystic.dashboard.item"]._unlink_unheld_widgets(widget_ids)
+        return result
+
     def action_view_dashboard(self, params=None):
         """Open the dashboard.
 

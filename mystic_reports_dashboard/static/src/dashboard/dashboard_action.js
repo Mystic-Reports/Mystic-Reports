@@ -258,6 +258,10 @@ export class MysticDashboardAction extends Component {
             const data = await rpc("/mystic_dashboard/load", {
                 dashboard_id: this.dashboardId,
             });
+            // The editor opened meanwhile: the saved layout would undo its moves
+            if (this.state.layoutMode) {
+                return;
+            }
             if (data.error) {
                 console.warn("Dashboard auto-refresh failed:", data.error);
                 this._scheduleNextRefresh();

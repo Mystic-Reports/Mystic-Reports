@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import odoo.tests
+from odoo import Command
 from odoo.tests.common import HttpCase, TransactionCase
 
 from odoo.addons.mystic_chrome_headless.tools import chrome
@@ -100,6 +101,43 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
         self.assertIn("odoo.__mystic_print__", page)
         self.assertIn("mystic_reports_dashboard.print_assets", page)
         self.assertIn(f'"data_{self.table_item.item_id}"', page)
+
+    def test_a_date_in_a_measure_condition_does_not_break_the_page(self):
+        partner = self.env["ir.model"]._get("res.partner")
+        country = self.env["ir.model.fields"]._get("res.partner", "country_id")
+        pivot = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Partners by country, before today",
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "model_id": partner.id,
+                "model_name": "res.partner",
+                "pivot_dimension_ids": [Command.create({"field_id": country.id})],
+                "pivot_measure_ids": [
+                    Command.create(
+                        {
+                            "aggregation": "count",
+                            "condition": "[('create_date', '<', "
+                            "datetime.date.today())]",
+                        }
+                    )
+                ],
+            }
+        )
+        self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": self.dashboard.id,
+                "sequence": 30,
+                "item_model": pivot._name,
+                "item_id": pivot.id,
+            }
+        )
+        self.authenticate("admin", "admin")
+
+        page = self.url_open(f"/mystic_dashboard/print/{self.dashboard.id}")
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(f'"data_{pivot.id}"', page.text)
 
     def test_the_page_is_not_open_to_the_public(self):
         page = self.url_open(

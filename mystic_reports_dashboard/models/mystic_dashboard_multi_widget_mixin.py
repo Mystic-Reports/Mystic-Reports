@@ -4,7 +4,6 @@ import logging
 from datetime import date, datetime, timedelta
 
 from odoo import models
-from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
@@ -110,16 +109,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         if not source.model_id or not source.date_field_id:
             return {}
 
-        # Build domain from source's custom domain string
-        try:
-            if source.domain and source.domain.strip():
-                # Domain is stored as string, needs to be safely evaluated
-                domain = safe_eval(source.domain)
-            else:
-                domain = []
-        except Exception as e:
-            _logger.warning("Invalid domain for source %s: %s", source.id, e)
-            domain = []
+        domain = source._custom_domain()
 
         # Apply dashboard period filtering if configured in context
         dashboard_period = self.env.context.get("dashboard_period")
@@ -296,15 +286,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         if not source.exists():
             return {"error": "Data source not found"}
 
-        # Build base domain from source configuration
-        try:
-            if source.domain and source.domain.strip():
-                base_domain = safe_eval(source.domain)
-            else:
-                base_domain = []
-        except Exception as e:
-            _logger.warning("Invalid domain for source %s: %s", source.id, e)
-            base_domain = []
+        base_domain = source._custom_domain()
 
         # Apply dashboard period filtering if configured
         dashboard_period = self.env.context.get("dashboard_period")

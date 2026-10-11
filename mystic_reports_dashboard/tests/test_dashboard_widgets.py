@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
+
 
 @tagged("post_install", "-at_install")
 class TestDashboardWidgets(TransactionCase):
@@ -346,73 +348,53 @@ class TestDashboardWidgets(TransactionCase):
         widget_exists = self.Widget.search([("id", "=", widget_id)])
         self.assertFalse(widget_exists, "Widget should be deleted with item")
 
-    def test_dashboard_deletion_cascade(self):
-        """Test cascading deletes from dashboard to items.
+    def _text(self, name):
+        return self.StaticWidget.create(
+            {"name": name, "static_type": "text", "text_content": "<p>Text</p>"}
+        )
 
-        Note: Dashboard deletion CASCADE deletes items at DB level,
-        which bypasses item.unlink() method. Therefore widgets are
-        NOT automatically deleted when dashboard is deleted.
-        """
-        # Create dashboard with 2 widgets
-        dashboard = self.Dashboard.create(
+    def _item(self, dashboard, widget, **values):
+        return self.DashboardItem.create(
             {
-                "name": "Cascade Test Dashboard",
-                "visibility": "private",
+                "dashboard_id": dashboard.id,
+                "item_model": widget._name,
+                "item_id": widget.id,
+                **values,
             }
         )
 
-        widget1 = self.Widget.create(
+    def test_a_deleted_dashboard_takes_the_widgets_only_it_holds(self):
+        dashboard, other = self.Dashboard.create([{"name": "Gone"}, {"name": "Kept"}])
+        chart = self.Widget.create(
             {
-                "name": "Widget 1",
+                "name": "Chart",
                 "widget_type": "chart",
                 "chart_type": "bar",
                 "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
+                "x_axis_field_id": self.field_country.id,
             }
         )
+        archived, shared = self._text("Archived"), self._text("Shared")
+        self._item(dashboard, chart)
+        self._item(dashboard, archived, active=False)
+        self._item(dashboard, shared)
+        self._item(other, shared)
 
-        widget2 = self.StaticWidget.create(
-            {
-                "name": "Widget 2",
-                "static_type": "text",
-                "text_content": "<p>Text</p>",
-                "text_style": "paragraph",
-            }
-        )
-
-        item1 = self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard.id,
-                "item_model": "mystic.dashboard.widget",
-                "item_id": widget1.id,
-                "sequence": 10,
-            }
-        )
-
-        item2 = self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard.id,
-                "item_model": "mystic.dashboard.static.widget",
-                "item_id": widget2.id,
-                "sequence": 20,
-            }
-        )
-
-        item_ids = [item1.id, item2.id]
-
-        # Delete dashboard
         dashboard.unlink()
 
-        # Verify items are deleted (CASCADE from dashboard)
-        items_exist = self.DashboardItem.search([("id", "in", item_ids)])
-        self.assertFalse(items_exist)
+        self.assertFalse(chart.exists())
+        self.assertFalse(archived.exists())
+        self.assertTrue(shared.exists())
 
-        # Widgets should still exist (CASCADE doesn't trigger unlink())
-        # They become orphaned but remain in database
-        data_widget_exists = self.Widget.search([("id", "=", widget1.id)])
-        static_widget_exists = self.StaticWidget.search([("id", "=", widget2.id)])
-        self.assertTrue(data_widget_exists)
-        self.assertTrue(static_widget_exists)
+    def test_a_deleted_item_keeps_a_widget_another_item_holds(self):
+        dashboard, other = self.Dashboard.create([{"name": "One"}, {"name": "Two"}])
+        shared = self._text("Shared")
+        item = self._item(dashboard, shared)
+        self._item(other, shared, active=False)
+
+        item.unlink()
+
+        self.assertTrue(shared.exists())
 
     def test_widget_clone_via_copy(self):
         """Test widget.copy() method for cloning."""
@@ -913,6 +895,41 @@ class TestDashboardWidgets(TransactionCase):
                 ("create_date", "<=", datetime(2026, 8, 19, 8, 45)),
             ],
         )
+
+    def test_a_multi_source_filter_is_evaluated_as_a_widget_s(self):
+        """With ``datetime`` and ``uid``: one that failed to evaluate would
+        select everything."""
+        self.env["res.users"].create({"name": "Probe", "login": "multi_source_probe"})
+        multi_widget = self.MultiWidget.create(
+            {"name": "Users", "chart_type": "bar", "x_axis_interval": "year"}
+        )
+        source = self.env["mystic.dashboard.multi.widget.data.source"].create(
+            {
+                "multi_widget_id": multi_widget.id,
+                "label": "Users",
+                "model_id": self.env["ir.model"]._get("res.users").id,
+                "date_field_id": self.env["ir.model.fields"]
+                ._get("res.users", "create_date")
+                .id,
+                "domain": "[('login', '=', 'multi_source_probe'), "
+                "('create_date', '>', datetime.datetime(2000, 1, 1))]",
+            }
+        )
+
+        self.assertEqual(sum(multi_widget._fetch_source_data(source).values()), 1)
+
+    def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
+        """The model's only action may expect a record's button to open it."""
+        self.env.ref("mystic_reports_dashboard.action_dataviz_group_set").context = (
+            "{'default_name': active_id}"
+        )
+
+        action = drilldown_action(
+            self.env, "dataviz.group.set", [("id", "=", 0)], "Sets"
+        )
+
+        self.assertEqual(action["domain"], [("id", "=", 0)])
+        self.assertFalse(action["context"]["create"])
 
     def test_multi_widget_custom_date_domain_uses_user_timezone_for_datetime_field(
         self,
