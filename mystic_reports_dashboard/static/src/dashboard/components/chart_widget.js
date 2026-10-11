@@ -340,7 +340,6 @@ export class ChartWidget extends Component {
             }
 
             await this.drilldownService.drilldown("/mystic_dashboard/multi_source_drilldown", {
-                multi_widget_id: this.props.widget.id,
                 source_id: dataset.source_id,
                 x_value: xValue,
                 x_label: chartData.labels?.[dataIndex],

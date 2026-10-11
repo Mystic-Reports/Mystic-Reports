@@ -436,6 +436,22 @@ class PivotToListAdapter(models.AbstractModel):
             return group_key, config["folded"][group_key]
         return key, raw_value
 
+    def _slot_rank(self, model, domain, config):
+        """The rank of each key of one slot, as Odoo sorts its groups alone.
+
+        A query grouped by several slots sorts by one before the next, so the
+        values of a later slot come as met: one the first group lacks would
+        land last. A key without a rank (Others) goes last.
+        """
+        groupby = config["groupby_field"]
+        rank = {}
+        for group in model.read_group(
+            domain, ["__count"], [groupby], orderby=groupby, lazy=False
+        ):
+            key = self._fold_group_value(group.get(groupby, False), config)[0]
+            rank.setdefault(key, len(rank))
+        return rank
+
     def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
         """Take the values cells and totals carry as parts; a row keeps the
         two counts behind each share in ``cells_ratio``, for its tooltip.
@@ -928,6 +944,9 @@ class PivotToListAdapter(models.AbstractModel):
         )
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
+            # The query sorts by the rows first
+            rank = self._slot_rank(target_model, domain, col_config)
+            col_keys.sort(key=lambda key: rank.get(key, len(rank)))
             col_keys, col_raw_data = arrange_flat_keys(
                 col_keys, col_raw_data, col_config
             )

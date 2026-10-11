@@ -12,3 +12,4 @@ from . import (
 )
 from . import test_widget_domain
 from . import test_simple_table
+from . import test_slot_order

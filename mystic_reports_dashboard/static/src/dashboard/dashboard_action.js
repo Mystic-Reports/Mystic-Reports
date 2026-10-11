@@ -272,9 +272,13 @@ export class MysticDashboardAction extends Component {
             this.state.layout = data.layout;
             // Bump refreshKey so all widget data hooks reload together
             this.dashboardConfig.refreshKey += 1;
-            // Text/static-only dashboards never register widget loads
+            // Only the widgets the layout places load, and text never does:
+            // without one that loads, nothing would start the next countdown
+            const placed = new Set(data.layout.placements.map((p) => p.item_id));
             const hasDataWidgets = (data.widgets || []).some(
-                (w) => w._widget_model === "data" || w._widget_model === "multi"
+                (w) =>
+                    (w._widget_model === "data" || w._widget_model === "multi") &&
+                    placed.has(w.item_id)
             );
             if (!hasDataWidgets) {
                 this._markUpdated();

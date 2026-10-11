@@ -77,8 +77,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         x_key = x_config["groupby_field"]
 
         groupby = [x_key]
+        orderby = x_key
         if series_config:
             groupby.insert(0, series_config["groupby_field"])
+            # By category first, so the categories come in their own order;
+            # the series are ranked apart
+            orderby = f"{x_key},{series_config['groupby_field']}"
 
         # Read like a pivot measure, so folded groups add up exactly
         measure_field = self.sudo().y_axis_measure_id
@@ -87,8 +91,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "field_name": measure_field.name,
         }
         fields = ["__count"] + self._measure_specs(0, measure)
-
-        orderby = x_key if series_config and self.x_axis_type == "date" else False
 
         base_domain = self._build_domain()
         # In the domain rather than filtered afterwards, so shares and the
@@ -132,8 +134,13 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         if not groups and not any(config["listed"] for config in slots):
             return {"labels": [], "datasets": [], "record_count": 0}
 
+        series_rank = (
+            self._slot_rank(target_model, domain, series_config)
+            if series_config
+            else {}
+        )
         return self._format_chart_data(
-            groups, x_config, series_config, measure, record_count
+            groups, x_config, series_config, measure, record_count, series_rank
         )
 
     def _top_groups(self, groups, x_key, measure, n):
@@ -172,11 +179,14 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         return self._custom_display(raw_value, display_values) or label
 
     def _format_chart_data(
-        self, groups, x_config, series_config, measure, record_count
+        self, groups, x_config, series_config, measure, record_count, series_rank
     ):
         """Labels and datasets from the groups: categories in display order
         (listed first, then found, then Others), one dataset per series in
-        the same order, zeros where a category or series has no group."""
+        the same order, zeros where a category or series has no group.
+
+        :param series_rank: the rank of each series, from ``_slot_rank``
+        """
         x_key = x_config["groupby_field"]
         series_key = series_config["groupby_field"] if series_config else None
 
@@ -226,6 +236,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             ]
             return result
 
+        series_order.sort(key=lambda key: series_rank.get(key, len(series_rank)))
         series_order, series_raw = arrange_flat_keys(
             series_order, series_raw, series_config
         )

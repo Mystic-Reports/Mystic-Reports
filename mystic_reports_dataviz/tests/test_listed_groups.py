@@ -425,15 +425,15 @@ class TestListedGroups(DatavizTestCase):
 
         data = widget.get_widget_data()
 
-        # Columns keep the data's order: Poland sorts before Ukraine
-        self.assertEqual(data["col_keys"], ["delivery", "contact", "invoice"])
+        # Columns in their own order, not as the rows meet them
+        self.assertEqual(data["col_keys"], ["contact", "delivery", "invoice"])
         self.assertEqual(
             [labels for labels, _, _ in self._rows(data)],
             [[self.ua.display_name], [self.pl.display_name], ["Others"]],
         )
         self.assertEqual(
             [cells for _, cells, _ in self._rows(data)],
-            [[0, 3, 1], [1, 0, 0], [0, 3, 0]],
+            [[3, 0, 1], [0, 1, 0], [3, 0, 0]],
         )
 
     def test_blank_when_zero_empties_cells_but_not_totals(self):

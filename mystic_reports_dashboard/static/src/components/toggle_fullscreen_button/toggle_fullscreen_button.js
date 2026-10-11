@@ -37,8 +37,11 @@ export class ToggleFullscreenButton extends Component {
         this.fullscreenChangeHandler = this._onFullscreenChange.bind(this);
         document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
 
+        // F is the page's: each widget has a button of its own too
         this.keydownHandler = this._onKeyDown.bind(this);
-        document.addEventListener('keydown', this.keydownHandler);
+        if (this.isPage) {
+            document.addEventListener('keydown', this.keydownHandler);
+        }
 
         onWillUnmount(() => {
             document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
@@ -50,9 +53,16 @@ export class ToggleFullscreenButton extends Component {
         return this.props.variant || 'compact';
     }
 
+    get isPage() {
+        return this.props.fullscreenScope === 'page';
+    }
+
     get buttonTitle() {
         if (this.props.title) {
             return this.props.title;
+        }
+        if (!this.isPage) {
+            return this.buttonText;
         }
         return this.state.isFullscreen ? _t('Exit Fullscreen (F)') : _t('Enter Fullscreen (F)');
     }

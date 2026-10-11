@@ -399,7 +399,7 @@ class MysticDashboardController(http.Controller):
     @http.route("/mystic_dashboard/multi_source_drilldown", type="json", auth="user")
     def multi_source_drilldown(
         self,
-        multi_widget_id,
+        widget_id,
         source_id,
         x_value,
         x_label=None,
@@ -414,7 +414,7 @@ class MysticDashboardController(http.Controller):
         CRITICAL: Passes same context as widget_data to respect period filters.
 
         Args:
-            multi_widget_id: ID of the multi-widget
+            widget_id: ID of the multi-widget
             source_id: ID of the data source within the multi-widget
             x_value: Key of the period: its first day, in ISO format
             x_label: Label of the period, for the title
@@ -423,7 +423,7 @@ class MysticDashboardController(http.Controller):
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
         """
-        widget = request.env["mystic.dashboard.multi.widget"].browse(multi_widget_id)
+        widget = request.env["mystic.dashboard.multi.widget"].browse(widget_id)
 
         if not widget.exists():
             return {"error": "Multi-widget not found"}
