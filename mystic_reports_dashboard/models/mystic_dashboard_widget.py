@@ -46,6 +46,7 @@ class MysticDashboardWidget(models.Model):
         "mystic.dashboard.widget.table.field",
         "widget_id",
         string="Table Columns",
+        copy=True,
         help="Column configuration for simple table widgets",
     )
 
@@ -53,6 +54,7 @@ class MysticDashboardWidget(models.Model):
         "mystic.dashboard.widget.pivot.dimension",
         "widget_id",
         string="Pivot Dimensions",
+        copy=True,
         help="Row dimensions for hierarchical grouping in pivot tables",
     )
 
@@ -65,6 +67,7 @@ class MysticDashboardWidget(models.Model):
         "mystic.dashboard.widget.pivot.measure",
         "widget_id",
         string="Pivot Measures",
+        copy=True,
         help="Calculated measures for pivot table cells",
     )
 
@@ -371,7 +374,6 @@ class MysticDashboardWidget(models.Model):
         Implements smart cloning:
         - Generates unique name with (copy) or (copy N) suffix
           (skipped when copied as part of dashboard copy)
-        - Explicitly copies all O2M records (required for validation)
         - Handles legacy period_type values (day/week/month/year -> new format)
         - System widgets are copied as regular (non-system) widgets
 
@@ -406,7 +408,6 @@ class MysticDashboardWidget(models.Model):
             if self.period_type in legacy_mapping:
                 default["period_type"] = legacy_mapping[self.period_type]
 
-        # O2M copying handled by copy_data() in dataviz.widget.mixin
         return super().copy(default)
 
     # -------------------------------------------------------------------------

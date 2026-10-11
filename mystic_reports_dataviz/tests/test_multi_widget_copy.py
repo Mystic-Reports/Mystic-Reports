@@ -7,7 +7,7 @@ from .common import DatavizTestCase
 
 @tagged("post_install", "-at_install")
 class TestMultiWidgetCopy(DatavizTestCase):
-    """Test copy_data() implementation in multi.widget.mixin."""
+    """Copying a multi-source widget: its sources and settings come along."""
 
     @classmethod
     def setUpClass(cls):
