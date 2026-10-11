@@ -201,6 +201,11 @@
                                         Default time period when opening this dashboard.
                                     </div>
                                 </group>
+                                <group string="Charts">
+                                    <field name="palette_id" readonly="system == True"
+                                           placeholder="Default palette"
+                                           options="{'no_create': True, 'no_quick_create': True}"/>
+                                </group>
                             </group>
                         </page>
                     </notebook>

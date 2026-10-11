@@ -20,6 +20,11 @@ export class WidgetPreview extends Component {
         period: {type: String, optional: true},
     };
 
+    // The chart reads its palette off the widget, as on a dashboard
+    get chartWidget() {
+        return {...this.props.widgetConfig, palette: this.preview.data.palette};
+    }
+
     get widgetType() {
         return this.props.widgetConfig.widget_type;
     }

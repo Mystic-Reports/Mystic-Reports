@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Updated with the module: the colours have ids of their own, so an update
+     changes them in place and a categorical palette keeps its values' colours -->
+<odoo>
+
+    <!-- Okabe and Ito: told apart with any colour vision deficiency -->
+    <record id="palette_colour_blind_safe" model="mystic.dashboard.palette">
+        <field name="name">Colour-blind safe</field>
+        <field name="kind">categorical</field>
+        <field name="color_ids">
+            <record id="palette_colour_blind_safe_1" model="mystic.dashboard.palette.color">
+                <field name="color">#e69f00</field>
+            </record>
+            <record id="palette_colour_blind_safe_2" model="mystic.dashboard.palette.color">
+                <field name="color">#56b4e9</field>
+            </record>
+            <record id="palette_colour_blind_safe_3" model="mystic.dashboard.palette.color">
+                <field name="color">#009e73</field>
+            </record>
+            <record id="palette_colour_blind_safe_4" model="mystic.dashboard.palette.color">
+                <field name="color">#f0e442</field>
+            </record>
+            <record id="palette_colour_blind_safe_5" model="mystic.dashboard.palette.color">
+                <field name="color">#0072b2</field>
+            </record>
+            <record id="palette_colour_blind_safe_6" model="mystic.dashboard.palette.color">
+                <field name="color">#d55e00</field>
+            </record>
+            <record id="palette_colour_blind_safe_7" model="mystic.dashboard.palette.color">
+                <field name="color">#cc79a7</field>
+            </record>
+        </field>
+    </record>
+
+    <!-- The sequential palettes end on the colour standing out most from
+         the page: dark on a light page, bright in dark mode -->
+    <record id="palette_blues" model="mystic.dashboard.palette">
+        <field name="name">Blues</field>
+        <field name="kind">sequential</field>
+        <field name="color_ids">
+            <record id="palette_blues_1" model="mystic.dashboard.palette.color">
+                <field name="color">#a4c2f4</field>
+                <field name="dark_color">#2b5590</field>
+            </record>
+            <record id="palette_blues_2" model="mystic.dashboard.palette.color">
+                <field name="color">#1c4587</field>
+                <field name="dark_color">#a4c2f4</field>
+            </record>
+        </field>
+    </record>
+
+    <!-- ColorBrewer YlGnBu: its hues keep the steps of a long series apart -->
+    <record id="palette_yellow_green_blue" model="mystic.dashboard.palette">
+        <field name="name">Yellow-Green-Blue</field>
+        <field name="kind">sequential</field>
+        <field name="color_ids">
+            <record id="palette_yellow_green_blue_1" model="mystic.dashboard.palette.color">
+                <field name="color">#a1dab4</field>
+                <field name="dark_color">#2c7fb8</field>
+            </record>
+            <record id="palette_yellow_green_blue_2" model="mystic.dashboard.palette.color">
+                <field name="color">#41b6c4</field>
+            </record>
+            <record id="palette_yellow_green_blue_3" model="mystic.dashboard.palette.color">
+                <field name="color">#253494</field>
+                <field name="dark_color">#c7e9b4</field>
+            </record>
+        </field>
+    </record>
+
+</odoo>

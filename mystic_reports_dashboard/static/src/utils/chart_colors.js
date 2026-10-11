@@ -3,19 +3,21 @@
 /**
  * Colours for the categories and series of a chart.
  *
- * A value gets the same colour on every chart, dashboard, print page and
- * preview, with no state shared between them: its colour is a function of
- * the value. A colour set on a group set line wins; otherwise a hash of the
- * raw value picks a hue, and two values hashing to the same hue in one chart
- * are told apart by lightness first (the hue's lighter and darker steps),
- * then by the next hue. Past 24 values colours repeat, but never on two
- * neighbouring items. Others and Not set are always the neutral.
+ * A colour set on a group set line wins; Others and Not set are the neutral.
+ * On a categorical palette a value's colour is a function of the value, so
+ * it is the same on every chart drawn with that palette: the value ranks the
+ * palette's hues by rendezvous hashing and takes the first free colour, the
+ * best hue's steps before the next hue. Adding a colour to a palette moves
+ * only the values it now wins, removing one only the values it had. Past
+ * the palette's size colours repeat, never on neighbouring items. On a
+ * sequential palette the values take colours along a gradient through the
+ * palette, in the chart's order.
  *
- * The palette is the design system's: light values here as fallbacks, dark
- * values as `--mystic-chart-*` properties the dark bundle declares.
+ * Without a palette of its own a chart takes the design system's: light
+ * values here as fallbacks, dark values as `--mystic-chart-*` properties the
+ * dark bundle declares.
  */
 
-const HUES = 8;
 // Hue-major: slots 1-8 base, 9-16 lighter, 17-24 darker
 const LIGHT_PALETTE = [
     "#2a78d6",
@@ -44,24 +46,38 @@ const LIGHT_PALETTE = [
     "#9f0117",
 ];
 const LIGHT_NEUTRAL = "#8c8c87";
+// The key each of the design system's eight hues is ranked by
+const BUILTIN_HUES = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 /**
- * The palette as the element's theme resolves it.
+ * The palette a chart is drawn with, as the element's theme resolves it.
  *
  * @param {HTMLElement|null} el
- * @returns {{series: String[], neutral: String}}
+ * @param {Object|null} custom The chart's own palette, as the server sends
+ *     it; empty for the design system's
+ * @returns {{series: String[], neutral: String, hues: String[], sequential: Boolean}}
+ *     The colours, hue-major, and the key each hue is ranked by
  */
-export function resolveChartPalette(el) {
+export function resolveChartPalette(el, custom) {
     const styles = el ? getComputedStyle(el) : null;
-    const read = (name, fallback) => {
-        const value = styles ? styles.getPropertyValue(name).trim() : "";
-        return value || fallback;
-    };
+    const read = (name) => (styles ? styles.getPropertyValue(name).trim() : "");
+    // Only the dark bundle declares the tokens
+    const darkNeutral = read("--mystic-chart-neutral");
+    if (custom) {
+        return {
+            series: darkNeutral ? custom.dark_colors : custom.colors,
+            neutral: darkNeutral || LIGHT_NEUTRAL,
+            hues: custom.keys.map(String),
+            sequential: custom.sequential,
+        };
+    }
     return {
-        series: LIGHT_PALETTE.map((fallback, index) =>
-            read(`--mystic-chart-${index + 1}`, fallback)
+        series: LIGHT_PALETTE.map(
+            (fallback, index) => read(`--mystic-chart-${index + 1}`) || fallback
         ),
-        neutral: read("--mystic-chart-neutral", LIGHT_NEUTRAL),
+        neutral: darkNeutral || LIGHT_NEUTRAL,
+        hues: BUILTIN_HUES,
+        sequential: false,
     };
 }
 
@@ -80,48 +96,141 @@ function isNeutral(raw) {
 
 /**
  * The string a value is hashed by: a record by its id, so renaming it keeps
- * its colour and translations do not change it.
+ * its colour and translations do not change it, and a folded group by the
+ * values it holds.
  *
  * @param {*} raw
  * @returns {String}
  */
 function colorKey(raw) {
-    return Array.isArray(raw) ? String(raw[0]) : String(raw);
+    if (Array.isArray(raw)) {
+        return String(raw[0]);
+    }
+    if (raw && typeof raw === "object" && "group_of" in raw) {
+        return raw.group_of.join(",");
+    }
+    return String(raw);
 }
 
 /**
- * FNV-1a over the key, folded onto the hues.
+ * A 32-bit hash: FNV-1a, finished with murmur3's mixer so that strings
+ * differing only in their last characters hash far apart.
  *
- * @param {String} key
- * @param {Number} size
+ * @param {String} text
  * @returns {Number}
  */
-function preferredHue(key, size) {
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < key.length; i++) {
-        hash ^= key.charCodeAt(i);
-        hash = Math.imul(hash, 0x01000193) >>> 0;
+function hash(text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
     }
-    return hash % size;
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
 }
 
 /**
- * The palette slots to try for a hue, best first: its own three steps, then
- * the next hue's, and so on round the wheel.
+ * The palette slots to try for a value, best first: the hues ranked by how
+ * the value scores against each, every hue with its steps.
  *
- * @param {Number} hue
+ * @param {String} key
+ * @param {String[]} hues The key of each hue
  * @param {Number} steps Slots per hue
  * @returns {Number[]}
  */
-function candidateSlots(hue, steps) {
+function candidateSlots(key, hues, steps) {
+    const scores = hues.map((hue) => hash(`${key}\u0000${hue}`));
+    const ranked = [...hues.keys()].sort((a, b) => scores[b] - scores[a] || a - b);
     const slots = [];
-    for (let offset = 0; offset < HUES; offset++) {
-        const h = (hue + offset) % HUES;
+    for (const hue of ranked) {
         for (let step = 0; step < steps; step++) {
-            slots.push(h + step * HUES);
+            slots.push(hue + step * hues.length);
         }
     }
     return slots;
+}
+
+/**
+ * An sRGB colour code in OKLab, where equal steps look equally far apart.
+ *
+ * @param {String} code `#rrggbb`
+ * @returns {Number[]} L, a, b
+ */
+function toOklab(code) {
+    const [r, g, b] = [1, 3, 5].map((start) => {
+        const channel = parseInt(code.slice(start, start + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+}
+
+/**
+ * An OKLab colour as an sRGB colour code.
+ *
+ * @param {Number[]} lab L, a, b
+ * @returns {String} `#rrggbb`
+ */
+function fromOklab([L, a, b]) {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const linear = [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ];
+    const hex = linear.map((channel) => {
+        const value = channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
+        return Math.round(Math.min(1, Math.max(0, value)) * 255)
+            .toString(16)
+            .padStart(2, "0");
+    });
+    return `#${hex.join("")}`;
+}
+
+/**
+ * The colour of the item at ``position`` of ``count`` on a gradient through
+ * at least two ``stops``: the first item takes the first stop, the last the
+ * last, a lone item the last.
+ *
+ * @param {String[]} stops
+ * @param {Number} position
+ * @param {Number} count
+ * @returns {String}
+ */
+function sequenceColor(stops, position, count) {
+    const at = (count > 1 ? position / (count - 1) : 1) * (stops.length - 1);
+    const index = Math.min(Math.floor(at), stops.length - 2);
+    const [from, to] = [toOklab(stops[index]), toOklab(stops[index + 1])];
+    return fromOklab(from.map((value, channel) => value + (to[channel] - value) * (at - index)));
+}
+
+/**
+ * Colours for datasets without series values, a multi-source chart's
+ * sources or the one dataset of a chart without series: the palette's
+ * colours in order.
+ *
+ * @param {Number} count
+ * @param {{series: String[], sequential: Boolean}} palette
+ * @returns {String[]}
+ */
+export function orderedColors(count, palette) {
+    return Array.from({length: count}, (_, index) =>
+        palette.sequential
+            ? sequenceColor(palette.series, index, count)
+            : palette.series[index % palette.series.length]
+    );
 }
 
 /**
@@ -129,7 +238,7 @@ function candidateSlots(hue, steps) {
  *
  * @param {Array} raws Raw values, as the chart data carries them
  * @param {Array} explicit A colour per value, or a falsy entry, from the slot's group set
- * @param {{series: String[], neutral: String}} palette
+ * @param {{series: String[], neutral: String, hues: String[], sequential: Boolean}} palette
  * @returns {String[]}
  */
 export function assignColors(raws, explicit, palette) {
@@ -145,12 +254,21 @@ export function assignColors(raws, explicit, palette) {
             colors[index] = palette.neutral;
         }
     });
-    const steps = palette.series.length / HUES;
+    if (palette.sequential) {
+        // Along the gradient in the chart's order; a pinned colour keeps its
+        // place in that order
+        const ordered = [...raws.keys()].filter((index) => !isNeutral(raws[index]));
+        ordered.forEach((index, position) => {
+            colors[index] ||= sequenceColor(palette.series, position, ordered.length);
+        });
+        return colors;
+    }
+    const steps = palette.series.length / palette.hues.length;
     raws.forEach((raw, index) => {
         if (colors[index]) {
             return;
         }
-        const candidates = candidateSlots(preferredHue(colorKey(raw), HUES), steps).map(
+        const candidates = candidateSlots(colorKey(raw), palette.hues, steps).map(
             (slot) => palette.series[slot]
         );
         const previous = index > 0 ? colors[index - 1] : null;

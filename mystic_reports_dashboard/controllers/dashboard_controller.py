@@ -78,6 +78,7 @@ class MysticDashboardController(http.Controller):
             return {"error": "Dashboard not found"}
 
         all_widgets = []
+        palette = dashboard._palette()
         for item in dashboard.item_ids.sorted("sequence"):
             widget = item.item_ref
             if not widget:
@@ -90,6 +91,7 @@ class MysticDashboardController(http.Controller):
                     key, names = WIDGET_FIELDS[item.item_model]
                     widget_data = widget.read(names)[0]
                     widget_data["_widget_model"] = key
+                    widget_data["palette"] = widget._chart_palette(palette)
                 widget_data.update(
                     item._layout_hints(), sequence=item.sequence, size=item.size
                 )
@@ -215,11 +217,30 @@ class MysticDashboardController(http.Controller):
             # An in-memory record, with a table's rows clamped for the preview
             preview_widget = Widget.new(vals)
             preview_widget.max_records = min(preview_widget.max_records or 5, 5)
-            return preview_widget.get_widget_data()
+            data = preview_widget.get_widget_data()
+            dashboard = self._preview_dashboard(widget_config.get("widget_id"))
+            data["palette"] = preview_widget._chart_palette(dashboard._palette())
+            return data
 
         except Exception as e:
             _logger.error("Failed to generate preview", exc_info=True)
             return {"error": f"Preview failed: {str(e)}"}
+
+    @staticmethod
+    def _preview_dashboard(widget_id):
+        """The dashboard whose palette a saved widget's preview takes: the
+        one the widget is on, when it is on exactly one."""
+        dashboards = (
+            request.env["mystic.dashboard.item"]
+            .search(
+                [
+                    ("item_model", "=", "mystic.dashboard.widget"),
+                    ("item_id", "=", widget_id or 0),
+                ]
+            )
+            .dashboard_id
+        )
+        return dashboards if len(dashboards) == 1 else dashboards.browse()
 
     # flake8: noqa: C901
     def _prepare_preview_vals(self, config):
@@ -286,6 +307,7 @@ class MysticDashboardController(http.Controller):
             "pivot_col_group_set_id",
             "x_axis_group_set_id",
             "series_group_set_id",
+            "palette_id",
             "date_field_id",
             "mystic_period_id",
         ]

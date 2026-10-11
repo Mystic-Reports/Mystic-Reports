@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
-import {assignColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
+import {assignColors, orderedColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
 import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {_t} from "@web/core/l10n/translation";
@@ -79,13 +79,12 @@ export class ChartWidget extends Component {
         this.chart = new Chart(this.canvasRef.el, config);
     }
 
-    applyDatasetColorsAndLabel(data, chartType, theme) {
+    applyDatasetColorsAndLabel(data, chartType, theme, palette) {
         const isPieChart = chartType === 'pie';
         // Slice separators should match the card surface, not pure white
         // (invisible-on-light, jarring-on-dark). theme.surface resolves the
         // active --mystic-bg token.
         const sliceBorder = theme?.surface || '#fff';
-        const palette = resolveChartPalette(this.canvasRef.el);
 
         if (data.datasets.length === 0) return;
 
@@ -110,7 +109,7 @@ export class ChartWidget extends Component {
             data.datasets[0].hoverBorderWidth = gapWidth;
         } else {
             // Bar/line charts: one colour per series, by what the series is;
-            // a chart without series has one dataset, drawn in the first colour
+            // other datasets take the palette's colours in order
             const hasSeries = data.datasets.every((dataset) => "raw_series_value" in dataset);
             const colors = hasSeries
                 ? assignColors(
@@ -118,7 +117,7 @@ export class ChartWidget extends Component {
                       data.datasets.map((dataset) => dataset.color),
                       palette
                   )
-                : data.datasets.map(() => palette.series[0]);
+                : orderedColors(data.datasets.length, palette);
             data.datasets.forEach((dataset, index) => {
                 const color = colors[index];
                 dataset.backgroundColor = color;
@@ -265,17 +264,18 @@ export class ChartWidget extends Component {
         let data = this.props.data;
         const widget = this.props.widget;
 
-        // Reorder pie segments for better label distribution
-        if (chartType === 'pie') {
+        const palette = resolveChartPalette(this.canvasRef.el, widget.palette);
+
+        // Pie slices are interleaved large and small to spread their labels,
+        // unless a sequential palette has them read in order
+        if (chartType === 'pie' && !palette.sequential) {
             data = reorderPieSegments(data);
-            // Store reordered data for click handler
-            this.chartData = data;
-        } else {
-            this.chartData = data;
         }
+        // The click handler reads the data as drawn
+        this.chartData = data;
 
         const theme = this.getThemeColors();
-        this.applyDatasetColorsAndLabel(data, chartType, theme);
+        this.applyDatasetColorsAndLabel(data, chartType, theme, palette);
 
         const showValueLabels = chartType === 'bar' && Boolean(data.show_value_labels);
 

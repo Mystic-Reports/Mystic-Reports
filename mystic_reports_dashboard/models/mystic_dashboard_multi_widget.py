@@ -13,7 +13,10 @@ class MysticDashboardMultiWidget(models.Model):
     """
 
     _name = "mystic.dashboard.multi.widget"
-    _inherit = ["mystic.dashboard.multi.widget.mixin"]
+    _inherit = [
+        "mystic.dashboard.multi.widget.mixin",
+        "mystic.dashboard.palette.mixin",
+    ]
     _description = "Multi-Source Dashboard Widget"
     _order = "sequence, id"
 
@@ -98,6 +101,7 @@ class MysticDashboardMultiWidget(models.Model):
         "mystic.dashboard.multi.widget.data.source",
         "multi_widget_id",
         string="Data Sources",
+        copy=True,
         help="Configure multiple data sources from different models",
     )
 
@@ -165,5 +169,4 @@ class MysticDashboardMultiWidget(models.Model):
         if "system" not in default:
             default["system"] = False
 
-        # O2M copying handled by copy_data() in multi.widget.mixin
         return super().copy(default)

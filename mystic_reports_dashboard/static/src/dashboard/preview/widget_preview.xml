@@ -43,7 +43,7 @@
             <t t-elif="showChart">
                 <div class="o_preview_content h-100 p-2">
                     <ChartWidget
-                            widget="props.widgetConfig"
+                            widget="chartWidget"
                             data="preview.data"/>
                 </div>
             </t>

@@ -17,3 +17,4 @@ from . import test_view_dataset_tour
 from . import test_data_access
 from . import test_group_set_form_tour
 from . import test_pivot_share_tour
+from . import test_chart_palette

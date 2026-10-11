@@ -1,3 +1,5 @@
+from . import mystic_dashboard_palette
+from . import res_config_settings
 from . import mystic_dashboard
 from . import mystic_dashboard_widget_mixin
 from . import mystic_dashboard_widget

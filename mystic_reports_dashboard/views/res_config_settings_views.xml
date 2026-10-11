@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.mystic.dashboard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <!-- Palettes are the dashboard administrators' to manage -->
+                <app data-string="Mystic Dashboards"
+                     string="Mystic Dashboards"
+                     name="mystic_reports_dashboard"
+                     groups="mystic_reports_dashboard.group_mystic_dashboard_admin">
+                    <block title="Charts" name="mystic_dashboard_charts">
+                        <setting string="Default Chart Palette"
+                                 help="The colours of the charts of every dashboard that names no palette of its own. Empty: the built-in palette.">
+                            <field name="mystic_dashboard_palette_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_mystic_dashboard_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'mystic_reports_dashboard'}</field>
+    </record>
+
+</odoo>

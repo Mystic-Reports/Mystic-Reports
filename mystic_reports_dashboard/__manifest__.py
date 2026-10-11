@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.3.5.5",
+    "version": "18.0.3.6.0",
     "depends": [
         "web",
         "mail",
@@ -14,6 +14,7 @@
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
+        "data/mystic_dashboard_palette_data.xml",
         "views/mystic_dashboard_views.xml",
         "views/mystic_dashboard_widget_views.xml",
         "views/mystic_dashboard_multi_widget_views.xml",
@@ -21,6 +22,8 @@
         "views/mystic_dashboard_item_views.xml",
         "views/mystic_period_views.xml",
         "views/dataviz_group_set_views.xml",
+        "views/mystic_dashboard_palette_views.xml",
+        "views/res_config_settings_views.xml",
         "views/mystic_dashboard_menus.xml",
         "views/print_templates.xml",
     ],

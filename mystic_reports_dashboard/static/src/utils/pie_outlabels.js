@@ -115,6 +115,10 @@ export function reorderPieSegments(data) {
     const newRawXValues = data.raw_x_values
         ? indexMap.map(idx => data.raw_x_values[idx])
         : undefined;
+    // And the colours a group set gives the slices
+    const newLabelColors = data.label_colors
+        ? indexMap.map(idx => data.label_colors[idx])
+        : undefined;
 
     return {
         ...data,
@@ -124,6 +128,7 @@ export function reorderPieSegments(data) {
             data: newData
         }],
         raw_x_values: newRawXValues,
+        label_colors: newLabelColors,
     };
 }
 

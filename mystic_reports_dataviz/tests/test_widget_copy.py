@@ -7,7 +7,7 @@ from .common import DatavizTestCase
 
 @tagged("post_install", "-at_install")
 class TestWidgetCopy(DatavizTestCase):
-    """Test copy_data() implementation in dataviz.widget.mixin."""
+    """Copying a widget: its lines and settings come along."""
 
     @classmethod
     def setUpClass(cls):
@@ -289,6 +289,24 @@ class TestWidgetCopy(DatavizTestCase):
         # Second measure (sum)
         self.assertEqual(copied_measures[1].aggregation, "sum")
         self.assertEqual(copied_measures[1].field_id, self.field_latitude)
+
+    def test_a_copy_keeps_the_conditions_of_its_measures(self):
+        filtered = "[('is_company', '=', True)]"
+        pivot_widget = self.Widget.create(
+            {
+                "name": "Pivot with conditions",
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "model_id": self.partner_model.id,
+                "pivot_dimension_ids": [(0, 0, {"field_id": self.field_country.id})],
+                "pivot_measure_ids": [
+                    (0, 0, {"aggregation": "count", "condition": filtered}),
+                    (0, 0, {"aggregation": "share", "condition": filtered}),
+                ],
+            }
+        )
+        copied = pivot_widget.copy()
+        self.assertEqual(copied.pivot_measure_ids.mapped("condition"), [filtered] * 2)
 
     def test_widget_copy_preserves_all_configurations(self):
         """Test that widget copy preserves all table/pivot configurations together."""
