@@ -1,7 +1,15 @@
 """Common mixin for dashboard widget models."""
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+
+
+def check_system_flag(env, vals_list):
+    """Only module data, loaded as superuser, marks a record as system: a
+    system record is locked against everyone else, so whoever could set the
+    flag could lock others out of a dashboard."""
+    if not env.su and any(vals.get("system") for vals in vals_list):
+        raise UserError(env._("Only module data can mark a record as system."))
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -27,6 +35,7 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     system = fields.Boolean(
         default=False,
         index=True,
+        copy=False,
         help="System widgets cannot be edited or deleted by users",
     )
 
@@ -115,19 +124,23 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        check_system_flag(self.env, vals_list)
+        return super().create(vals_list)
+
     def write(self, vals):
         """Prevent modification of system widgets"""
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
+        check_system_flag(self.env, [vals])
         for widget in self:
             if widget.system and not self.env.su:
                 raise UserError(self.env._("System widgets cannot be modified."))
         return super().write(vals)
 
-    def unlink(self):
-        """Prevent deletion of system widgets"""
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        """Module data deletes its own widgets, as superuser."""
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        for widget in self:
-            if widget.system:
-                # pylint: disable=no-raise-unlink
-                raise UserError(self.env._("System widgets cannot be deleted."))
-        return super().unlink()
+        if not self.env.su and any(self.mapped("system")):
+            raise UserError(self.env._("System widgets cannot be deleted."))

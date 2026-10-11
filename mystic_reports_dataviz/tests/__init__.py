@@ -12,3 +12,4 @@ from . import (
     test_multi_widget_copy,
 )
 from . import test_widget_domain
+from . import test_simple_table

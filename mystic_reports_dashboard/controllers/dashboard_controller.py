@@ -281,6 +281,7 @@ class MysticDashboardController(http.Controller):
             "pivot_measure_headers",
             "table_header_orientation",
             "table_row_label_width",
+            "pivot_col_date_granularity",
             "pivot_col_groups_policy",
             "pivot_col_others_label",
             "x_axis_groups_policy",
@@ -322,19 +323,21 @@ class MysticDashboardController(http.Controller):
                 elif value is False or value is None:
                     vals[field] = False
 
-        # Many2many/One2many fields - table_field_ids
+        # Table columns arrive as their lines' values, like the pivot's
         if "table_field_ids" in config:
-            field_ids = config["table_field_ids"]
-            if isinstance(field_ids, list):
-                # Extract IDs from various formats
-                ids = []
-                for item in field_ids:
-                    if isinstance(item, int):
-                        ids.append(item)
-                    elif isinstance(item, list) and len(item) >= 1:
-                        ids.append(item[0])
-                if ids:
-                    vals["table_field_ids"] = [(6, 0, ids)]
+            vals["table_field_ids"] = [
+                (
+                    0,
+                    0,
+                    {
+                        "field_id": self._m2o_id(column.get("field_id")),
+                        "sequence": column.get("sequence", 10),
+                        "title": column.get("title"),
+                    },
+                )
+                for column in config["table_field_ids"] or []
+                if isinstance(column, dict)
+            ]
 
         # Handle pivot dimensions and measures if present
         if "pivot_dimension_ids" in config:
@@ -350,6 +353,10 @@ class MysticDashboardController(http.Controller):
                             "groups_policy": dim.get("groups_policy") or "found",
                             "others_label": dim.get("others_label"),
                             "group_set_id": self._m2o_id(dim.get("group_set_id")),
+                            "display_field_id": self._m2o_id(
+                                dim.get("display_field_id")
+                            ),
+                            "date_granularity": dim.get("date_granularity") or False,
                         }
                         dim_commands.append((0, 0, dim_vals))
                 if dim_commands:

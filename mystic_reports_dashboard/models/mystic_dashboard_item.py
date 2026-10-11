@@ -360,13 +360,14 @@ class MysticDashboardItem(models.Model):
 
         return super().write(vals)
 
-    def unlink(self):
-        """Delete the items and the widgets they held: a widget lives on its
-        dashboard, not in a library."""
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        """Module data deletes its own items, as superuser."""
         self.dashboard_id._check_editable()
+        if self.env.su:
+            return
         for item in self:
             if item.dashboard_id.system:
-                # pylint: disable=no-raise-unlink
                 raise UserError(
                     self.env._(
                         "Cannot delete items from system dashboard '%s'",
@@ -374,7 +375,6 @@ class MysticDashboardItem(models.Model):
                     )
                 )
             if item.item_ref and item.item_ref.system:
-                # pylint: disable=no-raise-unlink
                 raise UserError(
                     self.env._(
                         "Cannot delete item: widget '%s' is a system widget",
@@ -382,10 +382,13 @@ class MysticDashboardItem(models.Model):
                     )
                 )
 
+    def unlink(self):
+        """Delete the items and the widgets they held: a widget lives on its
+        dashboard, not in a library."""
         widgets = [item.item_ref for item in self if item.item_ref]
         result = super().unlink()
-        # Taking the item off its dashboard was allowed above; the widget,
-        # now on no dashboard, would answer to its creator alone
+        # The item could be taken off its dashboard (_unlink_except_system);
+        # the widget, now on no dashboard, would answer to its creator alone
         for widget in widgets:
             widget.sudo().unlink()
         return result

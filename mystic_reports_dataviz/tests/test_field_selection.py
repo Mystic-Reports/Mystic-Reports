@@ -92,3 +92,46 @@ class TestFieldSelection(DatavizTestCase):
         )
         self.assertTrue(email_on_users.related)
         self.assertIn(email_on_users, widget.groupable_field_ids)
+
+    def _pivot(self):
+        return self._widget(
+            widget_type="table",
+            table_mode="pivot",
+            x_axis_field_id=False,
+            pivot_dimension_ids=[(0, 0, {"field_id": self.field_country.id})],
+            pivot_measure_ids=[
+                (0, 0, {"field_id": self.field_latitude.id, "aggregation": "sum"})
+            ],
+        )
+
+    def test_a_pivot_does_not_move_to_a_model_its_rows_are_not_on(self):
+        country_model = self.env["ir.model"]._get("res.country")
+        with self.assertRaises(ValidationError):
+            self._pivot().write({"model_id": country_model.id})
+
+    def test_changing_the_model_clears_the_pivot_rows_and_measures(self):
+        widget = self.Widget.new({"model_id": self.partner_model.id})
+        widget.pivot_dimension_ids = [(0, 0, {"field_id": self.field_country.id})]
+        widget.pivot_measure_ids = [(0, 0, {"aggregation": "count"})]
+        widget.model_id = self.env["ir.model"]._get("res.country")
+        widget._onchange_model_id()
+        self.assertFalse(widget.pivot_dimension_ids)
+        self.assertFalse(widget.pivot_measure_ids)
+
+    def test_a_simple_table_takes_columns_of_its_own_model_only(self):
+        country_model = self.env["ir.model"]._get("res.country")
+        country_code = self.env["ir.model.fields"]._get("res.country", "code")
+        table = {
+            "widget_type": "table",
+            "table_mode": "simple",
+            "x_axis_field_id": False,
+        }
+        with self.assertRaises(ValidationError):
+            self._widget(
+                **table, table_field_ids=[(0, 0, {"field_id": country_code.id})]
+            )
+        widget = self._widget(
+            **table, table_field_ids=[(0, 0, {"field_id": self.field_name.id})]
+        )
+        with self.assertRaises(ValidationError):
+            widget.write({"model_id": country_model.id})

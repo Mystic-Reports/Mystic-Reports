@@ -337,6 +337,7 @@ class MysticDashboardWidget(models.Model):
 
         # Fields that require chart validation
         chart_fields = {
+            "model_id",
             "widget_type",
             "chart_type",
             "x_axis_field_id",
@@ -348,10 +349,10 @@ class MysticDashboardWidget(models.Model):
 
         # Fields that require table validation
         table_fields = {
+            "model_id",
             "widget_type",
             "table_mode",
             "table_field_ids",
-            "pivot_row_field_id",
             "pivot_col_field_id",
             "pivot_dimension_ids",
             "pivot_measure_ids",
@@ -392,10 +393,6 @@ class MysticDashboardWidget(models.Model):
                 default["name"] = self.name
             else:
                 default["name"] = self._generate_copy_name(self.name)
-
-        # Ensure copied widget is not marked as system
-        if "system" not in default:
-            default["system"] = False
 
         # Map legacy period_type values to new format
         if "period_type" not in default and self.period_type:

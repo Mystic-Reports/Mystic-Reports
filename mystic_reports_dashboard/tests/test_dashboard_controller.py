@@ -575,16 +575,52 @@ class TestDashboardController(HttpCase):
             preview(widget_config, period="yesterday")["labels"], [first.name]
         )
 
-    def test_widget_preview_table_success(self):
-        """Test preview generation for simple table widget.
-
-        Note: Preview with O2M fields is complex due to .new() limitations.
-        This test is skipped as the preview mechanism has known issues with
-        One2many fields on new records.
-        """
-        self.skipTest(
-            "Table preview with O2M fields not fully supported in .new() context"
+    def _preview(self, config):
+        return self.make_jsonrpc_request(
+            "/mystic_dashboard/widget_preview",
+            {"widget_config": {"model_id": self.partner_model.id, **config}},
         )
+
+    def test_widget_preview_table_success(self):
+        """A simple table previews the columns of the form, as the form
+        sends its lines."""
+        self.authenticate("admin", "admin")
+        data = self._preview(
+            {
+                "widget_type": "table",
+                "table_mode": "simple",
+                "domain": f"[('id', 'in', {self.test_partners.ids})]",
+                "table_field_ids": [
+                    {"field_id": self.field_email.id, "sequence": 1, "title": "Mail"}
+                ],
+            }
+        )
+        self.assertEqual(data["col_headers"], ["Mail"])
+        self.assertEqual(
+            sorted(row["cells"][0] for row in data["rows"]),
+            sorted(self.test_partners.mapped("email")),
+        )
+
+    def test_widget_preview_takes_the_date_granularities(self):
+        self.authenticate("admin", "admin")
+        create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
+        year = str(self.test_partners[0].create_date.year)
+        data = self._preview(
+            {
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "domain": f"[('id', 'in', {self.test_partners.ids})]",
+                "pivot_dimension_ids": [
+                    {"field_id": create_date.id, "date_granularity": "year"}
+                ],
+                "pivot_col_field_id": create_date.id,
+                "pivot_col_date_granularity": "year",
+                "pivot_measure_ids": [{"aggregation": "count"}],
+            }
+        )
+        # By month, they would read "October 2026"
+        self.assertEqual(data["rows"][0]["row_labels"], [year])
+        self.assertEqual(data["col_headers"], [[year]])
 
     def test_widget_preview_pivot_table(self):
         """Test preview generation for pivot table widget."""

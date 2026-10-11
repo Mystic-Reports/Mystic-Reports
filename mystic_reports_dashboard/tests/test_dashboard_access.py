@@ -184,6 +184,45 @@ class TestDashboardAccess(TransactionCase):
         dashboard.with_user(self.admin).write({"sequence": 5})
         self.assertEqual(dashboard.sequence, 5)
 
+    def test_only_module_data_marks_or_deletes_system_records(self):
+        """A system record is locked against everyone else: only module data,
+        loaded as superuser, marks one, and it deletes the ones it drops."""
+        dashboard = self._dashboard(visibility="public").sudo()
+        with self.assertRaises(UserError):
+            dashboard.with_user(self.admin).write({"system": True})
+        with self.assertRaises(UserError):
+            self._dashboard(visibility="public", system=True)
+        Multi = self.env["mystic.dashboard.multi.widget"]
+        with self.assertRaises(UserError):
+            Multi.with_user(self.owner).create({"name": "Mine", "system": True})
+        multi = Multi.create({"name": "Shipped", "system": True})
+        with self.assertRaises(UserError):
+            multi.with_user(self.admin).write({"name": "Changed"})
+        with self.assertRaises(UserError):
+            multi.with_user(self.admin).unlink()
+
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "Shipped heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        item = self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": heading._name,
+                "item_id": heading.id,
+            }
+        )
+        dashboard.system = True
+        item.unlink()
+        self.assertFalse(heading.exists())
+        dashboard.unlink()
+        multi.unlink()
+        self.assertFalse(dashboard.exists() or multi.exists())
+
     def test_a_shared_dashboard_needs_a_viewer_or_an_editor(self):
         with self.assertRaises(ValidationError):
             self._dashboard(visibility="shared")

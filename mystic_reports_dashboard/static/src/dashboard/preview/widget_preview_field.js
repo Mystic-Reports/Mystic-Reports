@@ -68,13 +68,14 @@ export class WidgetPreviewField extends Component {
 
             // Table config
             table_mode: data.table_mode,
-            table_field_ids: this._extractIds(data.table_field_ids),
+            table_field_ids: this._extractRelatedRecords(data.table_field_ids),
             simple_sort_field_id: this._extractId(data.simple_sort_field_id),
             simple_sort_order: data.simple_sort_order,
 
             // Pivot config
             pivot_col_field_id: this._extractId(data.pivot_col_field_id),
             pivot_col_display_field_id: this._extractId(data.pivot_col_display_field_id),
+            pivot_col_date_granularity: data.pivot_col_date_granularity,
             pivot_col_groups_policy: data.pivot_col_groups_policy,
             pivot_col_others_label: data.pivot_col_others_label,
             pivot_col_group_set_id: this._extractId(data.pivot_col_group_set_id),
@@ -109,22 +110,6 @@ export class WidgetPreviewField extends Component {
         return value;
     }
 
-    _extractIds(value) {
-        if (!value) return [];
-        if (Array.isArray(value)) {
-            return value.map(item => {
-                if (typeof item === "number") return item;
-                if (Array.isArray(item)) return item[0];
-                if (typeof item === "object" && item.id) return item.id;
-                return item;
-            }).filter(Boolean);
-        }
-        if (value.records) {
-            return value.records.map(r => r.id);
-        }
-        return [];
-    }
-
     _extractRelatedRecords(value) {
         if (!value) return [];
 
@@ -143,12 +128,10 @@ export class WidgetPreviewField extends Component {
             for (const [key, val] of Object.entries(data)) {
                 // Skip Odoo internal fields and relational metadata
                 if (!key.startsWith('_') && key !== 'id' && key !== 'display_name') {
-                    result[key] = val;
+                    // A many2one is {id, display_name}: the server takes its id
+                    result[key] = val && typeof val === "object" && "id" in val ? val.id : val;
                 }
             }
-
-            // Apply special handling for field_id (might be many2one tuple)
-            result.field_id = this._extractId(result.field_id);
 
             // Ensure defaults for required fields
             result.sequence = result.sequence || 10;

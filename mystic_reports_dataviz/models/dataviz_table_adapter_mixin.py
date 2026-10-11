@@ -179,6 +179,7 @@ class PivotToListAdapter(models.AbstractModel):
                 {
                     "name": f.field_id.name,
                     "label": f.title or f.field_id.field_description,
+                    "field": f.field_id,
                 }
                 for f in self.sudo().table_field_ids.sorted("sequence")
             ]
@@ -201,9 +202,15 @@ class PivotToListAdapter(models.AbstractModel):
             cells = []
             for field_config in field_configs:
                 fname = field_config["name"]
+                field = field_config.get("field")
                 try:
                     value = record[fname]
-                    serialized = self._serialize_value(value)
+                    if field and field.ttype == "boolean":
+                        cells.append(self._label_group_value(value, None, "boolean"))
+                        continue
+                    # With its field, a value object (e.g. a coordinate)
+                    # serializes to its text rather than to nothing
+                    serialized = self._serialize_value(value, field=field)
                     cell_value = self._get_field_label(
                         self.model_name, fname, serialized
                     )

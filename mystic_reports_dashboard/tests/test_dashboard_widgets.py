@@ -1141,6 +1141,16 @@ class TestDashboardWidgets(TransactionCase):
         self.assertFalse(copied.system)
         self.assertEqual(copied.name, "System Widget copy")
 
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "System Heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        self.assertFalse(heading.copy().system)
+
     def test_system_dashboard_copy_not_marked_system(self):
         """Test that copying system dashboard creates non-system copy."""
         # Create system dashboard

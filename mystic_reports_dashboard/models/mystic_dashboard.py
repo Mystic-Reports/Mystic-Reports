@@ -5,6 +5,7 @@ from odoo import api, exceptions, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .mystic_dashboard_layout import LAYOUT_COLUMNS, LAYOUT_ROW_HEIGHT
+from .mystic_dashboard_widget_mixin import check_system_flag
 
 _logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ class MysticDashboard(models.Model):
     system = fields.Boolean(
         default=False,
         index=True,
+        copy=False,
         help="System dashboards cannot be edited or deleted by users",
     )
 
@@ -549,22 +551,26 @@ class MysticDashboard(models.Model):
                     )
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        check_system_flag(self.env, vals_list)
+        return super().create(vals_list)
+
     def write(self, vals):
         """Prevent modification of system dashboards unless sequence"""
         if set(vals.keys()) == {"sequence"}:
             return super().write(vals)
+        check_system_flag(self.env, [vals])
         for dashboard in self:
             if dashboard.system and not self.env.su:
                 raise UserError(self.env._("System dashboards cannot be modified."))
         return super().write(vals)
 
-    def unlink(self):
-        """Prevent deletion of system dashboards"""
-        for dashboard in self:
-            if dashboard.system:
-                # pylint: disable=no-raise-unlink
-                raise UserError(self.env._("System dashboards cannot be deleted."))
-        return super().unlink()
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        """Module data deletes its own dashboards, as superuser."""
+        if not self.env.su and any(self.mapped("system")):
+            raise UserError(self.env._("System dashboards cannot be deleted."))
 
     def action_view_dashboard(self, params=None):
         """Open the dashboard.
@@ -608,10 +614,6 @@ class MysticDashboard(models.Model):
         # Generate copy name if not provided
         if "name" not in default:
             default["name"] = f"{self.name} (copy)"
-
-        # Ensure copied dashboard is not marked as system
-        if "system" not in default:
-            default["system"] = False
 
         # Don't copy items in default - we'll handle them manually
         default["item_ids"] = False

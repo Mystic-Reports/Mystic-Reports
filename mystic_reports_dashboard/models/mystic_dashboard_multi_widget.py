@@ -1,8 +1,10 @@
 """Multi-source dashboard widget for combining data from multiple models."""
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from .mystic_dashboard_widget import drop_blank_note
+from .mystic_dashboard_widget_mixin import check_system_flag
 
 
 class MysticDashboardMultiWidget(models.Model):
@@ -38,6 +40,7 @@ class MysticDashboardMultiWidget(models.Model):
     system = fields.Boolean(
         string="System Widget",
         default=False,
+        copy=False,
         help="System widgets cannot be edited or deleted",
     )
 
@@ -111,6 +114,7 @@ class MysticDashboardMultiWidget(models.Model):
         ctx_dashboard_id = self.env.context.get("default_dashboard_id")
         ctx_sequence = self.env.context.get("default_sequence", 10)
 
+        check_system_flag(self.env, vals_list)
         for vals in vals_list:
             drop_blank_note(vals)
         records = super().create(vals_list)
@@ -141,18 +145,21 @@ class MysticDashboardMultiWidget(models.Model):
 
     def write(self, vals):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
+        check_system_flag(self.env, [vals])
+        if not self.env.su and any(self.mapped("system")):
+            raise UserError(self.env._("System widgets cannot be modified."))
         drop_blank_note(vals)
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        """Module data deletes its own widgets, as superuser."""
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        return super().unlink()
+        if not self.env.su and any(self.mapped("system")):
+            raise UserError(self.env._("System widgets cannot be deleted."))
 
     def copy(self, default=None):
-        """Override copy to ensure system flag is not propagated.
-
-        When copied as part of dashboard copy, preserves original name.
-        Otherwise follows default Odoo copy behavior (adds "(copy)" suffix).
+        """Copy the widget; as part of a dashboard copy it keeps its name.
 
         :param dict default: Optional default values
         :return: Copied widget
@@ -164,9 +171,5 @@ class MysticDashboardMultiWidget(models.Model):
         # Preserve original name when copying as part of dashboard copy
         if "name" not in default and self.env.context.get("from_dashboard_copy"):
             default["name"] = self.name
-
-        # Ensure copied widget is not marked as system
-        if "system" not in default:
-            default["system"] = False
 
         return super().copy(default)

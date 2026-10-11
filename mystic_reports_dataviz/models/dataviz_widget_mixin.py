@@ -512,6 +512,10 @@ class DatavizWidgetMixin(models.AbstractModel):
         self._reset_series_groups()
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
+        # Rows and measures name the old model's fields; without measures a
+        # pivot counts
+        self.pivot_dimension_ids = [Command.clear()]
+        self.pivot_measure_ids = [Command.clear()]
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
@@ -707,10 +711,22 @@ class DatavizWidgetMixin(models.AbstractModel):
                 self.env._("Table Mode is required for tables.")
             )
 
-        if self.table_mode == "simple" and not self.sudo().table_field_ids:
-            raise exceptions.ValidationError(
-                self.env._("At least one column is required for simple tables.")
+        if self.table_mode == "simple":
+            columns = self.sudo().table_field_ids
+            if not columns:
+                raise exceptions.ValidationError(
+                    self.env._("At least one column is required for simple tables.")
+                )
+            foreign = columns.field_id.filtered(
+                lambda field: field.model_id != self.sudo().model_id
             )
+            if foreign:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Column '%s' is not a field of the widget's model.",
+                        foreign[0].field_description,
+                    )
+                )
 
         if self.table_mode == "pivot":
             # Check for multi-dimensional configuration
