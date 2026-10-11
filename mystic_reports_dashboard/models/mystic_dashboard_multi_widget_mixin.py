@@ -1,9 +1,11 @@
 """Data fetching and formatting logic for multi-source widgets."""
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time
 
-from odoo import models
+from odoo import fields, models
+from odoo.models import READ_GROUP_TIME_GRANULARITY
+from odoo.osv import expression
 
 from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
@@ -36,16 +38,17 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
 
         try:
             # Step 1: Collect all time periods across all sources
-            all_periods = set()
+            period_labels = {}
             source_data = {}
 
             for source in self.data_source_ids:
-                data = self._fetch_source_data(source)
-                source_data[source.id] = data
-                all_periods.update(data.keys())
+                values, labels = self._fetch_source_data(source)
+                source_data[source.id] = values
+                period_labels.update(labels)
 
-            # Step 2: Sort periods chronologically
-            sorted_periods = sorted(all_periods)
+            # Step 2: Sort periods chronologically: they are keyed by their
+            # first day, in ISO format
+            sorted_periods = sorted(period_labels)
 
             # Step 3: Build datasets aligned to sorted periods
             # Chart.js renders datasets in order, with lower 'order' values on top
@@ -77,11 +80,8 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                     }
                 )
 
-            # Step 4: Format labels for display
-            labels = [self._format_period_label(p) for p in sorted_periods]
-
             result = {
-                "labels": labels,
+                "labels": [period_labels[period] for period in sorted_periods],
                 "datasets": datasets,
                 "stacked": False,  # Could be configurable later
             }
@@ -96,141 +96,99 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                 "error": f"Failed to load data: {str(e)}",
             }
 
-    # flake8: noqa: C901
     def _fetch_source_data(self, source):
-        """Fetch aggregated data for a single source.
+        """The source's values by period, and the periods' labels.
 
-        Args:
-            source: mystic.dashboard.multi.widget.data.source record
+        A period is keyed by its first day in the user's timezone, in ISO
+        format: sources on date and on datetime fields line up, and the keys
+        sort in time.
 
-        Returns:
-            dict: Mapping of time period string -> aggregated value
+        :param source: mystic.dashboard.multi.widget.data.source record
+        :return: tuple of two dicts by period key: the values, the labels
         """
-        if not source.model_id or not source.date_field_id:
-            return {}
+        # The configuration names fields a user may not read; the records
+        # are read as the user
+        config = source.sudo()
+        if not config.model_id or not config.date_field_id:
+            return {}, {}
 
         domain = source._custom_domain()
-
-        # Apply dashboard period filtering if configured in context
         dashboard_period = self.env.context.get("dashboard_period")
-        if dashboard_period and source.date_field_id:
-            period_domain = self._build_period_domain_for_source(
-                source,
-                {
-                    "period": dashboard_period,
-                    "period_id": self.env.context.get("dashboard_period_id"),
-                    "custom_start": self.env.context.get("dashboard_custom_start"),
-                    "custom_end": self.env.context.get("dashboard_custom_end"),
-                    "filter_type": self.env.context.get(
-                        "dashboard_filter_type", "datetime"
+        if dashboard_period:
+            domain = expression.AND(
+                [
+                    domain,
+                    self._build_period_domain_for_source(
+                        source, self._dashboard_period_config()
                     ),
-                },
+                ]
             )
-            # Combine with existing domain
-            from odoo.osv import expression
 
-            domain = expression.AND([domain, period_domain])
-
-        # Build groupby with time interval
-        date_field = source.date_field_id.name
-        groupby_key = f"{date_field}:{self.x_axis_interval}"
-
-        # Build aggregation field
-        if source.aggregation == "count":
-            fields = ["__count"]
+        date_field = config.date_field_id
+        groupby = f"{date_field.name}:{self.x_axis_interval}"
+        if config.aggregation == "count":
             agg_field = "__count"
+            aggregates = ["__count"]
         else:
-            if not source.measure_field_id:
+            if not config.measure_field_id:
                 _logger.warning(
                     "Source %s has non-count aggregation but no measure", source.id
                 )
-                return {}
-            measure_name = source.measure_field_id.name
-            fields = [f"{measure_name}:{source.aggregation}"]
-            agg_field = measure_name
+                return {}, {}
+            agg_field = config.measure_field_id.name
+            aggregates = [f"{agg_field}:{config.aggregation}"]
 
+        # Grouped in the timezone the keys are read back in
+        timezone = self._get_user_timezone()
         try:
-            # Execute read_group
-            groups = self.env[source.model_name].read_group(
-                domain=domain,
-                fields=fields,
-                groupby=[groupby_key],
-                orderby=groupby_key,
-                lazy=False,
+            groups = (
+                self.env[config.model_name]
+                .with_context(tz=timezone.zone)
+                .read_group(
+                    domain=domain,
+                    fields=aggregates,
+                    groupby=[groupby],
+                    orderby=groupby,
+                    lazy=False,
+                )
             )
-
-            # Extract period -> value mapping
-            result = {}
-            for group in groups:
-                period_value = group.get(groupby_key)
-                if period_value:
-                    # Extract the actual date from __range or __domain if available
-                    # read_group adds these special keys when grouping by intervals
-                    range_key = f"{groupby_key}_range"
-                    domain_key = f"{groupby_key}_domain"
-
-                    # Try to get the actual date value from range or domain
-                    if range_key in group and isinstance(group[range_key], dict):
-                        # Use the 'from' date from range
-                        period_key = group[range_key].get("from")
-                    elif domain_key in group and isinstance(group[domain_key], list):
-                        # Extract from domain: [('field', '>=', date), ('field', '<=', date)]
-                        for clause in group[domain_key]:
-                            if isinstance(clause, (list, tuple)) and len(clause) == 3:
-                                if clause[1] == ">=":
-                                    period_key = clause[2]
-                                    break
-                        else:
-                            period_key = self._normalize_period(period_value)
-                    else:
-                        # Fallback to normalizing the display value
-                        period_key = self._normalize_period(period_value)
-
-                    agg_value = group.get(agg_field, 0)
-                    result[period_key] = agg_value
-
-            return result
-
         except Exception as e:
             _logger.error(
                 "read_group failed for source %s (model: %s): %s",
                 source.id,
-                source.model_name,
+                config.model_name,
                 e,
             )
-            return {}
+            return {}, {}
 
-    def _normalize_period(self, period_value):
-        """Normalize period value from read_group to comparable string key.
+        values, labels = {}, {}
+        for group in groups:
+            # Odoo gives the period's bounds here, in UTC for a datetime
+            # field, and its label in place of the value
+            bounds = group["__range"][groupby]
+            if not bounds:
+                # Records without a date
+                continue
+            if date_field.ttype == "date":
+                first_day = fields.Date.from_string(bounds["from"])
+            else:
+                first_day = self._utc_to_user_datetime(
+                    fields.Datetime.from_string(bounds["from"])
+                ).date()
+            key = first_day.isoformat()
+            values[key] = group.get(agg_field) or 0
+            labels[key] = group[groupby]
+        return values, labels
 
-        Args:
-            period_value: Value from read_group (can be string, tuple, datetime)
-
-        Returns:
-            str: Normalized period key for sorting/comparison
-        """
-        if isinstance(period_value, tuple):
-            # Odoo returns (key, label) tuple for date groupby
-            return period_value[0] if period_value[0] else "Unknown"
-        elif isinstance(period_value, datetime):
-            return period_value.isoformat()
-        elif isinstance(period_value, str):
-            return period_value
-        return str(period_value)
-
-    def _format_period_label(self, period_key):
-        """Format period key into human-readable label.
-
-        Args:
-            period_key: Normalized period string
-
-        Returns:
-            str: Display label for chart axis
-        """
-        # For now, return as-is
-        # Could be enhanced to format dates nicely
-        # e.g., "2024-01" -> "January 2024"
-        return period_key
+    def _dashboard_period_config(self):
+        """The dashboard period the context carries."""
+        return {
+            "period": self.env.context.get("dashboard_period"),
+            "period_id": self.env.context.get("dashboard_period_id"),
+            "custom_start": self.env.context.get("dashboard_custom_start"),
+            "custom_end": self.env.context.get("dashboard_custom_end"),
+            "filter_type": self.env.context.get("dashboard_filter_type", "datetime"),
+        }
 
     def _build_period_domain_for_source(self, source, dashboard_period_config):
         """Build period domain for a specific data source.
@@ -242,8 +200,8 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         Returns:
             list: Domain for date filtering
         """
-        date_field_name = source.date_field_id.name
-        date_field_type = source.date_field_id.ttype
+        date_field_name = source.sudo().date_field_id.name
+        date_field_type = source.sudo().date_field_id.ttype
         period_type = dashboard_period_config["period"]
         filter_type = dashboard_period_config.get("filter_type", "datetime")
 
@@ -266,143 +224,45 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             (date_field_name, "<=", end_date),
         ]
 
-    def get_source_drilldown_action(self, source_id, x_value):
+    def get_source_drilldown_action(self, source_id, x_value, x_label=None):
+        """The records behind one source's value for one period.
+
+        :param source_id: one of this widget's sources
+        :param x_value: the period's key, its first day in ISO format
+        :param x_label: the period's label, for the title
+        :return: dict, an ir.actions.act_window
         """
-        Build drill-down action for multi-widget data source.
-
-        Args:
-            source_id: ID of the data source
-            x_value: Raw period value from read_group (date string or date object)
-
-        Returns:
-            dict: ir.actions.act_window to open list view
-        """
-        from odoo.osv import expression
-
         self.ensure_one()
-
-        # Get the data source
-        source = self.env["mystic.dashboard.multi.widget.data.source"].browse(source_id)
-        if not source.exists():
+        source = self.data_source_ids.filtered(lambda s: s.id == source_id)
+        if not source:
             return {"error": "Data source not found"}
+        date_field = source.sudo().date_field_id
 
-        base_domain = source._custom_domain()
-
-        # Apply dashboard period filtering if configured
-        dashboard_period = self.env.context.get("dashboard_period")
-        if dashboard_period and source.date_field_id:
-            period_domain = self._build_period_domain_for_source(
-                source,
-                {
-                    "period": dashboard_period,
-                    "period_id": self.env.context.get("dashboard_period_id"),
-                    "custom_start": self.env.context.get("dashboard_custom_start"),
-                    "custom_end": self.env.context.get("dashboard_custom_end"),
-                    "filter_type": self.env.context.get(
-                        "dashboard_filter_type", "datetime"
+        domain = source._custom_domain()
+        if self.env.context.get("dashboard_period"):
+            domain = expression.AND(
+                [
+                    domain,
+                    self._build_period_domain_for_source(
+                        source, self._dashboard_period_config()
                     ),
-                },
+                ]
             )
-            base_domain = expression.AND([base_domain, period_domain])
 
-        # Add cell-specific filter for the clicked period
-        # Convert period value to date range based on interval
-        date_field = source.date_field_id.name
-        period_domain = self._build_period_range_domain(
-            date_field, x_value, self.x_axis_interval, source.date_field_id.ttype
+        start = datetime.combine(date.fromisoformat(x_value), time.min)
+        first, last = self._field_bounds(
+            (start, start + READ_GROUP_TIME_GRANULARITY[self.x_axis_interval]),
+            date_field.ttype,
         )
-
-        final_domain = expression.AND([base_domain, period_domain])
-
+        domain = expression.AND(
+            [
+                domain,
+                [(date_field.name, ">=", first), (date_field.name, "<=", last)],
+            ]
+        )
         return drilldown_action(
-            self.env, source.model_name, final_domain, f"{source.label} - {x_value}"
+            self.env,
+            source.model_name,
+            domain,
+            f"{source.label} - {x_label or x_value}",
         )
-
-    def _build_period_range_domain(
-        self, field_name, period_value, interval, field_type
-    ):
-        """
-        Build date range domain from a period value.
-
-        Args:
-            field_name: Date field name
-            period_value: Raw period value from read_group
-            interval: Grouping interval (day, week, month, quarter, year)
-            field_type: Field type ('date' or 'datetime')
-
-        Returns:
-            list: Domain clauses for the period range
-        """
-
-        # Parse period_value to a date
-        if isinstance(period_value, (date, datetime)):
-            period_date = (
-                period_value if isinstance(period_value, date) else period_value.date()
-            )
-        elif isinstance(period_value, str):
-            # Try parsing ISO format date string
-            try:
-                period_date = datetime.strptime(period_value, "%Y-%m-%d").date()
-            except ValueError:
-                _logger.warning(
-                    "Cannot parse period value for drill-down: %s", period_value
-                )
-                return []
-        else:
-            _logger.warning("Invalid period value type: %s", type(period_value))
-            return []
-
-        # Calculate range based on interval
-        if interval == "day":
-            start_date = period_date
-            end_date = period_date
-        elif interval == "week":
-            # Get week start (Monday)
-            start_date = period_date - timedelta(days=period_date.weekday())
-            end_date = start_date + timedelta(days=6)
-        elif interval == "month":
-            # First day of month
-            start_date = period_date.replace(day=1)
-            # Last day of month
-            if start_date.month == 12:
-                end_date = start_date.replace(
-                    year=start_date.year + 1, month=1, day=1
-                ) - timedelta(days=1)
-            else:
-                end_date = start_date.replace(
-                    month=start_date.month + 1, day=1
-                ) - timedelta(days=1)
-        elif interval == "quarter":
-            # First day of quarter
-            quarter_month = ((period_date.month - 1) // 3) * 3 + 1
-            start_date = period_date.replace(month=quarter_month, day=1)
-            # Last day of quarter
-            end_quarter_month = quarter_month + 2
-            if end_quarter_month == 12:
-                end_date = start_date.replace(
-                    year=start_date.year + 1, month=1, day=1
-                ) - timedelta(days=1)
-            else:
-                end_date = start_date.replace(
-                    month=end_quarter_month + 1, day=1
-                ) - timedelta(days=1)
-        elif interval == "year":
-            start_date = period_date.replace(month=1, day=1)
-            end_date = period_date.replace(month=12, day=31)
-        else:
-            _logger.warning("Unknown interval: %s", interval)
-            return []
-
-        # Convert to datetime if field is datetime type
-        if field_type == "datetime":
-            start_dt = datetime.combine(start_date, datetime.min.time())
-            end_dt = datetime.combine(end_date, datetime.max.time())
-            return [
-                (field_name, ">=", start_dt),
-                (field_name, "<=", end_dt),
-            ]
-        else:
-            return [
-                (field_name, ">=", start_date),
-                (field_name, "<=", end_date),
-            ]

@@ -343,6 +343,7 @@ export class ChartWidget extends Component {
                 multi_widget_id: this.props.widget.id,
                 source_id: dataset.source_id,
                 x_value: xValue,
+                x_label: chartData.labels?.[dataIndex],
             });
         } else {
             // Single-widget drill-down

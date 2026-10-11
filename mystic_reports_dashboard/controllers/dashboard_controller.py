@@ -402,6 +402,7 @@ class MysticDashboardController(http.Controller):
         multi_widget_id,
         source_id,
         x_value,
+        x_label=None,
         dashboard_period=None,
         dashboard_custom_start=None,
         dashboard_custom_end=None,
@@ -415,7 +416,8 @@ class MysticDashboardController(http.Controller):
         Args:
             multi_widget_id: ID of the multi-widget
             source_id: ID of the data source within the multi-widget
-            x_value: Value from X-axis (period string)
+            x_value: Key of the period: its first day, in ISO format
+            x_label: Label of the period, for the title
             dashboard_period: Period type (same as widget_data)
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
@@ -453,7 +455,7 @@ class MysticDashboardController(http.Controller):
             )
 
             action = widget.with_context(**context).get_source_drilldown_action(
-                source_id, x_value
+                source_id, x_value, x_label
             )
 
             # Log the action for debugging

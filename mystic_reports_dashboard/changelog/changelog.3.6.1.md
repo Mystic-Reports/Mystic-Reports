@@ -19,3 +19,7 @@
   the first moves.
 - [FIX] The layout sketch of a long dashboard draws the widgets of its last
   row instead of near-empty boxes.
+- [FIX] Multi-source charts show their periods in time order with their usual
+  labels, line up sources on dates and on date-times in the user's timezone,
+  and drill down into the period clicked instead of the whole dashboard period.
+- [FIX] Users with the Viewer role can load and drill into multi-source charts.

@@ -916,7 +916,8 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
-        self.assertEqual(sum(multi_widget._fetch_source_data(source).values()), 1)
+        values, _labels = multi_widget._fetch_source_data(source)
+        self.assertEqual(sum(values.values()), 1)
 
     def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
         """The model's only action may expect a record's button to open it."""

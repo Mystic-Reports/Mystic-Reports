@@ -1,5 +1,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -73,6 +74,29 @@ class TestDataAccess(TransactionCase):
                 ],
             }
         )
+        cls.multi = (
+            cls.env["mystic.dashboard.multi.widget"]
+            .with_context(default_dashboard_id=cls.dashboard.id)
+            .create(
+                {
+                    "name": "Over time",
+                    "chart_type": "mixed",
+                    "x_axis_interval": "year",
+                    "data_source_ids": [
+                        Command.create(
+                            {
+                                "label": "Partners",
+                                "model_id": partner["model_id"],
+                                "date_field_id": fields._get(
+                                    "res.partner", "create_date"
+                                ).id,
+                                "domain": partner["domain"],
+                            }
+                        )
+                    ],
+                }
+            )
+        )
         # A model the viewer may not read at all
         cls.crons = Widget.create(
             {
@@ -84,6 +108,22 @@ class TestDataAccess(TransactionCase):
                 "x_axis_field_id": fields._get("ir.cron", "interval_type").id,
                 "y_axis_aggregation": "count",
             }
+        )
+
+    def test_a_multi_source_chart_counts_what_the_viewer_may_see(self):
+        multi = self.multi.with_user(self.viewer)
+
+        data = multi.get_widget_data()
+        drilldown = multi.get_source_drilldown_action(
+            self.multi.data_source_ids.id, data["datasets"][0]["raw_x_values"][0]
+        )
+
+        self.assertEqual(data["datasets"][0]["data"], [4])
+        self.assertEqual(
+            self.env["res.partner"]
+            .with_user(self.viewer)
+            .search_count(drilldown["domain"]),
+            4,
         )
 
     def test_a_chart_counts_what_the_viewer_may_see(self):
