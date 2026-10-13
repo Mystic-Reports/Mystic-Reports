@@ -4,12 +4,13 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
-def check_system_flag(env, vals_list):
+def check_system_flag(records):
     """Only module data, loaded as superuser, marks a record as system: a
     system record is locked against everyone else, so whoever could set the
-    flag could lock others out of a dashboard."""
-    if not env.su and any(vals.get("system") for vals in vals_list):
-        raise UserError(env._("Only module data can mark a record as system."))
+    flag could lock others out of a dashboard. The records are checked as
+    saved: a default from the context sets the flag as well as a value does."""
+    if not records.env.su and any(records.mapped("system")):
+        raise UserError(records.env._("Only module data can mark a record as system."))
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -58,17 +59,19 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        check_system_flag(self.env, vals_list)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        check_system_flag(records)
+        return records
 
     def write(self, vals):
         """Prevent modification of system widgets"""
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        check_system_flag(self.env, [vals])
         for widget in self:
             if widget.system and not self.env.su:
                 raise UserError(self.env._("System widgets cannot be modified."))
-        return super().write(vals)
+        result = super().write(vals)
+        check_system_flag(self)
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_system(self):

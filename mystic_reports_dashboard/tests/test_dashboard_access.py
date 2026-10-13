@@ -223,6 +223,21 @@ class TestDashboardAccess(TransactionCase):
         multi.unlink()
         self.assertFalse(dashboard.exists() or multi.exists())
 
+    def test_a_default_marks_no_record_as_system(self):
+        """A default from the context sets the flag as well as a value does."""
+        for model, vals in (
+            ("mystic.dashboard", {"name": "Dashboard"}),
+            ("mystic.dashboard.multi.widget", {"name": "Sources"}),
+            (
+                "mystic.dashboard.static.widget",
+                {"name": "Heading", "static_type": "text", "text_content": "<p>H</p>"},
+            ),
+        ):
+            with self.subTest(model=model), self.assertRaises(UserError):
+                self.env[model].with_user(self.owner).with_context(
+                    default_system=True
+                ).create(vals)
+
     def test_a_shared_dashboard_needs_a_viewer_or_an_editor(self):
         with self.assertRaises(ValidationError):
             self._dashboard(visibility="shared")

@@ -24,7 +24,6 @@
   and drill down into the period clicked instead of the whole dashboard period.
 - [FIX] Users with the Viewer role can load and drill into multi-source charts.
 - [FIX] Pressing F puts the whole dashboard in fullscreen, instead of one of
-  its widgets.
-- [FIX] Auto-refresh keeps running when the layout shows only text.
+  its widgets, and Ctrl+F searches the page again.
 - [FIX] The Excel export of a pivot names its Total column when only row
   totals are shown.

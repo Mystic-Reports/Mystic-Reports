@@ -42,7 +42,11 @@ class PivotToListAdapter(models.AbstractModel):
     def _read_display_values(self, display_field, relation, raws):
         """A display field read at once for every record among some grouped
         values, as the user: ``{record id: value}``. A record they cannot
-        read is left out and keeps its name."""
+        read is left out and keeps its name. So are all of them when the
+        display field is one left over from another model: looked up by id
+        there, it would label wrongly."""
+        if not display_field or display_field.model != relation:
+            return {}
         ids = {
             raw[0]
             for raw in raws
@@ -50,15 +54,15 @@ class PivotToListAdapter(models.AbstractModel):
             and len(raw) == 2
             and isinstance(raw[0], int)
         }
-        if not display_field or not relation or not ids:
+        if not ids:
             return {}
         try:
             rows = self.env[relation].search_read(
-                [("id", "in", list(ids))], [display_field]
+                [("id", "in", list(ids))], [display_field.name]
             )
         except AccessError:
             return {}
-        return {row["id"]: row[display_field] for row in rows}
+        return {row["id"]: row[display_field.name] for row in rows}
 
     @staticmethod
     def _custom_display(raw_value, display_values):
@@ -237,11 +241,7 @@ class PivotToListAdapter(models.AbstractModel):
                     "groupby_field": groupby_field,  # Track the actual groupby key
                     "label": dim.title or dim.sudo().field_id.field_description,
                     "relation": dim.sudo().field_id.relation,
-                    "display_field": (
-                        dim.sudo().display_field_id.name
-                        if dim.sudo().display_field_id
-                        else None
-                    ),
+                    "display_field": dim.sudo().display_field_id,
                     **self._groups_config(
                         dim.sudo().field_id,
                         dim.groups_policy,
@@ -267,13 +267,12 @@ class PivotToListAdapter(models.AbstractModel):
                 col_groupby_field = col_field_name
                 groupby.append(col_field_name)
 
-            col_display_field = self.sudo().pivot_col_display_field_id
             col_config = {
                 "name": col_field_name,
                 "groupby_field": col_groupby_field,  # Track actual groupby key
                 "label": col_field.field_description,
                 "relation": col_field.relation,
-                "display_field": col_display_field.name if col_display_field else None,
+                "display_field": self.sudo().pivot_col_display_field_id,
                 **self._groups_config(
                     col_field,
                     self.pivot_col_groups_policy,

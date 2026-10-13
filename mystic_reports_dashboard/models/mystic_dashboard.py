@@ -621,18 +621,20 @@ class MysticDashboard(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        check_system_flag(self.env, vals_list)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        check_system_flag(records)
+        return records
 
     def write(self, vals):
         """Prevent modification of system dashboards unless sequence"""
         if set(vals.keys()) == {"sequence"}:
             return super().write(vals)
-        check_system_flag(self.env, [vals])
         for dashboard in self:
             if dashboard.system and not self.env.su:
                 raise UserError(self.env._("System dashboards cannot be modified."))
-        return super().write(vals)
+        result = super().write(vals)
+        check_system_flag(self)
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_system(self):

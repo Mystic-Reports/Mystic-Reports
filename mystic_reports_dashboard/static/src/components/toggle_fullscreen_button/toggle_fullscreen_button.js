@@ -76,11 +76,13 @@ export class ToggleFullscreenButton extends Component {
     }
 
     _onKeyDown(ev) {
-        if (!isTyping(ev.target)) {
-            if (ev.key === 'f' || ev.key === 'F') {
-                ev.preventDefault();
-                this.toggleFullscreen();
-            }
+        // With a modifier the key is the browser's: Ctrl+F finds in the page
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || isTyping(ev.target)) {
+            return;
+        }
+        if (ev.key === 'f' || ev.key === 'F') {
+            ev.preventDefault();
+            this.toggleFullscreen();
         }
     }
 

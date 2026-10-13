@@ -114,10 +114,10 @@ class MysticDashboardMultiWidget(models.Model):
         ctx_dashboard_id = self.env.context.get("default_dashboard_id")
         ctx_sequence = self.env.context.get("default_sequence", 10)
 
-        check_system_flag(self.env, vals_list)
         for vals in vals_list:
             drop_blank_note(vals)
         records = super().create(vals_list)
+        check_system_flag(records)
 
         # Created from a dashboard, the widget gets its item there, full width
         if ctx_dashboard_id:
@@ -138,11 +138,12 @@ class MysticDashboardMultiWidget(models.Model):
 
     def write(self, vals):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        check_system_flag(self.env, [vals])
         if not self.env.su and any(self.mapped("system")):
             raise UserError(self.env._("System widgets cannot be modified."))
         drop_blank_note(vals)
-        return super().write(vals)
+        result = super().write(vals)
+        check_system_flag(self)
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_system(self):

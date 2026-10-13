@@ -155,14 +155,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         kept = [g for g in groups if self._group_key(g.get(x_key)) in rank]
         return sorted(kept, key=lambda g: rank[self._group_key(g.get(x_key))])
 
-    def _chart_display_values(self, field, display_field, raws):
-        """The display field's values for an axis's records; one left over
-        from another field is ignored rather than looked up by id in the
-        wrong model."""
-        if not display_field or display_field.model_id.model != field.relation:
-            return {}
-        return self._read_display_values(display_field.name, field.relation, raws)
-
     def _group_label(self, raw_value, field, config, display_values):
         """The label of one grouped value of the axis or the series."""
         if is_others(raw_value):
@@ -216,8 +208,8 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
-        x_display = self._chart_display_values(
-            x_field, self.sudo().x_axis_display_field_id, x_raw.values()
+        x_display = self._read_display_values(
+            self.sudo().x_axis_display_field_id, x_field.relation, x_raw.values()
         )
         result = {
             "labels": [
@@ -241,8 +233,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             series_order, series_raw, series_config
         )
         series_field = self.sudo().series_field_id
-        series_display = self._chart_display_values(
-            series_field, self.sudo().series_display_field_id, series_raw.values()
+        series_display = self._read_display_values(
+            self.sudo().series_display_field_id,
+            series_field.relation,
+            series_raw.values(),
         )
         datasets = [
             {
