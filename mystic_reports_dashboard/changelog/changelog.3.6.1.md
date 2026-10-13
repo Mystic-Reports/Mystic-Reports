@@ -27,3 +27,7 @@
   its widgets, and Ctrl+F searches the page again.
 - [FIX] The Excel export of a pivot names its Total column when only row
   totals are shown.
+- [FIX] Charts drawn with the built-in palette no longer start with several
+  shades of yellow: values take different colours before lighter or darker
+  shades, and yellow, the hardest to see, only after the seven others. Some
+  existing charts change colours.

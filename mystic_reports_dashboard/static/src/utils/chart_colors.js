@@ -6,12 +6,13 @@
  * A colour set on a group set line wins; Others and Not set are the neutral.
  * On a categorical palette a value's colour is a function of the value, so
  * it is the same on every chart drawn with that palette: the value ranks the
- * palette's hues by rendezvous hashing and takes the first free colour, the
- * best hue's steps before the next hue. Adding a colour to a palette moves
- * only the values it now wins, removing one only the values it had. Past
- * the palette's size colours repeat, never on neighbouring items. On a
- * sequential palette the values take colours along a gradient through the
- * palette, in the chart's order.
+ * palette's hues by rendezvous hashing and takes the first free colour, every
+ * hue before any hue's lighter and darker steps. On the design system's
+ * palette yellow, the faintest on a light surface, is ranked after the other
+ * hues. Adding a colour to a palette moves only the values it now wins,
+ * removing one only the values it had. Past the palette's size colours
+ * repeat, never on neighbouring items. On a sequential palette the values
+ * take colours along a gradient through the palette, in the chart's order.
  *
  * Without a palette of its own a chart takes the design system's: light
  * values here as fallbacks, dark values as `--mystic-chart-*` properties the
@@ -48,6 +49,8 @@ const LIGHT_PALETTE = [
 const LIGHT_NEUTRAL = "#8c8c87";
 // The key each of the design system's eight hues is ranked by
 const BUILTIN_HUES = ["1", "2", "3", "4", "5", "6", "7", "8"];
+// Yellow, ranked after the other hues
+const BUILTIN_LAST_HUE = 3;
 
 /**
  * The palette a chart is drawn with, as the element's theme resolves it.
@@ -55,8 +58,9 @@ const BUILTIN_HUES = ["1", "2", "3", "4", "5", "6", "7", "8"];
  * @param {HTMLElement|null} el
  * @param {Object|null} custom The chart's own palette, as the server sends
  *     it; empty for the design system's
- * @returns {{series: String[], neutral: String, hues: String[], sequential: Boolean}}
- *     The colours, hue-major, and the key each hue is ranked by
+ * @returns {{series: String[], neutral: String, hues: String[], lastHue: ?Number, sequential: Boolean}}
+ *     The colours, hue-major, the key each hue is ranked by and the hue
+ *     ranked after the others, if any
  */
 export function resolveChartPalette(el, custom) {
     const styles = el ? getComputedStyle(el) : null;
@@ -68,6 +72,7 @@ export function resolveChartPalette(el, custom) {
             series: darkNeutral ? custom.dark_colors : custom.colors,
             neutral: darkNeutral || LIGHT_NEUTRAL,
             hues: custom.keys.map(String),
+            lastHue: null,
             sequential: custom.sequential,
         };
     }
@@ -77,6 +82,7 @@ export function resolveChartPalette(el, custom) {
         ),
         neutral: darkNeutral || LIGHT_NEUTRAL,
         hues: BUILTIN_HUES,
+        lastHue: BUILTIN_LAST_HUE,
         sequential: false,
     };
 }
@@ -135,19 +141,23 @@ function hash(text) {
 
 /**
  * The palette slots to try for a value, best first: the hues ranked by how
- * the value scores against each, every hue with its steps.
+ * the value scores against each, ``lastHue`` after them all, each in turn,
+ * then their first steps in the same order, and so on.
  *
  * @param {String} key
  * @param {String[]} hues The key of each hue
  * @param {Number} steps Slots per hue
+ * @param {?Number} lastHue
  * @returns {Number[]}
  */
-function candidateSlots(key, hues, steps) {
+function candidateSlots(key, hues, steps, lastHue) {
     const scores = hues.map((hue) => hash(`${key}\u0000${hue}`));
-    const ranked = [...hues.keys()].sort((a, b) => scores[b] - scores[a] || a - b);
+    const ranked = [...hues.keys()].sort(
+        (a, b) => (a === lastHue) - (b === lastHue) || scores[b] - scores[a] || a - b
+    );
     const slots = [];
-    for (const hue of ranked) {
-        for (let step = 0; step < steps; step++) {
+    for (let step = 0; step < steps; step++) {
+        for (const hue of ranked) {
             slots.push(hue + step * hues.length);
         }
     }
@@ -238,7 +248,7 @@ export function orderedColors(count, palette) {
  *
  * @param {Array} raws Raw values, as the chart data carries them
  * @param {Array} explicit A colour per value, or a falsy entry, from the slot's group set
- * @param {{series: String[], neutral: String, hues: String[], sequential: Boolean}} palette
+ * @param {{series: String[], neutral: String, hues: String[], lastHue: ?Number, sequential: Boolean}} palette
  * @returns {String[]}
  */
 export function assignColors(raws, explicit, palette) {
@@ -268,9 +278,8 @@ export function assignColors(raws, explicit, palette) {
         if (colors[index]) {
             return;
         }
-        const candidates = candidateSlots(colorKey(raw), palette.hues, steps).map(
-            (slot) => palette.series[slot]
-        );
+        const slots = candidateSlots(colorKey(raw), palette.hues, steps, palette.lastHue);
+        const candidates = slots.map((slot) => palette.series[slot]);
         const previous = index > 0 ? colors[index - 1] : null;
         // A free colour; failing that, any colour but the neighbour's
         const color =
