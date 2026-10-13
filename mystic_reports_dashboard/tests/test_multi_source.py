@@ -96,3 +96,26 @@ class TestMultiSource(TransactionCase):
             self.env["res.partner"].search(action["domain"]), self.partners[0]
         )
         self.assertEqual(action["name"], "Partners - February 2026")
+
+    def test_the_dashboard_period_bounds_the_chart_and_its_drill_down(self):
+        """From 15 February: the rate of the 10th and both partners are left
+        out."""
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv midnights, 15.02 to 01.06
+            dashboard_custom_start=datetime(2026, 2, 14, 22, 0),
+            dashboard_custom_end=datetime(2026, 5, 31, 21, 0),
+            dashboard_filter_type="date",
+        )
+        rates = self.widget.data_source_ids - self.partner_source
+
+        data = widget.get_widget_data()
+        action = widget.get_source_drilldown_action(rates.id, "2026-02-01")
+
+        self.assertEqual(data["labels"], ["February 2026", "April 2026"])
+        self.assertEqual(
+            [dataset["data"] for dataset in data["datasets"]], [[1, 1], [0, 0]]
+        )
+        self.assertEqual(
+            self.env["res.currency.rate"].search(action["domain"]), self.rates[2]
+        )

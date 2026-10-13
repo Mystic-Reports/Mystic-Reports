@@ -259,12 +259,6 @@ function placeLabels(ctx, meta, dataset, labels, candidates, config) {
 }
 
 function drawPieOutlabels(chart) {
-    if (chart.config.type !== 'pie') return;
-
-    // Don't draw outlabels if legend is shown
-    const legendDisplay = chart.options?.plugins?.legend?.display;
-    if (legendDisplay !== false) return;
-
     const ctx = chart.ctx;
     const meta = chart.getDatasetMeta(0);
     const dataset = chart.data.datasets[0];
@@ -294,7 +288,7 @@ function drawPieOutlabels(chart) {
     ctx.restore();
 }
 
-// Given to each pie that wants it, not registered: a registered plugin
+// Given to each pie without a legend, not registered: a registered plugin
 // would draw on every Chart.js pie on the page, Odoo's own included
 export const pieOutlabelsPlugin = {
     id: 'pieOutlabels',

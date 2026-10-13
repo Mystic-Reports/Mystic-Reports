@@ -15,12 +15,8 @@ class MysticDashboardController(http.Controller):
         filter_type=None,
         period_id=None,
     ):
-        """
-        Build context dict from dashboard period parameters.
-
-        Reusable helper to avoid duplication across widget_data, cell_drilldown,
-        and chart_drilldown endpoints.
-        """
+        """The context keys a widget reads the dashboard period from, out of
+        the period the client sends."""
         return request.env["mystic.dashboard"]._period_context(
             {
                 "period": period,
@@ -137,8 +133,7 @@ class MysticDashboardController(http.Controller):
                 **request.env["mystic.dashboard"]._period_context({"period": period})
             )
 
-            # Convert frontend config to create vals
-            vals = self._prepare_preview_vals(widget_config)
+            vals = self._record_vals(Widget, widget_config)
 
             if not vals.get("model_id"):
                 return {"error": "Model is required for preview"}
@@ -170,12 +165,6 @@ class MysticDashboardController(http.Controller):
             .dashboard_id
         )
         return dashboards if len(dashboards) == 1 else dashboards.browse()
-
-    def _prepare_preview_vals(self, config):
-        """Values of an unsaved widget from its form's values."""
-        vals = self._record_vals(request.env["mystic.dashboard.widget"], config)
-        vals.setdefault("name", "Preview")
-        return vals
 
     @classmethod
     def _record_vals(cls, model, values):

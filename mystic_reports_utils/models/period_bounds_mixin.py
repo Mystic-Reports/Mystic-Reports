@@ -97,6 +97,20 @@ class PeriodBoundsMixin:
             _logger.warning("Unknown predefined period %s", period_id)
         return period
 
+    def _dashboard_period_config(self):
+        """The dashboard period the context carries, or ``None`` without
+        one."""
+        context = self.env.context
+        if not context.get("dashboard_period"):
+            return None
+        return {
+            "period": context["dashboard_period"],
+            "period_id": context.get("dashboard_period_id"),
+            "custom_start": context.get("dashboard_custom_start"),
+            "custom_end": context.get("dashboard_custom_end"),
+            "filter_type": context.get("dashboard_filter_type", "datetime"),
+        }
+
     def _dashboard_period_bounds(self, dashboard_period_config):
         """The dashboard period as half-open bounds in the user's timezone,
         or ``None`` without one."""

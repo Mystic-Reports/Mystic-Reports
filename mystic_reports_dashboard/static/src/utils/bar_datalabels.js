@@ -135,17 +135,14 @@ function fits(length, across, along) {
  * and then turned to run along the bar. A bar too small for even that is left
  * blank rather than drawn over its neighbours.
  *
- * Enabled per chart through `options.plugins.mysticBarLabels`:
- * `{enabled: Boolean, format: (value) => String, formatShort: (value) => String}`.
+ * Given to the charts that show their values, with
+ * `options.plugins.mysticBarLabels`:
+ * `{format: (value) => String, formatShort: (value) => String}`.
  */
 export const barDatalabelsPlugin = {
     id: "mysticBarLabels",
 
     afterDatasetsDraw(chart, args, options) {
-        if (!options || !options.enabled || typeof options.format !== "function") {
-            return;
-        }
-
         const {ctx} = chart;
         const surface = parseColor(resolveSurface(chart.canvas)) || [255, 255, 255, 1];
         const textColors = new Map();

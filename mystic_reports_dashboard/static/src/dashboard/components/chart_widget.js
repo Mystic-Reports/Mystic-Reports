@@ -257,6 +257,8 @@ export class ChartWidget extends Component {
         this.applyDatasetColorsAndLabel(data, chartType, theme, palette);
 
         const showValueLabels = chartType === 'bar' && Boolean(data.show_value_labels);
+        // A pie without its legend names the slices beside them
+        const showSliceLabels = chartType === 'pie' && widget.show_legend === false;
 
         const config = {
             type: chartType,
@@ -265,7 +267,7 @@ export class ChartWidget extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                layout: chartType === 'pie' && widget.show_legend === false ? {
+                layout: showSliceLabels ? {
                     padding: () => {
                         const dataset = data.datasets[0];
                         if (!dataset) return 50;
@@ -289,7 +291,6 @@ export class ChartWidget extends Component {
                         } : {},
                     },
                     mysticBarLabels: {
-                        enabled: showValueLabels,
                         format: (value) => data.value_format === 'percent'
                             ? formatShare(value)
                             : this.formatAbsolute(value),
@@ -311,7 +312,12 @@ export class ChartWidget extends Component {
             }
         };
 
-        config.plugins = [chartType === 'pie' ? pieOutlabelsPlugin : barDatalabelsPlugin];
+        // Only to the charts that show labels: each draws on every chart it is given
+        if (showSliceLabels) {
+            config.plugins = [pieOutlabelsPlugin];
+        } else if (showValueLabels) {
+            config.plugins = [barDatalabelsPlugin];
+        }
         return config;
     }
 

@@ -684,10 +684,7 @@ class MysticDashboard(models.Model):
 
         new_items = {}
         for item in self.with_context(active_test=False).item_ids:
-            widget = (
-                item.item_model
-                and self.env[item.item_model].browse(item.item_id).exists()
-            )
+            widget = item.item_ref and item.item_ref.exists()
             if not widget:
                 continue
             new_widget = widget.with_context(from_dashboard_copy=True).copy()

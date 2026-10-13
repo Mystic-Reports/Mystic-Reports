@@ -112,17 +112,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         if not config.model_id or not config.date_field_id:
             return {}, {}
 
-        domain = source._custom_domain()
-        dashboard_period = self.env.context.get("dashboard_period")
-        if dashboard_period:
-            domain = expression.AND(
-                [
-                    domain,
-                    self._build_period_domain_for_source(
-                        source, self._dashboard_period_config()
-                    ),
-                ]
-            )
+        domain = self._source_domain(source)
 
         date_field = config.date_field_id
         groupby = f"{date_field.name}:{self.x_axis_interval}"
@@ -180,15 +170,15 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             labels[key] = group[groupby]
         return values, labels
 
-    def _dashboard_period_config(self):
-        """The dashboard period the context carries."""
-        return {
-            "period": self.env.context.get("dashboard_period"),
-            "period_id": self.env.context.get("dashboard_period_id"),
-            "custom_start": self.env.context.get("dashboard_custom_start"),
-            "custom_end": self.env.context.get("dashboard_custom_end"),
-            "filter_type": self.env.context.get("dashboard_filter_type", "datetime"),
-        }
+    def _source_domain(self, source):
+        """A source's records: its filter, within the dashboard period."""
+        domain = source._custom_domain()
+        period = self._dashboard_period_config()
+        if period:
+            domain = expression.AND(
+                [domain, self._build_period_domain_for_source(source, period)]
+            )
+        return domain
 
     def _build_period_domain_for_source(self, source, dashboard_period_config):
         """Build period domain for a specific data source.
@@ -238,16 +228,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             return {"error": "Data source not found"}
         date_field = source.sudo().date_field_id
 
-        domain = source._custom_domain()
-        if self.env.context.get("dashboard_period"):
-            domain = expression.AND(
-                [
-                    domain,
-                    self._build_period_domain_for_source(
-                        source, self._dashboard_period_config()
-                    ),
-                ]
-            )
+        domain = self._source_domain(source)
 
         start = datetime.combine(date.fromisoformat(x_value), time.min)
         first, last = self._field_bounds(

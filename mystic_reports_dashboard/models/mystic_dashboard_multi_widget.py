@@ -1,10 +1,8 @@
 """Multi-source dashboard widget for combining data from multiple models."""
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
 
 from .mystic_dashboard_widget import drop_blank_note
-from .mystic_dashboard_widget_mixin import check_system_flag
 
 
 class MysticDashboardMultiWidget(models.Model):
@@ -16,6 +14,7 @@ class MysticDashboardMultiWidget(models.Model):
 
     _name = "mystic.dashboard.multi.widget"
     _inherit = [
+        "mystic.dashboard.widget.mixin",
         "mystic.dashboard.multi.widget.mixin",
         "mystic.dashboard.palette.mixin",
     ]
@@ -30,18 +29,6 @@ class MysticDashboardMultiWidget(models.Model):
 
     sequence = fields.Integer(
         default=10,
-    )
-
-    active = fields.Boolean(
-        default=True,
-        index=True,
-    )
-
-    system = fields.Boolean(
-        string="System Widget",
-        default=False,
-        copy=False,
-        help="System widgets cannot be edited or deleted",
     )
 
     note = fields.Html(
@@ -117,7 +104,6 @@ class MysticDashboardMultiWidget(models.Model):
         for vals in vals_list:
             drop_blank_note(vals)
         records = super().create(vals_list)
-        check_system_flag(records)
 
         # Created from a dashboard, the widget gets its item there, full width
         if ctx_dashboard_id:
@@ -137,20 +123,8 @@ class MysticDashboardMultiWidget(models.Model):
         return records
 
     def write(self, vals):
-        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        if not self.env.su and any(self.mapped("system")):
-            raise UserError(self.env._("System widgets cannot be modified."))
         drop_blank_note(vals)
-        result = super().write(vals)
-        check_system_flag(self)
-        return result
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_except_system(self):
-        """Module data deletes its own widgets, as superuser."""
-        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        if not self.env.su and any(self.mapped("system")):
-            raise UserError(self.env._("System widgets cannot be deleted."))
+        return super().write(vals)
 
     def copy(self, default=None):
         """Copy the widget; as part of a dashboard copy it keeps its name.

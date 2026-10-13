@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component, onWillUnmount, useState} from "@odoo/owl";
+import {Component, useExternalListener, useState} from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
 
 /**
@@ -34,19 +34,11 @@ export class ToggleFullscreenButton extends Component {
             isFullscreen: false,
         });
 
-        this.fullscreenChangeHandler = this._onFullscreenChange.bind(this);
-        document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
-
+        useExternalListener(document, 'fullscreenchange', this._onFullscreenChange);
         // F is the page's: each widget has a button of its own too
-        this.keydownHandler = this._onKeyDown.bind(this);
         if (this.isPage) {
-            document.addEventListener('keydown', this.keydownHandler);
+            useExternalListener(document, 'keydown', this._onKeyDown);
         }
-
-        onWillUnmount(() => {
-            document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
-            document.removeEventListener('keydown', this.keydownHandler);
-        });
     }
 
     get variant() {

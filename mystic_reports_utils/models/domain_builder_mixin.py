@@ -343,21 +343,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         still gets it: a Mystic period is anchored on it.
         """
         self.ensure_one()
-
-        dashboard_period_config = None
-        period = self.env.context.get("dashboard_period")
-        if period:
-            dashboard_period_config = {
-                "period": period,
-                "period_id": self.env.context.get("dashboard_period_id"),
-                "custom_start": self.env.context.get("dashboard_custom_start"),
-                "custom_end": self.env.context.get("dashboard_custom_end"),
-                "filter_type": self.env.context.get(
-                    "dashboard_filter_type", "datetime"
-                ),
-            }
-
-        period_domain = self._build_period_domain(dashboard_period_config)
+        period_domain = self._build_period_domain(self._dashboard_period_config())
         custom_domain = self._build_custom_domain()
         return expression.AND([period_domain, custom_domain])
 
