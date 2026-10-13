@@ -17,6 +17,26 @@ def domain_eval_context(env):
     return {"datetime": safe_datetime, "time": safe_time, "uid": env.uid}
 
 
+def eval_domain(env, domain):
+    """A stored domain as a list; raises when it cannot be evaluated."""
+    if not (domain or "").strip():
+        return []
+    result = safe_eval(domain, domain_eval_context(env))
+    if not isinstance(result, list):
+        raise ValueError(f"{domain!r} is not a list")
+    return result
+
+
+def filter_domain(env, domain):
+    """A stored domain as a filter. One that cannot be evaluated selects
+    nothing: a filter that fails must not show everything."""
+    try:
+        return eval_domain(env, domain)
+    except Exception:
+        _logger.error("Cannot eval domain: %s", domain, exc_info=True)
+        return expression.FALSE_DOMAIN
+
+
 class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     """Unified mixin for model selection and domain building
 
@@ -305,31 +325,16 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     def _check_domain(self):
         for record in self:
             try:
-                record._eval_domain()
+                eval_domain(record.env, record.domain)
             except Exception as error:
                 raise exceptions.ValidationError(
                     self.env._("The domain cannot be evaluated: %(error)s", error=error)
                 ) from error
 
-    def _eval_domain(self):
-        """The domain as a list; raises when it cannot be evaluated."""
-        self.ensure_one()
-        if not self.domain:
-            return []
-        domain = safe_eval(self.domain, domain_eval_context(self.env))
-        if not isinstance(domain, list):
-            raise ValueError(f"{self.domain!r} is not a list")
-        return domain
-
     def _build_custom_domain(self):
-        """The domain, evaluated. One that cannot be evaluated selects
-        nothing: a filter that fails must not show everything."""
+        """The domain, evaluated as a filter."""
         self.ensure_one()
-        try:
-            return self._eval_domain()
-        except Exception:
-            _logger.error("Cannot eval domain: %s", self.domain, exc_info=True)
-            return expression.FALSE_DOMAIN
+        return filter_domain(self.env, self.domain)
 
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.

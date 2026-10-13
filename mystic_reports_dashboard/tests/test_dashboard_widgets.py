@@ -896,10 +896,8 @@ class TestDashboardWidgets(TransactionCase):
             ],
         )
 
-    def test_a_multi_source_filter_is_evaluated_as_a_widget_s(self):
-        """With ``datetime`` and ``uid``: one that failed to evaluate would
-        select everything."""
-        self.env["res.users"].create({"name": "Probe", "login": "multi_source_probe"})
+    def _users_source(self, domain):
+        """A multi-source chart counting the users ``domain`` selects."""
         multi_widget = self.MultiWidget.create(
             {"name": "Users", "chart_type": "bar", "x_axis_interval": "year"}
         )
@@ -911,13 +909,34 @@ class TestDashboardWidgets(TransactionCase):
                 "date_field_id": self.env["ir.model.fields"]
                 ._get("res.users", "create_date")
                 .id,
-                "domain": "[('login', '=', 'multi_source_probe'), "
-                "('create_date', '>', datetime.datetime(2000, 1, 1))]",
+                "domain": domain,
             }
+        )
+        return multi_widget, source
+
+    def test_a_multi_source_filter_is_evaluated_as_a_widget_s(self):
+        """It may use ``datetime``, as a widget's filter does."""
+        self.env["res.users"].create({"name": "Probe", "login": "multi_source_probe"})
+        multi_widget, source = self._users_source(
+            "[('login', '=', 'multi_source_probe'), "
+            "('create_date', '>', datetime.datetime(2000, 1, 1))]"
         )
 
         values, _labels = multi_widget._fetch_source_data(source)
         self.assertEqual(sum(values.values()), 1)
+
+    def test_a_multi_source_filter_that_is_not_a_list_selects_nothing(self):
+        """``False`` is no domain: Odoo refuses to join it with the dashboard
+        period, which would fail the whole chart, every source included."""
+        multi_widget, source = self._users_source("False")
+
+        values, _labels = multi_widget.with_context(
+            dashboard_period="custom",
+            dashboard_custom_start=datetime(2000, 1, 1),
+            dashboard_custom_end=datetime(2100, 1, 1),
+            dashboard_filter_type="datetime",
+        )._fetch_source_data(source)
+        self.assertFalse(values)
 
     def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
         """The model's only action may expect a record's button to open it."""
