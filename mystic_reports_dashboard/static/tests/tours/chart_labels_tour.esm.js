@@ -59,6 +59,7 @@ registry.category("web_tour.tours").add("chart_labels_tour", {
             run: "click",
         },
         checkPlugins("Labels Tour Values", ["mysticBarLabels"]),
+        checkPlugins("Labels Tour Series Values", ["mysticBarLabels"]),
         checkPlugins("Labels Tour Bars", []),
         checkPlugins("Labels Tour Named Slices", ["pieOutlabels"]),
         checkPlugins("Labels Tour Legend", []),

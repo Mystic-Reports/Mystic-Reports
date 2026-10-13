@@ -220,6 +220,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "label_colors": [x_config["colors"].get(x) for x in x_order],
             "record_count": record_count,
             "has_period_type_mismatch": self.has_period_type_mismatch,
+            "show_value_labels": self.show_value_labels,
         }
 
         if not series_config:
@@ -253,7 +254,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             {
                 "datasets": datasets,
                 "stacked": self.show_stacked,
-                "show_value_labels": self.show_value_labels,
             }
         )
         if self.show_stacked and self.show_stacked_100:

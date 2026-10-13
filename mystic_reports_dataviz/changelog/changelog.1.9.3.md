@@ -9,3 +9,4 @@
 - [FIX] Pivot columns, and chart categories and series, come in their own
   order, months in time order, even when the first row or series lacks some
   of them.
+- [FIX] Value labels show on bar charts without a series too.

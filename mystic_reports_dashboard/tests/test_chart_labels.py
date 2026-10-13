@@ -6,9 +6,9 @@ from odoo.tests import HttpCase, tagged
 @tagged("post_install", "-at_install")
 class TestChartLabels(HttpCase):
     def test_only_the_charts_showing_labels_draw_them(self):
-        """Value labels on the bars that ask for them, slice labels on the
-        pies without a legend: a label plugin draws on every chart it is
-        given to."""
+        """Value labels on the bars that ask for them, with a series or
+        without, slice labels on the pies without a legend: a label plugin
+        draws on every chart it is given to."""
         self.env["res.partner"].create(
             [
                 {"name": f"LBL-{kind}", "type": kind, "is_company": company}
@@ -28,6 +28,12 @@ class TestChartLabels(HttpCase):
                 {
                     **chart,
                     "name": "Labels Tour Values",
+                    "chart_type": "bar",
+                    "show_value_labels": True,
+                },
+                {
+                    **chart,
+                    "name": "Labels Tour Series Values",
                     "chart_type": "bar",
                     "series_field_id": fields_of._get("res.partner", "is_company").id,
                     "show_value_labels": True,
