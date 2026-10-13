@@ -184,6 +184,36 @@ class TestDashboardAccess(TransactionCase):
         dashboard.with_user(self.admin).write({"sequence": 5})
         self.assertEqual(dashboard.sequence, 5)
 
+    def test_a_system_widget_is_neither_changed_nor_deleted(self):
+        """Not even by an administrator: its content comes from code."""
+        chart = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Shipped chart",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "x_axis_field_id": self.env["ir.model.fields"]
+                ._get("res.partner", "country_id")
+                .id,
+                "y_axis_aggregation": "count",
+                "system": True,
+            }
+        )
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "Shipped heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        for widget in (chart, heading):
+            with self.subTest(model=widget._name):
+                with self.assertRaises(UserError):
+                    widget.with_user(self.admin).write({"name": "Changed"})
+                with self.assertRaises(UserError):
+                    widget.with_user(self.admin).unlink()
+
     def test_only_module_data_marks_or_deletes_system_records(self):
         """A system record is locked against everyone else: only module data,
         loaded as superuser, marks one, and it deletes the ones it drops."""

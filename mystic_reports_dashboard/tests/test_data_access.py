@@ -119,12 +119,8 @@ class TestDataAccess(TransactionCase):
         )
 
         self.assertEqual(data["datasets"][0]["data"], [4])
-        self.assertEqual(
-            self.env["res.partner"]
-            .with_user(self.viewer)
-            .search_count(drilldown["domain"]),
-            4,
-        )
+        # The source's records of the period; the rule keeps the viewer's
+        self.assertEqual(self.env["res.partner"].search_count(drilldown["domain"]), 6)
 
     def test_a_chart_counts_what_the_viewer_may_see(self):
         data = self.chart.with_user(self.viewer).get_widget_data()
@@ -144,7 +140,8 @@ class TestDataAccess(TransactionCase):
         dataset = chart.get_dataset_action()
         drilldown = chart.get_chart_drilldown_action(self.env.ref("base.ua").id)
 
-        self.assertEqual(Partner.search_count(dataset["domain"]), 4)
+        # The widget's records; the rule keeps the viewer's
+        self.assertEqual(self.env["res.partner"].search_count(dataset["domain"]), 6)
         self.assertEqual(Partner.search_count(drilldown["domain"]), 3)
 
     def test_the_print_snapshot_is_the_viewer_s_too(self):

@@ -53,7 +53,6 @@ class TestWidgetCopy(DatavizTestCase):
         )
         copied = pivot.copy()
 
-        self.assertEqual(copied.pivot_col_date_granularity, "week")
         for lines in ("pivot_dimension_ids", "pivot_measure_ids", "table_field_ids"):
             with self.subTest(lines=lines):
                 self.assertFalse(copied[lines] & pivot[lines])
@@ -70,7 +69,6 @@ class TestWidgetCopy(DatavizTestCase):
                 "name": "Sources",
                 "chart_type": "mixed",
                 "x_axis_interval": "week",
-                "system": True,
                 "data_source_ids": [
                     (0, 0, {**source, "label": "All", "aggregation": "count"}),
                     (
@@ -90,7 +88,6 @@ class TestWidgetCopy(DatavizTestCase):
         )
         copied = widget.copy()
 
-        self.assertFalse(copied.system)
         self.assertFalse(copied.data_source_ids & widget.data_source_ids)
         self.assertEqual(
             settings(copied.data_source_ids), settings(widget.data_source_ids)

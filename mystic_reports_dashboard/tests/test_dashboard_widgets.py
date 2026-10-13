@@ -454,7 +454,6 @@ class TestDashboardWidgets(TransactionCase):
 
         # Archive widget
         widget.active = False
-        # Verify widget is archived
 
         # Verify item still exists
         self.assertTrue(item.exists())
@@ -785,6 +784,8 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
         self.assertFalse(heading.copy().system)
+        sources = self.MultiWidget.create({"name": "System Sources", "system": True})
+        self.assertFalse(sources.copy().system)
 
     def test_system_dashboard_copy_not_marked_system(self):
         """Test that copying system dashboard creates non-system copy."""
@@ -940,16 +941,16 @@ class TestDashboardWidgets(TransactionCase):
 
     def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
         """The model's only action may expect a record's button to open it."""
-        self.env.ref("mystic_reports_dashboard.action_dataviz_group_set").context = (
-            "{'default_name': active_id}"
-        )
+        group_sets = self.env.ref("mystic_reports_dashboard.action_dataviz_group_set")
+        group_sets.context = "{'default_name': active_id}"
 
         action = drilldown_action(
             self.env, "dataviz.group.set", [("id", "=", 0)], "Sets"
         )
 
-        self.assertEqual(action["domain"], [("id", "=", 0)])
-        self.assertFalse(action["context"]["create"])
+        # The model's own action, without the context it cannot evaluate
+        self.assertEqual(action["view_mode"], group_sets.view_mode)
+        self.assertNotIn("default_name", action["context"])
 
     def test_multi_widget_custom_date_domain_uses_user_timezone_for_datetime_field(
         self,

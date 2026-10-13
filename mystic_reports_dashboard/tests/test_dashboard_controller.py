@@ -593,7 +593,7 @@ class TestDashboardController(HttpCase):
                 "pivot_measure_ids": [{"aggregation": "count"}],
             }
         )
-        # By month, they would read "October 2026"
+        # By month, they would read the month as well
         self.assertEqual(data["rows"][0]["row_labels"], [year])
         self.assertEqual(data["col_headers"], [[year]])
 

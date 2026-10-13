@@ -353,13 +353,9 @@ class MysticDashboardWidget(models.Model):
             record._validate_table_config()
 
     def copy(self, default=None):
-        """Override copy to handle widget cloning with full configuration preservation.
-
-        Implements smart cloning:
-        - Generates unique name with (copy) or (copy N) suffix
-          (skipped when copied as part of dashboard copy)
-        - Handles legacy period_type values (day/week/month/year -> new format)
-        - System widgets are copied as regular (non-system) widgets
+        """Copy the widget as "<name> copy", or under its own name as part of
+        a dashboard copy. A legacy period type is copied as the period that
+        replaced it.
 
         :param dict default: Optional default values for copied record
         :return: Newly created widget copy
