@@ -55,6 +55,33 @@ class TestPeriodCalculator(TransactionCase):
         )
         self.assertEqual(bounds, (datetime(2026, 10, 1), datetime(2026, 10, 11)))
 
+    def test_a_custom_period_of_moments_ending_at_midnight_ends_the_day_before(
+        self,
+    ):
+        """A predefined period anchored on it ends with the day before; a
+        date field still takes the day the end falls on."""
+        widget = self.env["mystic.domain.builder.mixin"].with_context(tz="UTC")
+        start, end = datetime(2025, 10, 1), datetime(2025, 10, 10)
+        week = self.env["mystic.period"].create({"kind": "before_end", "span": 7})
+
+        anchor = widget._dashboard_period_bounds(
+            {
+                "period": "custom",
+                "filter_type": "datetime",
+                "custom_start": start,
+                "custom_end": end,
+            }
+        )
+        self.assertEqual(
+            week.get_bounds(anchor), (datetime(2025, 10, 3), datetime(2025, 10, 10))
+        )
+        self.assertEqual(
+            widget._get_normalized_period_bounds(
+                "custom", start, end, "datetime", "date"
+            ),
+            (date(2025, 10, 1), date(2025, 10, 10)),
+        )
+
     def test_a_custom_period_of_moments_keeps_its_bounds(self):
         """03:30 is there twice in Kyiv on 2026-10-25; the first one, 00:30
         UTC, must not turn into the second."""

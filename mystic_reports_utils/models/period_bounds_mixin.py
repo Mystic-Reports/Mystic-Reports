@@ -31,8 +31,10 @@ class PeriodBoundsMixin:
         """A period as half-open bounds in the user's timezone, or ``None``.
 
         :param custom_start: start of a custom period, in UTC
-        :param custom_end: end of a custom period, in UTC; picked as a date
-            (``filter_type`` ``date``) the whole day is in the period
+        :param custom_end: end of a custom period, in UTC; picked as a
+            moment it closes the period, so one at midnight ends it with the
+            day before, and picked as a date (``filter_type`` ``date``) the
+            whole day is in the period
         :param period_id: the ``mystic.period`` a ``mystic_period`` names
         """
         if period_type == "mystic_period":
@@ -48,7 +50,7 @@ class PeriodBoundsMixin:
                     datetime.combine(start.date(), time.min),
                     datetime.combine(end.date() + timedelta(days=1), time.min),
                 )
-            return start, end + timedelta(microseconds=1)
+            return start, end
         today = fields.Datetime.context_timestamp(self, fields.Datetime.now()).date()
         days = preset_days(period_type, today)
         if not days:
@@ -77,13 +79,19 @@ class PeriodBoundsMixin:
         if (
             period_type == "custom"
             and filter_type == "datetime"
-            and field_type == "datetime"
             and custom_start
             and custom_end
         ):
-            # Already in UTC: a way through the user's timezone would move a
-            # bound in the hour repeated when the clocks go back
-            return custom_start, custom_end
+            # The moments picked, the end included: for a datetime field as
+            # they are, in UTC, since a way through the user's timezone would
+            # move a bound in the hour repeated when the clocks go back; for a
+            # date field the days they fall on
+            if field_type == "datetime":
+                return custom_start, custom_end
+            return (
+                self._utc_to_user_datetime(custom_start).date(),
+                self._utc_to_user_datetime(custom_end).date(),
+            )
         bounds = self._period_local_bounds(
             period_type, custom_start, custom_end, filter_type, period_id
         )

@@ -139,8 +139,16 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             if series_config
             else {}
         )
+        # The Others series, read after the main query, would bring a
+        # category no listed series has after all the rest
+        x_rank = (
+            self._slot_rank(target_model, base_domain, x_config)
+            if len(groups) > record_count
+            and x_config["groups_policy"] in ("found", "listed_found")
+            else {}
+        )
         return self._format_chart_data(
-            groups, x_config, series_config, measure, record_count, series_rank
+            groups, x_config, series_config, measure, record_count, x_rank, series_rank
         )
 
     def _top_groups(self, groups, x_key, measure, n):
@@ -171,12 +179,21 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         return self._custom_display(raw_value, display_values) or label
 
     def _format_chart_data(
-        self, groups, x_config, series_config, measure, record_count, series_rank
+        self,
+        groups,
+        x_config,
+        series_config,
+        measure,
+        record_count,
+        x_rank,
+        series_rank,
     ):
         """Labels and datasets from the groups: categories in display order
         (listed first, then found, then Others), one dataset per series in
         the same order, zeros where a category or series has no group.
 
+        :param x_rank: the rank of each category, from ``_slot_rank``, or
+            empty to keep the order of the groups
         :param series_rank: the rank of each series, from ``_slot_rank``
         """
         x_key = x_config["groupby_field"]
@@ -206,6 +223,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 0, measure, group
             )
 
+        x_order.sort(key=lambda key: x_rank.get(key, len(x_rank)))
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
         x_display = self._read_display_values(

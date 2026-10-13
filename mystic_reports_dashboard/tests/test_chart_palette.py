@@ -243,6 +243,44 @@ class TestChartPalette(HttpCase):
         self._place(dashboard, pie, sources, *self._ordered_pies(pie))
         self.start_tour("/odoo", "chart_palette_tour", login="admin")
 
+    def test_a_value_takes_the_same_colour_whatever_the_chart_s_order(self):
+        """A pie sorts its slices by size, a chart its series by name: two
+        names ranking the same hue of the built-in palette first take the
+        same colours on both."""
+        self._set_default(self.Palette)
+        self.env["res.partner"].create(
+            [{"name": name} for name in ("PCO-A", "PCO-I", "PCO-I")]
+        )
+        fields_of = self.env["ir.model.fields"]
+        name_field = fields_of._get("res.partner", "name")
+        chart = {
+            "widget_type": "chart",
+            "model_id": self.env["ir.model"]._get("res.partner").id,
+            "domain": "[('name', 'like', 'PCO-')]",
+        }
+        widgets = self.env["mystic.dashboard.widget"].create(
+            [
+                {
+                    **chart,
+                    "name": "Colour Tour Slices",
+                    "chart_type": "pie",
+                    "x_axis_field_id": name_field.id,
+                },
+                {
+                    **chart,
+                    "name": "Colour Tour Series",
+                    "chart_type": "bar",
+                    "x_axis_field_id": fields_of._get("res.partner", "type").id,
+                    "series_field_id": name_field.id,
+                },
+            ]
+        )
+        dashboard = self.env["mystic.dashboard"].create(
+            {"name": "Colour Tour Dashboard", "visibility": "public"}
+        )
+        self._place(dashboard, *widgets)
+        self.start_tour("/odoo", "chart_colour_order_tour", login="admin")
+
     def _ordered_pies(self, pie):
         """Two pies whose slices, sorted by size, would not be in data order:
         partners per month on a sequential palette, and per type with a

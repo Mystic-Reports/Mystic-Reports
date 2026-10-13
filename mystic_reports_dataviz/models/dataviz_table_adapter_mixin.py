@@ -912,6 +912,7 @@ class PivotToListAdapter(models.AbstractModel):
                 orderby=orderby,
                 lazy=False,
             )
+            main_count = len(groups)
             groups += others_groups(target_model, base_domain, measure_specs, slots)
             # One query per condition, for every measure naming it
             by_condition = {}
@@ -946,6 +947,22 @@ class PivotToListAdapter(models.AbstractModel):
         ) = self._parse_pivot_groups(
             groups, row_configs, col_config, measure_configs, filtered_groups
         )
+        if len(groups) > main_count:
+            # The Others groups, read after the main query, would bring a row
+            # the main query lacks after all the rest
+            ranks = [
+                (
+                    self._slot_rank(target_model, base_domain, config)
+                    if config["groups_policy"] in ("found", "listed_found")
+                    else {}
+                )
+                for config in row_configs
+            ]
+            row_key_tuples.sort(
+                key=lambda keys: [
+                    rank.get(key, len(rank)) for rank, key in zip(ranks, keys)
+                ]
+            )
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
             # The query sorts by the rows first

@@ -7,10 +7,12 @@
  * On a categorical palette a value's colour is a function of the value, so
  * it is the same on every chart drawn with that palette: the value ranks the
  * palette's hues by rendezvous hashing and takes the first free colour, every
- * hue before any hue's lighter and darker steps. On the design system's
- * palette yellow, the faintest on a light surface, is ranked after the other
- * hues. Adding a colour to a palette moves only the values it now wins,
- * removing one only the values it had. Past the palette's size colours
+ * hue before any hue's lighter and darker steps. The values of a chart take
+ * their colours in the order of their keys, not the chart's, so a chart
+ * reordering them, as a pie does by size, gives each the same. On the design
+ * system's palette yellow, the faintest on a light surface, is ranked after
+ * the other hues. Adding a colour to a palette moves only the values it now
+ * wins, removing one only the values it had. Past the palette's size colours
  * repeat, never on neighbouring items. On a sequential palette the values
  * take colours along a gradient through the palette, in the chart's order.
  *
@@ -274,20 +276,21 @@ export function assignColors(raws, explicit, palette) {
         return colors;
     }
     const steps = palette.series.length / palette.hues.length;
-    raws.forEach((raw, index) => {
-        if (colors[index]) {
-            return;
-        }
-        const slots = candidateSlots(colorKey(raw), palette.hues, steps, palette.lastHue);
+    const keys = raws.map(colorKey);
+    const order = [...raws.keys()]
+        .filter((index) => !colors[index])
+        .sort((a, b) => (keys[a] < keys[b] ? -1 : keys[a] > keys[b] ? 1 : a - b));
+    for (const index of order) {
+        const slots = candidateSlots(keys[index], palette.hues, steps, palette.lastHue);
         const candidates = slots.map((slot) => palette.series[slot]);
-        const previous = index > 0 ? colors[index - 1] : null;
-        // A free colour; failing that, any colour but the neighbour's
+        const neighbours = [colors[index - 1], colors[index + 1]];
+        // A free colour; failing that, any colour neither neighbour has
         const color =
             candidates.find((c) => !taken.has(c.toLowerCase())) ||
-            candidates.find((c) => c !== previous) ||
+            candidates.find((c) => !neighbours.includes(c)) ||
             candidates[0];
         colors[index] = color;
         taken.add(color.toLowerCase());
-    });
+    }
     return colors;
 }

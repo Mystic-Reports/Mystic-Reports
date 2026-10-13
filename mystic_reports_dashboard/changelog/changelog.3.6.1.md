@@ -31,6 +31,8 @@
   shades of yellow: values take different colours before lighter or darker
   shades, and yellow, the hardest to see, only after the seven others. Some
   existing charts change colours.
+- [FIX] A value keeps its colour when a chart shows it in another place, as
+  a pie does when its slices change size.
 - [FIX] Pies without a legend no longer cut the labels beside their slices at
   the edges of a narrow or printed widget: a label wraps to the room it has,
   and a slice whose label cannot fit goes unnamed. Such pies change size in

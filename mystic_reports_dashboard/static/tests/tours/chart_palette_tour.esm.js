@@ -6,6 +6,8 @@ const PIE = '.o_dashboard_widget:contains("Palette Tour Pie")';
 const SOURCES = '.o_dashboard_widget:contains("Palette Tour Sources")';
 const MONTHS = '.o_dashboard_widget:contains("Palette Tour Months")';
 const PINNED = '.o_dashboard_widget:contains("Palette Tour Pinned")';
+const SLICES = '.o_dashboard_widget:contains("Colour Tour Slices")';
+const SERIES = '.o_dashboard_widget:contains("Colour Tour Series")';
 const PALETTE = ["#aa0000", "#00aa00", "#0000aa"];
 
 /**
@@ -33,9 +35,14 @@ async function checkSlices(canvas) {
     }
 }
 
-registry.category("web_tour.tours").add("chart_palette_tour", {
-    url: "/odoo",
-    steps: () => [
+/**
+ * The steps opening the named dashboard from the home menu.
+ *
+ * @param {String} name
+ * @returns {Object[]}
+ */
+function openDashboard(name) {
+    return [
         {
             content: "Open the apps menu",
             trigger: ".o_navbar_apps_menu button",
@@ -52,10 +59,17 @@ registry.category("web_tour.tours").add("chart_palette_tour", {
             run: "click",
         },
         {
-            content: "Open the tour dashboard",
-            trigger: '.o_list_view .o_data_row:contains("Palette Tour Dashboard") button[name="action_view_dashboard"]',
+            content: `Open ${name}`,
+            trigger: `.o_list_view .o_data_row:contains("${name}") button[name="action_view_dashboard"]`,
             run: "click",
         },
+    ];
+}
+
+registry.category("web_tour.tours").add("chart_palette_tour", {
+    url: "/odoo",
+    steps: () => [
+        ...openDashboard("Palette Tour Dashboard"),
         {
             content: "The pie's slices take the dashboard's palette",
             trigger: `${PIE} canvas`,
@@ -110,4 +124,39 @@ registry.category("web_tour.tours").add("chart_palette_tour", {
             },
         },
     ],
+});
+
+registry.category("web_tour.tours").add("chart_colour_order_tour", {
+    url: "/odoo",
+    steps: () => {
+        const sliceColors = {};
+        return [
+            ...openDashboard("Colour Tour Dashboard"),
+            {
+                content: "The colour of each slice of the pie, sorted by size",
+                trigger: `${SLICES} canvas`,
+                async run() {
+                    const [colors] = await drawnColors(this.anchor);
+                    const {raw_x_values: raws} = window.Chart.getChart(this.anchor).data;
+                    raws.forEach((raw, index) => (sliceColors[raw] = colors[index]));
+                },
+            },
+            {
+                content: "Each value is the same colour as a series, sorted by name",
+                trigger: `${SERIES} canvas`,
+                async run() {
+                    const colors = await drawnColors(this.anchor);
+                    const {datasets} = window.Chart.getChart(this.anchor).data;
+                    datasets.forEach((dataset, index) => {
+                        if (colors[index] !== sliceColors[dataset.raw_series_value]) {
+                            throw new Error(
+                                `${dataset.raw_series_value} is ${colors[index]}, ` +
+                                    `${sliceColors[dataset.raw_series_value]} on the pie`
+                            );
+                        }
+                    });
+                },
+            },
+        ];
+    },
 });

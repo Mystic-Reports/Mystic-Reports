@@ -6,7 +6,7 @@
   is read once for all rows, columns or categories.
 - [FIX] Drilling down opens the records even when the model's own action
   expects to be opened from a record.
-- [FIX] Pivot columns, and chart categories and series, come in their own
-  order, months in time order, even when the first row or series lacks some
-  of them.
+- [FIX] Pivot rows and columns, and chart categories and series, come in
+  their own order, months in time order, even when the first row or series
+  lacks some of them or only an Others group has them.
 - [FIX] Value labels show on bar charts without a series too.
