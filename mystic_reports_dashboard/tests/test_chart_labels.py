@@ -63,3 +63,43 @@ class TestChartLabels(HttpCase):
         )
 
         self.start_tour("/odoo", "chart_labels_tour", login="admin")
+
+    def test_slice_labels_stay_within_the_chart(self):
+        """A narrow pie names only the slices whose labels fit beside it: the
+        chart's canvas cuts whatever runs past its edge."""
+        self.env["res.partner"].create(
+            [{"name": f"FIT-{number:02} with a longer name"} for number in range(20)]
+        )
+        widget = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Narrow Pie Tour Slices",
+                "widget_type": "chart",
+                "chart_type": "pie",
+                "show_legend": False,
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "x_axis_field_id": self.env["ir.model.fields"]
+                ._get("res.partner", "name")
+                .id,
+                "domain": "[('name', 'like', 'FIT-')]",
+            }
+        )
+        dashboard = self.env["mystic.dashboard"].create(
+            {"name": "Narrow Pie Tour Dashboard", "visibility": "public"}
+        )
+        item = self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": widget._name,
+                "item_id": widget.id,
+            }
+        )
+        # Narrow and tall, as on paper: a wide box gives the labels room
+        # whatever the pie leaves them
+        layout = self.env["mystic.dashboard.layout"].create(
+            {"dashboard_id": dashboard.id, "kind": "screen"}
+        )
+        self.env["mystic.dashboard.layout.placement"].create(
+            {"layout_id": layout.id, "item_id": item.id, "w": 4, "h": 8}
+        )
+
+        self.start_tour("/odoo", "slice_labels_fit_tour", login="admin")

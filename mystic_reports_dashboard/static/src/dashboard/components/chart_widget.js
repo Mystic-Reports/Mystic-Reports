@@ -2,8 +2,8 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {assignColors, orderedColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
-import {calculateDynamicPadding, labelCandidates, pieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
+import {pieLabelsPadding, pieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {_t} from "@web/core/l10n/translation";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
@@ -267,15 +267,7 @@ export class ChartWidget extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                layout: showSliceLabels ? {
-                    padding: () => {
-                        const dataset = data.datasets[0];
-                        if (!dataset) return 50;
-
-                        const labelCount = labelCandidates(dataset, data.labels).length;
-                        return calculateDynamicPadding(labelCount);
-                    }
-                } : {},
+                layout: showSliceLabels ? {padding: ({chart}) => pieLabelsPadding(chart)} : {},
                 plugins: {
                     legend: {
                         display: widget.show_legend !== false,

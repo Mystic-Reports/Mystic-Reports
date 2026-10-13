@@ -7,6 +7,7 @@ import pytz
 from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 
@@ -926,6 +927,7 @@ class TestDashboardWidgets(TransactionCase):
         values, _labels = multi_widget._fetch_source_data(source)
         self.assertEqual(sum(values.values()), 1)
 
+    @mute_logger("odoo.addons.mystic_reports_utils.models.domain_builder_mixin")
     def test_a_multi_source_filter_that_is_not_a_list_selects_nothing(self):
         """``False`` is no domain: Odoo refuses to join it with the dashboard
         period, which would fail the whole chart, every source included."""
