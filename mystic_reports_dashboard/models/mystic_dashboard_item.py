@@ -1,6 +1,7 @@
 """Dashboard item polymorphic wrapper for unified widget management."""
 
 import logging
+from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -34,6 +35,14 @@ TABLE_MODE_DISPLAY = {
     "simple": "Table",
     "pivot": "Pivot Table",
 }
+
+
+# The models of the widgets an item can hold
+ITEM_MODELS = [
+    ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
+    ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
+    ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
+]
 
 
 class MysticDashboardItem(models.Model):
@@ -80,11 +89,7 @@ class MysticDashboardItem(models.Model):
     )
 
     item_model = fields.Selection(
-        [
-            ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
-            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
-            ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
-        ],
+        ITEM_MODELS,
         string="Item Type",
         required=True,
         help="Type of widget this item references",
@@ -99,7 +104,7 @@ class MysticDashboardItem(models.Model):
 
     item_ref = fields.Reference(
         string="Widget Reference",
-        selection="_selection_item_models",
+        selection=ITEM_MODELS,
         compute="_compute_item_ref",
         store=False,
         help="Computed reference field for easy access",
@@ -117,13 +122,6 @@ class MysticDashboardItem(models.Model):
         compute="_compute_item_details",
         store=False,
         help="Display type (Chart, Table, Heading, etc.)",
-    )
-
-    item_is_system = fields.Boolean(
-        string="Widget is System",
-        compute="_compute_item_details",
-        store=False,
-        help="Whether the referenced widget is a system widget",
     )
 
     size = fields.Selection(
@@ -256,19 +254,6 @@ class MysticDashboardItem(models.Model):
             height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
         return max(height, self._min_layout_size()[1])
 
-    @api.model
-    def _selection_item_models(self):
-        """Return available models for Reference field.
-
-        :return: List of (model, label) tuples
-        :rtype: list
-        """
-        return [
-            ("mystic.dashboard.widget", "Data Widget"),
-            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
-            ("mystic.dashboard.static.widget", "Static Widget"),
-        ]
-
     @api.depends("item_model", "item_id")
     def _compute_item_ref(self):
         """Compute reference field from model and ID.
@@ -292,7 +277,6 @@ class MysticDashboardItem(models.Model):
             if not item.item_model or not item.item_id:
                 item.item_name = False
                 item.item_type_display = False
-                item.item_is_system = False
                 continue
 
             try:
@@ -300,12 +284,10 @@ class MysticDashboardItem(models.Model):
                 if not widget.exists():
                     item.item_name = self.env._("Deleted Widget")
                     item.item_type_display = "N/A"
-                    item.item_is_system = False
                     continue
 
                 item.item_name = widget.name
                 item.item_type_display = item._get_widget_type_display(widget)
-                item.item_is_system = widget.system
 
             except Exception as e:
                 _logger.warning(
@@ -313,7 +295,6 @@ class MysticDashboardItem(models.Model):
                 )
                 item.item_name = self.env._("Error Loading Widget")
                 item.item_type_display = "Error"
-                item.item_is_system = False
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
@@ -360,13 +341,14 @@ class MysticDashboardItem(models.Model):
 
         return super().write(vals)
 
-    def unlink(self):
-        """Delete the items and the widgets they held: a widget lives on its
-        dashboard, not in a library."""
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_system(self):
+        """Module data deletes its own items, as superuser."""
         self.dashboard_id._check_editable()
+        if self.env.su:
+            return
         for item in self:
             if item.dashboard_id.system:
-                # pylint: disable=no-raise-unlink
                 raise UserError(
                     self.env._(
                         "Cannot delete items from system dashboard '%s'",
@@ -374,7 +356,6 @@ class MysticDashboardItem(models.Model):
                     )
                 )
             if item.item_ref and item.item_ref.system:
-                # pylint: disable=no-raise-unlink
                 raise UserError(
                     self.env._(
                         "Cannot delete item: widget '%s' is a system widget",
@@ -382,13 +363,39 @@ class MysticDashboardItem(models.Model):
                     )
                 )
 
-        widgets = [item.item_ref for item in self if item.item_ref]
+    def unlink(self):
+        """Delete the items, and the widgets no other item holds: a widget
+        lives on its dashboards, not in a library."""
+        widget_ids = self._widget_ids_by_model()
         result = super().unlink()
-        # Taking the item off its dashboard was allowed above; the widget,
-        # now on no dashboard, would answer to its creator alone
-        for widget in widgets:
-            widget.sudo().unlink()
+        self._unlink_unheld_widgets(widget_ids)
         return result
+
+    def _widget_ids_by_model(self):
+        """The ids of the widgets these items hold, by model."""
+        widget_ids = defaultdict(set)
+        for item in self:
+            if item.item_model and item.item_id:
+                widget_ids[item.item_model].add(item.item_id)
+        return widget_ids
+
+    @api.model
+    def _unlink_unheld_widgets(self, widget_ids):
+        """Delete those of these widgets no item, archived ones included,
+        holds any more.
+
+        As superuser: the item could be taken off its dashboard
+        (_unlink_except_system), and a widget on no dashboard would answer
+        to its creator alone.
+
+        :param widget_ids: dict of sets of widget ids by model
+        """
+        items = self.sudo().with_context(active_test=False)
+        for model, ids in widget_ids.items():
+            held = items.search(
+                [("item_model", "=", model), ("item_id", "in", list(ids))]
+            ).mapped("item_id")
+            self.env[model].sudo().browse(ids - set(held)).exists().unlink()
 
     # -------------------------------------------------------------------------
     # CONSTRAINT METHODS

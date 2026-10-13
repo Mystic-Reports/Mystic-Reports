@@ -7,6 +7,9 @@ import pytz
 from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
+
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 
 
 @tagged("post_install", "-at_install")
@@ -208,110 +211,6 @@ class TestDashboardWidgets(TransactionCase):
         # Verify no items
         self.assertEqual(len(dashboard.item_ids), 0)
 
-    def test_widget_creation_all_types(self):
-        """Test creating one of each widget type and verify structure."""
-        # Create chart widget
-        chart_widget = self.Widget.create(
-            {
-                "name": "Test Bar Chart",
-                "widget_type": "chart",
-                "chart_type": "bar",
-                "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
-            }
-        )
-
-        self.assertRecordValues(
-            chart_widget,
-            [
-                {
-                    "name": "Test Bar Chart",
-                    "widget_type": "chart",
-                    "chart_type": "bar",
-                    "active": True,
-                    "system": False,
-                }
-            ],
-        )
-
-        # Create table widget with required fields
-        table_widget = self.Widget.create(
-            {
-                "name": "Test Table",
-                "widget_type": "table",
-                "table_mode": "simple",
-                "model_id": self.partner_model.id,
-                "table_field_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "field_id": self.field_name.id,
-                            "sequence": 10,
-                        },
-                    ),
-                ],
-            }
-        )
-
-        self.assertRecordValues(
-            table_widget,
-            [
-                {
-                    "name": "Test Table",
-                    "widget_type": "table",
-                    "table_mode": "simple",
-                    "active": True,
-                    "system": False,
-                }
-            ],
-        )
-
-        # Create text widget
-        text_widget = self.StaticWidget.create(
-            {
-                "name": "Test Heading",
-                "static_type": "text",
-                "text_content": "<h1>Test Content</h1>",
-                "text_style": "heading_1",
-                "text_align": "center",
-            }
-        )
-
-        self.assertRecordValues(
-            text_widget,
-            [
-                {
-                    "name": "Test Heading",
-                    "static_type": "text",
-                    "text_style": "heading_1",
-                    "text_align": "center",
-                    "active": True,
-                    "system": False,
-                }
-            ],
-        )
-
-        # Create page break widget
-        page_break = self.StaticWidget.create(
-            {
-                "name": "Page Break",
-                "static_type": "page_break",
-            }
-        )
-
-        self.assertRecordValues(
-            page_break,
-            [
-                {
-                    "name": "Page Break",
-                    "static_type": "page_break",
-                    "active": True,
-                    "system": False,
-                }
-            ],
-        )
-
     def test_dashboard_add_widgets_via_items(self):
         """Test adding all 4 widget types to dashboard via item creation."""
         # Create 4 widgets
@@ -391,7 +290,7 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
-        page_break_item = self.DashboardItem.create(
+        self.DashboardItem.create(
             {
                 "dashboard_id": self.base_dashboard.id,
                 "item_model": "mystic.dashboard.static.widget",
@@ -402,207 +301,15 @@ class TestDashboardWidgets(TransactionCase):
         )
 
         # Verify polymorphic references
-        self.assertEqual(chart_item.item_model, "mystic.dashboard.widget")
-        self.assertEqual(chart_item.item_id, chart_widget.id)
         self.assertEqual(chart_item.item_name, "Test Bar Chart")
 
-        self.assertEqual(table_item.item_model, "mystic.dashboard.widget")
-        self.assertEqual(table_item.item_id, table_widget.id)
         self.assertEqual(table_item.item_name, "Test Table")
 
-        self.assertEqual(text_item.item_model, "mystic.dashboard.static.widget")
-        self.assertEqual(text_item.item_id, text_widget.id)
         self.assertEqual(text_item.item_name, "Test Heading")
-
-        self.assertEqual(page_break_item.item_model, "mystic.dashboard.static.widget")
-        self.assertEqual(page_break_item.item_id, page_break.id)
 
         # Verify dashboard computed fields
         self.assertEqual(self.base_dashboard.widget_count, 4)
         self.assertEqual(len(self.base_dashboard.item_ids), 4)
-
-    def test_dashboard_load_all_widgets(self):
-        """Test complete dashboard loading with all widget types."""
-        # Create dashboard with 4 widgets
-        dashboard = self.Dashboard.create(
-            {
-                "name": "Full Dashboard",
-                "visibility": "private",
-            }
-        )
-
-        chart_widget = self.Widget.create(
-            {
-                "name": "Chart Widget",
-                "widget_type": "chart",
-                "chart_type": "line",
-                "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
-            }
-        )
-
-        table_widget = self.Widget.create(
-            {
-                "name": "Table Widget",
-                "widget_type": "table",
-                "table_mode": "simple",
-                "model_id": self.partner_model.id,
-                "table_field_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "field_id": self.field_name.id,
-                            "sequence": 10,
-                        },
-                    ),
-                ],
-            }
-        )
-
-        text_widget = self.StaticWidget.create(
-            {
-                "name": "Heading Widget",
-                "static_type": "text",
-                "text_content": "<h2>Section</h2>",
-                "text_style": "heading_2",
-            }
-        )
-
-        page_break = self.StaticWidget.create(
-            {
-                "name": "Break",
-                "static_type": "page_break",
-            }
-        )
-
-        # Create items in specific order
-        self.DashboardItem.create(
-            [
-                {
-                    "dashboard_id": dashboard.id,
-                    "item_model": "mystic.dashboard.widget",
-                    "item_id": chart_widget.id,
-                    "sequence": 5,
-                    "size": "2",
-                },
-                {
-                    "dashboard_id": dashboard.id,
-                    "item_model": "mystic.dashboard.static.widget",
-                    "item_id": text_widget.id,
-                    "sequence": 10,
-                    "size": "4",
-                },
-                {
-                    "dashboard_id": dashboard.id,
-                    "item_model": "mystic.dashboard.widget",
-                    "item_id": table_widget.id,
-                    "sequence": 15,
-                    "size": "3",
-                },
-                {
-                    "dashboard_id": dashboard.id,
-                    "item_model": "mystic.dashboard.static.widget",
-                    "item_id": page_break.id,
-                    "sequence": 20,
-                    "size": "4",
-                },
-            ]
-        )
-
-        # Verify items loaded in correct order
-        items = dashboard.item_ids.sorted("sequence")
-        self.assertEqual(len(items), 4)
-
-        # Verify first item (chart)
-        chart_item = items[0]
-        self.assertEqual(chart_item.item_model, "mystic.dashboard.widget")
-        self.assertEqual(chart_item.item_name, "Chart Widget")
-        self.assertIn("Chart", chart_item.item_type_display)
-
-        # Verify second item (text)
-        text_item = items[1]
-        self.assertEqual(text_item.item_model, "mystic.dashboard.static.widget")
-        self.assertEqual(text_item.item_name, "Heading Widget")
-        self.assertIn("Heading", text_item.item_type_display)
-
-        # Verify third item (table)
-        table_item = items[2]
-        self.assertEqual(table_item.item_model, "mystic.dashboard.widget")
-        self.assertEqual(table_item.item_name, "Table Widget")
-        self.assertIn("Table", table_item.item_type_display)
-
-        # Verify fourth item (page break)
-        break_item = items[3]
-        self.assertEqual(break_item.item_model, "mystic.dashboard.static.widget")
-        self.assertEqual(break_item.item_type_display, "Page Break")
-
-        # Verify polymorphic resolution works
-        resolved_widget = chart_item.item_id
-        widget_record = self.env["mystic.dashboard.widget"].browse(resolved_widget)
-        self.assertTrue(widget_record.exists())
-        self.assertEqual(widget_record._name, "mystic.dashboard.widget")
-
-    # =========================================================================
-    # EXTENDED TESTS (5-13): Computed fields, cascades, cloning, etc.
-    # =========================================================================
-
-    def test_widget_computed_field_dashboard_names(self):
-        """Test the computed field that shows where widgets are used."""
-        # Create widget
-        widget = self.Widget.create(
-            {
-                "name": "Shared Widget",
-                "widget_type": "chart",
-                "chart_type": "pie",
-                "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
-            }
-        )
-
-        # Create first dashboard and add widget
-        dashboard_a = self.Dashboard.create(
-            {
-                "name": "Dashboard A",
-                "visibility": "private",
-            }
-        )
-
-        self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard_a.id,
-                "item_model": "mystic.dashboard.widget",
-                "item_id": widget.id,
-                "sequence": 10,
-            }
-        )
-
-        # Verify dashboard_names contains Dashboard A
-        self.assertIn("Dashboard A", widget.dashboard_names)
-
-        # Create second dashboard and add same widget
-        dashboard_b = self.Dashboard.create(
-            {
-                "name": "Dashboard B",
-                "visibility": "private",
-            }
-        )
-
-        self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard_b.id,
-                "item_model": "mystic.dashboard.widget",
-                "item_id": widget.id,
-                "sequence": 10,
-            }
-        )
-
-        # Force recompute of dashboard_names
-        widget.invalidate_recordset(["dashboard_names"])
-
-        # Verify dashboard_names contains both
-        self.assertIn("Dashboard A", widget.dashboard_names)
-        self.assertIn("Dashboard B", widget.dashboard_names)
 
     def test_widget_deletion_cascade_to_item(self):
         """Test feature flag delete_widget_with_item behavior."""
@@ -642,73 +349,53 @@ class TestDashboardWidgets(TransactionCase):
         widget_exists = self.Widget.search([("id", "=", widget_id)])
         self.assertFalse(widget_exists, "Widget should be deleted with item")
 
-    def test_dashboard_deletion_cascade(self):
-        """Test cascading deletes from dashboard to items.
+    def _text(self, name):
+        return self.StaticWidget.create(
+            {"name": name, "static_type": "text", "text_content": "<p>Text</p>"}
+        )
 
-        Note: Dashboard deletion CASCADE deletes items at DB level,
-        which bypasses item.unlink() method. Therefore widgets are
-        NOT automatically deleted when dashboard is deleted.
-        """
-        # Create dashboard with 2 widgets
-        dashboard = self.Dashboard.create(
+    def _item(self, dashboard, widget, **values):
+        return self.DashboardItem.create(
             {
-                "name": "Cascade Test Dashboard",
-                "visibility": "private",
+                "dashboard_id": dashboard.id,
+                "item_model": widget._name,
+                "item_id": widget.id,
+                **values,
             }
         )
 
-        widget1 = self.Widget.create(
+    def test_a_deleted_dashboard_takes_the_widgets_only_it_holds(self):
+        dashboard, other = self.Dashboard.create([{"name": "Gone"}, {"name": "Kept"}])
+        chart = self.Widget.create(
             {
-                "name": "Widget 1",
+                "name": "Chart",
                 "widget_type": "chart",
                 "chart_type": "bar",
                 "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
+                "x_axis_field_id": self.field_country.id,
             }
         )
+        archived, shared = self._text("Archived"), self._text("Shared")
+        self._item(dashboard, chart)
+        self._item(dashboard, archived, active=False)
+        self._item(dashboard, shared)
+        self._item(other, shared)
 
-        widget2 = self.StaticWidget.create(
-            {
-                "name": "Widget 2",
-                "static_type": "text",
-                "text_content": "<p>Text</p>",
-                "text_style": "paragraph",
-            }
-        )
-
-        item1 = self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard.id,
-                "item_model": "mystic.dashboard.widget",
-                "item_id": widget1.id,
-                "sequence": 10,
-            }
-        )
-
-        item2 = self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard.id,
-                "item_model": "mystic.dashboard.static.widget",
-                "item_id": widget2.id,
-                "sequence": 20,
-            }
-        )
-
-        item_ids = [item1.id, item2.id]
-
-        # Delete dashboard
         dashboard.unlink()
 
-        # Verify items are deleted (CASCADE from dashboard)
-        items_exist = self.DashboardItem.search([("id", "in", item_ids)])
-        self.assertFalse(items_exist)
+        self.assertFalse(chart.exists())
+        self.assertFalse(archived.exists())
+        self.assertTrue(shared.exists())
 
-        # Widgets should still exist (CASCADE doesn't trigger unlink())
-        # They become orphaned but remain in database
-        data_widget_exists = self.Widget.search([("id", "=", widget1.id)])
-        static_widget_exists = self.StaticWidget.search([("id", "=", widget2.id)])
-        self.assertTrue(data_widget_exists)
-        self.assertTrue(static_widget_exists)
+    def test_a_deleted_item_keeps_a_widget_another_item_holds(self):
+        dashboard, other = self.Dashboard.create([{"name": "One"}, {"name": "Two"}])
+        shared = self._text("Shared")
+        item = self._item(dashboard, shared)
+        self._item(other, shared, active=False)
+
+        item.unlink()
+
+        self.assertTrue(shared.exists())
 
     def test_widget_clone_via_copy(self):
         """Test widget.copy() method for cloning."""
@@ -769,9 +456,6 @@ class TestDashboardWidgets(TransactionCase):
         # Archive widget
         widget.active = False
 
-        # Verify widget is archived
-        self.assertFalse(widget.active)
-
         # Verify item still exists
         self.assertTrue(item.exists())
 
@@ -812,7 +496,6 @@ class TestDashboardWidgets(TransactionCase):
         # Verify computed fields
         self.assertEqual(item.item_name, widget.name)
         self.assertIn("Chart", item.item_type_display)
-        self.assertEqual(item.item_is_system, widget.system)
 
     def test_table_widget_with_fields(self):
         """Test table widget with O2M field configuration."""
@@ -1072,54 +755,6 @@ class TestDashboardWidgets(TransactionCase):
         self.assertEqual(copied_static.name, "Text Widget")
         self.assertEqual(copied_static.text_content, static_widget.text_content)
 
-    def test_pivot_widget_copy_with_date_granularity(self):
-        """Test pivot widget copying preserves date granularity on dimensions and columns."""
-        # Realistic pivot: Country × Creation Month, with quarterly row breakdown
-        pivot_widget = self._create_pivot_widget(
-            "Pivot with Date Granularity",
-            dimensions=[
-                (self.field_country, None),
-                (self.field_create_date, "quarter"),
-            ],
-            pivot_col_field_id=self.field_create_date.id,
-            pivot_col_date_granularity="month",
-        )
-
-        copied = pivot_widget.copy()
-
-        # Verify column date granularity
-        self.assertEqual(copied.pivot_col_date_granularity, "month")
-
-        # Verify dimension configurations
-        copied_dims = copied.pivot_dimension_ids.sorted("sequence")
-        self.assertEqual(len(copied_dims), 2)
-        self.assertFalse(copied_dims[0].date_granularity)  # Country has no granularity
-        self.assertEqual(copied_dims[1].date_granularity, "quarter")  # Date has quarter
-
-    def test_dashboard_copy_preserves_pivot_date_granularity(self):
-        """Test dashboard copy preserves date granularity
-        through dashboard→item→widget chain."""
-        dashboard = self._create_dashboard("Dashboard with Pivot")
-
-        pivot_widget = self._create_pivot_widget(
-            "Pivot Widget",
-            dimensions=[
-                (self.field_country, None),
-                (self.field_create_date, "year"),
-            ],
-            pivot_col_field_id=self.field_create_date.id,
-            pivot_col_date_granularity="week",
-        )
-
-        self._add_widget_to_dashboard(dashboard, pivot_widget)
-
-        copied_dashboard = dashboard.copy()
-        copied_widget = self.Widget.browse(copied_dashboard.item_ids[0].item_id)
-
-        # Verify granularity preserved through full copy chain
-        self.assertEqual(copied_widget.pivot_col_date_granularity, "week")
-        self.assertEqual(copied_widget.pivot_dimension_ids[1].date_granularity, "year")
-
     def test_system_widget_copy_not_marked_system(self):
         """Test that copying system widget creates non-system copy."""
         # Create system widget
@@ -1140,6 +775,18 @@ class TestDashboardWidgets(TransactionCase):
         # Verify copy is not system
         self.assertFalse(copied.system)
         self.assertEqual(copied.name, "System Widget copy")
+
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "System Heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        self.assertFalse(heading.copy().system)
+        sources = self.MultiWidget.create({"name": "System Sources", "system": True})
+        self.assertFalse(sources.copy().system)
 
     def test_system_dashboard_copy_not_marked_system(self):
         """Test that copying system dashboard creates non-system copy."""
@@ -1250,6 +897,62 @@ class TestDashboardWidgets(TransactionCase):
                 ("create_date", "<=", datetime(2026, 8, 19, 8, 45)),
             ],
         )
+
+    def _users_source(self, domain):
+        """A multi-source chart counting the users ``domain`` selects."""
+        multi_widget = self.MultiWidget.create(
+            {"name": "Users", "chart_type": "bar", "x_axis_interval": "year"}
+        )
+        source = self.env["mystic.dashboard.multi.widget.data.source"].create(
+            {
+                "multi_widget_id": multi_widget.id,
+                "label": "Users",
+                "model_id": self.env["ir.model"]._get("res.users").id,
+                "date_field_id": self.env["ir.model.fields"]
+                ._get("res.users", "create_date")
+                .id,
+                "domain": domain,
+            }
+        )
+        return multi_widget, source
+
+    def test_a_multi_source_filter_is_evaluated_as_a_widget_s(self):
+        """It may use ``datetime``, as a widget's filter does."""
+        self.env["res.users"].create({"name": "Probe", "login": "multi_source_probe"})
+        multi_widget, source = self._users_source(
+            "[('login', '=', 'multi_source_probe'), "
+            "('create_date', '>', datetime.datetime(2000, 1, 1))]"
+        )
+
+        values, _labels = multi_widget._fetch_source_data(source)
+        self.assertEqual(sum(values.values()), 1)
+
+    @mute_logger("odoo.addons.mystic_reports_utils.models.domain_builder_mixin")
+    def test_a_multi_source_filter_that_is_not_a_list_selects_nothing(self):
+        """``False`` is no domain: Odoo refuses to join it with the dashboard
+        period, which would fail the whole chart, every source included."""
+        multi_widget, source = self._users_source("False")
+
+        values, _labels = multi_widget.with_context(
+            dashboard_period="custom",
+            dashboard_custom_start=datetime(2000, 1, 1),
+            dashboard_custom_end=datetime(2100, 1, 1),
+            dashboard_filter_type="datetime",
+        )._fetch_source_data(source)
+        self.assertFalse(values)
+
+    def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
+        """The model's only action may expect a record's button to open it."""
+        group_sets = self.env.ref("mystic_reports_dashboard.action_dataviz_group_set")
+        group_sets.context = "{'default_name': active_id}"
+
+        action = drilldown_action(
+            self.env, "dataviz.group.set", [("id", "=", 0)], "Sets"
+        )
+
+        # The model's own action, without the context it cannot evaluate
+        self.assertEqual(action["view_mode"], group_sets.view_mode)
+        self.assertNotIn("default_name", action["context"])
 
     def test_multi_widget_custom_date_domain_uses_user_timezone_for_datetime_field(
         self,

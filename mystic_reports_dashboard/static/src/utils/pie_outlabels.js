@@ -6,6 +6,9 @@ const PIE_LABEL_CONFIG = {
     BASE_STRETCH: 20,
     MAX_EXTRA_STRETCH: 40,
     STRETCH_PER_LABEL: 1.5,
+    // Of the chart's shorter side: on a small chart a longer leader line
+    // takes the room its label needs
+    MAX_STRETCH_SHARE: 0.1,
     MIN_HORIZONTAL_LENGTH: 5,
     MAX_HORIZONTAL_LENGTH: 17,
     LARGE_LABEL_THRESHOLD: 20,
@@ -17,9 +20,9 @@ const PIE_LABEL_CONFIG = {
     PADDING: 4,
     // Clear space kept between two labels' boxes
     LABEL_GAP: 3,
-    BASE_PADDING: 50,
-    MAX_EXTRA_PADDING: 40,
-    PADDING_PER_LABEL: 2,
+    // Of the chart's width (height) kept for the labels on either side (above
+    // and below) at most, so that the pie keeps the rest
+    MAX_ROOM_SHARE: 0.3,
     LEADER_LINE_COLOR: '#999',
     TEXT_COLOR: '#2c3e50',
     LINE_HEIGHT_FACTOR: 1.3,
@@ -44,21 +47,20 @@ function resolvePieLabelColors(canvas) {
     };
 }
 
-export function getPieLabelsConfig(labelCount) {
+export function getPieLabelsConfig(labelCount, chart) {
+    const fontSize = labelCount > PIE_LABEL_CONFIG.LARGE_LABEL_THRESHOLD
+        ? PIE_LABEL_CONFIG.LARGE_LABEL_FONT_SIZE
+        : PIE_LABEL_CONFIG.NORMAL_LABEL_FONT_SIZE;
     return {
-        lineStretch: PIE_LABEL_CONFIG.BASE_STRETCH +
-            Math.min(labelCount * PIE_LABEL_CONFIG.STRETCH_PER_LABEL, PIE_LABEL_CONFIG.MAX_EXTRA_STRETCH),
-        fontSize: labelCount > PIE_LABEL_CONFIG.LARGE_LABEL_THRESHOLD
-            ? PIE_LABEL_CONFIG.LARGE_LABEL_FONT_SIZE
-            : PIE_LABEL_CONFIG.NORMAL_LABEL_FONT_SIZE,
+        lineStretch: Math.min(
+            PIE_LABEL_CONFIG.BASE_STRETCH +
+                Math.min(labelCount * PIE_LABEL_CONFIG.STRETCH_PER_LABEL, PIE_LABEL_CONFIG.MAX_EXTRA_STRETCH),
+            Math.min(chart.width, chart.height) * PIE_LABEL_CONFIG.MAX_STRETCH_SHARE),
+        fontSize,
+        font: `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`,
         padding: PIE_LABEL_CONFIG.PADDING,
         maxLabelWidth: PIE_LABEL_CONFIG.MAX_LABEL_WIDTH,
     };
-}
-
-export function calculateDynamicPadding(labelCount) {
-    return PIE_LABEL_CONFIG.BASE_PADDING +
-        Math.min(labelCount * PIE_LABEL_CONFIG.PADDING_PER_LABEL, PIE_LABEL_CONFIG.MAX_EXTRA_PADDING);
 }
 
 // Indexes of the slices that may carry a label, largest first. How many of
@@ -216,9 +218,55 @@ export function renderLabelText(ctx, lines, position, config) {
     });
 }
 
-function layoutArcLabel(ctx, arc, label, percentage, config) {
+// What each candidate slice is named with: its label and its share
+function sliceTexts(dataset, labels, candidates) {
+    const total = dataset.data.reduce((acc, val) => acc + val, 0);
+    return candidates.map(index => `${labels[index]} (${formatShare((dataset.data[index] / total) * 100)})`);
+}
+
+/**
+ * The chart's layout padding for a pie named beside its slices: room for a
+ * leader line and the widest label, within the share of the chart the pie
+ * can spare. The labels that do not fit it are left out when drawn.
+ *
+ * @param {Chart} chart
+ * @returns {Number|Object} Chart.js padding
+ */
+export function pieLabelsPadding(chart) {
+    const dataset = chart.data.datasets[0];
+    const candidates = labelCandidates(dataset, chart.data.labels);
+    if (!candidates.length) return 0;
+
+    const config = getPieLabelsConfig(candidates.length, chart);
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.font = config.font;
+    let width = 0;
+    let height = 0;
+    for (const text of sliceTexts(dataset, chart.data.labels, candidates)) {
+        const lines = wrapLabelText(ctx, text, config.maxLabelWidth);
+        width = Math.max(width, ...lines.map(line => ctx.measureText(line).width));
+        height = Math.max(height, lines.length * config.fontSize * PIE_LABEL_CONFIG.LINE_HEIGHT_FACTOR);
+    }
+    ctx.restore();
+
+    const x = Math.min(
+        config.lineStretch + PIE_LABEL_CONFIG.MIN_HORIZONTAL_LENGTH + PIE_LABEL_CONFIG.LABEL_OFFSET +
+            width + config.padding * 2,
+        chart.width * PIE_LABEL_CONFIG.MAX_ROOM_SHARE);
+    const y = Math.min(config.lineStretch + height / 2, chart.height * PIE_LABEL_CONFIG.MAX_ROOM_SHARE);
+    // Every side named: Chart.js takes a side left out from its defaults,
+    // not from an x or y given with it
+    return {top: y, right: x, bottom: y, left: x};
+}
+
+// Where a slice's label goes, wrapped to the room left on its side of the
+// chart; null when it does not fit the chart even so.
+function layoutArcLabel(ctx, chart, arc, text, config) {
     const leaderPoints = calculateLeaderLine(arc, config);
-    const lines = wrapLabelText(ctx, `${label} (${formatShare(percentage)})`, config.maxLabelWidth);
+    const room = (leaderPoints.isRightSide ? chart.width - leaderPoints.lineEnd.x : leaderPoints.lineEnd.x) -
+        PIE_LABEL_CONFIG.LABEL_OFFSET - config.padding * 2;
+    const lines = wrapLabelText(ctx, text, Math.min(config.maxLabelWidth, room));
     const textWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
     const width = textWidth + config.padding * 2;
     const height = lines.length * config.fontSize * PIE_LABEL_CONFIG.LINE_HEIGHT_FACTOR;
@@ -229,12 +277,11 @@ function layoutArcLabel(ctx, arc, label, percentage, config) {
         y: leaderPoints.lineEnd.y
     };
 
-    return {
-        leaderPoints,
-        lines,
-        position,
-        box: {left: position.x, right: position.x + width, top: position.y - height / 2, bottom: position.y + height / 2},
-    };
+    const box = {left: position.x, right: position.x + width, top: position.y - height / 2, bottom: position.y + height / 2};
+    if (textWidth > room || box.top < 0 || box.bottom > chart.height) {
+        return null;
+    }
+    return {leaderPoints, lines, position, box};
 }
 
 function boxesClear(a, b, gap) {
@@ -243,28 +290,21 @@ function boxesClear(a, b, gap) {
 }
 
 // The labels that fit: slices are taken largest first and a label is kept
-// only where its box clears every box already placed, so the biggest slices
-// are always the named ones and a bigger pie names more of them.
-function placeLabels(ctx, meta, dataset, labels, candidates, config) {
-    const total = dataset.data.reduce((acc, val) => acc + val, 0);
+// only where it fits the chart and its box clears every box already placed,
+// so the biggest slices are always the named ones and a bigger pie names more
+// of them.
+function placeLabels(ctx, chart, meta, candidates, texts, config) {
     const placed = [];
-    for (const index of candidates) {
-        const layout = layoutArcLabel(
-            ctx, meta.data[index], labels[index], (dataset.data[index] / total) * 100, config);
-        if (placed.every(other => boxesClear(layout.box, other.box, PIE_LABEL_CONFIG.LABEL_GAP))) {
+    candidates.forEach((index, rank) => {
+        const layout = layoutArcLabel(ctx, chart, meta.data[index], texts[rank], config);
+        if (layout && placed.every(other => boxesClear(layout.box, other.box, PIE_LABEL_CONFIG.LABEL_GAP))) {
             placed.push(layout);
         }
-    }
+    });
     return placed;
 }
 
 function drawPieOutlabels(chart) {
-    if (chart.config.type !== 'pie') return;
-
-    // Don't draw outlabels if legend is shown
-    const legendDisplay = chart.options?.plugins?.legend?.display;
-    if (legendDisplay !== false) return;
-
     const ctx = chart.ctx;
     const meta = chart.getDatasetMeta(0);
     const dataset = chart.data.datasets[0];
@@ -273,7 +313,7 @@ function drawPieOutlabels(chart) {
 
     const labels = chart.data.labels;
     const candidates = labelCandidates(dataset, labels);
-    const config = getPieLabelsConfig(candidates.length);
+    const config = getPieLabelsConfig(candidates.length, chart);
     Object.assign(config, resolvePieLabelColors(chart.canvas));
 
     ctx.save();
@@ -284,9 +324,10 @@ function drawPieOutlabels(chart) {
 
     // Optimize text rendering with subpixel antialiasing
     ctx.textRendering = 'optimizeLegibility';
-    ctx.font = `500 ${config.fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    ctx.font = config.font;
 
-    for (const {leaderPoints, lines, position} of placeLabels(ctx, meta, dataset, labels, candidates, config)) {
+    const texts = sliceTexts(dataset, labels, candidates);
+    for (const {leaderPoints, lines, position} of placeLabels(ctx, chart, meta, candidates, texts, config)) {
         drawLeaderLine(ctx, leaderPoints, config);
         renderLabelText(ctx, lines, position, config);
     }
@@ -294,17 +335,9 @@ function drawPieOutlabels(chart) {
     ctx.restore();
 }
 
-export function createPieOutlabelsPlugin() {
-    return {
-        id: 'pieOutlabels',
-        afterDraw: drawPieOutlabels
-    };
-}
-
-export function registerPieOutlabelsPlugin() {
-    // eslint-disable-next-line no-undef
-    if (!Chart.registry.plugins.get('pieOutlabels')) {
-        // eslint-disable-next-line no-undef
-        Chart.register(createPieOutlabelsPlugin());
-    }
-}
+// Given to each pie without a legend, not registered: a registered plugin
+// would draw on every Chart.js pie on the page, Odoo's own included
+export const pieOutlabelsPlugin = {
+    id: 'pieOutlabels',
+    afterDraw: drawPieOutlabels
+};

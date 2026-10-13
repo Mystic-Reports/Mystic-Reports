@@ -9,6 +9,7 @@ from . import (
     test_listed_groups,
     test_chart_listed_groups,
     test_widget_copy,
-    test_multi_widget_copy,
 )
 from . import test_widget_domain
+from . import test_simple_table
+from . import test_slot_order

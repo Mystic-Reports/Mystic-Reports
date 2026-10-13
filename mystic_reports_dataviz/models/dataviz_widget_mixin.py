@@ -512,6 +512,10 @@ class DatavizWidgetMixin(models.AbstractModel):
         self._reset_series_groups()
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
+        # Rows and measures name the old model's fields; without measures a
+        # pivot counts
+        self.pivot_dimension_ids = [Command.clear()]
+        self.pivot_measure_ids = [Command.clear()]
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
@@ -664,7 +668,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                 )
 
     def _validate_chart_config(self):
-        """Validate chart configuration - called explicitly on write/create"""
+        """Refuse a chart configuration the chart cannot be drawn from."""
         self.ensure_one()
 
         if self.widget_type != "chart":
@@ -696,7 +700,7 @@ class DatavizWidgetMixin(models.AbstractModel):
             )
 
     def _validate_table_config(self):
-        """Validate table configuration - called explicitly on write/create"""
+        """Refuse a table configuration the table cannot be built from."""
         self.ensure_one()
 
         if self.widget_type != "table":
@@ -707,16 +711,26 @@ class DatavizWidgetMixin(models.AbstractModel):
                 self.env._("Table Mode is required for tables.")
             )
 
-        if self.table_mode == "simple" and not self.sudo().table_field_ids:
-            raise exceptions.ValidationError(
-                self.env._("At least one column is required for simple tables.")
+        if self.table_mode == "simple":
+            columns = self.sudo().table_field_ids
+            if not columns:
+                raise exceptions.ValidationError(
+                    self.env._("At least one column is required for simple tables.")
+                )
+            foreign = columns.field_id.filtered(
+                lambda field: field.model_id != self.sudo().model_id
             )
+            if foreign:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Column '%s' is not a field of the widget's model.",
+                        foreign[0].field_description,
+                    )
+                )
 
         if self.table_mode == "pivot":
             # Check for multi-dimensional configuration
-            has_dimensions = (
-                hasattr(self, "pivot_dimension_ids") and self.sudo().pivot_dimension_ids
-            )
+            has_dimensions = self.sudo().pivot_dimension_ids
 
             # Require at least one row dimension
             if not has_dimensions:
@@ -731,15 +745,12 @@ class DatavizWidgetMixin(models.AbstractModel):
             self._validate_pivot_dimensions()
 
             # Validate measure configurations
-            if hasattr(self, "pivot_measure_ids") and self.sudo().pivot_measure_ids:
+            if self.sudo().pivot_measure_ids:
                 self._validate_pivot_measures()
 
     def _validate_pivot_dimensions(self):
         """Validate pivot dimension configurations"""
         self.ensure_one()
-
-        if not hasattr(self, "pivot_dimension_ids"):
-            return
 
         # Dimensions need a field_id (enforced by required=True) that read_group
         # can group by.
@@ -759,9 +770,6 @@ class DatavizWidgetMixin(models.AbstractModel):
     def _validate_pivot_measures(self):
         """Validate pivot measure configurations"""
         self.ensure_one()
-
-        if not hasattr(self, "pivot_measure_ids"):
-            return
 
         measures = self.sudo().pivot_measure_ids
         aggregatable = self.sudo().aggregatable_field_ids
@@ -798,18 +806,6 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
-    def _get_inline_data_records(self):
-        """Fetch records for inline configuration"""
-        self.ensure_one()
-        if not self.sudo().model_id:
-            return []
-
-        domain = self._build_domain()
-        order = (
-            f"{self.date_field_name} DESC" if self.sudo().date_field_id else "id DESC"
-        )
-        return self.env[self.model_name].search(domain, order=order)
-
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()
@@ -827,6 +823,6 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.ensure_one()
 
         if self.table_mode == "pivot":
-            return self._pivot_to_list_data()
+            return self._pivot_multidim_to_list_data()
 
         return self._simple_to_table_data()

@@ -17,6 +17,26 @@ def domain_eval_context(env):
     return {"datetime": safe_datetime, "time": safe_time, "uid": env.uid}
 
 
+def eval_domain(env, domain):
+    """A stored domain as a list; raises when it cannot be evaluated."""
+    if not (domain or "").strip():
+        return []
+    result = safe_eval(domain, domain_eval_context(env))
+    if not isinstance(result, list):
+        raise ValueError(f"{domain!r} is not a list")
+    return result
+
+
+def filter_domain(env, domain):
+    """A stored domain as a filter. One that cannot be evaluated selects
+    nothing: a filter that fails must not show everything."""
+    try:
+        return eval_domain(env, domain)
+    except Exception:
+        _logger.error("Cannot eval domain: %s", domain, exc_info=True)
+        return expression.FALSE_DOMAIN
+
+
 class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     """Unified mixin for model selection and domain building
 
@@ -261,33 +281,26 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             filter_type = "datetime"  # Widget-level always uses datetime
             period_id = None
 
-        # Handle fixed_start separately (from date to now)
+        field_type = self.sudo().date_field_id.ttype
         if period_type == "fixed_start" and self.fixed_start_date:
-            field_type = self.sudo().date_field_id.ttype
-            start_datetime = datetime.combine(
-                self.fixed_start_date, datetime.min.time()
+            # From the start of that day up to now
+            now = self._utc_to_user_datetime(fields.Datetime.now())
+            dates = self._field_bounds(
+                (
+                    datetime.combine(self.fixed_start_date, datetime.min.time()),
+                    now + timedelta(microseconds=1),
+                ),
+                field_type,
             )
-            end_datetime = self._utc_to_user_datetime(fields.Datetime.now())
-            start_datetime, end_datetime = self._normalize_period_bounds(
-                start_datetime, end_datetime, "datetime", field_type
-            )
-            return [
-                (self.sudo().date_field_name, ">=", start_datetime),
-                (self.sudo().date_field_name, "<=", end_datetime),
-            ]
-
-        if period_type == "mystic_period" and period_id is None:
+        elif period_type == "mystic_period" and period_id is None:
             # The widget's own Mystic period, anchored on the dashboard's
             if not self.mystic_period_id:
                 return []
-            start, end = self.mystic_period_id.get_bounds(
-                self._dashboard_period_bounds(dashboard_period_config)
-            )
-            dates = self._normalize_period_bounds(
-                start,
-                end - timedelta(microseconds=1),
-                "datetime",
-                self.sudo().date_field_id.ttype,
+            dates = self._field_bounds(
+                self.mystic_period_id.get_bounds(
+                    self._dashboard_period_bounds(dashboard_period_config)
+                ),
+                field_type,
             )
         else:
             dates = self._get_normalized_period_bounds(
@@ -295,7 +308,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 custom_start,
                 custom_end,
                 filter_type,
-                self.sudo().date_field_id.ttype,
+                field_type,
                 period_id=period_id,
             )
 
@@ -312,31 +325,16 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
     def _check_domain(self):
         for record in self:
             try:
-                record._eval_domain()
+                eval_domain(record.env, record.domain)
             except Exception as error:
                 raise exceptions.ValidationError(
                     self.env._("The domain cannot be evaluated: %(error)s", error=error)
                 ) from error
 
-    def _eval_domain(self):
-        """The domain as a list; raises when it cannot be evaluated."""
-        self.ensure_one()
-        if not self.domain:
-            return []
-        domain = safe_eval(self.domain, domain_eval_context(self.env))
-        if not isinstance(domain, list):
-            raise ValueError(f"{self.domain!r} is not a list")
-        return domain
-
     def _build_custom_domain(self):
-        """The domain, evaluated. One that cannot be evaluated selects
-        nothing: a filter that fails must not show everything."""
+        """The domain, evaluated as a filter."""
         self.ensure_one()
-        try:
-            return self._eval_domain()
-        except Exception:
-            _logger.error("Cannot eval domain: %s", self.domain, exc_info=True)
-            return expression.FALSE_DOMAIN
+        return filter_domain(self.env, self.domain)
 
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.
@@ -345,21 +343,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         still gets it: a Mystic period is anchored on it.
         """
         self.ensure_one()
-
-        dashboard_period_config = None
-        period = self.env.context.get("dashboard_period")
-        if period:
-            dashboard_period_config = {
-                "period": period,
-                "period_id": self.env.context.get("dashboard_period_id"),
-                "custom_start": self.env.context.get("dashboard_custom_start"),
-                "custom_end": self.env.context.get("dashboard_custom_end"),
-                "filter_type": self.env.context.get(
-                    "dashboard_filter_type", "datetime"
-                ),
-            }
-
-        period_domain = self._build_period_domain(dashboard_period_config)
+        period_domain = self._build_period_domain(self._dashboard_period_config())
         custom_domain = self._build_custom_domain()
         return expression.AND([period_domain, custom_domain])
 

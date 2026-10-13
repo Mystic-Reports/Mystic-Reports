@@ -14,6 +14,7 @@ class MysticDashboardMultiWidget(models.Model):
 
     _name = "mystic.dashboard.multi.widget"
     _inherit = [
+        "mystic.dashboard.widget.mixin",
         "mystic.dashboard.multi.widget.mixin",
         "mystic.dashboard.palette.mixin",
     ]
@@ -28,17 +29,6 @@ class MysticDashboardMultiWidget(models.Model):
 
     sequence = fields.Integer(
         default=10,
-    )
-
-    active = fields.Boolean(
-        default=True,
-        index=True,
-    )
-
-    system = fields.Boolean(
-        string="System Widget",
-        default=False,
-        help="System widgets cannot be edited or deleted",
     )
 
     note = fields.Html(
@@ -115,44 +105,29 @@ class MysticDashboardMultiWidget(models.Model):
             drop_blank_note(vals)
         records = super().create(vals_list)
 
-        # Auto-create dashboard items when widget is created from dashboard
+        # Created from a dashboard, the widget gets its item there, full width
         if ctx_dashboard_id:
-            for record in records:
-                # Check if item already exists
-                existing_item = self.env["mystic.dashboard.item"].search(
-                    [
-                        ("item_model", "=", self._name),
-                        ("item_id", "=", record.id),
-                    ],
-                    limit=1,
-                )
-                if not existing_item:
-                    self.env["mystic.dashboard.item"].create(
-                        {
-                            "dashboard_id": ctx_dashboard_id,
-                            "item_model": self._name,
-                            "item_id": record.id,
-                            "sequence": ctx_sequence,
-                            "size": "4",  # Full width for multi-source charts
-                        }
-                    )
+            self.env["mystic.dashboard.item"].create(
+                [
+                    {
+                        "dashboard_id": ctx_dashboard_id,
+                        "item_model": self._name,
+                        "item_id": record.id,
+                        "sequence": ctx_sequence,
+                        "size": "4",
+                    }
+                    for record in records
+                ]
+            )
 
         return records
 
     def write(self, vals):
-        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         drop_blank_note(vals)
         return super().write(vals)
 
-    def unlink(self):
-        self.env["mystic.dashboard.item"]._check_widgets_editable(self)
-        return super().unlink()
-
     def copy(self, default=None):
-        """Override copy to ensure system flag is not propagated.
-
-        When copied as part of dashboard copy, preserves original name.
-        Otherwise follows default Odoo copy behavior (adds "(copy)" suffix).
+        """Copy the widget; as part of a dashboard copy it keeps its name.
 
         :param dict default: Optional default values
         :return: Copied widget
@@ -164,9 +139,5 @@ class MysticDashboardMultiWidget(models.Model):
         # Preserve original name when copying as part of dashboard copy
         if "name" not in default and self.env.context.get("from_dashboard_copy"):
             default["name"] = self.name
-
-        # Ensure copied widget is not marked as system
-        if "system" not in default:
-            default["system"] = False
 
         return super().copy(default)

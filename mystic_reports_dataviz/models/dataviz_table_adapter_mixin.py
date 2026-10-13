@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import date, datetime
 
 from odoo import models
+from odoo.exceptions import AccessError
 from odoo.osv import expression
 
 from ..tools.aggregates import Extreme, Mean, Share, settle
@@ -38,46 +39,42 @@ class PivotToListAdapter(models.AbstractModel):
         """
         return list(value) if isinstance(value, tuple) else value
 
-    def _get_pivot_field_config(self, field_obj, display_field_obj):
-        """Build field config dict for pivot dimensions."""
-        if not field_obj:
-            return None
-
-        return {
-            "name": field_obj.name,
-            "label": field_obj.field_description,
-            "relation": field_obj.relation,
-            "display_field": display_field_obj.name if display_field_obj else None,
+    def _read_display_values(self, display_field, relation, raws):
+        """A display field read at once for every record among some grouped
+        values, as the user: ``{record id: value}``. An archived record is
+        read too, since its group is shown as the others are. A record they
+        cannot read is left out and keeps its name. So are all of them when
+        the display field is one left over from another model: looked up by
+        id there, it would label wrongly."""
+        if not display_field or display_field.model != relation:
+            return {}
+        ids = {
+            raw[0]
+            for raw in raws
+            if isinstance(raw, (list, tuple))
+            and len(raw) == 2
+            and isinstance(raw[0], int)
         }
-
-    def _try_custom_display(self, raw_value, display_field, relation):
-        """
-        Fetch custom display value from the related record.
-
-        Users can configure custom display fields (e.g., show 'code' instead of
-        'name' for products) for more meaningful pivot labels.
-        """
-        if not display_field or not relation:
-            return None
-
-        if not isinstance(raw_value, (list, tuple)) or len(raw_value) != 2:
-            return None
-
-        record_id = raw_value[0]
-        if not isinstance(record_id, int) or record_id <= 0:
-            return None
-
+        if not ids:
+            return {}
         try:
-            record = self.env[relation].browse(record_id).exists()
-            if record:
-                value = record[display_field]
-                if value:
-                    return str(value).strip()
-        except Exception:
-            _logger.info(
-                "Failed to fetch custom display %s(%s)", relation, display_field
+            rows = (
+                self.env[relation]
+                .with_context(active_test=False)
+                .search_read([("id", "in", list(ids))], [display_field.name])
             )
+        except AccessError:
+            return {}
+        return {row["id"]: row[display_field.name] for row in rows}
 
+    @staticmethod
+    def _custom_display(raw_value, display_values):
+        """A grouped record's display field value, from those read for its
+        slot; ``None`` when it has none."""
+        if isinstance(raw_value, (list, tuple)) and len(raw_value) == 2:
+            value = display_values.get(raw_value[0])
+            if value:
+                return str(value).strip()
         return None
 
     def _label_group_value(self, raw_value, label, field_type):
@@ -124,9 +121,7 @@ class PivotToListAdapter(models.AbstractModel):
             if cache_key in display_cache:
                 return display_cache[cache_key]
 
-        custom = self._try_custom_display(
-            raw_value, config.get("display_field"), config.get("relation")
-        )
+        custom = self._custom_display(raw_value, config.get("display_values", {}))
         if custom:
             result = custom
         else:
@@ -174,25 +169,15 @@ class PivotToListAdapter(models.AbstractModel):
                 "rows": [],
             }
 
-        if self.sudo().table_field_ids:
-            field_configs = [
-                {
-                    "name": f.field_id.name,
-                    "label": f.title or f.field_id.field_description,
-                }
-                for f in self.sudo().table_field_ids.sorted("sequence")
-            ]
-        else:
-            fields_get = target_model.fields_get()
-            default_fields = ["name", "display_name", "create_date"]
-            field_configs = [
-                {"name": fname, "label": fdata.get("string", fname)}
-                for fname, fdata in fields_get.items()
-                if fname in default_fields and fdata.get("store", True)
-            ]
-
-        if not field_configs:
-            return {"error": "No fields available for table display"}
+        # Validation keeps a simple table from having no columns
+        field_configs = [
+            {
+                "name": f.field_id.name,
+                "label": f.title or f.field_id.field_description,
+                "field": f.field_id,
+            }
+            for f in self.sudo().table_field_ids.sorted("sequence")
+        ]
 
         col_headers = [fc["label"] for fc in field_configs]
 
@@ -201,9 +186,15 @@ class PivotToListAdapter(models.AbstractModel):
             cells = []
             for field_config in field_configs:
                 fname = field_config["name"]
+                field = field_config["field"]
                 try:
                     value = record[fname]
-                    serialized = self._serialize_value(value)
+                    if field.ttype == "boolean":
+                        cells.append(self._label_group_value(value, None, "boolean"))
+                        continue
+                    # With its field, a value object (e.g. a coordinate)
+                    # serializes to its text rather than to nothing
+                    serialized = self._serialize_value(value, field=field)
                     cell_value = self._get_field_label(
                         self.model_name, fname, serialized
                     )
@@ -220,16 +211,6 @@ class PivotToListAdapter(models.AbstractModel):
             "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
-    def _pivot_to_list_data(self):
-        """
-        Main pivot table data fetcher.
-
-        Uses multi-dimensional pivot logic. Legacy single-row configuration
-        should be migrated to pivot_dimension_ids via migration script.
-        """
-        self.ensure_one()
-        return self._pivot_multidim_to_list_data()
-
     def _extract_multidim_config(self):
         """
         Extract a pivot configuration from widget settings.
@@ -240,16 +221,8 @@ class PivotToListAdapter(models.AbstractModel):
         Returns:
             tuple: (row_configs, col_config, measure_configs, groupby, measure_specs)
         """
-        row_dimensions = (
-            self.sudo().pivot_dimension_ids.sorted("sequence")
-            if hasattr(self, "pivot_dimension_ids")
-            else []
-        )
-        measures = (
-            self.sudo().pivot_measure_ids.sorted("sequence")
-            if hasattr(self, "pivot_measure_ids")
-            else []
-        )
+        row_dimensions = self.sudo().pivot_dimension_ids.sorted("sequence")
+        measures = self.sudo().pivot_measure_ids.sorted("sequence")
 
         row_configs = []
         groupby = []
@@ -271,11 +244,7 @@ class PivotToListAdapter(models.AbstractModel):
                     "groupby_field": groupby_field,  # Track the actual groupby key
                     "label": dim.title or dim.sudo().field_id.field_description,
                     "relation": dim.sudo().field_id.relation,
-                    "display_field": (
-                        dim.sudo().display_field_id.name
-                        if dim.sudo().display_field_id
-                        else None
-                    ),
+                    "display_field": dim.sudo().display_field_id,
                     **self._groups_config(
                         dim.sudo().field_id,
                         dim.groups_policy,
@@ -301,13 +270,12 @@ class PivotToListAdapter(models.AbstractModel):
                 col_groupby_field = col_field_name
                 groupby.append(col_field_name)
 
-            col_display_field = self.sudo().pivot_col_display_field_id
             col_config = {
                 "name": col_field_name,
                 "groupby_field": col_groupby_field,  # Track actual groupby key
                 "label": col_field.field_description,
                 "relation": col_field.relation,
-                "display_field": col_display_field.name if col_display_field else None,
+                "display_field": self.sudo().pivot_col_display_field_id,
                 **self._groups_config(
                     col_field,
                     self.pivot_col_groups_policy,
@@ -469,6 +437,24 @@ class PivotToListAdapter(models.AbstractModel):
         if group_key:
             return group_key, config["folded"][group_key]
         return key, raw_value
+
+    def _slot_rank(self, model, domain, config):
+        """The rank of each key of one slot, as Odoo sorts its groups alone.
+
+        A query grouped by several slots sorts by one before the next, so the
+        values of a later slot come as met: one the first group lacks would
+        land last. A key without a rank (Others) goes last. ``domain`` is the
+        widget's own, before any slot keeps only its listed values: a value
+        found only in another slot's Others group ranks as the rest do.
+        """
+        groupby = config["groupby_field"]
+        rank = {}
+        for group in model.read_group(
+            domain, ["__count"], [groupby], orderby=groupby, lazy=False
+        ):
+            key = self._fold_group_value(group.get(groupby, False), config)[0]
+            rank.setdefault(key, len(rank))
+        return rank
 
     def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
         """Take the values cells and totals carry as parts; a row keeps the
@@ -668,7 +654,7 @@ class PivotToListAdapter(models.AbstractModel):
         to test in isolation.
 
         Returns:
-            tuple: (row_headers, col_headers)
+            tuple: (row_headers, col_headers, measure_labels)
         """
         row_headers = [rc["label"] for rc in row_configs]
 
@@ -711,7 +697,7 @@ class PivotToListAdapter(models.AbstractModel):
             # No columns: show meaningful measure headers (e.g., "Sum: Amount" or "Count")
             col_headers = [[measure_label] for measure_label in measure_labels]
 
-        return row_headers, col_headers
+        return row_headers, col_headers, measure_labels
 
     def _measure_total_axes(self, measure_config):
         """Along which axes a measure can be totalled.
@@ -926,6 +912,7 @@ class PivotToListAdapter(models.AbstractModel):
                 orderby=orderby,
                 lazy=False,
             )
+            main_count = len(groups)
             groups += others_groups(target_model, base_domain, measure_specs, slots)
             # One query per condition, for every measure naming it
             by_condition = {}
@@ -960,17 +947,50 @@ class PivotToListAdapter(models.AbstractModel):
         ) = self._parse_pivot_groups(
             groups, row_configs, col_config, measure_configs, filtered_groups
         )
+        if len(groups) > main_count:
+            # The Others groups, read after the main query, would bring a row
+            # the main query lacks after all the rest
+            ranks = [
+                (
+                    self._slot_rank(target_model, base_domain, config)
+                    if config["groups_policy"] in ("found", "listed_found")
+                    else {}
+                )
+                for config in row_configs
+            ]
+            row_key_tuples.sort(
+                key=lambda keys: [
+                    rank.get(key, len(rank)) for rank, key in zip(ranks, keys)
+                ]
+            )
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
+            # The query sorts by the rows first
+            rank = self._slot_rank(target_model, base_domain, col_config)
+            col_keys.sort(key=lambda key: rank.get(key, len(rank)))
             col_keys, col_raw_data = arrange_flat_keys(
                 col_keys, col_raw_data, col_config
+            )
+
+        # Each slot's display field, read once for all its records
+        for level, config in enumerate(row_configs):
+            config["display_values"] = self._read_display_values(
+                config["display_field"],
+                config["relation"],
+                (raws[level] for raws in row_raw_data.values() if len(raws) > level),
+            )
+        if col_config:
+            col_config["display_values"] = self._read_display_values(
+                col_config["display_field"],
+                col_config["relation"],
+                col_raw_data.values(),
             )
 
         # Display value cache: reduces redundant conversions for repeated values
         # (e.g., same country name converted once instead of 50 times)
         display_cache = {}
 
-        row_headers, col_headers = self._build_pivot_headers(
+        row_headers, col_headers, measure_labels = self._build_pivot_headers(
             row_configs,
             col_config,
             col_keys,
@@ -1033,9 +1053,7 @@ class PivotToListAdapter(models.AbstractModel):
             "measure_count": len(measure_configs),
             "measure_configs": measure_configs,  # Pass measure metadata to frontend
             # Headers of the Total column, one per measure
-            "measure_labels": [
-                self._measure_header_label(config) for config in measure_configs
-            ],
+            "measure_labels": measure_labels,
         }
 
     def _build_hierarchy_tree(self, row_key_tuples):
@@ -1062,8 +1080,6 @@ class PivotToListAdapter(models.AbstractModel):
                         "children": {},
                         "child_keys": [],
                         "full_key": key_tuple[: i + 1],
-                        "label": value,
-                        "order": len(current),  # Preserve insertion order
                     }
                 if i == len(key_tuple) - 1:
                     current[value]["child_keys"].append(key_tuple)

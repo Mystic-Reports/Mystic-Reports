@@ -184,6 +184,90 @@ class TestDashboardAccess(TransactionCase):
         dashboard.with_user(self.admin).write({"sequence": 5})
         self.assertEqual(dashboard.sequence, 5)
 
+    def test_a_system_widget_is_neither_changed_nor_deleted(self):
+        """Not even by an administrator: its content comes from code."""
+        chart = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Shipped chart",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "x_axis_field_id": self.env["ir.model.fields"]
+                ._get("res.partner", "country_id")
+                .id,
+                "y_axis_aggregation": "count",
+                "system": True,
+            }
+        )
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "Shipped heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        for widget in (chart, heading):
+            with self.subTest(model=widget._name):
+                with self.assertRaises(UserError):
+                    widget.with_user(self.admin).write({"name": "Changed"})
+                with self.assertRaises(UserError):
+                    widget.with_user(self.admin).unlink()
+
+    def test_only_module_data_marks_or_deletes_system_records(self):
+        """A system record is locked against everyone else: only module data,
+        loaded as superuser, marks one, and it deletes the ones it drops."""
+        dashboard = self._dashboard(visibility="public").sudo()
+        with self.assertRaises(UserError):
+            dashboard.with_user(self.admin).write({"system": True})
+        with self.assertRaises(UserError):
+            self._dashboard(visibility="public", system=True)
+        Multi = self.env["mystic.dashboard.multi.widget"]
+        with self.assertRaises(UserError):
+            Multi.with_user(self.owner).create({"name": "Mine", "system": True})
+        multi = Multi.create({"name": "Shipped", "system": True})
+        with self.assertRaises(UserError):
+            multi.with_user(self.admin).write({"name": "Changed"})
+        with self.assertRaises(UserError):
+            multi.with_user(self.admin).unlink()
+
+        heading = self.env["mystic.dashboard.static.widget"].create(
+            {
+                "name": "Shipped heading",
+                "static_type": "text",
+                "text_content": "<p>Heading</p>",
+                "system": True,
+            }
+        )
+        item = self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": dashboard.id,
+                "item_model": heading._name,
+                "item_id": heading.id,
+            }
+        )
+        dashboard.system = True
+        item.unlink()
+        self.assertFalse(heading.exists())
+        dashboard.unlink()
+        multi.unlink()
+        self.assertFalse(dashboard.exists() or multi.exists())
+
+    def test_a_default_marks_no_record_as_system(self):
+        """A default from the context sets the flag as well as a value does."""
+        for model, vals in (
+            ("mystic.dashboard", {"name": "Dashboard"}),
+            ("mystic.dashboard.multi.widget", {"name": "Sources"}),
+            (
+                "mystic.dashboard.static.widget",
+                {"name": "Heading", "static_type": "text", "text_content": "<p>H</p>"},
+            ),
+        ):
+            with self.subTest(model=model), self.assertRaises(UserError):
+                self.env[model].with_user(self.owner).with_context(
+                    default_system=True
+                ).create(vals)
+
     def test_a_shared_dashboard_needs_a_viewer_or_an_editor(self):
         with self.assertRaises(ValidationError):
             self._dashboard(visibility="shared")

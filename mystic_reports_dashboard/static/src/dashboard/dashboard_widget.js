@@ -139,7 +139,7 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
 
     const {colGroupHeaders, measureHeaders} = buildPivotHeaderRows(colHeaders);
     const measureLabels = tableData.measure_labels || [];
-    if (tableData.show_row_totals && tableData.show_col_totals) {
+    if (tableData.show_row_totals) {
         // One Total column per measure, named after it when there are several
         for (const label of measureLabels) {
             measureHeaders.push({

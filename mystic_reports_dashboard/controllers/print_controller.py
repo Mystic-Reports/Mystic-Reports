@@ -2,8 +2,8 @@
 
 from odoo import http
 from odoo.http import content_disposition, request
-
-from .dashboard_controller import MysticDashboardController
+from odoo.tools import json_default
+from odoo.tools.json import scriptsafe
 
 PERIOD_PARAMS = ("period", "period_id", "filter_type", "custom_start", "custom_end")
 
@@ -29,22 +29,25 @@ class MysticDashboardPrintController(http.Controller):
 
         period = _period(params)
         print_layout = dashboard._get_layout("print")
-        payload = MysticDashboardController().load_dashboard(
-            dashboard.id, layout_kind="print" if print_layout else "screen"
-        )
+        payload = dashboard._view_data("print" if print_layout else "screen")
         return request.render(
             "mystic_reports_dashboard.print_page",
             {
                 "session_info": request.env["ir.http"].session_info(),
                 "debug": request.session.debug or "",
                 "title": dashboard.name,
-                "print_info": {
-                    **period,
-                    "dashboard_id": dashboard.id,
-                    "page": print_layout._page_setup() if print_layout else None,
-                    "payload": payload,
-                    "snapshot": dashboard._print_snapshot(period),
-                },
+                # Encoded as the web client's requests are, so that whatever a
+                # widget draws on screen also prints (a date in a condition)
+                "print_info": scriptsafe.dumps(
+                    {
+                        **period,
+                        "dashboard_id": dashboard.id,
+                        "page": print_layout._page_setup() if print_layout else None,
+                        "payload": payload,
+                        "snapshot": dashboard._print_snapshot(period),
+                    },
+                    default=json_default,
+                ),
             },
         )
 

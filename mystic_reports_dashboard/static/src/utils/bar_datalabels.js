@@ -135,78 +135,72 @@ function fits(length, across, along) {
  * and then turned to run along the bar. A bar too small for even that is left
  * blank rather than drawn over its neighbours.
  *
- * Enabled per chart through `options.plugins.mysticBarLabels`:
- * `{enabled: Boolean, format: (value) => String, formatShort: (value) => String}`.
+ * Given to the charts that show their values, with
+ * `options.plugins.mysticBarLabels`:
+ * `{format: (value) => String, formatShort: (value) => String}`.
  */
-export function registerBarDatalabelsPlugin() {
-    // eslint-disable-next-line no-undef
-    Chart.register({
-        id: "mysticBarLabels",
+export const barDatalabelsPlugin = {
+    id: "mysticBarLabels",
 
-        afterDatasetsDraw(chart, args, options) {
-            if (!options || !options.enabled || typeof options.format !== "function") {
+    afterDatasetsDraw(chart, args, options) {
+        const {ctx} = chart;
+        const surface = parseColor(resolveSurface(chart.canvas)) || [255, 255, 255, 1];
+        const textColors = new Map();
+
+        ctx.save();
+        // eslint-disable-next-line no-undef
+        ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${Chart.defaults.font.family}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+            const meta = chart.getDatasetMeta(datasetIndex);
+            if (meta.hidden || meta.type !== "bar") {
                 return;
             }
 
-            const {ctx} = chart;
-            const surface = parseColor(resolveSurface(chart.canvas)) || [255, 255, 255, 1];
-            const textColors = new Map();
-
-            ctx.save();
-            // eslint-disable-next-line no-undef
-            ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${Chart.defaults.font.family}`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-
-            chart.data.datasets.forEach((dataset, datasetIndex) => {
-                const meta = chart.getDatasetMeta(datasetIndex);
-                if (meta.hidden || meta.type !== "bar") {
+            meta.data.forEach((element, index) => {
+                const value = dataset.data[index];
+                // A zero-height bar has no room and nothing to report
+                if (!value) {
                     return;
                 }
 
-                meta.data.forEach((element, index) => {
-                    const value = dataset.data[index];
-                    // A zero-height bar has no room and nothing to report
-                    if (!value) {
-                        return;
-                    }
+                const {x, y, base, width} = element.getProps(
+                    ["x", "y", "base", "width"],
+                    true
+                );
+                const height = Math.abs(base - y);
+                const centerY = (y + base) / 2;
+                const texts = labelCandidates(options, value);
+                const fill = element.options.backgroundColor;
+                if (!textColors.has(fill)) {
+                    textColors.set(fill, textColorOn(fill, surface));
+                }
+                ctx.fillStyle = textColors.get(fill);
 
-                    const {x, y, base, width} = element.getProps(
-                        ["x", "y", "base", "width"],
-                        true
-                    );
-                    const height = Math.abs(base - y);
-                    const centerY = (y + base) / 2;
-                    const texts = labelCandidates(options, value);
-                    const fill = element.options.backgroundColor;
-                    if (!textColors.has(fill)) {
-                        textColors.set(fill, textColorOn(fill, surface));
-                    }
-                    ctx.fillStyle = textColors.get(fill);
+                const upright = texts.find((text) =>
+                    fits(ctx.measureText(text).width, width, height)
+                );
+                if (upright) {
+                    ctx.fillText(upright, x, centerY);
+                    return;
+                }
 
-                    const upright = texts.find((text) =>
-                        fits(ctx.measureText(text).width, width, height)
-                    );
-                    if (upright) {
-                        ctx.fillText(upright, x, centerY);
-                        return;
-                    }
-
-                    const turned = texts.find((text) =>
-                        fits(ctx.measureText(text).width, height, width)
-                    );
-                    if (!turned) {
-                        return;
-                    }
-                    ctx.save();
-                    ctx.translate(x, centerY);
-                    ctx.rotate(-Math.PI / 2);
-                    ctx.fillText(turned, 0, 0);
-                    ctx.restore();
-                });
+                const turned = texts.find((text) =>
+                    fits(ctx.measureText(text).width, height, width)
+                );
+                if (!turned) {
+                    return;
+                }
+                ctx.save();
+                ctx.translate(x, centerY);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText(turned, 0, 0);
+                ctx.restore();
             });
+        });
 
-            ctx.restore();
-        },
-    });
-}
+        ctx.restore();
+    },
+};

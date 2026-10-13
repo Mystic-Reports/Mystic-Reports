@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 
+from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import filter_domain
+
 
 class MysticDashboardMultiWidgetDataSource(models.Model):
     """Individual data source within a multi-widget.
@@ -97,6 +99,11 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         default="[]",
         help="Optional filter (e.g., [('state', '=', 'done')])",
     )
+
+    def _custom_domain(self):
+        """The filter as a domain, evaluated as a widget's own."""
+        self.ensure_one()
+        return filter_domain(self.env, self.domain)
 
     @api.onchange("model_id")
     def _onchange_model_id(self):

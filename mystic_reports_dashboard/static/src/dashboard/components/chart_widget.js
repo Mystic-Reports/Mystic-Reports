@@ -2,13 +2,13 @@
 
 import {Component, onWillStart, useEffect, useRef} from "@odoo/owl";
 import {assignColors, orderedColors, resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
-import {calculateDynamicPadding, labelCandidates, registerPieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
+import {pieLabelsPadding, pieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {_t} from "@web/core/l10n/translation";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {loadBundle} from "@web/core/assets";
-import {registerBarDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
+import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 export class ChartWidget extends Component {
@@ -44,25 +44,6 @@ export class ChartWidget extends Component {
         }, () => [this.props.data]);
     }
 
-    enhanceCanvasQuality(canvas) {
-        const ctx = canvas.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-
-        // Enable high-quality rendering
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        // For retina displays, ensure sharp rendering
-        if (dpr > 1) {
-            const rect = canvas.getBoundingClientRect();
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            canvas.style.width = `${rect.width}px`;
-            canvas.style.height = `${rect.height}px`;
-            ctx.scale(dpr, dpr);
-        }
-    }
-
     renderChart() {
         if (this.chart) {
             this.chart.destroy();
@@ -71,8 +52,6 @@ export class ChartWidget extends Component {
         if (!this.canvasRef.el || !this.props.data) {
             return;
         }
-
-        this.enhanceCanvasQuality(this.canvasRef.el);
 
         const config = this.getChartConfig();
         // eslint-disable-next-line no-undef
@@ -278,6 +257,8 @@ export class ChartWidget extends Component {
         this.applyDatasetColorsAndLabel(data, chartType, theme, palette);
 
         const showValueLabels = chartType === 'bar' && Boolean(data.show_value_labels);
+        // A pie without its legend names the slices beside them
+        const showSliceLabels = chartType === 'pie' && widget.show_legend === false;
 
         const config = {
             type: chartType,
@@ -286,15 +267,7 @@ export class ChartWidget extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                layout: chartType === 'pie' && widget.show_legend === false ? {
-                    padding: () => {
-                        const dataset = data.datasets[0];
-                        if (!dataset) return 50;
-
-                        const labelCount = labelCandidates(dataset, data.labels).length;
-                        return calculateDynamicPadding(labelCount);
-                    }
-                } : {},
+                layout: showSliceLabels ? {padding: ({chart}) => pieLabelsPadding(chart)} : {},
                 plugins: {
                     legend: {
                         display: widget.show_legend !== false,
@@ -310,7 +283,6 @@ export class ChartWidget extends Component {
                         } : {},
                     },
                     mysticBarLabels: {
-                        enabled: showValueLabels,
                         format: (value) => data.value_format === 'percent'
                             ? formatShare(value)
                             : this.formatAbsolute(value),
@@ -332,17 +304,12 @@ export class ChartWidget extends Component {
             }
         };
 
-        // Register custom plugin for pie chart outlabels
-        if (chartType === 'pie' && !this.pieOutlabelsRegistered) {
-            registerPieOutlabelsPlugin();
-            this.pieOutlabelsRegistered = true;
+        // Only to the charts that show labels: each draws on every chart it is given
+        if (showSliceLabels) {
+            config.plugins = [pieOutlabelsPlugin];
+        } else if (showValueLabels) {
+            config.plugins = [barDatalabelsPlugin];
         }
-
-        if (showValueLabels && !this.barLabelsRegistered) {
-            registerBarDatalabelsPlugin();
-            this.barLabelsRegistered = true;
-        }
-
         return config;
     }
 
@@ -371,9 +338,9 @@ export class ChartWidget extends Component {
             }
 
             await this.drilldownService.drilldown("/mystic_dashboard/multi_source_drilldown", {
-                multi_widget_id: this.props.widget.id,
                 source_id: dataset.source_id,
                 x_value: xValue,
+                x_label: chartData.labels?.[dataIndex],
             });
         } else {
             // Single-widget drill-down

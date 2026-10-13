@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {Component, onWillUnmount, useState} from "@odoo/owl";
+import {Component, useExternalListener, useState} from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
 
 /**
@@ -34,25 +34,27 @@ export class ToggleFullscreenButton extends Component {
             isFullscreen: false,
         });
 
-        this.fullscreenChangeHandler = this._onFullscreenChange.bind(this);
-        document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
-
-        this.keydownHandler = this._onKeyDown.bind(this);
-        document.addEventListener('keydown', this.keydownHandler);
-
-        onWillUnmount(() => {
-            document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
-            document.removeEventListener('keydown', this.keydownHandler);
-        });
+        useExternalListener(document, 'fullscreenchange', this._onFullscreenChange);
+        // F is the page's: each widget has a button of its own too
+        if (this.isPage) {
+            useExternalListener(document, 'keydown', this._onKeyDown);
+        }
     }
 
     get variant() {
         return this.props.variant || 'compact';
     }
 
+    get isPage() {
+        return this.props.fullscreenScope === 'page';
+    }
+
     get buttonTitle() {
         if (this.props.title) {
             return this.props.title;
+        }
+        if (!this.isPage) {
+            return this.buttonText;
         }
         return this.state.isFullscreen ? _t('Exit Fullscreen (F)') : _t('Enter Fullscreen (F)');
     }
@@ -66,11 +68,13 @@ export class ToggleFullscreenButton extends Component {
     }
 
     _onKeyDown(ev) {
-        if (!isTyping(ev.target)) {
-            if (ev.key === 'f' || ev.key === 'F') {
-                ev.preventDefault();
-                this.toggleFullscreen();
-            }
+        // With a modifier the key is the browser's: Ctrl+F finds in the page
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || isTyping(ev.target)) {
+            return;
+        }
+        if (ev.key === 'f' || ev.key === 'F') {
+            ev.preventDefault();
+            this.toggleFullscreen();
         }
     }
 

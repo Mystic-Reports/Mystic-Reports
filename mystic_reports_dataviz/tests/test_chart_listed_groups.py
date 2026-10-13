@@ -131,28 +131,28 @@ class TestChartListedGroups(DatavizTestCase):
 
         data = chart._format_read_group_data()
 
-        # Categories in data order: the contacts' countries, then the
-        # countries only the folded records have
+        # Categories in their own order, Poland included, which only the
+        # folded records have
         self.assertEqual(
             data["labels"],
             [
                 self.de.display_name,
+                self.pl.display_name,
                 self.ua.display_name,
                 "Not set",
-                self.pl.display_name,
             ],
         )
         self.assertEqual(
             [dataset["label"] for dataset in data["datasets"]],
             [self.type_labels["contact"], "інші"],
         )
-        self.assertEqual(data["datasets"][0]["data"], [2, 3, 1, 0])
-        self.assertEqual(data["datasets"][1]["data"], [0, 1, 0, 1])
+        self.assertEqual(data["datasets"][0]["data"], [2, 0, 3, 1])
+        self.assertEqual(data["datasets"][1]["data"], [0, 1, 1, 0])
         self.assertEqual(
             data["datasets"][1]["raw_series_value"], {"others_of": ["contact"]}
         )
         action = chart.get_chart_drilldown_action(
-            data["raw_x_values"][1], data["datasets"][1]["raw_series_value"]
+            data["raw_x_values"][2], data["datasets"][1]["raw_series_value"]
         )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(

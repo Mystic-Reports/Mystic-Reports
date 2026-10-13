@@ -79,3 +79,67 @@ class TestChartDisplayField(TransactionCase):
 
         self.assertIn("Hub", data["labels"])
         self.assertNotIn("UA", data["labels"])
+
+    def test_an_archived_record_keeps_its_display_field(self):
+        """Its records are counted, so its group is labelled as the rest."""
+        self.company.active = False
+        self.widget.write(
+            {
+                "x_axis_field_id": self.field_parent.id,
+                "x_axis_display_field_id": self.partner_ref.id,
+            }
+        )
+
+        self.assertIn("HUB", self.widget.get_widget_data()["labels"])
+
+    def test_a_pivot_display_field_of_another_model_is_ignored(self):
+        """The rows keep their names rather than the table failing."""
+        country_code = self.env["ir.model.fields"]._get("res.country", "code")
+        pivot = self.widget.copy(
+            {
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "pivot_dimension_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_parent.id,
+                            "display_field_id": country_code.id,
+                        },
+                    )
+                ],
+            }
+        )
+
+        data = pivot.get_widget_data()
+
+        self.assertIn("Hub", [row["row_labels"][0] for row in data["rows"]])
+
+    def test_pivot_rows_and_columns_take_their_display_fields(self):
+        country_code = self.env["ir.model.fields"]._get("res.country", "code")
+        pivot = self.widget.copy(
+            {
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "pivot_dimension_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": self.field_country.id,
+                            "display_field_id": country_code.id,
+                        },
+                    )
+                ],
+                "pivot_col_field_id": self.field_parent.id,
+                "pivot_col_display_field_id": self.partner_ref.id,
+            }
+        )
+
+        data = pivot.get_widget_data()
+
+        self.assertEqual(
+            sorted(row["row_labels"][0] for row in data["rows"]), ["PL", "UA"]
+        )
+        self.assertIn(["HUB"], data["col_headers"])

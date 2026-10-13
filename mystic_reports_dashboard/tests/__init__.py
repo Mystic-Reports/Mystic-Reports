@@ -18,3 +18,5 @@ from . import test_data_access
 from . import test_group_set_form_tour
 from . import test_pivot_share_tour
 from . import test_chart_palette
+from . import test_multi_source
+from . import test_chart_labels

@@ -39,9 +39,14 @@ def drilldown_action(env, model, domain, name, view_type=None, view_context=None
     )
     if len(actions) == 1:
         action = actions._get_action_dict()
-        context = safe_eval(
-            action["context"] or "{}", actions._get_eval_context(actions)
-        )
+        try:
+            context = safe_eval(
+                action["context"] or "{}", actions._get_eval_context(actions)
+            )
+        except Exception:
+            # A context naming what only a record's button provides, such as
+            # active_id: the records are shown without it
+            context = {}
         # A default filter would hide some of the records counted
         context = {
             k: v for k, v in context.items() if not k.startswith("search_default_")

@@ -105,7 +105,10 @@ export class DashboardSketchField extends Component {
             rows,
             placements: placements
                 .filter((p) => p.y < rows)
-                .map((p) => ({...p, h: Math.min(p.h, rows - p.y), ...decorate(p)})),
+                .map((p) => {
+                    const box = {...p, h: Math.min(p.h, rows - p.y)};
+                    return {...box, ...decorate(box)};
+                }),
         };
     }
 }

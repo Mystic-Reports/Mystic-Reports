@@ -1,44 +1,9 @@
 import logging
 
-from odoo import http
+from odoo import Command, http, models
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
-
-# What the dashboard view needs of a data widget, by model: its loader key
-# and the fields it reads before fetching the data
-WIDGET_FIELDS = {
-    "mystic.dashboard.widget": (
-        "data",
-        [
-            "name",
-            "note",
-            "widget_type",
-            "chart_type",
-            "show_legend",
-            "legend_position",
-            "show_grid",
-            "show_stacked",
-            "x_axis_label",
-            "y_axis_label",
-            "y_axis_decimals",
-        ],
-    ),
-    "mystic.dashboard.multi.widget": (
-        "multi",
-        [
-            "name",
-            "note",
-            "chart_type",
-            "x_axis_interval",
-            "show_legend",
-            "legend_position",
-            "show_grid",
-            "x_axis_label",
-            "y_axis_label",
-        ],
-    ),
-}
 
 
 class MysticDashboardController(http.Controller):
@@ -50,12 +15,8 @@ class MysticDashboardController(http.Controller):
         filter_type=None,
         period_id=None,
     ):
-        """
-        Build context dict from dashboard period parameters.
-
-        Reusable helper to avoid duplication across widget_data, cell_drilldown,
-        and chart_drilldown endpoints.
-        """
+        """The context keys a widget reads the dashboard period from, out of
+        the period the client sends."""
         return request.env["mystic.dashboard"]._period_context(
             {
                 "period": period,
@@ -73,45 +34,9 @@ class MysticDashboardController(http.Controller):
         :param layout_kind: which layout to send, "screen" or "print"
         """
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id)
-
         if not dashboard.exists():
             return {"error": "Dashboard not found"}
-
-        all_widgets = []
-        palette = dashboard._palette()
-        for item in dashboard.item_ids.sorted("sequence"):
-            widget = item.item_ref
-            if not widget:
-                continue
-            try:
-                if item.item_model == "mystic.dashboard.static.widget":
-                    widget_data = widget.get_widget_data()
-                    widget_data["_widget_model"] = widget.static_type
-                else:
-                    key, names = WIDGET_FIELDS[item.item_model]
-                    widget_data = widget.read(names)[0]
-                    widget_data["_widget_model"] = key
-                    widget_data["palette"] = widget._chart_palette(palette)
-                widget_data.update(
-                    item._layout_hints(), sequence=item.sequence, size=item.size
-                )
-                all_widgets.append(widget_data)
-            except Exception as e:
-                _logger.warning(
-                    "Failed to load widget for item %s: %s", item.id, str(e)
-                )
-
-        layout = dashboard._get_layout(layout_kind)
-        return {
-            "dashboard": dashboard.read(["name", "sequence", "default_config"])[0],
-            "widgets": all_widgets,
-            # Until a layout is edited the dashboard shows its flow
-            "layout": (
-                layout._get_layout_data() if layout else dashboard._flow_layout_data()
-            ),
-            "can_edit": dashboard.can_edit,
-            "can_edit_layout": dashboard.can_edit_layout,
-        }
+        return dashboard._view_data(layout_kind)
 
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
     def widget_data(
@@ -208,8 +133,7 @@ class MysticDashboardController(http.Controller):
                 **request.env["mystic.dashboard"]._period_context({"period": period})
             )
 
-            # Convert frontend config to create vals
-            vals = self._prepare_preview_vals(widget_config)
+            vals = self._record_vals(Widget, widget_config)
 
             if not vals.get("model_id"):
                 return {"error": "Model is required for preview"}
@@ -242,151 +166,41 @@ class MysticDashboardController(http.Controller):
         )
         return dashboards if len(dashboards) == 1 else dashboards.browse()
 
-    # flake8: noqa: C901
-    def _prepare_preview_vals(self, config):
-        """Convert frontend config dict to Odoo create vals"""
+    @classmethod
+    def _record_vals(cls, model, values):
+        """Values for ``model`` from a form's values: the fields a user sets,
+        many2ones by id (or ``[id, name]``), lines by their own values."""
         vals = {}
-
-        # Direct mappings for simple fields
-        simple_fields = [
-            "name",
-            "note",
-            "widget_type",
-            "chart_type",
-            "table_mode",
-            "x_axis_interval",
-            "series_interval",
-            "y_axis_aggregation",
-            "y_axis_decimals",
-            "show_legend",
-            "legend_position",
-            "show_grid",
-            "show_stacked",
-            "show_stacked_100",
-            "show_value_labels",
-            "x_axis_label",
-            "y_axis_label",
-            "simple_sort_order",
-            "max_records",
-            "top_n",
-            "top_n_others",
-            "domain",
-            "override_dashboard_period",
-            "period_type",
-            "fixed_start_date",
-            "custom_start_date",
-            "custom_end_date",
-            "pivot_show_row_totals",
-            "pivot_show_col_totals",
-            "pivot_measure_headers",
-            "table_header_orientation",
-            "table_row_label_width",
-            "pivot_col_groups_policy",
-            "pivot_col_others_label",
-            "x_axis_groups_policy",
-            "x_axis_others_label",
-            "series_groups_policy",
-            "series_others_label",
-        ]
-
-        for field in simple_fields:
-            if field in config and config[field] is not None:
-                vals[field] = config[field]
-
-        # Many2one fields - handle [id, name] format or just id
-        m2o_fields = [
-            "model_id",
-            "x_axis_field_id",
-            "x_axis_display_field_id",
-            "y_axis_measure_id",
-            "series_field_id",
-            "series_display_field_id",
-            "simple_sort_field_id",
-            "pivot_col_field_id",
-            "pivot_col_display_field_id",
-            "pivot_col_group_set_id",
-            "x_axis_group_set_id",
-            "series_group_set_id",
-            "palette_id",
-            "date_field_id",
-            "mystic_period_id",
-        ]
-
-        for field in m2o_fields:
-            if field in config:
-                value = config[field]
-                if isinstance(value, list) and len(value) >= 1:
-                    vals[field] = value[0]  # [id, name] format
-                elif isinstance(value, int):
-                    vals[field] = value
-                elif value is False or value is None:
-                    vals[field] = False
-
-        # Many2many/One2many fields - table_field_ids
-        if "table_field_ids" in config:
-            field_ids = config["table_field_ids"]
-            if isinstance(field_ids, list):
-                # Extract IDs from various formats
-                ids = []
-                for item in field_ids:
-                    if isinstance(item, int):
-                        ids.append(item)
-                    elif isinstance(item, list) and len(item) >= 1:
-                        ids.append(item[0])
-                if ids:
-                    vals["table_field_ids"] = [(6, 0, ids)]
-
-        # Handle pivot dimensions and measures if present
-        if "pivot_dimension_ids" in config:
-            dims = config["pivot_dimension_ids"]
-            if isinstance(dims, list) and dims:
-                dim_commands = []
-                for dim in dims:
-                    if isinstance(dim, dict):
-                        dim_vals = {
-                            "field_id": self._m2o_id(dim.get("field_id")),
-                            "sequence": dim.get("sequence", 10),
-                            "title": dim.get("title"),
-                            "groups_policy": dim.get("groups_policy") or "found",
-                            "others_label": dim.get("others_label"),
-                            "group_set_id": self._m2o_id(dim.get("group_set_id")),
+        for name, value in values.items():
+            field = model._fields.get(name)
+            if (
+                not field
+                or name in models.MAGIC_COLUMNS
+                or field.related
+                or (field.compute and not field.inverse)
+            ):
+                continue
+            if field.type == "many2one":
+                vals[name] = value[0] if isinstance(value, list) else value or False
+            elif field.type == "one2many":
+                comodel = model.env[field.comodel_name]
+                vals[name] = [
+                    Command.create(
+                        {
+                            key: line_value
+                            for key, line_value in cls._record_vals(
+                                comodel, line
+                            ).items()
+                            if key != field.inverse_name
                         }
-                        dim_commands.append((0, 0, dim_vals))
-                if dim_commands:
-                    vals["pivot_dimension_ids"] = dim_commands
-
-        if "pivot_measure_ids" in config:
-            measures = config["pivot_measure_ids"]
-            if isinstance(measures, list) and measures:
-                measure_commands = []
-                for measure in measures:
-                    if isinstance(measure, dict):
-                        measure_vals = {
-                            "field_id": self._m2o_id(measure.get("field_id")),
-                            "aggregation": measure.get("aggregation", "sum"),
-                            "condition": measure.get("condition") or False,
-                            "sequence": measure.get("sequence", 10),
-                            "show_values_as": measure.get("show_values_as", "absolute"),
-                            "format_as_time": measure.get("format_as_time", False),
-                            "decimals": measure.get("decimals") or False,
-                            "blank_zero": measure.get("blank_zero", False),
-                            "title": measure.get("title"),
-                        }
-                        measure_commands.append((0, 0, measure_vals))
-                if measure_commands:
-                    vals["pivot_measure_ids"] = measure_commands
-
-        # Ensure name has a default
-        if not vals.get("name"):
-            vals["name"] = "Preview"
-
+                    )
+                    for line in value or []
+                ]
+            elif field.type == "many2many":
+                vals[name] = [Command.set(value or [])]
+            else:
+                vals[name] = value
         return vals
-
-    @staticmethod
-    def _m2o_id(value):
-        """The id of a many2one value as the client sends it: ``[id, name]``
-        or the id itself."""
-        return value[0] if isinstance(value, list) else value or False
 
     @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
     def cell_drilldown(
@@ -574,9 +388,10 @@ class MysticDashboardController(http.Controller):
     @http.route("/mystic_dashboard/multi_source_drilldown", type="json", auth="user")
     def multi_source_drilldown(
         self,
-        multi_widget_id,
+        widget_id,
         source_id,
         x_value,
+        x_label=None,
         dashboard_period=None,
         dashboard_custom_start=None,
         dashboard_custom_end=None,
@@ -588,15 +403,16 @@ class MysticDashboardController(http.Controller):
         CRITICAL: Passes same context as widget_data to respect period filters.
 
         Args:
-            multi_widget_id: ID of the multi-widget
+            widget_id: ID of the multi-widget
             source_id: ID of the data source within the multi-widget
-            x_value: Value from X-axis (period string)
+            x_value: Key of the period: its first day, in ISO format
+            x_label: Label of the period, for the title
             dashboard_period: Period type (same as widget_data)
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
             dashboard_filter_type: Filter type ('date' or 'datetime')
         """
-        widget = request.env["mystic.dashboard.multi.widget"].browse(multi_widget_id)
+        widget = request.env["mystic.dashboard.multi.widget"].browse(widget_id)
 
         if not widget.exists():
             return {"error": "Multi-widget not found"}
@@ -628,7 +444,7 @@ class MysticDashboardController(http.Controller):
             )
 
             action = widget.with_context(**context).get_source_drilldown_action(
-                source_id, x_value
+                source_id, x_value, x_label
             )
 
             # Log the action for debugging
