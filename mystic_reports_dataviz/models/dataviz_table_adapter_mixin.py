@@ -41,10 +41,11 @@ class PivotToListAdapter(models.AbstractModel):
 
     def _read_display_values(self, display_field, relation, raws):
         """A display field read at once for every record among some grouped
-        values, as the user: ``{record id: value}``. A record they cannot
-        read is left out and keeps its name. So are all of them when the
-        display field is one left over from another model: looked up by id
-        there, it would label wrongly."""
+        values, as the user: ``{record id: value}``. An archived record is
+        read too, since its group is shown as the others are. A record they
+        cannot read is left out and keeps its name. So are all of them when
+        the display field is one left over from another model: looked up by
+        id there, it would label wrongly."""
         if not display_field or display_field.model != relation:
             return {}
         ids = {
@@ -57,8 +58,10 @@ class PivotToListAdapter(models.AbstractModel):
         if not ids:
             return {}
         try:
-            rows = self.env[relation].search_read(
-                [("id", "in", list(ids))], [display_field.name]
+            rows = (
+                self.env[relation]
+                .with_context(active_test=False)
+                .search_read([("id", "in", list(ids))], [display_field.name])
             )
         except AccessError:
             return {}
@@ -440,7 +443,9 @@ class PivotToListAdapter(models.AbstractModel):
 
         A query grouped by several slots sorts by one before the next, so the
         values of a later slot come as met: one the first group lacks would
-        land last. A key without a rank (Others) goes last.
+        land last. A key without a rank (Others) goes last. ``domain`` is the
+        widget's own, before any slot keeps only its listed values: a value
+        found only in another slot's Others group ranks as the rest do.
         """
         groupby = config["groupby_field"]
         rank = {}
@@ -944,7 +949,7 @@ class PivotToListAdapter(models.AbstractModel):
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
             # The query sorts by the rows first
-            rank = self._slot_rank(target_model, domain, col_config)
+            rank = self._slot_rank(target_model, base_domain, col_config)
             col_keys.sort(key=lambda key: rank.get(key, len(rank)))
             col_keys, col_raw_data = arrange_flat_keys(
                 col_keys, col_raw_data, col_config

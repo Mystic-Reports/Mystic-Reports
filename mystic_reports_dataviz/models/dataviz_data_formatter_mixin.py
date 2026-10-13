@@ -135,7 +135,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             return {"labels": [], "datasets": [], "record_count": 0}
 
         series_rank = (
-            self._slot_rank(target_model, domain, series_config)
+            self._slot_rank(target_model, base_domain, series_config)
             if series_config
             else {}
         )

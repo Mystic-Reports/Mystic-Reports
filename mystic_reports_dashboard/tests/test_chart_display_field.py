@@ -80,6 +80,18 @@ class TestChartDisplayField(TransactionCase):
         self.assertIn("Hub", data["labels"])
         self.assertNotIn("UA", data["labels"])
 
+    def test_an_archived_record_keeps_its_display_field(self):
+        """Its records are counted, so its group is labelled as the rest."""
+        self.company.active = False
+        self.widget.write(
+            {
+                "x_axis_field_id": self.field_parent.id,
+                "x_axis_display_field_id": self.partner_ref.id,
+            }
+        )
+
+        self.assertIn("HUB", self.widget.get_widget_data()["labels"])
+
     def test_a_pivot_display_field_of_another_model_is_ignored(self):
         """The rows keep their names rather than the table failing."""
         country_code = self.env["ir.model.fields"]._get("res.country", "code")

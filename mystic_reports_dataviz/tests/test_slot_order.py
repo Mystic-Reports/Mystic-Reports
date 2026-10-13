@@ -111,3 +111,31 @@ class TestSlotOrder(DatavizTestCase):
         self.assertEqual(
             [dataset["label"] for dataset in series], ["SLO Beta", "SLO Alpha"]
         )
+
+    def test_a_value_found_only_among_others_keeps_its_place(self):
+        """Austria's only person is a Beta, and the pivot lists Alpha alone;
+        Alpha's only person lives in Germany, and the chart lists Austria
+        alone."""
+        pivot = self._pivot(
+            pivot_dimension_ids=[
+                Command.create(
+                    {
+                        "field_id": self.field_title.id,
+                        "groups_policy": "listed_others",
+                        "group_set_id": self._set("res.partner.title", self.alpha).id,
+                    }
+                )
+            ],
+        )
+        chart = self._chart(
+            x_axis_groups_policy="listed_others",
+            x_axis_group_set_id=self._set("res.country", self.austria).id,
+        )
+
+        columns = pivot.get_widget_data()["col_headers"]
+        series = chart.get_widget_data()["datasets"]
+
+        self.assertEqual([header[0] for header in columns], ["Austria", "Germany"])
+        self.assertEqual(
+            [dataset["label"] for dataset in series], ["SLO Alpha", "SLO Beta"]
+        )
