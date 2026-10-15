@@ -58,6 +58,10 @@ class MysticDashboardWidget(models.Model):
         help="Row dimensions for hierarchical grouping in pivot tables",
     )
 
+    title = fields.Char(
+        help="Shown above the widget, its placeholders filled; empty, the "
+        "name is shown. The name is what the widget is listed by.",
+    )
     note = fields.Html(
         help="Shown under the widget, on screen and on paper: what the data "
         "includes, where it comes from, how to read it.",

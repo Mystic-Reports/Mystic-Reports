@@ -1,13 +1,13 @@
 /** @odoo-module **/
 
 import {Component, markup, useRef, useState} from "@odoo/owl";
+import {fillPlaceholders, fillText} from "./placeholders";
 import {ChartWidgetView} from "./components/chart_widget_view";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
-import {fillPlaceholders} from "./placeholders";
 import {periodParams} from "./periods";
 import {rpc} from "@web/core/network/rpc";
 import {useDrilldown} from "../composables/use_drilldown";
@@ -207,12 +207,16 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
  * @param {String} title
  * @returns {Object|null}
  */
-function buildExcelExportPayload(tableData, title) {
+export function buildExcelExportPayload(tableData, title) {
     if (!tableData || tableData.error) {
         return null;
     }
 
-    const sheetTitle = (title || _t("Untitled Widget")).slice(0, 31);
+    // Excel refuses these in a sheet's name, and the export fails with them
+    const sheetTitle = (title || _t("Untitled Widget"))
+        .replace(/[[\]:*?/\\]/g, "-")
+        .slice(0, 31)
+        .replace(/^'+|'+$/g, "");
 
     if (tableData.type === "simple_table") {
         return buildSimpleTableExportPayload(tableData, sheetTitle);
@@ -225,14 +229,15 @@ function buildExcelExportPayload(tableData, title) {
 
 export class DashboardWidget extends Component {
 
-    // The note is an Html field: sanitised by the server, trusted here. Its
-    // placeholders name the period of the widget's figures, which may be
-    // its own.
+    // The placeholders of its title and note name the period of its figures,
+    // which may be its own
+    get placeholders() {
+        return this.props.dashboardConfig.placeholders?.widgets?.[this.props.widget.id];
+    }
+
+    // The note is an Html field: sanitised by the server, trusted here
     get noteMarkup() {
-        const placeholders = this.props.dashboardConfig.placeholders?.widgets;
-        return markup(
-            fillPlaceholders(this.props.widget.note, placeholders?.[this.props.widget.id])
-        );
+        return markup(fillPlaceholders(this.props.widget.note, this.placeholders));
     }
     static template = "mystic_reports_dashboard.DashboardWidget";
     static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
@@ -257,7 +262,8 @@ export class DashboardWidget extends Component {
     }
 
     get widgetTitle() {
-        return this.props.widget.name || _t('Untitled Widget');
+        const {title, name} = this.props.widget;
+        return fillText(title, this.placeholders) || name || _t("Untitled Widget");
     }
 
     get isTableWidget() {

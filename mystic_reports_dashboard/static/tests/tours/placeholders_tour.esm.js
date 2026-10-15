@@ -52,6 +52,10 @@ registry.category("web_tour.tours").add("placeholders_tour", {
                 trigger: `.o_dashboard_widget_note:contains("Figures for ${RANGE}")`,
             },
             {
+                content: "So does the table's title",
+                trigger: `.o_widget_title_wrapper h6:contains("Hits / misses for ${RANGE}")`,
+            },
+            {
                 content: "Open the period menu",
                 trigger: ".o_dashboard_period_button",
                 run: "click",
@@ -73,6 +77,10 @@ registry.category("web_tour.tours").add("placeholders_tour", {
             {
                 content: "The note names the period",
                 trigger: '.o_dashboard_widget_note:contains("Figures for Yesterday")',
+            },
+            {
+                content: "The title names yesterday",
+                trigger: `.o_widget_title_wrapper h6:contains("Hits / misses for ${yesterday}")`,
             },
         ];
     },

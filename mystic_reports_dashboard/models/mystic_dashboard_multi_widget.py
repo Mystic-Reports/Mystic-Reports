@@ -31,6 +31,10 @@ class MysticDashboardMultiWidget(models.Model):
         default=10,
     )
 
+    title = fields.Char(
+        help="Shown above the widget, its placeholders filled; empty, the "
+        "name is shown. The name is what the widget is listed by.",
+    )
     note = fields.Html(
         help="Shown under the widget, on screen and on paper: what the data "
         "includes, where it comes from, how to read it.",

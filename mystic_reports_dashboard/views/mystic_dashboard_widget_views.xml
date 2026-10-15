@@ -39,6 +39,12 @@
                         <div class="col-lg-6">
                             <div class="oe_title">
                                 <h1><field name="name" placeholder="Widget name"/></h1>
+                                <h2><field name="title"
+                                           placeholder="Title shown above it: the name when empty, placeholders such as {period} allowed"/></h2>
+                                <div class="text-muted small" colspan="2">
+                                    You can use following placeholders in title:
+                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                </div>
                             </div>
                             <group>
                                 <group string="Basic Information">

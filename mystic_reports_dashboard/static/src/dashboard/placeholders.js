@@ -3,6 +3,23 @@
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 /**
+ * Fill the `{name}` placeholders of a plain text, such as a widget's title;
+ * a name without a value stays as typed.
+ *
+ * @param {String} text
+ * @param {Object|undefined} values text by placeholder name
+ * @returns {String}
+ */
+export function fillText(text, values) {
+    if (!text || !values) {
+        return text || "";
+    }
+    return text.replace(PLACEHOLDER, (token, name) =>
+        Object.hasOwn(values, name) ? values[name] : token
+    );
+}
+
+/**
  * Fill the `{name}` placeholders of a text widget or a note. Only the text
  * between tags changes, so a value is never read as markup and links keep
  * their addresses; a name without a value stays as typed.
@@ -20,9 +37,7 @@ export function fillPlaceholders(html, values) {
     template.innerHTML = html;
     const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        node.data = node.data.replace(PLACEHOLDER, (token, name) =>
-            Object.hasOwn(values, name) ? values[name] : token
-        );
+        node.data = fillText(node.data, values);
     }
     return template.innerHTML;
 }

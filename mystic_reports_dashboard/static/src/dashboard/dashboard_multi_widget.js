@@ -1,10 +1,10 @@
 /** @odoo-module **/
 
 import {Component, markup, useRef} from "@odoo/owl";
+import {fillPlaceholders, fillText} from "./placeholders";
 import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
-import {fillPlaceholders} from "./placeholders";
 import {useService} from "@web/core/utils/hooks";
 
 export class DashboardMultiWidget extends Component {
@@ -32,7 +32,9 @@ export class DashboardMultiWidget extends Component {
     }
 
     get widgetTitle() {
-        return this.props.widget.name || _t('Untitled Multi-Widget');
+        const {title, name} = this.props.widget;
+        const placeholders = this.props.dashboardConfig.placeholders?.dashboard;
+        return fillText(title, placeholders) || name || _t("Untitled Multi-Widget");
     }
 
     async onConfigClick() {

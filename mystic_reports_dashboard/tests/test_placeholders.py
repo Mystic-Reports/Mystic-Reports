@@ -8,7 +8,8 @@ from odoo.tests.common import TransactionCase
 
 
 def add_widgets(env, dashboard):
-    """A heading, and a table whose note follows the dashboard period."""
+    """A heading, and a table whose title and note follow the dashboard
+    period."""
     text = env["mystic.dashboard.static.widget"].create(
         {
             "name": "Placeholder Heading",
@@ -20,7 +21,7 @@ def add_widgets(env, dashboard):
     env["mystic.dashboard.item"].create(
         {"dashboard_id": dashboard.id, "item_model": text._name, "item_id": text.id}
     )
-    add_table(env, dashboard, "Placeholder Table")
+    add_table(env, dashboard, "Placeholder Table", title="Hits / misses for {period}")
 
 
 def add_table(env, dashboard, name, **values):
@@ -111,7 +112,7 @@ class TestPlaceholderValues(TransactionCase):
             ["10/01/2026 – 10/09/2026", "10/09/2026", "10/10/2026 00:00"],
         )
 
-    def test_a_note_names_the_period_of_its_own_widget_s_figures(self):
+    def test_a_title_or_note_names_the_period_of_its_own_widget_s_figures(self):
         following = add_table(self.env, self.dashboard, "Following")
         own = add_table(
             self.env,
@@ -119,6 +120,8 @@ class TestPlaceholderValues(TransactionCase):
             "Own",
             override_dashboard_period=True,
             period_type="last_month",
+            title="Flights for {period}",
+            note=False,
         )
         undated = add_table(self.env, self.dashboard, "Undated", date_field_id=False)
 
@@ -162,6 +165,7 @@ class TestPlaceholdersShown(HttpCase):
             self.env,
             self.dashboard,
             "Placeholder Own",
+            title="Flights for {period}",
             override_dashboard_period=True,
             period_type="custom",
             custom_start_date="2026-09-01 00:00:00",
@@ -184,11 +188,14 @@ class TestPlaceholdersShown(HttpCase):
                     }
                     return setTimeout(check, 50);
                 }
-                const text = document.body.innerText;
+                // As written: the header's capitals are only its style
+                const text = document.querySelector(".o_dashboard_canvas").textContent;
                 for (const expected of [
                     "Report for 10/13/2026 06:00 – 10/14/2026 06:00 with {unknown} kept",
                     "Figures for 10/13/2026 06:00 – 10/14/2026 06:00",
                     "Figures for 09/01/2026 – 09/30/2026",
+                    "Flights for 09/01/2026 – 09/30/2026",
+                    "Hits / misses for 10/13/2026 06:00 – 10/14/2026 06:00",
                 ]) {
                     if (!text.includes(expected)) {
                         throw new Error(`"${expected}" is not on the page: ${text}`);
@@ -197,5 +204,35 @@ class TestPlaceholdersShown(HttpCase):
                 console.log("test successful");
             })();
             """,
+            login="admin",
+        )
+
+
+@tagged("post_install", "-at_install")
+class TestExcelSheetName(HttpCase):
+    def test_a_title_excel_refuses_as_a_sheet_name_still_exports(self):
+        """The export names its sheet after the widget's title, and Excel
+        refuses some characters a title holds, as dates do in English (US)."""
+        self.browser_js(
+            "/odoo",
+            """
+            const {buildExcelExportPayload} = odoo.loader.modules.get(
+                "@mystic_reports_dashboard/dashboard/dashboard_widget"
+            );
+            const payload = buildExcelExportPayload(
+                {type: "simple_table", col_headers: ["Name"], rows: [{cells: ["A"]}]},
+                "'Hits / misses [all]: 10/14/2026 – 10/15/2026?'"
+            );
+            const body = new FormData();
+            body.append("data", JSON.stringify(payload));
+            body.append("csrf_token", odoo.csrf_token);
+            fetch("/web/pivot/export_xlsx", {method: "POST", body}).then((response) => {
+                if (!response.ok) {
+                    throw new Error(`the export failed: ${response.status}`);
+                }
+                console.log("test successful");
+            });
+            """,
+            ready="odoo.isReady",
             login="admin",
         )

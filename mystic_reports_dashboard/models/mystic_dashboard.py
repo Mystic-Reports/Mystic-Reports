@@ -22,6 +22,7 @@ DATA_WIDGETS = {
         "data",
         [
             "name",
+            "title",
             "note",
             "widget_type",
             "chart_type",
@@ -37,6 +38,7 @@ DATA_WIDGETS = {
         "multi",
         [
             "name",
+            "title",
             "note",
             "chart_type",
             "show_legend",
@@ -423,9 +425,10 @@ class MysticDashboard(models.Model):
         return context
 
     def _placeholders(self):
-        """What the placeholders of its text widgets and notes read, for the
-        dashboard period the context carries: the dashboard's values, and
-        those of each data widget with a note, for the period of its figures.
+        """What the placeholders of its text widgets, titles and notes read,
+        for the dashboard period the context carries: the dashboard's values,
+        and those of each data widget with a title or a note, for the period
+        of its figures.
 
         :return: dict with ``dashboard``, the values by name, and ``widgets``,
             such values by widget id
@@ -445,7 +448,7 @@ class MysticDashboard(models.Model):
         for item in self.item_ids.filtered(lambda i: i.item_model == Widget._name):
             widget = item.item_ref
             try:
-                if not widget or not widget.note:
+                if not widget or not (widget.title or widget.note):
                     continue
             except AccessError:
                 # A widget this user cannot read shows nothing either
@@ -457,8 +460,8 @@ class MysticDashboard(models.Model):
 
     @api.model
     def _widget_placeholder_values(self, widget, config, now=None):
-        """The placeholders' text for a widget's note: the period of its
-        figures, which may be its own.
+        """The placeholders' text for a widget's title and note: the period
+        of its figures, which may be its own.
 
         :param config: the dashboard period, as `_dashboard_period_config`
             returns it
