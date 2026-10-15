@@ -1,0 +1,201 @@
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+
+from urllib.parse import urlencode
+
+from odoo import Command
+from odoo.tests import HttpCase, tagged
+from odoo.tests.common import TransactionCase
+
+
+def add_widgets(env, dashboard):
+    """A heading, and a table whose note follows the dashboard period."""
+    text = env["mystic.dashboard.static.widget"].create(
+        {
+            "name": "Placeholder Heading",
+            "static_type": "text",
+            "text_style": "paragraph",
+            "text_content": "<p>Report for {period} with {unknown} kept</p>",
+        }
+    )
+    env["mystic.dashboard.item"].create(
+        {"dashboard_id": dashboard.id, "item_model": text._name, "item_id": text.id}
+    )
+    add_table(env, dashboard, "Placeholder Table")
+
+
+def add_table(env, dashboard, name, **values):
+    """A table of partners on the dashboard, its note naming its period."""
+    fields_of = env["ir.model.fields"]
+    table = env["mystic.dashboard.widget"].create(
+        {
+            "name": name,
+            "widget_type": "table",
+            "table_mode": "simple",
+            "model_id": env["ir.model"]._get("res.partner").id,
+            "table_field_ids": [
+                Command.create({"field_id": fields_of._get("res.partner", "name").id})
+            ],
+            "date_field_id": fields_of._get("res.partner", "create_date").id,
+            "note": "<p>Figures for {period_label}</p>",
+            **values,
+        }
+    )
+    env["mystic.dashboard.item"].create(
+        {"dashboard_id": dashboard.id, "item_model": table._name, "item_id": table.id}
+    )
+    return table
+
+
+class TestPlaceholderValues(TransactionCase):
+    """The text placeholders read, in English (US) dates."""
+
+    freeze_time = "2026-10-15 10:00:00"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.dashboard = cls.env["mystic.dashboard"].create({"name": "Placeholders"})
+
+    def placeholders(self, tz="UTC", **period):
+        context = self.dashboard._period_context(period)
+        return self.dashboard.with_context(tz=tz, **context)._placeholders()
+
+    def test_a_single_day_reads_as_one_date_and_a_longer_period_as_two(self):
+        day = self.placeholders(period="yesterday")["dashboard"]
+        week = self.placeholders(period="last_7_days")["dashboard"]
+
+        self.assertEqual(
+            [day["period"], day["start_date"], day["end_date"], day["period_label"]],
+            ["10/14/2026", "10/14/2026", "10/14/2026", "Yesterday"],
+        )
+        self.assertEqual(
+            [week["period"], week["start_date"], week["end_date"]],
+            ["10/09/2026 – 10/15/2026", "10/09/2026", "10/15/2026"],
+        )
+
+    def test_a_range_of_moments_reads_in_the_user_s_timezone(self):
+        # Kyiv is three hours ahead of UTC until the clocks go back on the 25th
+        night = self.placeholders(
+            tz="Europe/Kyiv",
+            period="custom",
+            custom_start="2026-10-13 03:00:00",
+            custom_end="2026-10-14 03:00:00",
+        )["dashboard"]
+        shift = self.placeholders(
+            tz="Europe/Kyiv",
+            period="custom",
+            custom_start="2026-10-14 03:00:00",
+            custom_end="2026-10-14 15:00:00",
+        )["dashboard"]
+
+        self.assertEqual(night["period"], "10/13/2026 06:00 – 10/14/2026 06:00")
+        self.assertEqual(
+            [night["end_date"], night["end_datetime"], night["period_label"]],
+            ["10/14/2026", "10/14/2026 06:00", night["period"]],
+        )
+        self.assertEqual(shift["period"], "10/14/2026 06:00 – 18:00")
+        self.assertEqual(
+            [night["date_today"], night["datetime_now"]],
+            ["10/15/2026", "10/15/2026 13:00"],
+        )
+
+    def test_a_range_ending_at_midnight_ends_with_the_day_before(self):
+        values = self.placeholders(
+            period="custom",
+            custom_start="2026-10-01 00:00:00",
+            custom_end="2026-10-10 00:00:00",
+        )["dashboard"]
+
+        self.assertEqual(
+            [values["period"], values["end_date"], values["end_datetime"]],
+            ["10/01/2026 – 10/09/2026", "10/09/2026", "10/10/2026 00:00"],
+        )
+
+    def test_a_note_names_the_period_of_its_own_widget_s_figures(self):
+        following = add_table(self.env, self.dashboard, "Following")
+        own = add_table(
+            self.env,
+            self.dashboard,
+            "Own",
+            override_dashboard_period=True,
+            period_type="last_month",
+        )
+        undated = add_table(self.env, self.dashboard, "Undated", date_field_id=False)
+
+        widgets = self.placeholders(period="yesterday")["widgets"]
+
+        self.assertEqual(widgets[following.id]["period"], "10/14/2026")
+        self.assertEqual(
+            [widgets[own.id]["period"], widgets[own.id]["period_label"]],
+            ["09/01/2026 – 09/30/2026", "Last Month"],
+        )
+        # No date field: the period filters none of its records
+        self.assertEqual(widgets[undated.id]["period"], "")
+
+
+@tagged("post_install", "-at_install")
+class TestPlaceholdersShown(HttpCase):
+    """The placeholders as a viewer reads them, on screen and on paper."""
+
+    def setUp(self):
+        super().setUp()
+        self.env.ref("base.user_admin").tz = "UTC"
+        self.dashboard = self.env["mystic.dashboard"].create(
+            {
+                "name": "Placeholder Tour Dashboard",
+                "visibility": "public",
+                "default_config": {
+                    "period": "custom",
+                    "customStart": "2026-10-13 06:00:00",
+                    "customEnd": "2026-10-14 06:00:00",
+                    "filterType": "datetime",
+                },
+            }
+        )
+        add_widgets(self.env, self.dashboard)
+
+    def test_the_text_follows_the_period_on_screen(self):
+        self.start_tour("/odoo", "placeholders_tour", login="admin")
+
+    def test_the_print_page_fills_the_placeholders(self):
+        add_table(
+            self.env,
+            self.dashboard,
+            "Placeholder Own",
+            override_dashboard_period=True,
+            period_type="custom",
+            custom_start_date="2026-09-01 00:00:00",
+            custom_end_date="2026-10-01 00:00:00",
+        )
+        period = {
+            "period": "custom",
+            "custom_start": "2026-10-13 06:00:00",
+            "custom_end": "2026-10-14 06:00:00",
+            "filter_type": "datetime",
+        }
+        self.browser_js(
+            f"/mystic_dashboard/print/{self.dashboard.id}?{urlencode(period)}",
+            """
+            const started = Date.now();
+            (function check() {
+                if (!document.body.dataset.printReady) {
+                    if (Date.now() - started > 20000) {
+                        throw new Error("the page never became ready");
+                    }
+                    return setTimeout(check, 50);
+                }
+                const text = document.body.innerText;
+                for (const expected of [
+                    "Report for 10/13/2026 06:00 – 10/14/2026 06:00 with {unknown} kept",
+                    "Figures for 10/13/2026 06:00 – 10/14/2026 06:00",
+                    "Figures for 09/01/2026 – 09/30/2026",
+                ]) {
+                    if (!text.includes(expected)) {
+                        throw new Error(`"${expected}" is not on the page: ${text}`);
+                    }
+                }
+                console.log("test successful");
+            })();
+            """,
+            login="admin",
+        )

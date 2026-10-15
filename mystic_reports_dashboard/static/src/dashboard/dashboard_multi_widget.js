@@ -4,13 +4,20 @@ import {Component, markup, useRef} from "@odoo/owl";
 import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
+import {fillPlaceholders} from "./placeholders";
 import {useService} from "@web/core/utils/hooks";
 
 export class DashboardMultiWidget extends Component {
 
-    // The note is an Html field: sanitised by the server, trusted here
+    // The note is an Html field: sanitised by the server, trusted here. Its
+    // sources follow the dashboard period, and so do its placeholders.
     get noteMarkup() {
-        return markup(this.props.widget.note || "");
+        return markup(
+            fillPlaceholders(
+                this.props.widget.note,
+                this.props.dashboardConfig.placeholders?.dashboard
+            )
+        );
     }
     static template = "mystic_reports_dashboard.DashboardMultiWidget";
     static components = {ToggleFullscreenButton, MultiChartWidgetView};

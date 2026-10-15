@@ -4,13 +4,16 @@ import {Component, markup} from "@odoo/owl";
 import {ChartWidget} from "../components/chart_widget";
 import {StatCardWidget} from "../components/stat_card_widget";
 import {TableWidget} from "../components/table_widget";
+import {fillPlaceholders} from "../placeholders";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
 
 export class WidgetPreview extends Component {
 
     // The note is an Html field: sanitised by the server, trusted here
     get noteMarkup() {
-        return markup(this.props.widgetConfig.note || "");
+        return markup(
+            fillPlaceholders(this.props.widgetConfig.note, this.preview.data?.placeholders)
+        );
     }
     static template = "mystic_reports_dashboard.WidgetPreview";
     static components = {ChartWidget, TableWidget, StatCardWidget};

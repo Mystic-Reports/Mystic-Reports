@@ -1,11 +1,13 @@
 /** @odoo-module **/
 
 import {Component, markup} from "@odoo/owl";
+import {fillPlaceholders} from "./placeholders";
 
 export class DashboardTextWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardTextWidget";
     static props = {
         widget: Object,
+        dashboardConfig: {type: Object, optional: true},
     };
 
     // The element the text style is written as
@@ -32,9 +34,12 @@ export class DashboardTextWidget extends Component {
     }
 
     get textContent() {
-        const htmlContent = this.props.widget.text_content || '';
-        // Return markup-wrapped HTML for safe rendering
         // Odoo backend sanitizes HTML, so this is safe
-        return markup(htmlContent);
+        return markup(
+            fillPlaceholders(
+                this.props.widget.text_content,
+                this.props.dashboardConfig?.placeholders?.dashboard
+            )
+        );
     }
 }

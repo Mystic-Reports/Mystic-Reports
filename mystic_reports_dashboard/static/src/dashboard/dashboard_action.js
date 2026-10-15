@@ -54,6 +54,7 @@ export class MysticDashboardAction extends Component {
         this._refreshTimer = null;
         this._refreshInProgress = false;
         this._pendingWidgetLoads = new Map();
+        this._placeholdersRequest = 0;
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
         this._layoutSaveTimer = null;
@@ -87,6 +88,8 @@ export class MysticDashboardAction extends Component {
             customEnd: null,
             filterType: 'datetime',
             refreshKey: 0,
+            // What the placeholders of text widgets and notes read
+            placeholders: null,
         });
         // Widget load tracking callbacks (not reactive state)
         this.dashboardConfig.registerWidgetLoad = (loaderKey) => this._registerWidgetLoad(loaderKey);
@@ -177,6 +180,25 @@ export class MysticDashboardAction extends Component {
                 };
             },
             () => [this.state.autoRefreshEnabled, this.state.autoRefreshInterval]
+        );
+
+        // The placeholders of text widgets and notes follow the period the
+        // widgets load for, and are read again with their data
+        useEffect(
+            () => {
+                if (!this.state.loading && this.dashboardId) {
+                    this._loadPlaceholders();
+                }
+            },
+            () => [
+                this.state.loading,
+                this.dashboardConfig.period,
+                this.dashboardConfig.periodId,
+                this.dashboardConfig.customStart,
+                this.dashboardConfig.customEnd,
+                this.dashboardConfig.filterType,
+                this.dashboardConfig.refreshKey,
+            ]
         );
     }
 
@@ -611,6 +633,26 @@ export class MysticDashboardAction extends Component {
 
     _markUpdated() {
         this.state.lastUpdated = new Date();
+    }
+
+    /**
+     * Fetch what the placeholders of text widgets and notes read for the
+     * period on screen; an answer a later request overtook is dropped.
+     */
+    async _loadPlaceholders() {
+        const requestId = ++this._placeholdersRequest;
+        try {
+            const placeholders = await rpc("/mystic_dashboard/placeholders", {
+                dashboard_id: this.dashboardId,
+                ...periodParams(this.dashboardConfig),
+            });
+            if (requestId === this._placeholdersRequest && !placeholders.error) {
+                this.dashboardConfig.placeholders = placeholders;
+            }
+        } catch (error) {
+            // The text keeps its placeholders as typed
+            console.warn("Failed to load the placeholders:", error);
+        }
     }
 
     /**

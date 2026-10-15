@@ -31,6 +31,7 @@ export class DashboardPrintPage extends Component {
             filterType: this.info.filter_type || "datetime",
             refreshKey: 0,
             snapshot: this.info.snapshot || {},
+            placeholders: this.info.placeholders || {},
         });
         // The widgets' data hooks report the fetches the snapshot did not
         // spare them; the page is drawn once the last one is back

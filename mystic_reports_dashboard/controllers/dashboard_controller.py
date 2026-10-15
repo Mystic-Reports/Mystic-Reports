@@ -38,6 +38,31 @@ class MysticDashboardController(http.Controller):
             return {"error": "Dashboard not found"}
         return dashboard._view_data(layout_kind)
 
+    @http.route("/mystic_dashboard/placeholders", type="json", auth="user")
+    def placeholders(
+        self,
+        dashboard_id,
+        dashboard_period=None,
+        dashboard_custom_start=None,
+        dashboard_custom_end=None,
+        dashboard_filter_type=None,
+        dashboard_period_id=None,
+    ):
+        """What the placeholders of a dashboard's text widgets and notes read
+        for the dashboard period sent, as the widget routes take it."""
+        dashboard = request.env["mystic.dashboard"].browse(dashboard_id).exists()
+        if not dashboard:
+            return {"error": "Dashboard not found"}
+        dashboard.check_access("read")
+        context = self._build_dashboard_context(
+            dashboard_period,
+            dashboard_custom_start,
+            dashboard_custom_end,
+            dashboard_filter_type,
+            dashboard_period_id,
+        )
+        return dashboard.with_context(**context)._placeholders()
+
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
     def widget_data(
         self,
@@ -144,6 +169,9 @@ class MysticDashboardController(http.Controller):
             data = preview_widget.get_widget_data()
             dashboard = self._preview_dashboard(widget_config.get("widget_id"))
             data["palette"] = preview_widget._chart_palette(dashboard._palette())
+            data["placeholders"] = dashboard._widget_placeholder_values(
+                preview_widget, Widget._dashboard_period_config()
+            )
             return data
 
         except Exception as e:

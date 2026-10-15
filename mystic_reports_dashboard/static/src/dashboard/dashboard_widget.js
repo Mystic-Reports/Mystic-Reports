@@ -7,6 +7,7 @@ import {TableWidgetView} from "./components/table_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
+import {fillPlaceholders} from "./placeholders";
 import {periodParams} from "./periods";
 import {rpc} from "@web/core/network/rpc";
 import {useDrilldown} from "../composables/use_drilldown";
@@ -224,9 +225,14 @@ function buildExcelExportPayload(tableData, title) {
 
 export class DashboardWidget extends Component {
 
-    // The note is an Html field: sanitised by the server, trusted here
+    // The note is an Html field: sanitised by the server, trusted here. Its
+    // placeholders name the period of the widget's figures, which may be
+    // its own.
     get noteMarkup() {
-        return markup(this.props.widget.note || "");
+        const placeholders = this.props.dashboardConfig.placeholders?.widgets;
+        return markup(
+            fillPlaceholders(this.props.widget.note, placeholders?.[this.props.widget.id])
+        );
     }
     static template = "mystic_reports_dashboard.DashboardWidget";
     static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};

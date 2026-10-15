@@ -35,6 +35,11 @@
                                    widget="html"
                                    options="{'style-inline': true}"
                                    required="static_type == 'text'"/>
+                            <div class="text-muted small" colspan="2">
+                                Placeholders, filled with the dashboard period:
+                                {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                {period} is one date for a day, the first and the last for longer.
+                            </div>
                         </group>
                     </group>
 

@@ -1,8 +1,12 @@
 import logging
+from datetime import time, timedelta
 from urllib.parse import urlencode
+
+import babel.dates
 
 from odoo import api, exceptions, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import babel_locale_parse, get_lang, posix_to_ldml
 
 from .mystic_dashboard_layout import LAYOUT_COLUMNS, LAYOUT_ROW_HEIGHT
 from .mystic_dashboard_widget_mixin import check_system_flag
@@ -417,6 +421,115 @@ class MysticDashboard(models.Model):
                     period["custom_end"]
                 )
         return context
+
+    def _placeholders(self):
+        """What the placeholders of its text widgets and notes read, for the
+        dashboard period the context carries: the dashboard's values, and
+        those of each data widget with a note, for the period of its figures.
+
+        :return: dict with ``dashboard``, the values by name, and ``widgets``,
+            such values by widget id
+        """
+        self.ensure_one()
+        Widget = self.env["mystic.dashboard.widget"]
+        config = Widget._dashboard_period_config()
+        now = Widget._utc_to_user_datetime(fields.Datetime.now())
+        values = {
+            "dashboard": self._placeholder_values(
+                Widget._dashboard_period_bounds(config),
+                Widget._period_name(config),
+                now,
+            ),
+            "widgets": {},
+        }
+        for item in self.item_ids.filtered(lambda i: i.item_model == Widget._name):
+            widget = item.item_ref
+            try:
+                if not widget or not widget.note:
+                    continue
+            except AccessError:
+                # A widget this user cannot read shows nothing either
+                continue
+            values["widgets"][widget.id] = self._widget_placeholder_values(
+                widget, config, now
+            )
+        return values
+
+    @api.model
+    def _widget_placeholder_values(self, widget, config, now=None):
+        """The placeholders' text for a widget's note: the period of its
+        figures, which may be its own.
+
+        :param config: the dashboard period, as `_dashboard_period_config`
+            returns it
+        """
+        # Without a date field the period filters none of its records
+        if not widget.sudo().date_field_id:
+            return self._placeholder_values(None, "", now)
+        return self._placeholder_values(
+            widget._period_bounds(config),
+            widget._period_name(widget._period_config(config)),
+            now,
+        )
+
+    @api.model
+    def _placeholder_values(self, bounds, name, now=None):
+        """The placeholders' text for one period, in the user's language.
+
+        :param bounds: the period as half-open bounds in the user's
+            timezone, or ``None`` without one
+        :param name: what the period is called, empty for a range
+        :param now: the moment the values are read, in the user's timezone;
+            the current one by default
+        :return: dict of text by placeholder name
+        """
+        if now is None:
+            now = self.env["mystic.dashboard.widget"]._utc_to_user_datetime(
+                fields.Datetime.now()
+            )
+        lang = get_lang(self.env)
+        locale = babel_locale_parse(lang.code)
+        date_format = posix_to_ldml(lang.date_format, locale=locale)
+        # Without seconds, as Odoo shows date-times
+        time_format = posix_to_ldml(lang.short_time_format, locale=locale)
+
+        def as_date(value):
+            return babel.dates.format_date(value, date_format, locale=locale)
+
+        def as_time(value):
+            return babel.dates.format_time(value.time(), time_format, locale=locale)
+
+        def as_datetime(value):
+            return f"{as_date(value)} {as_time(value)}"
+
+        values = dict.fromkeys(
+            ["start_date", "end_date", "start_datetime", "end_datetime", "period"],
+            "",
+        )
+        if bounds:
+            start, end = bounds
+            # The last day in it: a period closing at midnight ends the day before
+            last = end - timedelta(microseconds=1)
+            values.update(
+                start_date=as_date(start),
+                end_date=as_date(last),
+                start_datetime=as_datetime(start),
+                end_datetime=as_datetime(end),
+            )
+            if start.time() == end.time() == time.min:
+                values["period"] = (
+                    as_date(start)
+                    if start.date() == last.date()
+                    else f"{as_date(start)} – {as_date(last)}"
+                )
+            elif start.date() == end.date():
+                values["period"] = f"{as_datetime(start)} – {as_time(end)}"
+            else:
+                values["period"] = f"{as_datetime(start)} – {as_datetime(end)}"
+        values["period_label"] = name or values["period"]
+        values["date_today"] = as_date(now)
+        values["datetime_now"] = as_datetime(now)
+        return values
 
     @api.depends("default_config")
     def _compute_default_period(self):

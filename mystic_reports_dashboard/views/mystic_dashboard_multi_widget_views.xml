@@ -72,6 +72,10 @@
                     <group string="Note">
                         <field name="note" nolabel="1" colspan="2"
                                placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                        <div class="text-muted small" colspan="2">
+                            Placeholders, filled with the period of the figures:
+                            {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                        </div>
                     </group>
                 </sheet>
             </form>
