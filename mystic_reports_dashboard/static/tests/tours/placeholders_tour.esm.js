@@ -44,16 +44,25 @@ registry.category("web_tour.tours").add("placeholders_tour", {
         return [
             ...openDashboard("Placeholder Tour Dashboard"),
             {
-                content: "The heading names the dashboard's range, and keeps an unknown name",
-                trigger: `.o_dashboard_canvas p:contains("Report for ${RANGE} with {unknown} kept")`,
+                content:
+                    "From the moment it shows, the heading names the dashboard's " +
+                    "range, keeping an unknown name, and so does the table's title",
+                trigger: '.o_dashboard_canvas p:contains("Report for")',
+                run() {
+                    const title = document.querySelector(".o_widget_title_wrapper h6");
+                    for (const [text, expected] of [
+                        [this.anchor.textContent, `Report for ${RANGE} with {unknown} kept`],
+                        [title?.textContent, `Hits / misses for ${RANGE}`],
+                    ]) {
+                        if (!text?.includes(expected)) {
+                            throw new Error(`"${text}" instead of "${expected}"`);
+                        }
+                    }
+                },
             },
             {
                 content: "The note names the range too, having no name of its own",
                 trigger: `.o_dashboard_widget_note:contains("Figures for ${RANGE}")`,
-            },
-            {
-                content: "So does the table's title",
-                trigger: `.o_widget_title_wrapper h6:contains("Hits / misses for ${RANGE}")`,
             },
             {
                 content: "Open the period menu",

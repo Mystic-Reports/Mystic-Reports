@@ -54,7 +54,9 @@ export class MysticDashboardAction extends Component {
         this._refreshTimer = null;
         this._refreshInProgress = false;
         this._pendingWidgetLoads = new Map();
-        this._placeholdersRequest = 0;
+        // Periods chosen so far: placeholders read for an earlier one are
+        // not put in
+        this._periodChanges = 0;
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
         this._layoutSaveTimer = null;
@@ -88,7 +90,8 @@ export class MysticDashboardAction extends Component {
             customEnd: null,
             filterType: 'datetime',
             refreshKey: 0,
-            // What the placeholders of text widgets and notes read
+            // What the placeholders of text widgets, titles and notes read,
+            // put in with the period and the widgets they are read for
             placeholders: null,
         });
         // Widget load tracking callbacks (not reactive state)
@@ -181,25 +184,6 @@ export class MysticDashboardAction extends Component {
             },
             () => [this.state.autoRefreshEnabled, this.state.autoRefreshInterval]
         );
-
-        // The placeholders of text widgets and notes follow the period the
-        // widgets load for, and are read again with their data
-        useEffect(
-            () => {
-                if (!this.state.loading && this.dashboardId) {
-                    this._loadPlaceholders();
-                }
-            },
-            () => [
-                this.state.loading,
-                this.dashboardConfig.period,
-                this.dashboardConfig.periodId,
-                this.dashboardConfig.customStart,
-                this.dashboardConfig.customEnd,
-                this.dashboardConfig.filterType,
-                this.dashboardConfig.refreshKey,
-            ]
-        );
     }
 
     get display() {
@@ -254,6 +238,11 @@ export class MysticDashboardAction extends Component {
             this.dashboardId = data.dashboard.id;
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
+            // Before the dashboard is drawn: no text shows its placeholders
+            // as typed
+            this.dashboardConfig.placeholders = await this._readPlaceholders(
+                this.dashboardConfig
+            );
             if (this.props.action.params?.layout_mode && this.state.canEditLayout) {
                 await this.enterLayoutMode();
             }
@@ -277,9 +266,7 @@ export class MysticDashboardAction extends Component {
         this._refreshInProgress = true;
         this._clearRefreshTimer();
         try {
-            const data = await rpc("/mystic_dashboard/load", {
-                dashboard_id: this.dashboardId,
-            });
+            const data = await this._fetchDashboard();
             // The editor opened meanwhile: the saved layout would undo its moves
             if (this.state.layoutMode) {
                 return;
@@ -292,6 +279,9 @@ export class MysticDashboardAction extends Component {
             this.state.dashboard = data.dashboard;
             this.state.widgets = data.widgets;
             this.state.layout = data.layout;
+            if (data.placeholders) {
+                this.dashboardConfig.placeholders = data.placeholders;
+            }
             // Bump refreshKey so all widget data hooks reload together
             this.dashboardConfig.refreshKey += 1;
             // Only the widgets the layout places load, and text never does:
@@ -537,11 +527,12 @@ export class MysticDashboardAction extends Component {
      *   reload too; off when only the list of widgets changed
      */
     async _reloadWidgets({refresh = true} = {}) {
-        const data = await rpc("/mystic_dashboard/load", {
-            dashboard_id: this.dashboardId,
-        });
+        const data = await this._fetchDashboard();
         if (!data.error) {
             this.state.widgets = data.widgets;
+            if (data.placeholders) {
+                this.dashboardConfig.placeholders = data.placeholders;
+            }
             if (refresh) {
                 this.dashboardConfig.refreshKey += 1;
             }
@@ -636,23 +627,45 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Fetch what the placeholders of text widgets and notes read for the
-     * period on screen; an answer a later request overtook is dropped.
+     * What the placeholders of text widgets, titles and notes read for a
+     * period.
+     *
+     * @param {Object} config the dashboard period
+     * @returns {Promise<Object|null>} null when they cannot be read: the
+     *   text then stays as typed
      */
-    async _loadPlaceholders() {
-        const requestId = ++this._placeholdersRequest;
+    async _readPlaceholders(config) {
         try {
             const placeholders = await rpc("/mystic_dashboard/placeholders", {
                 dashboard_id: this.dashboardId,
-                ...periodParams(this.dashboardConfig),
+                ...periodParams(config),
             });
-            if (requestId === this._placeholdersRequest && !placeholders.error) {
-                this.dashboardConfig.placeholders = placeholders;
-            }
+            return placeholders.error ? null : placeholders;
         } catch (error) {
-            // The text keeps its placeholders as typed
             console.warn("Failed to load the placeholders:", error);
+            return null;
         }
+    }
+
+    /**
+     * Fetch the dashboard again, and alongside what its placeholders read
+     * for the period on screen: a widget the answer brings shows its title
+     * filled from the start.
+     *
+     * @returns {Promise<Object>} what `/mystic_dashboard/load` returns, with
+     *   the `placeholders` to put in, unless they could not be read or a
+     *   period chosen meanwhile brought its own
+     */
+    async _fetchDashboard() {
+        const change = this._periodChanges;
+        const [data, placeholders] = await Promise.all([
+            rpc("/mystic_dashboard/load", {dashboard_id: this.dashboardId}),
+            this._readPlaceholders(this.dashboardConfig),
+        ]);
+        if (placeholders && change === this._periodChanges) {
+            data.placeholders = placeholders;
+        }
+        return data;
     }
 
     /**
@@ -841,7 +854,7 @@ export class MysticDashboardAction extends Component {
      * This is per-user preference, separate from dashboard default_config (set in form view).
      * @param {Object} config - Configuration object
      */
-    onConfigSave(config) {
+    async onConfigSave(config) {
         // Period/filter changes should use the normal loading UX — stop auto-refresh
         this.state.autoRefreshEnabled = false;
         this._clearRefreshTimer();
@@ -850,12 +863,13 @@ export class MysticDashboardAction extends Component {
         const validCustomStart = config.customStart && config.customStart.isValid ? config.customStart : null;
         const validCustomEnd = config.customEnd && config.customEnd.isValid ? config.customEnd : null;
 
-        // Update state immediately
-        this.dashboardConfig.period = config.period;
-        this.dashboardConfig.periodId = config.periodId || null;
-        this.dashboardConfig.customStart = rawDT(validCustomStart);
-        this.dashboardConfig.customEnd = rawDT(validCustomEnd);
-        this.dashboardConfig.filterType = config.filterType;
+        const period = {
+            period: config.period,
+            periodId: config.periodId || null,
+            customStart: rawDT(validCustomStart),
+            customEnd: rawDT(validCustomEnd),
+            filterType: config.filterType,
+        };
 
         // Persist to localStorage (per-user preference)
         // Serialize DateTime objects to strings for localStorage
@@ -871,7 +885,16 @@ export class MysticDashboardAction extends Component {
             localStorage.setItem(localStorageKey, JSON.stringify(configToStore));
         } catch (e) {
             console.error('Failed to save dashboard config to localStorage:', e);
-            // Continue anyway - state is already updated, just localStorage failed
+            // Continue anyway - the period is still shown, only not remembered
+        }
+
+        // Read before the period is set: the widgets fetch their data once it
+        // is, and the text would otherwise change after their figures
+        const change = ++this._periodChanges;
+        const placeholders = await this._readPlaceholders(period);
+        // A period chosen meanwhile is the one to show
+        if (change === this._periodChanges) {
+            Object.assign(this.dashboardConfig, period, {placeholders});
         }
     }
 
