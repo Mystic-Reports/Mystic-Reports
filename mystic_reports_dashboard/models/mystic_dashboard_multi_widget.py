@@ -2,6 +2,12 @@
 
 from odoo import fields, models
 
+MULTI_CHART_TYPE_DISPLAY = {
+    "bar": "Multi-Bar Chart",
+    "line": "Multi-Line Chart",
+    "mixed": "Mixed Chart",
+}
+
 
 class MysticDashboardMultiWidget(models.Model):
     """Dashboard widget combining multiple model data sources.
@@ -102,3 +108,9 @@ class MysticDashboardMultiWidget(models.Model):
         copy=True,
         help="Configure multiple data sources from different models",
     )
+
+    def _dashboard_type_label(self):
+        return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")
+
+    def _dashboard_sketch_kind(self):
+        return "line" if self.chart_type == "line" else "bar"

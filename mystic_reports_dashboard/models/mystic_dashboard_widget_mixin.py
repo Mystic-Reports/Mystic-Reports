@@ -53,6 +53,34 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     )
 
     # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+    # Asked of an empty record too, for an item whose widget is gone
+
+    def _dashboard_type_label(self):
+        """What the dashboard's item list calls this kind of widget."""
+        return "Widget"
+
+    def _dashboard_sketch_kind(self):
+        """What a sketch of the dashboard draws the widget as: "bar", "line",
+        "table" or "text"."""
+        return "bar"
+
+    def _dashboard_min_size(self):
+        """Smallest placement, as (width, height) in cells, that stays
+        readable: a chart needs the room to draw."""
+        return (4, 4)
+
+    def _dashboard_default_height(self, size):
+        """Cells a freshly placed widget takes vertically.
+
+        :param int size: its width in the flow, in quarters of the grid
+        """
+        # A chart's flow height, 300px plus 100px per quarter of width, in
+        # rows of 44px with 12px between them
+        return -(-(300 + 100 * (size - 1) + 12) // 56)
+
+    # -------------------------------------------------------------------------
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
 

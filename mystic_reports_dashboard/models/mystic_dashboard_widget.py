@@ -7,6 +7,17 @@ from odoo.osv import expression
 
 _logger = logging.getLogger(__name__)
 
+CHART_TYPE_DISPLAY = {
+    "bar": "Bar Chart",
+    "line": "Line Chart",
+    "pie": "Pie Chart",
+}
+
+TABLE_MODE_DISPLAY = {
+    "simple": "Table",
+    "pivot": "Pivot Table",
+}
+
 
 class MysticDashboardWidget(models.Model):
     """Dashboard widget model for data visualizations (charts and tables).
@@ -338,6 +349,34 @@ class MysticDashboardWidget(models.Model):
             if vals.get("period_type") in legacy_mapping:
                 vals["period_type"] = legacy_mapping[vals["period_type"]]
         return vals_list
+
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+
+    def _dashboard_type_label(self):
+        if self.widget_type == "chart":
+            return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")
+        if self.widget_type == "table":
+            return TABLE_MODE_DISPLAY.get(self.table_mode, "Table")
+        return super()._dashboard_type_label()
+
+    def _dashboard_sketch_kind(self):
+        if self.widget_type == "table":
+            return "table"
+        return "line" if self.chart_type == "line" else "bar"
+
+    def _dashboard_min_size(self):
+        # A table scrolls inside its box, so a header and a line or two is a
+        # usable table
+        if self.widget_type == "table":
+            return (4, 2)
+        return super()._dashboard_min_size()
+
+    def _dashboard_default_height(self, size):
+        if self.widget_type == "table":
+            return 6
+        return super()._dashboard_default_height(size)
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

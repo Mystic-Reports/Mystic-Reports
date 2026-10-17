@@ -4,7 +4,17 @@ import logging
 
 from odoo import api, fields, models
 
+from .mystic_dashboard_layout import LAYOUT_COLUMNS
+
 _logger = logging.getLogger(__name__)
+
+TEXT_STYLE_DISPLAY = {
+    "heading_1": "Heading 1",
+    "heading_2": "Heading 2",
+    "heading_3": "Heading 3",
+    "paragraph": "Paragraph",
+    "small": "Small Text",
+}
 
 
 class MysticDashboardStaticWidget(models.Model):
@@ -106,6 +116,28 @@ class MysticDashboardStaticWidget(models.Model):
                     raise models.ValidationError(
                         self.env._("Text style is required for text widgets")
                     )
+
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+
+    def _dashboard_type_label(self):
+        if self.static_type == "text":
+            return TEXT_STYLE_DISPLAY.get(self.text_style, "Heading")
+        if self.static_type == "page_break":
+            return "Page Break"
+        return super()._dashboard_type_label()
+
+    def _dashboard_sketch_kind(self):
+        return "text"
+
+    def _dashboard_min_size(self):
+        if self.static_type == "page_break":
+            return (LAYOUT_COLUMNS, 1)
+        return (2, 1)
+
+    def _dashboard_default_height(self, size):
+        return 1 if self.static_type == "page_break" else 2
 
     # -------------------------------------------------------------------------
     # HELPER METHODS
