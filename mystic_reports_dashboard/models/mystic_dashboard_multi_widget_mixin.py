@@ -1,12 +1,13 @@
 """Data fetching and formatting logic for multi-source widgets."""
 
 import logging
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from odoo import fields, models
 from odoo.models import READ_GROUP_TIME_GRANULARITY
 from odoo.osv import expression
 
+from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
 from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
     PeriodBoundsMixin,
@@ -45,6 +46,11 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                 values, labels = self._fetch_source_data(source)
                 source_data[source.id] = values
                 period_labels.update(labels)
+            if self.show_empty_dates:
+                period_labels = {
+                    **self._range_period_labels(period_labels),
+                    **period_labels,
+                }
 
             # Step 2: Sort periods chronologically: they are keyed by their
             # first day, in ISO format
@@ -153,22 +159,76 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
 
         values, labels = {}, {}
         for group in groups:
-            # Odoo gives the period's bounds here, in UTC for a datetime
-            # field, and its label in place of the value
+            # Odoo gives the period's bounds here, and its label in place of
+            # the value
             bounds = group["__range"][groupby]
             if not bounds:
                 # Records without a date
                 continue
-            if date_field.ttype == "date":
-                first_day = fields.Date.from_string(bounds["from"])
-            else:
-                first_day = self._utc_to_user_datetime(
-                    fields.Datetime.from_string(bounds["from"])
-                ).date()
-            key = first_day.isoformat()
+            key = self._period_key(bounds, date_field)
             values[key] = group.get(agg_field) or 0
             labels[key] = group[groupby]
         return values, labels
+
+    def _period_key(self, bounds, date_field):
+        """The key of a period: its first day in the user's timezone, in ISO
+        format.
+
+        :param bounds: the period's, as Odoo gives them, in UTC for a
+            datetime field
+        :param date_field: the ir.model.fields record grouped by
+        """
+        if date_field.ttype == "date":
+            first_day = fields.Date.from_string(bounds["from"])
+        else:
+            first_day = self._utc_to_user_datetime(
+                fields.Datetime.from_string(bounds["from"])
+            ).date()
+        return first_day.isoformat()
+
+    def _range_period_labels(self, found):
+        """The labels of every period of the widget's range, by key: the
+        dashboard period up to now, records or not, and from the first period
+        found to the last, which may lie later in the period than now.
+
+        :param found: the labels of the periods found, by key
+        """
+        source = self.data_source_ids.sudo().filtered(
+            lambda s: s.model_id and s.date_field_id
+        )[:1]
+        if not source:
+            return {}
+        config = self._dashboard_period_config()
+        bounds = config and self._period_local_bounds(
+            config["period"],
+            config["custom_start"],
+            config["custom_end"],
+            config["filter_type"],
+            config["period_id"],
+        )
+        moments = [
+            datetime.combine(date.fromisoformat(key), time.min)
+            for key in ((min(found), max(found)) if found else ())
+        ]
+        if bounds:
+            now = self._utc_to_user_datetime(fields.Datetime.now())
+            start = bounds[0]
+            end = min(bounds[1] - timedelta(microseconds=1), now)
+            if start <= end:
+                moments += [start, end]
+        if not moments:
+            return {}
+        # Labelled as the sources' periods are: grouped in the same timezone
+        model = self.env[source.model_name].with_context(
+            tz=self._get_user_timezone().zone
+        )
+        groupby = f"{source.date_field_id.name}:{self.x_axis_interval}"
+        return {
+            self._period_key(group["__range"][groupby], source.date_field_id): group[
+                groupby
+            ]
+            for group in empty_date_groups(model, groupby, min(moments), max(moments))
+        }
 
     def _source_domain(self, source):
         """A source's records: its filter, within the dashboard period."""

@@ -2,6 +2,8 @@
 
 from datetime import date, datetime
 
+from freezegun import freeze_time
+
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
@@ -77,14 +79,17 @@ class TestMultiSource(TransactionCase):
 
     def test_sources_line_up_by_period_in_time_order(self):
         """A date field and a datetime field read in the user's timezone
-        meet in the same months."""
+        meet in the same months; a month between them without records is
+        shown too."""
         data = self.widget.get_widget_data()
 
         self.assertEqual(
-            data["labels"], ["January 2026", "February 2026", "April 2026"]
+            data["labels"],
+            ["January 2026", "February 2026", "March 2026", "April 2026"],
         )
         self.assertEqual(
-            [dataset["data"] for dataset in data["datasets"]], [[0, 2, 1], [1, 1, 0]]
+            [dataset["data"] for dataset in data["datasets"]],
+            [[0, 2, 0, 1], [1, 1, 0, 0]],
         )
 
     def test_a_drill_down_opens_the_period_clicked(self):
@@ -97,9 +102,10 @@ class TestMultiSource(TransactionCase):
         )
         self.assertEqual(action["name"], "Partners - February 2026")
 
+    @freeze_time("2026-04-20 10:00:00")
     def test_the_dashboard_period_bounds_the_chart_and_its_drill_down(self):
         """From 15 February: the rate of the 10th and both partners are left
-        out."""
+        out. The months of the period are shown up to today's."""
         widget = self.widget.with_context(
             dashboard_period="custom",
             # Kyiv midnights, 15.02 to 01.06
@@ -112,10 +118,44 @@ class TestMultiSource(TransactionCase):
         data = widget.get_widget_data()
         action = widget.get_source_drilldown_action(rates.id, "2026-02-01")
 
-        self.assertEqual(data["labels"], ["February 2026", "April 2026"])
+        self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
         self.assertEqual(
-            [dataset["data"] for dataset in data["datasets"]], [[1, 1], [0, 0]]
+            [dataset["data"] for dataset in data["datasets"]],
+            [[1, 0, 1], [0, 0, 0]],
         )
         self.assertEqual(
             self.env["res.currency.rate"].search(action["domain"]), self.rates[2]
+        )
+
+    @freeze_time("2026-02-25 10:00:00")
+    def test_the_months_run_on_to_a_record_dated_after_today(self):
+        """Today is in February, and the period holds a rate of April's."""
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv midnights, 15.02 to 01.06
+            dashboard_custom_start=datetime(2026, 2, 14, 22, 0),
+            dashboard_custom_end=datetime(2026, 5, 31, 21, 0),
+            dashboard_filter_type="date",
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
+        self.assertEqual(data["datasets"][0]["data"], [1, 0, 1])
+
+    @freeze_time("2026-10-15 10:00:00")
+    def test_a_period_without_records_still_shows_its_months(self):
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv dates, 01.06 to 31.08
+            dashboard_custom_start=datetime(2026, 5, 31, 21, 0),
+            dashboard_custom_end=datetime(2026, 8, 30, 21, 0),
+            dashboard_filter_type="date",
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["June 2026", "July 2026", "August 2026"])
+        self.assertEqual(
+            [dataset["data"] for dataset in data["datasets"]], [[0, 0, 0], [0, 0, 0]]
         )

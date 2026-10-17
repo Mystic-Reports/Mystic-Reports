@@ -58,6 +58,10 @@ class MysticDashboardWidget(models.Model):
         help="Row dimensions for hierarchical grouping in pivot tables",
     )
 
+    title = fields.Char(
+        help="Shown above the widget, its placeholders filled; empty, the "
+        "name is shown. The name is what the widget is listed by.",
+    )
     note = fields.Html(
         help="Shown under the widget, on screen and on paper: what the data "
         "includes, where it comes from, how to read it.",
@@ -70,6 +74,19 @@ class MysticDashboardWidget(models.Model):
         copy=True,
         help="Calculated measures for pivot table cells",
     )
+    pivot_fills_dates = fields.Boolean(
+        compute="_compute_pivot_fills_dates",
+        help="Whether the pivot has a date it can show the empty intervals "
+        "of: its column, or its only row dimension",
+    )
+
+    @api.depends("pivot_col_is_date_field", "pivot_dimension_ids.is_date_field")
+    def _compute_pivot_fills_dates(self):
+        for record in self:
+            dimensions = record.pivot_dimension_ids
+            record.pivot_fills_dates = record.pivot_col_is_date_field or (
+                len(dimensions) == 1 and dimensions.is_date_field
+            )
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES

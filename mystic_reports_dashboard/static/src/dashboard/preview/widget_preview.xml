@@ -3,6 +3,7 @@
 
     <t t-name="mystic_reports_dashboard.WidgetPreview">
         <div class="o_widget_preview h-100">
+            <h6 t-if="preview.data and title" class="o_widget_preview_title px-2 pt-2 mb-0" t-esc="title"/>
             <!-- Empty state -->
             <t t-if="preview.configStatus === 'empty'">
                 <div class="o_preview_placeholder text-center p-4">

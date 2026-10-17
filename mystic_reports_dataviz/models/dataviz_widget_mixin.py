@@ -134,6 +134,14 @@ class DatavizWidgetMixin(models.AbstractModel):
         string="Date Interval",
         help="Grouping interval for date fields (X-axis)",
     )
+    show_empty_dates = fields.Boolean(
+        default=True,
+        help="Show the dates without records too, as zero: every interval of "
+        "the period up to now, and, grouped by another date than the period's, "
+        "up to the dates found outside it. On a chart, for a date on the "
+        "axis, and for a date series of bars side by side; in a pivot table, "
+        "for a date in the columns or as the only row dimension.",
+    )
 
     # Chart Y-Axis Configuration
     y_axis_measure_id = fields.Many2one(

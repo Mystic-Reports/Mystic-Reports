@@ -20,3 +20,4 @@ from . import test_pivot_share_tour
 from . import test_chart_palette
 from . import test_multi_source
 from . import test_chart_labels
+from . import test_placeholders

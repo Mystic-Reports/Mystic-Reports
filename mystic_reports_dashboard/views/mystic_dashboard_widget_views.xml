@@ -39,6 +39,12 @@
                         <div class="col-lg-6">
                             <div class="oe_title">
                                 <h1><field name="name" placeholder="Widget name"/></h1>
+                                <h2><field name="title"
+                                           placeholder="Title shown above it: the name when empty, placeholders such as {period} allowed"/></h2>
+                                <div class="text-muted small" colspan="2">
+                                    You can use following placeholders in title:
+                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                </div>
                             </div>
                             <group>
                                 <group string="Basic Information">
@@ -487,6 +493,10 @@
                                         <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                         <field name="pivot_show_col_totals" widget="boolean_toggle"/>
                                         <field name="pivot_measure_headers" invisible="not pivot_col_field_id"/>
+                                        <field name="pivot_fills_dates" invisible="1"/>
+                                        <field name="show_empty_dates"
+                                               widget="boolean_toggle"
+                                               invisible="not pivot_fills_dates"/>
                                     </group>
                                 </group>
                             </group>
@@ -541,6 +551,10 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                             <field name="show_value_labels" widget="boolean_toggle"
                                                    invisible="chart_type != 'bar'"
                                                    help="Print each bar's value inside it; a bar too small to hold its label stays blank"/>
+                                            <!-- Where a date can be filled: on the axis, or as the
+                                                 series of bars side by side -->
+                                            <field name="show_empty_dates" widget="boolean_toggle"
+                                                   invisible="chart_type == 'pie' or (x_axis_type != 'date' and (chart_type != 'bar' or series_field_type not in ('date', 'datetime') or show_stacked))"/>
                                             <field name="palette_id"
                                                    placeholder="The dashboard's palette"
                                                    options="{'no_create': True, 'no_quick_create': True}"/>
@@ -556,6 +570,10 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                             <group string="Note">
                                 <field name="note" nolabel="1" colspan="2"
                                        placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                                <div class="text-muted small" colspan="2">
+                                    Placeholders, filled with the period of the figures:
+                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                </div>
                             </group>
                         </div>
                         <!-- Right column: Preview -->

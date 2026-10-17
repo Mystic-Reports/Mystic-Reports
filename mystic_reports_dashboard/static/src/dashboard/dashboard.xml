@@ -139,7 +139,7 @@
             <DashboardMultiWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
         </t>
         <t t-elif="widget._widget_model === 'text'">
-            <DashboardTextWidget widget="widget"/>
+            <DashboardTextWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
         </t>
         <t t-elif="widget._widget_model === 'page_break'">
             <DashboardPageBreakWidget widget="widget"/>

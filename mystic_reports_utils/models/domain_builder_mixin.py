@@ -248,6 +248,81 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         allowed_model_names = self.env["ir.model.access"]._get_allowed_models("read")
         return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
 
+    def _period_config(self, dashboard_period_config=None):
+        """The period this widget's records are filtered by: the dashboard's,
+        unless the widget has its own or there is none.
+
+        :param dashboard_period_config: dict with keys period, period_id,
+            custom_start, custom_end, filter_type ('date' or 'datetime')
+        :return: a dict of the same keys; ``period_id`` is ``None`` for the
+            widget's own period, whose Mystic period is ``mystic_period_id``
+        """
+        if dashboard_period_config and not self.override_dashboard_period:
+            return {
+                "period": dashboard_period_config.get("period"),
+                "period_id": dashboard_period_config.get("period_id"),
+                "custom_start": dashboard_period_config.get("custom_start"),
+                "custom_end": dashboard_period_config.get("custom_end"),
+                "filter_type": dashboard_period_config.get("filter_type", "datetime"),
+            }
+        return {
+            "period": self.period_type,
+            "period_id": None,
+            "custom_start": self.custom_start_date,
+            "custom_end": self.custom_end_date,
+            # Widget-level always uses datetime
+            "filter_type": "datetime",
+        }
+
+    def _period_bounds(self, dashboard_period_config=None):
+        """The period this widget's records are filtered by, as half-open
+        bounds in the user's timezone, or ``None`` without one.
+
+        :param dashboard_period_config: as for `_period_config`; a Mystic
+            period of the widget's own is anchored on it
+        """
+        config = self._period_config(dashboard_period_config)
+        if config["period"] == "fixed_start" and self.fixed_start_date:
+            # From the start of that day up to now
+            now = self._utc_to_user_datetime(fields.Datetime.now())
+            return (
+                datetime.combine(self.fixed_start_date, datetime.min.time()),
+                now + timedelta(microseconds=1),
+            )
+        if config["period"] == "mystic_period" and config["period_id"] is None:
+            if not self.mystic_period_id:
+                return None
+            return self.mystic_period_id.get_bounds(
+                self._dashboard_period_bounds(dashboard_period_config)
+            )
+        return self._period_local_bounds(
+            config["period"],
+            config["custom_start"],
+            config["custom_end"],
+            config["filter_type"],
+            config["period_id"],
+        )
+
+    def _period_name(self, config):
+        """The name of a period: a preset's or a Mystic period's, empty for a
+        range of dates.
+
+        :param config: a period as `_period_config` returns it
+        """
+        if not config or not config.get("period"):
+            return ""
+        if config["period"] == "mystic_period":
+            period = (
+                self._predefined_period(config["period_id"])
+                if config["period_id"]
+                else self.mystic_period_id
+            )
+            return period.name or ""
+        if config["period"] in ("custom", "fixed_start"):
+            return ""
+        labels = dict(self._fields["period_type"]._description_selection(self.env))
+        return labels.get(config["period"], "")
+
     def _build_period_domain(self, dashboard_period_config=None):
         """Build domain for period filtering with graceful date/datetime mismatch handling.
 
@@ -265,52 +340,20 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         if not self.sudo().date_field_id:
             return []
 
-        # Determine which period config to use
-        if dashboard_period_config and not self.override_dashboard_period:
-            # Use dashboard period
-            period_type = dashboard_period_config.get("period")
-            custom_start = dashboard_period_config.get("custom_start")
-            custom_end = dashboard_period_config.get("custom_end")
-            filter_type = dashboard_period_config.get("filter_type", "datetime")
-            period_id = dashboard_period_config.get("period_id")
-        else:
-            # Use widget's own period configuration
-            period_type = self.period_type
-            custom_start = self.custom_start_date
-            custom_end = self.custom_end_date
-            filter_type = "datetime"  # Widget-level always uses datetime
-            period_id = None
-
         field_type = self.sudo().date_field_id.ttype
-        if period_type == "fixed_start" and self.fixed_start_date:
-            # From the start of that day up to now
-            now = self._utc_to_user_datetime(fields.Datetime.now())
-            dates = self._field_bounds(
-                (
-                    datetime.combine(self.fixed_start_date, datetime.min.time()),
-                    now + timedelta(microseconds=1),
-                ),
-                field_type,
-            )
-        elif period_type == "mystic_period" and period_id is None:
-            # The widget's own Mystic period, anchored on the dashboard's
-            if not self.mystic_period_id:
-                return []
-            dates = self._field_bounds(
-                self.mystic_period_id.get_bounds(
-                    self._dashboard_period_bounds(dashboard_period_config)
-                ),
+        config = self._period_config(dashboard_period_config)
+        if config["period"] == "custom" and config["filter_type"] == "datetime":
+            # Moments are compared as picked, not through local time
+            dates = self._get_normalized_period_bounds(
+                config["period"],
+                config["custom_start"],
+                config["custom_end"],
+                config["filter_type"],
                 field_type,
             )
         else:
-            dates = self._get_normalized_period_bounds(
-                period_type,
-                custom_start,
-                custom_end,
-                filter_type,
-                field_type,
-                period_id=period_id,
-            )
+            bounds = self._period_bounds(dashboard_period_config)
+            dates = self._field_bounds(bounds, field_type) if bounds else None
 
         if dates:
             start_date, end_date = dates

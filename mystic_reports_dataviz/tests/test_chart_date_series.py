@@ -53,7 +53,7 @@ class TestChartDateSeries(DatavizTestCase):
 
     def test_without_an_interval_a_date_series_is_monthly(self):
         self.assertEqual(
-            self._series(self._chart()),
+            self._series(self._chart(show_empty_dates=False)),
             {"March 2024": [1], "July 2024": [1], "February 2025": [1]},
         )
 

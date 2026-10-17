@@ -28,6 +28,8 @@
                     <group>
                         <group string="Basic Information">
                             <field name="name" placeholder="Multi-Source Widget Name..."/>
+                            <field name="title"
+                                   placeholder="The name; placeholders such as {period} allowed"/>
                             <field name="chart_type"/>
                             <field name="x_axis_interval"/>
                         </group>
@@ -36,6 +38,7 @@
                             <field name="show_legend" widget="boolean_toggle"/>
                             <field name="legend_position" invisible="not show_legend"/>
                             <field name="show_grid" widget="boolean_toggle"/>
+                            <field name="show_empty_dates" widget="boolean_toggle"/>
                             <field name="palette_id"
                                    placeholder="The dashboard's palette"
                                    options="{'no_create': True, 'no_quick_create': True}"/>
@@ -72,6 +75,10 @@
                     <group string="Note">
                         <field name="note" nolabel="1" colspan="2"
                                placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                        <div class="text-muted small" colspan="2">
+                            Placeholders, filled with the period of the figures:
+                            {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                        </div>
                     </group>
                 </sheet>
             </form>

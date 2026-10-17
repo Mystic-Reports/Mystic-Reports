@@ -31,6 +31,10 @@ class MysticDashboardMultiWidget(models.Model):
         default=10,
     )
 
+    title = fields.Char(
+        help="Shown above the widget, its placeholders filled; empty, the "
+        "name is shown. The name is what the widget is listed by.",
+    )
     note = fields.Html(
         help="Shown under the widget, on screen and on paper: what the data "
         "includes, where it comes from, how to read it.",
@@ -59,6 +63,12 @@ class MysticDashboardMultiWidget(models.Model):
         required=True,
         default="month",
         help="Time granularity for X-axis grouping",
+    )
+    show_empty_dates = fields.Boolean(
+        default=True,
+        help="Show the dates without records too, as zero: every interval of "
+        "the dashboard period up to now, or, without one, from the first "
+        "date found to the last.",
     )
 
     show_legend = fields.Boolean(
