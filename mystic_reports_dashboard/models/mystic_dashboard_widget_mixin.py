@@ -2,6 +2,7 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import is_html_empty
 
 
 def check_system_flag(records):
@@ -13,6 +14,14 @@ def check_system_flag(records):
         raise UserError(records.env._("Only module data can mark a record as system."))
 
 
+def drop_blank_note(vals):
+    """Store no note rather than the empty paragraph an editor leaves
+    behind when its text is deleted: a note that is there is drawn under the
+    widget and takes a line."""
+    if "note" in vals and is_html_empty(vals["note"]):
+        vals["note"] = False
+
+
 class MysticDashboardWidgetMixin(models.AbstractModel):
     """Mixin providing common functionality for dashboard widgets.
 
@@ -22,6 +31,9 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     _name = "mystic.dashboard.widget.mixin"
     _description = "Dashboard Widget Common Functionality"
+
+    # The width of the item a widget gets when created from a dashboard
+    _dashboard_item_size = "4"
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -41,30 +53,37 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     )
 
     # -------------------------------------------------------------------------
-    # HELPER METHODS
-    # -------------------------------------------------------------------------
-
-    def _generate_copy_name(self, base_name):
-        """Generate copy name by appending 'copy' suffix.
-
-        :param str base_name: Original widget name
-        :return: Copy name with suffix
-        :rtype: str
-        """
-        return f"{base_name} copy"
-
-    # -------------------------------------------------------------------------
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Create the widgets; made from a dashboard (``default_dashboard_id``
+        in the context), each gets its item there."""
+        for vals in vals_list:
+            drop_blank_note(vals)
         records = super().create(vals_list)
         check_system_flag(records)
+
+        dashboard_id = self.env.context.get("default_dashboard_id")
+        if dashboard_id:
+            self.env["mystic.dashboard.item"].create(
+                [
+                    {
+                        "dashboard_id": dashboard_id,
+                        "item_model": self._name,
+                        "item_id": record.id,
+                        "sequence": self.env.context.get("default_sequence", 10),
+                        "size": self._dashboard_item_size,
+                    }
+                    for record in records
+                ]
+            )
         return records
 
     def write(self, vals):
         """Prevent modification of system widgets"""
+        drop_blank_note(vals)
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         for widget in self:
             if widget.system and not self.env.su:
@@ -79,3 +98,14 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         if not self.env.su and any(self.mapped("system")):
             raise UserError(self.env._("System widgets cannot be deleted."))
+
+    def copy_data(self, default=None):
+        """A copy is named "<name> copy"; copied with its dashboard, a widget
+        keeps its name."""
+        vals_list = super().copy_data(default)
+        if "name" not in (default or {}) and not self.env.context.get(
+            "from_dashboard_copy"
+        ):
+            for widget, vals in zip(self, vals_list, strict=True):
+                vals["name"] = f"{widget.name} copy"
+        return vals_list

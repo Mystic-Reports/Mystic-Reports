@@ -4,17 +4,8 @@ import logging
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
-from odoo.tools import is_html_empty
 
 _logger = logging.getLogger(__name__)
-
-
-def drop_blank_note(vals):
-    """Store no note rather than the empty paragraph an editor leaves
-    behind when its text is deleted: a note that is there is drawn under the
-    widget and takes a line."""
-    if "note" in vals and is_html_empty(vals["note"]):
-        vals["note"] = False
 
 
 class MysticDashboardWidget(models.Model):
@@ -37,6 +28,7 @@ class MysticDashboardWidget(models.Model):
     ]
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
+    _dashboard_item_size = "2"
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -91,38 +83,6 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Create the widgets; made from a dashboard, each gets its item there.
-
-        :param list vals_list: List of value dictionaries for creating widgets
-        :return: Created widget records
-        :rtype: mystic.dashboard.widget
-        """
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
-
-        for vals in vals_list:
-            drop_blank_note(vals)
-        records = super().create(vals_list)
-
-        # Created from a dashboard, the widget gets its item on it
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "2",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
 
     @api.model
     def create_from_view(
@@ -339,10 +299,6 @@ class MysticDashboardWidget(models.Model):
             aggregator if aggregator in ("sum", "avg", "min", "max") else "sum",
         )
 
-    def write(self, vals):
-        drop_blank_note(vals)
-        return super().write(vals)
-
     @api.constrains(
         "model_id",
         "widget_type",
@@ -369,39 +325,19 @@ class MysticDashboardWidget(models.Model):
         for record in self:
             record._validate_table_config()
 
-    def copy(self, default=None):
-        """Copy the widget as "<name> copy", or under its own name as part of
-        a dashboard copy. A legacy period type is copied as the period that
-        replaced it.
-
-        :param dict default: Optional default values for copied record
-        :return: Newly created widget copy
-        :rtype: mystic.dashboard.widget
-        """
-        self.ensure_one()
-        if default is None:
-            default = {}
-
-        # Generate smart copy name if not provided
-        # Skip copy suffix when copying as part of dashboard copy
-        if "name" not in default:
-            if self.env.context.get("from_dashboard_copy"):
-                default["name"] = self.name
-            else:
-                default["name"] = self._generate_copy_name(self.name)
-
-        # Map legacy period_type values to new format
-        if "period_type" not in default and self.period_type:
-            legacy_mapping = {
-                "day": "today",
-                "week": "this_week",
-                "month": "this_month",
-                "year": "this_year",
-            }
-            if self.period_type in legacy_mapping:
-                default["period_type"] = legacy_mapping[self.period_type]
-
-        return super().copy(default)
+    def copy_data(self, default=None):
+        """A legacy period type is copied as the period that replaced it."""
+        vals_list = super().copy_data(default)
+        legacy_mapping = {
+            "day": "today",
+            "week": "this_week",
+            "month": "this_month",
+            "year": "this_year",
+        }
+        for vals in vals_list:
+            if vals.get("period_type") in legacy_mapping:
+                vals["period_type"] = legacy_mapping[vals["period_type"]]
+        return vals_list
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

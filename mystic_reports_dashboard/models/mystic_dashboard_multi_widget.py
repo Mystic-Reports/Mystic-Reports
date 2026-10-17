@@ -1,8 +1,6 @@
 """Multi-source dashboard widget for combining data from multiple models."""
 
-from odoo import api, fields, models
-
-from .mystic_dashboard_widget import drop_blank_note
+from odoo import fields, models
 
 
 class MysticDashboardMultiWidget(models.Model):
@@ -104,50 +102,3 @@ class MysticDashboardMultiWidget(models.Model):
         copy=True,
         help="Configure multiple data sources from different models",
     )
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Override create to auto-create dashboard item."""
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
-
-        for vals in vals_list:
-            drop_blank_note(vals)
-        records = super().create(vals_list)
-
-        # Created from a dashboard, the widget gets its item there, full width
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "4",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
-
-    def write(self, vals):
-        drop_blank_note(vals)
-        return super().write(vals)
-
-    def copy(self, default=None):
-        """Copy the widget; as part of a dashboard copy it keeps its name.
-
-        :param dict default: Optional default values
-        :return: Copied widget
-        :rtype: mystic.dashboard.multi.widget
-        """
-        if default is None:
-            default = {}
-
-        # Preserve original name when copying as part of dashboard copy
-        if "name" not in default and self.env.context.get("from_dashboard_copy"):
-            default["name"] = self.name
-
-        return super().copy(default)

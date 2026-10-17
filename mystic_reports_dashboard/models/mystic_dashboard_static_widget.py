@@ -17,9 +17,7 @@ class MysticDashboardStaticWidget(models.Model):
     This follows the same pattern as mystic.dashboard.widget which uses
     widget_type to distinguish between charts, tables, and pivots.
 
-    Supports cloning widgets with:
-    - Smart naming with (copy) suffix
-    - Archive/restore functionality with frontend placeholder
+    Archived, a widget shows as a placeholder on its dashboard.
     """
 
     _name = "mystic.dashboard.static.widget"
@@ -108,66 +106,6 @@ class MysticDashboardStaticWidget(models.Model):
                     raise models.ValidationError(
                         self.env._("Text style is required for text widgets")
                     )
-
-    # -------------------------------------------------------------------------
-    # CRUD OVERRIDES
-    # -------------------------------------------------------------------------
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Override create to auto-create dashboard items.
-
-
-        :param list vals_list: List of value dictionaries for creating widgets
-        :return: Created widget records
-        :rtype: mystic.dashboard.static.widget
-        """
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
-
-        records = super().create(vals_list)
-
-        # Created from a dashboard, the widget gets its item on it
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "4",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
-
-    def copy(self, default=None):
-        """Override copy to handle widget cloning with smart naming.
-
-        Implements smart cloning:
-        - Generates unique name with (copy) or (copy N) suffix
-          (skipped when copied as part of dashboard copy)
-
-        :param dict default: Optional default values for copied record
-        :return: Newly created widget copy
-        :rtype: mystic.dashboard.static.widget
-        """
-        self.ensure_one()
-        if default is None:
-            default = {}
-
-        # Generate smart copy name if not provided
-        # Skip copy suffix when copying as part of dashboard copy
-        if "name" not in default:
-            if self.env.context.get("from_dashboard_copy"):
-                default["name"] = self.name
-            else:
-                default["name"] = self._generate_copy_name(self.name)
-
-        return super().copy(default)
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

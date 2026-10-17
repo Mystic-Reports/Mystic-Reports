@@ -833,9 +833,14 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
-        # Test 1: Direct widget copy adds "(copy)" suffix
-        direct_copy = chart_widget.copy()
-        self.assertEqual(direct_copy.name, "Sales Chart copy")
+        # Test 1: a widget copied alone is named "<name> copy", whatever its kind
+        self.assertEqual(
+            [
+                widget.copy().name
+                for widget in (chart_widget, static_widget, multi_widget)
+            ],
+            ["Sales Chart copy", "Header copy", "Multi Chart copy"],
+        )
 
         # Test 2: Dashboard copy preserves widget names (no suffix)
         copied_dashboard = dashboard.copy()
