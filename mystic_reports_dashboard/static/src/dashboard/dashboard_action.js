@@ -54,8 +54,8 @@ export class MysticDashboardAction extends Component {
         this._refreshTimer = null;
         this._refreshInProgress = false;
         this._pendingWidgetLoads = new Map();
-        // Periods chosen so far: placeholders read for an earlier one are
-        // not put in
+        // Counts each period chosen, and again as it is set: placeholders
+        // read across either are for another period, and are not put in
         this._periodChanges = 0;
         this.autoRefreshIntervals = AUTO_REFRESH_INTERVALS;
 
@@ -894,6 +894,7 @@ export class MysticDashboardAction extends Component {
         const placeholders = await this._readPlaceholders(period);
         // A period chosen meanwhile is the one to show
         if (change === this._periodChanges) {
+            this._periodChanges++;
             Object.assign(this.dashboardConfig, period, {placeholders});
         }
     }

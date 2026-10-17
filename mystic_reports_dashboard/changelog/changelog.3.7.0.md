@@ -13,6 +13,7 @@
   exports to Excel instead of failing.
 - [ADD] Multi-source widgets show the dates without records too, as zero:
   every interval of the dashboard period up to today, even when no record
-  falls in it, or, without a period, those
-  between the first and the last date found. The forms of widgets grouped by
-  date have a *Show Empty Dates* setting to turn this off.
+  falls in it, and on to the last date found; without a period, those between
+  the first and the last date found. A range of more than 1,000 intervals
+  shows only the dates found. Their form has a *Show Empty Dates* setting to
+  turn this off.

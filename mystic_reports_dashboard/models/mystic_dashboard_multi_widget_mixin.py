@@ -188,8 +188,8 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
 
     def _range_period_labels(self, found):
         """The labels of every period of the widget's range, by key: the
-        dashboard period up to now, records or not, or without one, from the
-        first period found to the last.
+        dashboard period up to now, records or not, and from the first period
+        found to the last, which may lie later in the period than now.
 
         :param found: the labels of the periods found, by key
         """
@@ -206,18 +206,17 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             config["filter_type"],
             config["period_id"],
         )
+        moments = [
+            datetime.combine(date.fromisoformat(key), time.min)
+            for key in ((min(found), max(found)) if found else ())
+        ]
         if bounds:
             now = self._utc_to_user_datetime(fields.Datetime.now())
-            first = bounds[0]
-            last = min(bounds[1] - timedelta(microseconds=1), now)
-        elif found:
-            first, last = (
-                datetime.combine(date.fromisoformat(key), time.min)
-                for key in (min(found), max(found))
-            )
-        else:
-            return {}
-        if last < first:
+            start = bounds[0]
+            end = min(bounds[1] - timedelta(microseconds=1), now)
+            if start <= end:
+                moments += [start, end]
+        if not moments:
             return {}
         # Labelled as the sources' periods are: grouped in the same timezone
         model = self.env[source.model_name].with_context(
@@ -228,7 +227,7 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             self._period_key(group["__range"][groupby], source.date_field_id): group[
                 groupby
             ]
-            for group in empty_date_groups(model, groupby, first, last)
+            for group in empty_date_groups(model, groupby, min(moments), max(moments))
         }
 
     def _source_domain(self, source):

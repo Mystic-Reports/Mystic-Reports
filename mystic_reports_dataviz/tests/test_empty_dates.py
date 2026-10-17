@@ -103,6 +103,32 @@ class TestEmptyDates(DatavizTestCase):
         self.assertEqual(chart["datasets"][0]["data"], [0] * 30)
         self.assertEqual([row["row_labels"][0] for row in pivot["rows"]], september)
 
+    def test_a_period_too_long_to_read_day_by_day_shows_the_days_found(self):
+        chart = self._chart(
+            date_field_id=self.rate_day.id,
+            period_type="custom",
+            custom_start_date="2023-01-01 00:00:00",
+            custom_end_date="2026-10-16 00:00:00",
+        )
+
+        self.assertEqual(chart.get_widget_data()["labels"], days(10, 12))
+
+    def test_a_year_typed_without_its_thousands_leaves_the_days_as_found(self):
+        typo = self.env["res.currency.rate"].create(
+            {"currency_id": self.env.ref("base.USD").id, "name": "2026-05-01"}
+        )
+        self.env.cr.execute(
+            "UPDATE res_currency_rate SET name = '0202-05-01' WHERE id = %s",
+            (typo.id,),
+        )
+        self.env.invalidate_all()
+        chart = self._chart(domain=f"[('id', 'in', {(self.rates | typo).ids})]")
+
+        data = chart.get_widget_data()
+
+        self.assertEqual(data["labels"][1:], days(10, 12))
+        self.assertEqual(data["datasets"][0]["data"], [1, 1, 1])
+
     def test_grouped_by_another_date_a_chart_spans_the_period_and_the_dates_found(
         self,
     ):

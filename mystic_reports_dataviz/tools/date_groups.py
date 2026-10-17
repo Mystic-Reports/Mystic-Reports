@@ -1,10 +1,15 @@
 """The intervals of a date slot that no record falls in, as groups."""
 
 from datetime import datetime, timedelta
+from itertools import islice
 
 from odoo.models import READ_GROUP_TIME_GRANULARITY
 from odoo.tools import date_utils
 from odoo.tools.misc import get_lang
+
+# Past this many an axis is no longer read interval by interval, and a range
+# stretched by a mistyped date (a year 2999) or period would never end
+MAX_INTERVALS = 1000
 
 
 def empty_date_groups(model, groupby, first, last):
@@ -12,7 +17,8 @@ def empty_date_groups(model, groupby, first, last):
     to the one holding ``last``, labelled and bounded as ``read_group``
     labels and bounds its own, so an interval filled in is the same group as
     one found. Odoo's ``fill_temporal`` would do this, but given bounds it
-    fails on a datetime field.
+    fails on a datetime field. None when they would be more than
+    ``MAX_INTERVALS``.
 
     :param model: the model, in the timezone it groups in
     :param str groupby: a date or datetime field and its interval, as
@@ -36,13 +42,15 @@ def empty_date_groups(model, groupby, first, last):
             moment = moment.date()
         return date_utils.start_of(moment + shift, granularity) - shift
 
+    starts = date_utils.date_range(
+        interval_start(first),
+        interval_start(last),
+        READ_GROUP_TIME_GRANULARITY[granularity],
+    )
     rows = [
-        {"__domain": [], groupby: start}
-        for start in date_utils.date_range(
-            interval_start(first),
-            interval_start(last),
-            READ_GROUP_TIME_GRANULARITY[granularity],
-        )
+        {"__domain": [], groupby: start} for start in islice(starts, MAX_INTERVALS + 1)
     ]
+    if len(rows) > MAX_INTERVALS:
+        return []
     model._read_group_format_result(rows, [groupby])
     return rows

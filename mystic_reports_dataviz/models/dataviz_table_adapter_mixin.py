@@ -485,13 +485,19 @@ class PivotToListAdapter(models.AbstractModel):
         found = config["ranges"]
         groupby = config["groupby_field"]
         is_date = field.type == "date"
-        if is_date:
-            moments = [fields.Date.to_date(b["from"]) for b in found.values()]
-        else:
-            moments = [
-                self._utc_to_user_datetime(fields.Datetime.to_datetime(b["from"]))
-                for b in found.values()
-            ]
+        try:
+            if is_date:
+                moments = [fields.Date.to_date(b["from"]) for b in found.values()]
+            else:
+                moments = [
+                    self._utc_to_user_datetime(fields.Datetime.to_datetime(b["from"]))
+                    for b in found.values()
+                ]
+        except ValueError:
+            # A year before 1000 is bounded without its leading zero
+            # ("202-05-01") and does not read back: a mistyped date, stretching
+            # the range past what is filled anyway
+            return []
         bounds = None
         # Without a date field, its period filters nothing
         if self.sudo().date_field_id:

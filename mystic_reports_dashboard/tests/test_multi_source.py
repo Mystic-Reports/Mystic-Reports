@@ -127,6 +127,22 @@ class TestMultiSource(TransactionCase):
             self.env["res.currency.rate"].search(action["domain"]), self.rates[2]
         )
 
+    @freeze_time("2026-02-25 10:00:00")
+    def test_the_months_run_on_to_a_record_dated_after_today(self):
+        """Today is in February, and the period holds a rate of April's."""
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv midnights, 15.02 to 01.06
+            dashboard_custom_start=datetime(2026, 2, 14, 22, 0),
+            dashboard_custom_end=datetime(2026, 5, 31, 21, 0),
+            dashboard_filter_type="date",
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
+        self.assertEqual(data["datasets"][0]["data"], [1, 0, 1])
+
     @freeze_time("2026-10-15 10:00:00")
     def test_a_period_without_records_still_shows_its_months(self):
         widget = self.widget.with_context(
