@@ -24,6 +24,18 @@ class MysticDashboardMultiWidget(models.Model):
     ]
     _description = "Multi-Source Dashboard Widget"
     _order = "sequence, id"
+    _dashboard_data_key = "multi"
+    _dashboard_view_fields = [
+        "name",
+        "title",
+        "note",
+        "chart_type",
+        "show_legend",
+        "legend_position",
+        "show_grid",
+        "x_axis_label",
+        "y_axis_label",
+    ]
 
     name = fields.Char(
         string="Widget Name",
@@ -108,6 +120,12 @@ class MysticDashboardMultiWidget(models.Model):
         copy=True,
         help="Configure multiple data sources from different models",
     )
+
+    def _dashboard_view_data(self, palette):
+        return {
+            **super()._dashboard_view_data(palette),
+            "palette": self._chart_palette(palette),
+        }
 
     def _dashboard_type_label(self):
         return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")

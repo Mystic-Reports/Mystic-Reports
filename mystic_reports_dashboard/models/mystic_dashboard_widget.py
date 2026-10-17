@@ -40,6 +40,20 @@ class MysticDashboardWidget(models.Model):
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
     _dashboard_item_size = "2"
+    _dashboard_data_key = "data"
+    _dashboard_view_fields = [
+        "name",
+        "title",
+        "note",
+        "widget_type",
+        "chart_type",
+        "show_legend",
+        "legend_position",
+        "show_grid",
+        "x_axis_label",
+        "y_axis_label",
+        "y_axis_decimals",
+    ]
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -353,6 +367,12 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
+
+    def _dashboard_view_data(self, palette):
+        return {
+            **super()._dashboard_view_data(palette),
+            "palette": self._chart_palette(palette),
+        }
 
     def _dashboard_type_label(self):
         if self.widget_type == "chart":

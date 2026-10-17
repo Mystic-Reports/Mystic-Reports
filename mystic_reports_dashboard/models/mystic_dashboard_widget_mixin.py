@@ -34,6 +34,13 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     # The width of the item a widget gets when created from a dashboard
     _dashboard_item_size = "4"
+    # The key a widget's data goes by when the dashboard view reads it apart
+    # from the widget, also the kind it is drawn as (`_widget_model`): the
+    # data hook's loader key and a print snapshot's are "<key>_<id>". None:
+    # the widget comes with its content.
+    _dashboard_data_key = None
+    # The fields the dashboard view draws a widget's box from
+    _dashboard_view_fields = ["name"]
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -55,6 +62,19 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
+
+    def _dashboard_view_data(self, palette):
+        """What the dashboard view draws the widget from, `_widget_model`
+        naming the kind it is drawn as.
+
+        :param palette: the palette of the dashboard's charts
+        """
+        self.ensure_one()
+        return {
+            **self.read(self._dashboard_view_fields)[0],
+            "_widget_model": self._dashboard_data_key,
+        }
+
     # Asked of an empty record too, for an item whose widget is gone
 
     def _dashboard_type_label(self):
