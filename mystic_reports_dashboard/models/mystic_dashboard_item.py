@@ -6,36 +6,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .mystic_dashboard_layout import LAYOUT_COLUMNS
-
 _logger = logging.getLogger(__name__)
-
-# Widget type display mappings
-TEXT_STYLE_DISPLAY = {
-    "heading_1": "Heading 1",
-    "heading_2": "Heading 2",
-    "heading_3": "Heading 3",
-    "paragraph": "Paragraph",
-    "small": "Small Text",
-}
-
-CHART_TYPE_DISPLAY = {
-    "bar": "Bar Chart",
-    "line": "Line Chart",
-    "pie": "Pie Chart",
-}
-
-MULTI_CHART_TYPE_DISPLAY = {
-    "bar": "Multi-Bar Chart",
-    "line": "Multi-Line Chart",
-    "mixed": "Mixed Chart",
-}
-
-TABLE_MODE_DISPLAY = {
-    "simple": "Table",
-    "pivot": "Pivot Table",
-}
-
 
 # The models of the widgets an item can hold
 ITEM_MODELS = [
@@ -197,39 +168,21 @@ class MysticDashboardItem(models.Model):
             "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
 
+    def _layout_widget(self):
+        """The widget, as the layout sizes and draws it; one that is gone is
+        sized and drawn as its model's by default."""
+        self.ensure_one()
+        return self.item_ref or self.env[self.item_model]
+
     def _sketch_kind(self):
         """What a sketch of the dashboard draws this item as: "bar", "line",
         "table" or "text"."""
-        self.ensure_one()
-        widget = self.item_ref
-        if self.item_model == "mystic.dashboard.static.widget":
-            return "text"
-        if not widget:
-            return "bar"
-        if (
-            self.item_model == "mystic.dashboard.widget"
-            and widget.widget_type == "table"
-        ):
-            return "table"
-        return "line" if widget.chart_type == "line" else "bar"
+        return self._layout_widget()._dashboard_sketch_kind()
 
     def _min_layout_size(self):
-        """Smallest placement, as (width, height) in cells, that stays readable.
-        A table scrolls inside its box, so a header and a line or two is a
-        usable table; a chart needs the room to draw."""
-        self.ensure_one()
-        widget = self.item_ref
-        if self.item_model == "mystic.dashboard.static.widget" and widget:
-            if widget.static_type == "page_break":
-                return (LAYOUT_COLUMNS, 1)
-            return (2, 1)
-        if (
-            self.item_model == "mystic.dashboard.widget"
-            and widget
-            and widget.widget_type == "table"
-        ):
-            return (4, 2)
-        return (4, 4)
+        """Smallest placement, as (width, height) in cells, that stays
+        readable."""
+        return self._layout_widget()._dashboard_min_size()
 
     def _default_layout_width(self):
         """Cells a freshly placed widget takes, from its flow width."""
@@ -238,20 +191,7 @@ class MysticDashboardItem(models.Model):
 
     def _default_layout_height(self):
         """Cells a freshly placed widget takes vertically, guessed from its type."""
-        self.ensure_one()
-        widget = self.item_ref
-        if self.item_model == "mystic.dashboard.static.widget" and widget:
-            height = 1 if widget.static_type == "page_break" else 2
-        elif (
-            self.item_model == "mystic.dashboard.widget"
-            and widget
-            and widget.widget_type == "table"
-        ):
-            height = 6
-        else:
-            # A chart's flow height, 300px plus 100px per quarter of width, in
-            # rows of 44px with 12px between them
-            height = -(-(300 + 100 * (int(self.size or "2") - 1) + 12) // 56)
+        height = self._layout_widget()._dashboard_default_height(int(self.size or "2"))
         return max(height, self._min_layout_size()[1])
 
     @api.depends("item_model", "item_id")
@@ -270,8 +210,8 @@ class MysticDashboardItem(models.Model):
     def _compute_item_details(self):
         """Fetch name and type display from referenced widget.
 
-        Handles missing/deleted widgets gracefully with fallback values.
-        Uses module-level type mappings for consistent display labels.
+        Handles missing/deleted widgets gracefully with fallback values;
+        the type is named by the widget, for its kind.
         """
         for item in self:
             if not item.item_model or not item.item_id:
@@ -287,7 +227,7 @@ class MysticDashboardItem(models.Model):
                     continue
 
                 item.item_name = widget.name
-                item.item_type_display = item._get_widget_type_display(widget)
+                item.item_type_display = widget._dashboard_type_label()
 
             except Exception as e:
                 _logger.warning(
@@ -463,29 +403,3 @@ class MysticDashboardItem(models.Model):
                 "size": self.size,
             }
         )
-
-    # -------------------------------------------------------------------------
-    # HELPER METHODS
-    # -------------------------------------------------------------------------
-
-    def _get_widget_type_display(self, widget):
-        """Get human-readable type label for widget.
-
-        :param recordset widget: Widget record to get type for
-        :return: Display label for widget type
-        :rtype: str
-        """
-        if self.item_model == "mystic.dashboard.static.widget":
-            if widget.static_type == "text":
-                return TEXT_STYLE_DISPLAY.get(widget.text_style, "Heading")
-            elif widget.static_type == "page_break":
-                return "Page Break"
-        elif self.item_model == "mystic.dashboard.widget":
-            if widget.widget_type == "chart":
-                return CHART_TYPE_DISPLAY.get(widget.chart_type, "Chart")
-            elif widget.widget_type == "table":
-                return TABLE_MODE_DISPLAY.get(widget.table_mode, "Table")
-            return "Widget"
-        elif self.item_model == "mystic.dashboard.multi.widget":
-            return MULTI_CHART_TYPE_DISPLAY.get(widget.chart_type, "Multi-Source Chart")
-        return "Unknown"

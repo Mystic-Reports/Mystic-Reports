@@ -14,43 +14,6 @@ from .mystic_dashboard_widget_mixin import check_system_flag
 _logger = logging.getLogger(__name__)
 
 
-# Data widgets by model: the key their data goes by (a print snapshot's
-# prefix, matching the data hook's loader key) and the fields the dashboard
-# view reads of them before fetching their data
-DATA_WIDGETS = {
-    "mystic.dashboard.widget": (
-        "data",
-        [
-            "name",
-            "title",
-            "note",
-            "widget_type",
-            "chart_type",
-            "show_legend",
-            "legend_position",
-            "show_grid",
-            "x_axis_label",
-            "y_axis_label",
-            "y_axis_decimals",
-        ],
-    ),
-    "mystic.dashboard.multi.widget": (
-        "multi",
-        [
-            "name",
-            "title",
-            "note",
-            "chart_type",
-            "show_legend",
-            "legend_position",
-            "show_grid",
-            "x_axis_label",
-            "y_axis_label",
-        ],
-    ),
-}
-
-
 class MysticDashboard(models.Model):
     _name = "mystic.dashboard"
     _inherit = ["mail.thread"]
@@ -257,14 +220,7 @@ class MysticDashboard(models.Model):
             if not widget:
                 continue
             try:
-                if item.item_model == "mystic.dashboard.static.widget":
-                    widget_data = widget.get_widget_data()
-                    widget_data["_widget_model"] = widget.static_type
-                else:
-                    key, names = DATA_WIDGETS[item.item_model]
-                    widget_data = widget.read(names)[0]
-                    widget_data["_widget_model"] = key
-                    widget_data["palette"] = widget._chart_palette(palette)
+                widget_data = widget._dashboard_view_data(palette)
                 widget_data.update(
                     item._layout_hints(), sequence=item.sequence, size=item.size
                 )
@@ -388,13 +344,11 @@ class MysticDashboard(models.Model):
         snapshot = {}
         for item in self.item_ids:
             widget = item.item_ref
-            if item.item_model not in DATA_WIDGETS or not widget:
+            if not widget or not widget._dashboard_data_key:
                 continue
-            key = DATA_WIDGETS[item.item_model][0]
             try:
-                snapshot[f"{key}_{widget.id}"] = widget.with_context(
-                    **context
-                ).get_widget_data()
+                key = f"{widget._dashboard_data_key}_{widget.id}"
+                snapshot[key] = widget.with_context(**context).get_widget_data()
             except Exception:
                 _logger.warning(
                     "Could not read widget %s for printing", item.id, exc_info=True

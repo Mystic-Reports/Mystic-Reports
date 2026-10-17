@@ -4,7 +4,17 @@ import logging
 
 from odoo import api, fields, models
 
+from .mystic_dashboard_layout import LAYOUT_COLUMNS
+
 _logger = logging.getLogger(__name__)
+
+TEXT_STYLE_DISPLAY = {
+    "heading_1": "Heading 1",
+    "heading_2": "Heading 2",
+    "heading_3": "Heading 3",
+    "paragraph": "Paragraph",
+    "small": "Small Text",
+}
 
 
 class MysticDashboardStaticWidget(models.Model):
@@ -17,9 +27,7 @@ class MysticDashboardStaticWidget(models.Model):
     This follows the same pattern as mystic.dashboard.widget which uses
     widget_type to distinguish between charts, tables, and pivots.
 
-    Supports cloning widgets with:
-    - Smart naming with (copy) suffix
-    - Archive/restore functionality with frontend placeholder
+    Archived, a widget shows as a placeholder on its dashboard.
     """
 
     _name = "mystic.dashboard.static.widget"
@@ -110,64 +118,30 @@ class MysticDashboardStaticWidget(models.Model):
                     )
 
     # -------------------------------------------------------------------------
-    # CRUD OVERRIDES
+    # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Override create to auto-create dashboard items.
+    def _dashboard_view_data(self, palette):
+        # Its content is all there is to draw, and it is drawn as its type
+        return {**self.get_widget_data(), "_widget_model": self.static_type}
 
+    def _dashboard_type_label(self):
+        if self.static_type == "text":
+            return TEXT_STYLE_DISPLAY.get(self.text_style, "Heading")
+        if self.static_type == "page_break":
+            return "Page Break"
+        return super()._dashboard_type_label()
 
-        :param list vals_list: List of value dictionaries for creating widgets
-        :return: Created widget records
-        :rtype: mystic.dashboard.static.widget
-        """
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
+    def _dashboard_sketch_kind(self):
+        return "text"
 
-        records = super().create(vals_list)
+    def _dashboard_min_size(self):
+        if self.static_type == "page_break":
+            return (LAYOUT_COLUMNS, 1)
+        return (2, 1)
 
-        # Created from a dashboard, the widget gets its item on it
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "4",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
-
-    def copy(self, default=None):
-        """Override copy to handle widget cloning with smart naming.
-
-        Implements smart cloning:
-        - Generates unique name with (copy) or (copy N) suffix
-          (skipped when copied as part of dashboard copy)
-
-        :param dict default: Optional default values for copied record
-        :return: Newly created widget copy
-        :rtype: mystic.dashboard.static.widget
-        """
-        self.ensure_one()
-        if default is None:
-            default = {}
-
-        # Generate smart copy name if not provided
-        # Skip copy suffix when copying as part of dashboard copy
-        if "name" not in default:
-            if self.env.context.get("from_dashboard_copy"):
-                default["name"] = self.name
-            else:
-                default["name"] = self._generate_copy_name(self.name)
-
-        return super().copy(default)
+    def _dashboard_default_height(self, size):
+        return 1 if self.static_type == "page_break" else 2
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

@@ -4,17 +4,19 @@ import logging
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
-from odoo.tools import is_html_empty
 
 _logger = logging.getLogger(__name__)
 
+CHART_TYPE_DISPLAY = {
+    "bar": "Bar Chart",
+    "line": "Line Chart",
+    "pie": "Pie Chart",
+}
 
-def drop_blank_note(vals):
-    """Store no note rather than the empty paragraph an editor leaves
-    behind when its text is deleted: a note that is there is drawn under the
-    widget and takes a line."""
-    if "note" in vals and is_html_empty(vals["note"]):
-        vals["note"] = False
+TABLE_MODE_DISPLAY = {
+    "simple": "Table",
+    "pivot": "Pivot Table",
+}
 
 
 class MysticDashboardWidget(models.Model):
@@ -37,6 +39,21 @@ class MysticDashboardWidget(models.Model):
     ]
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
+    _dashboard_item_size = "2"
+    _dashboard_data_key = "data"
+    _dashboard_view_fields = [
+        "name",
+        "title",
+        "note",
+        "widget_type",
+        "chart_type",
+        "show_legend",
+        "legend_position",
+        "show_grid",
+        "x_axis_label",
+        "y_axis_label",
+        "y_axis_decimals",
+    ]
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -91,38 +108,6 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
     # -------------------------------------------------------------------------
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Create the widgets; made from a dashboard, each gets its item there.
-
-        :param list vals_list: List of value dictionaries for creating widgets
-        :return: Created widget records
-        :rtype: mystic.dashboard.widget
-        """
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
-
-        for vals in vals_list:
-            drop_blank_note(vals)
-        records = super().create(vals_list)
-
-        # Created from a dashboard, the widget gets its item on it
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "2",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
 
     @api.model
     def create_from_view(
@@ -339,10 +324,6 @@ class MysticDashboardWidget(models.Model):
             aggregator if aggregator in ("sum", "avg", "min", "max") else "sum",
         )
 
-    def write(self, vals):
-        drop_blank_note(vals)
-        return super().write(vals)
-
     @api.constrains(
         "model_id",
         "widget_type",
@@ -369,39 +350,53 @@ class MysticDashboardWidget(models.Model):
         for record in self:
             record._validate_table_config()
 
-    def copy(self, default=None):
-        """Copy the widget as "<name> copy", or under its own name as part of
-        a dashboard copy. A legacy period type is copied as the period that
-        replaced it.
+    def copy_data(self, default=None):
+        """A legacy period type is copied as the period that replaced it."""
+        vals_list = super().copy_data(default)
+        legacy_mapping = {
+            "day": "today",
+            "week": "this_week",
+            "month": "this_month",
+            "year": "this_year",
+        }
+        for vals in vals_list:
+            if vals.get("period_type") in legacy_mapping:
+                vals["period_type"] = legacy_mapping[vals["period_type"]]
+        return vals_list
 
-        :param dict default: Optional default values for copied record
-        :return: Newly created widget copy
-        :rtype: mystic.dashboard.widget
-        """
-        self.ensure_one()
-        if default is None:
-            default = {}
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
 
-        # Generate smart copy name if not provided
-        # Skip copy suffix when copying as part of dashboard copy
-        if "name" not in default:
-            if self.env.context.get("from_dashboard_copy"):
-                default["name"] = self.name
-            else:
-                default["name"] = self._generate_copy_name(self.name)
+    def _dashboard_view_data(self, palette):
+        return {
+            **super()._dashboard_view_data(palette),
+            "palette": self._chart_palette(palette),
+        }
 
-        # Map legacy period_type values to new format
-        if "period_type" not in default and self.period_type:
-            legacy_mapping = {
-                "day": "today",
-                "week": "this_week",
-                "month": "this_month",
-                "year": "this_year",
-            }
-            if self.period_type in legacy_mapping:
-                default["period_type"] = legacy_mapping[self.period_type]
+    def _dashboard_type_label(self):
+        if self.widget_type == "chart":
+            return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")
+        if self.widget_type == "table":
+            return TABLE_MODE_DISPLAY.get(self.table_mode, "Table")
+        return super()._dashboard_type_label()
 
-        return super().copy(default)
+    def _dashboard_sketch_kind(self):
+        if self.widget_type == "table":
+            return "table"
+        return "line" if self.chart_type == "line" else "bar"
+
+    def _dashboard_min_size(self):
+        # A table scrolls inside its box, so a header and a line or two is a
+        # usable table
+        if self.widget_type == "table":
+            return (4, 2)
+        return super()._dashboard_min_size()
+
+    def _dashboard_default_height(self, size):
+        if self.widget_type == "table":
+            return 6
+        return super()._dashboard_default_height(size)
 
     # -------------------------------------------------------------------------
     # HELPER METHODS

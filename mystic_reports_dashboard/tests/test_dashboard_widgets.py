@@ -833,9 +833,14 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
-        # Test 1: Direct widget copy adds "(copy)" suffix
-        direct_copy = chart_widget.copy()
-        self.assertEqual(direct_copy.name, "Sales Chart copy")
+        # Test 1: a widget copied alone is named "<name> copy", whatever its kind
+        self.assertEqual(
+            [
+                widget.copy().name
+                for widget in (chart_widget, static_widget, multi_widget)
+            ],
+            ["Sales Chart copy", "Header copy", "Multi Chart copy"],
+        )
 
         # Test 2: Dashboard copy preserves widget names (no suffix)
         copied_dashboard = dashboard.copy()
@@ -930,7 +935,8 @@ class TestDashboardWidgets(TransactionCase):
     @mute_logger("odoo.addons.mystic_reports_utils.models.domain_builder_mixin")
     def test_a_multi_source_filter_that_is_not_a_list_selects_nothing(self):
         """``False`` is no domain: Odoo refuses to join it with the dashboard
-        period, which would fail the whole chart, every source included."""
+        period, which would fail the whole chart, every source included. The
+        years of the period are shown, at zero."""
         multi_widget, source = self._users_source("False")
 
         values, _labels = multi_widget.with_context(
@@ -939,7 +945,7 @@ class TestDashboardWidgets(TransactionCase):
             dashboard_custom_end=datetime(2100, 1, 1),
             dashboard_filter_type="datetime",
         )._fetch_source_data(source)
-        self.assertFalse(values)
+        self.assertEqual(set(values.values()), {0})
 
     def test_a_drill_down_opens_where_the_model_s_action_needs_a_record(self):
         """The model's only action may expect a record's button to open it."""
@@ -972,16 +978,14 @@ class TestDashboardWidgets(TransactionCase):
                 "date_field_id": self.field_create_date.id,
             }
         )
+        chart = multi_widget.with_context(
+            dashboard_period="custom",
+            dashboard_custom_start=datetime(2026, 8, 18, 21, 0),
+            dashboard_custom_end=datetime(2026, 8, 19, 20, 59, 59),
+            dashboard_filter_type="date",
+        )._source_chart(source)
 
-        domain = multi_widget._build_period_domain_for_source(
-            source,
-            {
-                "period": "custom",
-                "custom_start": datetime(2026, 8, 18, 21, 0),
-                "custom_end": datetime(2026, 8, 19, 20, 59, 59),
-                "filter_type": "date",
-            },
-        )
+        domain = chart._build_period_domain(chart._dashboard_period_config())
 
         self.assertEqual(
             domain,
@@ -1134,14 +1138,13 @@ class TestDashboardWidgets(TransactionCase):
             }
         )
 
-        domain = multi_widget._build_period_domain_for_source(
-            source,
-            {
-                "period": "mystic_period",
-                "period_id": self._week_to_yesterday().id,
-                "filter_type": "datetime",
-            },
-        )
+        chart = multi_widget.with_context(
+            dashboard_period="mystic_period",
+            dashboard_period_id=self._week_to_yesterday().id,
+            dashboard_filter_type="datetime",
+        )._source_chart(source)
+
+        domain = chart._build_period_domain(chart._dashboard_period_config())
 
         self.assertEqual(
             domain,

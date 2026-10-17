@@ -1,8 +1,12 @@
 """Multi-source dashboard widget for combining data from multiple models."""
 
-from odoo import api, fields, models
+from odoo import fields, models
 
-from .mystic_dashboard_widget import drop_blank_note
+MULTI_CHART_TYPE_DISPLAY = {
+    "bar": "Multi-Bar Chart",
+    "line": "Multi-Line Chart",
+    "mixed": "Mixed Chart",
+}
 
 
 class MysticDashboardMultiWidget(models.Model):
@@ -20,6 +24,18 @@ class MysticDashboardMultiWidget(models.Model):
     ]
     _description = "Multi-Source Dashboard Widget"
     _order = "sequence, id"
+    _dashboard_data_key = "multi"
+    _dashboard_view_fields = [
+        "name",
+        "title",
+        "note",
+        "chart_type",
+        "show_legend",
+        "legend_position",
+        "show_grid",
+        "x_axis_label",
+        "y_axis_label",
+    ]
 
     name = fields.Char(
         string="Widget Name",
@@ -105,49 +121,14 @@ class MysticDashboardMultiWidget(models.Model):
         help="Configure multiple data sources from different models",
     )
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Override create to auto-create dashboard item."""
-        ctx_dashboard_id = self.env.context.get("default_dashboard_id")
-        ctx_sequence = self.env.context.get("default_sequence", 10)
+    def _dashboard_view_data(self, palette):
+        return {
+            **super()._dashboard_view_data(palette),
+            "palette": self._chart_palette(palette),
+        }
 
-        for vals in vals_list:
-            drop_blank_note(vals)
-        records = super().create(vals_list)
+    def _dashboard_type_label(self):
+        return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")
 
-        # Created from a dashboard, the widget gets its item there, full width
-        if ctx_dashboard_id:
-            self.env["mystic.dashboard.item"].create(
-                [
-                    {
-                        "dashboard_id": ctx_dashboard_id,
-                        "item_model": self._name,
-                        "item_id": record.id,
-                        "sequence": ctx_sequence,
-                        "size": "4",
-                    }
-                    for record in records
-                ]
-            )
-
-        return records
-
-    def write(self, vals):
-        drop_blank_note(vals)
-        return super().write(vals)
-
-    def copy(self, default=None):
-        """Copy the widget; as part of a dashboard copy it keeps its name.
-
-        :param dict default: Optional default values
-        :return: Copied widget
-        :rtype: mystic.dashboard.multi.widget
-        """
-        if default is None:
-            default = {}
-
-        # Preserve original name when copying as part of dashboard copy
-        if "name" not in default and self.env.context.get("from_dashboard_copy"):
-            default["name"] = self.name
-
-        return super().copy(default)
+    def _dashboard_sketch_kind(self):
+        return "line" if self.chart_type == "line" else "bar"

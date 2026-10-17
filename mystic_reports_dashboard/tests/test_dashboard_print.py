@@ -75,6 +75,17 @@ class TestPrintSnapshot(DashboardPrintCase):
     """The widget data embedded in the print page."""
 
     def test_every_widget_is_in_the_snapshot_under_its_own_key(self):
+        """A text has no data of its own: it comes with the dashboard."""
+        on_dashboard = {"default_dashboard_id": self.dashboard.id}
+        sources = (
+            self.env["mystic.dashboard.multi.widget"]
+            .with_context(**on_dashboard)
+            .create({"name": "Sources", "chart_type": "bar"})
+        )
+        self.env["mystic.dashboard.static.widget"].with_context(**on_dashboard).create(
+            {"name": "Heading", "static_type": "text", "text_content": "<p>Hi</p>"}
+        )
+
         snapshot = self.dashboard._print_snapshot({"period": "all_time"})
 
         self.assertEqual(
@@ -83,6 +94,7 @@ class TestPrintSnapshot(DashboardPrintCase):
                 [
                     f"data_{self.table_item.item_id}",
                     f"data_{self.chart_item.item_id}",
+                    f"multi_{sources.id}",
                 ]
             ),
             "keys must match the loader keys of the widgets' data hooks",

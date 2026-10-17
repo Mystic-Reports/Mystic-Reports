@@ -1,14 +1,11 @@
 """Data fetching and formatting logic for multi-source widgets."""
 
 import logging
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 
 from odoo import fields, models
-from odoo.models import READ_GROUP_TIME_GRANULARITY
-from odoo.osv import expression
 
 from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
-from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
     PeriodBoundsMixin,
 )
@@ -17,7 +14,11 @@ _logger = logging.getLogger(__name__)
 
 
 class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
-    """Mixin providing data fetching and Chart.js formatting for multi-source widgets."""
+    """Mixin providing data fetching and Chart.js formatting for multi-source widgets.
+
+    Each source is read as a chart of its values by date (`_source_chart`);
+    the sources are then lined up by period.
+    """
 
     _name = "mystic.dashboard.multi.widget.mixin"
     _description = "Multi-Widget Data Formatter Mixin"
@@ -46,9 +47,9 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                 values, labels = self._fetch_source_data(source)
                 source_data[source.id] = values
                 period_labels.update(labels)
-            if self.show_empty_dates:
+            if self.show_empty_dates and period_labels:
                 period_labels = {
-                    **self._range_period_labels(period_labels),
+                    **self._labels_between(min(period_labels), max(period_labels)),
                     **period_labels,
                 }
 
@@ -103,7 +104,8 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             }
 
     def _fetch_source_data(self, source):
-        """The source's values by period, and the periods' labels.
+        """The source's values by period, and the periods' labels, as the
+        source's chart shows them.
 
         A period is keyed by its first day in the user's timezone, in ISO
         format: sources on date and on datetime fields line up, and the keys
@@ -112,63 +114,71 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         :param source: mystic.dashboard.multi.widget.data.source record
         :return: tuple of two dicts by period key: the values, the labels
         """
+        chart = self._source_chart(source)
+        if not chart:
+            return {}, {}
+        data = chart.get_widget_data()
+        if data.get("error"):
+            _logger.error("Source %s could not be read: %s", source.id, data["error"])
+            return {}, {}
+        if not data["labels"]:
+            return {}, {}
+
+        date_field = source.sudo().date_field_id
+        values, labels = {}, {}
+        for bounds, label, value in zip(
+            data["raw_x_values"],
+            data["labels"],
+            data["datasets"][0]["data"],
+            strict=True,
+        ):
+            # Records without a date
+            if not bounds:
+                continue
+            key = self._period_key(bounds, date_field)
+            values[key] = value
+            labels[key] = label
+        return values, labels
+
+    def _source_chart(self, source):
+        """The source as a chart of its values by date: an in-memory widget,
+        read and drilled into as any other, so the source follows the same
+        rules for the period, the dates without records and the drill-down.
+
+        :param source: mystic.dashboard.multi.widget.data.source record
+        :return: a mystic.dashboard.widget record, or None for a source
+            without its model or date field yet
+        """
         # The configuration names fields a user may not read; the records
         # are read as the user
         config = source.sudo()
         if not config.model_id or not config.date_field_id:
-            return {}, {}
-
-        domain = self._source_domain(source)
-
-        date_field = config.date_field_id
-        groupby = f"{date_field.name}:{self.x_axis_interval}"
-        if config.aggregation == "count":
-            agg_field = "__count"
-            aggregates = ["__count"]
-        else:
-            if not config.measure_field_id:
-                _logger.warning(
-                    "Source %s has non-count aggregation but no measure", source.id
-                )
-                return {}, {}
-            agg_field = config.measure_field_id.name
-            aggregates = [f"{agg_field}:{config.aggregation}"]
-
-        # Grouped in the timezone the keys are read back in
-        timezone = self._get_user_timezone()
-        try:
-            groups = (
-                self.env[config.model_name]
-                .with_context(tz=timezone.zone)
-                .read_group(
-                    domain=domain,
-                    fields=aggregates,
-                    groupby=[groupby],
-                    orderby=groupby,
-                    lazy=False,
-                )
+            return None
+        period = bool(self._dashboard_period_config())
+        return (
+            self.env["mystic.dashboard.widget"]
+            # Grouped in the timezone the keys are read back in
+            .with_context(tz=self._get_user_timezone().zone).new(
+                {
+                    "name": source.label,
+                    "widget_type": "chart",
+                    # Any but a pie, which fills in no dates
+                    "chart_type": "bar",
+                    "model_id": config.model_id.id,
+                    "domain": config.domain,
+                    "x_axis_field_id": config.date_field_id.id,
+                    "x_axis_interval": self.x_axis_interval,
+                    "y_axis_aggregation": config.aggregation,
+                    "y_axis_measure_id": config.measure_field_id.id,
+                    # Without a dashboard period, the chart would take its own
+                    "date_field_id": period and config.date_field_id.id,
+                    # and the dates are filled from the first to the last of
+                    # all the sources (`_labels_between`): one filling its own
+                    # would be filled where they are too far apart to be
+                    "show_empty_dates": self.show_empty_dates and period,
+                }
             )
-        except Exception as e:
-            _logger.error(
-                "read_group failed for source %s (model: %s): %s",
-                source.id,
-                config.model_name,
-                e,
-            )
-            return {}, {}
-
-        values, labels = {}, {}
-        for group in groups:
-            # Odoo gives the period's bounds here, and its label in place of
-            # the value
-            bounds = group["__range"][groupby]
-            if not bounds:
-                # Records without a date
-                continue
-            key = self._period_key(bounds, date_field)
-            values[key] = group.get(agg_field) or 0
-            labels[key] = group[groupby]
-        return values, labels
+        )
 
     def _period_key(self, bounds, date_field):
         """The key of a period: its first day in the user's timezone, in ISO
@@ -186,96 +196,33 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
             ).date()
         return first_day.isoformat()
 
-    def _range_period_labels(self, found):
-        """The labels of every period of the widget's range, by key: the
-        dashboard period up to now, records or not, and from the first period
-        found to the last, which may lie later in the period than now.
-
-        :param found: the labels of the periods found, by key
+    def _labels_between(self, first, last):
+        """The labels of every period from the one keyed ``first`` to the one
+        keyed ``last``, by key: the sources line up on all of them.
         """
         source = self.data_source_ids.sudo().filtered(
             lambda s: s.model_id and s.date_field_id
         )[:1]
         if not source:
             return {}
-        config = self._dashboard_period_config()
-        bounds = config and self._period_local_bounds(
-            config["period"],
-            config["custom_start"],
-            config["custom_end"],
-            config["filter_type"],
-            config["period_id"],
-        )
-        moments = [
-            datetime.combine(date.fromisoformat(key), time.min)
-            for key in ((min(found), max(found)) if found else ())
-        ]
-        if bounds:
-            now = self._utc_to_user_datetime(fields.Datetime.now())
-            start = bounds[0]
-            end = min(bounds[1] - timedelta(microseconds=1), now)
-            if start <= end:
-                moments += [start, end]
-        if not moments:
-            return {}
         # Labelled as the sources' periods are: grouped in the same timezone
         model = self.env[source.model_name].with_context(
             tz=self._get_user_timezone().zone
         )
         groupby = f"{source.date_field_id.name}:{self.x_axis_interval}"
+        first, last = (
+            datetime.combine(date.fromisoformat(key), time.min) for key in (first, last)
+        )
         return {
             self._period_key(group["__range"][groupby], source.date_field_id): group[
                 groupby
             ]
-            for group in empty_date_groups(model, groupby, min(moments), max(moments))
+            for group in empty_date_groups(model, groupby, first, last)
         }
 
-    def _source_domain(self, source):
-        """A source's records: its filter, within the dashboard period."""
-        domain = source._custom_domain()
-        period = self._dashboard_period_config()
-        if period:
-            domain = expression.AND(
-                [domain, self._build_period_domain_for_source(source, period)]
-            )
-        return domain
-
-    def _build_period_domain_for_source(self, source, dashboard_period_config):
-        """Build period domain for a specific data source.
-
-        Args:
-            source: mystic.dashboard.multi.widget.data.source record
-            dashboard_period_config: Dict with period, custom_start, custom_end, filter_type
-
-        Returns:
-            list: Domain for date filtering
-        """
-        date_field_name = source.sudo().date_field_id.name
-        date_field_type = source.sudo().date_field_id.ttype
-        period_type = dashboard_period_config["period"]
-        filter_type = dashboard_period_config.get("filter_type", "datetime")
-
-        dates = self._get_normalized_period_bounds(
-            period_type,
-            dashboard_period_config.get("custom_start"),
-            dashboard_period_config.get("custom_end"),
-            filter_type,
-            date_field_type,
-            period_id=dashboard_period_config.get("period_id"),
-        )
-
-        if not dates:
-            return []
-
-        start_date, end_date = dates
-
-        return [
-            (date_field_name, ">=", start_date),
-            (date_field_name, "<=", end_date),
-        ]
-
     def get_source_drilldown_action(self, source_id, x_value, x_label=None):
-        """The records behind one source's value for one period.
+        """The records behind one source's value for one period, as the
+        source's chart drills into them.
 
         :param source_id: one of this widget's sources
         :param x_value: the period's key, its first day in ISO format
@@ -284,26 +231,15 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         """
         self.ensure_one()
         source = self.data_source_ids.filtered(lambda s: s.id == source_id)
-        if not source:
+        chart = source and self._source_chart(source)
+        if not chart:
             return {"error": "Data source not found"}
-        date_field = source.sudo().date_field_id
-
-        domain = self._source_domain(source)
-
+        # The period's bounds as the chart gives them, for the source's field
+        groupby = f"{source.sudo().date_field_id.name}:{self.x_axis_interval}"
         start = datetime.combine(date.fromisoformat(x_value), time.min)
-        first, last = self._field_bounds(
-            (start, start + READ_GROUP_TIME_GRANULARITY[self.x_axis_interval]),
-            date_field.ttype,
+        (period,) = empty_date_groups(
+            chart.env[chart.model_name], groupby, start, start
         )
-        domain = expression.AND(
-            [
-                domain,
-                [(date_field.name, ">=", first), (date_field.name, "<=", last)],
-            ]
-        )
-        return drilldown_action(
-            self.env,
-            source.model_name,
-            domain,
-            f"{source.label} - {x_label or x_value}",
-        )
+        action = chart.get_chart_drilldown_action(period["__range"][groupby])
+        action["name"] = f"{source.label} - {x_label or x_value}"
+        return action
