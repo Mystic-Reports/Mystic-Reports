@@ -104,8 +104,8 @@ function isNeutral(raw) {
 
 /**
  * The string a value is hashed by: a record by its id, so renaming it keeps
- * its colour and translations do not change it, and a folded group by the
- * values it holds.
+ * its colour and translations do not change it, a folded group by the
+ * values it holds, and a date's group by when it starts.
  *
  * @param {*} raw
  * @returns {String}
@@ -116,6 +116,9 @@ function colorKey(raw) {
     }
     if (raw && typeof raw === "object" && "group_of" in raw) {
         return raw.group_of.join(",");
+    }
+    if (raw && typeof raw === "object" && "from" in raw) {
+        return raw.from;
     }
     return String(raw);
 }

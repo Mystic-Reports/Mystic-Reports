@@ -11,3 +11,8 @@
   the form's preview; the name stays what the widget is listed by.
 - [FIX] A table whose name or title holds `/`, `\`, `?`, `*`, `[`, `]` or `:`
   exports to Excel instead of failing.
+- [ADD] Multi-source widgets show the dates without records too, as zero:
+  every interval of the dashboard period up to today, even when no record
+  falls in it, or, without a period, those
+  between the first and the last date found. The forms of widgets grouped by
+  date have a *Show Empty Dates* setting to turn this off.

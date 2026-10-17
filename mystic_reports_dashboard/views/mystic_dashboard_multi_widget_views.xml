@@ -38,6 +38,7 @@
                             <field name="show_legend" widget="boolean_toggle"/>
                             <field name="legend_position" invisible="not show_legend"/>
                             <field name="show_grid" widget="boolean_toggle"/>
+                            <field name="show_empty_dates" widget="boolean_toggle"/>
                             <field name="palette_id"
                                    placeholder="The dashboard's palette"
                                    options="{'no_create': True, 'no_quick_create': True}"/>

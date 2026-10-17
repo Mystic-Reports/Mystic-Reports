@@ -64,6 +64,12 @@ class MysticDashboardMultiWidget(models.Model):
         default="month",
         help="Time granularity for X-axis grouping",
     )
+    show_empty_dates = fields.Boolean(
+        default=True,
+        help="Show the dates without records too, as zero: every interval of "
+        "the dashboard period up to now, or, without one, from the first "
+        "date found to the last.",
+    )
 
     show_legend = fields.Boolean(
         default=True,

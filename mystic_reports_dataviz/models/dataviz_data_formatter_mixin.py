@@ -131,7 +131,15 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         except Exception as e:
             return {"error": f"read_group failed: {str(e)}"}
 
-        if not groups and not any(config["listed"] for config in slots):
+        for config in slots:
+            config["ranges"] = self._date_ranges(groups, config)
+        # A pie has no slice to give a date without records
+        filled = (
+            self._empty_date_groups(target_model, x_config)
+            if self.chart_type != "pie"
+            else []
+        )
+        if not groups and not filled and not any(config["listed"] for config in slots):
             return {"labels": [], "datasets": [], "record_count": 0}
 
         series_rank = (
@@ -147,8 +155,24 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             and x_config["groups_policy"] in ("found", "listed_found")
             else {}
         )
+        # Side by side, a date without records would drop out of every group
+        # unnoticed; stacked, or as a line, it would only add a legend entry
+        # or a flat line
+        filled_series = (
+            self._empty_date_groups(target_model, series_config)
+            if series_config and self.chart_type == "bar" and not self.show_stacked
+            else []
+        )
         return self._format_chart_data(
-            groups, x_config, series_config, measure, record_count, x_rank, series_rank
+            groups,
+            x_config,
+            series_config,
+            measure,
+            record_count,
+            x_rank,
+            series_rank,
+            filled,
+            filled_series,
         )
 
     def _top_groups(self, groups, x_key, measure, n):
@@ -187,6 +211,8 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         record_count,
         x_rank,
         series_rank,
+        filled=(),
+        filled_series=(),
     ):
         """Labels and datasets from the groups: categories in display order
         (listed first, then found, then Others), one dataset per series in
@@ -195,6 +221,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         :param x_rank: the rank of each category, from ``_slot_rank``, or
             empty to keep the order of the groups
         :param series_rank: the rank of each series, from ``_slot_rank``
+        :param filled: the groups of the dates on the axis no record falls
+            on, from ``_empty_date_groups``
+        :param filled_series: likewise, of the dates of a date series
         """
         x_key = x_config["groupby_field"]
         series_key = series_config["groupby_field"] if series_config else None
@@ -224,6 +253,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             )
 
         x_order.sort(key=lambda key: x_rank.get(key, len(x_rank)))
+        if filled:
+            for group in filled:
+                x_value = self._group_key(group[x_key])
+                x_order.append(x_value)
+                x_raw[x_value] = group[x_key]
+            x_order.sort(key=self._time_order(x_config))
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_config)
         x_field = self.sudo().x_axis_field_id
         x_display = self._read_display_values(
@@ -234,7 +269,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 self._group_label(x_raw[x], x_field, x_config, x_display)
                 for x in x_order
             ],
-            "raw_x_values": [self._serialize_for_json(x_raw[x]) for x in x_order],
+            "raw_x_values": [self._drill_value(x_raw[x], x_config) for x in x_order],
             "label_colors": [x_config["colors"].get(x) for x in x_order],
             "record_count": record_count,
             "has_period_type_mismatch": self.has_period_type_mismatch,
@@ -248,6 +283,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             return result
 
         series_order.sort(key=lambda key: series_rank.get(key, len(series_rank)))
+        if filled_series:
+            for group in filled_series:
+                series_value = self._group_key(group[series_key])
+                series_order.append(series_value)
+                series_raw[series_value] = group[series_key]
+            series_order.sort(key=self._time_order(series_config))
         series_order, series_raw = arrange_flat_keys(
             series_order, series_raw, series_config
         )
@@ -263,7 +304,9 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                     series_raw[series], series_field, series_config, series_display
                 ),
                 "data": [settle(values.get((x, series), 0)) for x in x_order],
-                "raw_series_value": self._serialize_for_json(series_raw[series]),
+                "raw_series_value": self._drill_value(
+                    series_raw[series], series_config
+                ),
                 "color": series_config["colors"].get(series),
             }
             for series in series_order

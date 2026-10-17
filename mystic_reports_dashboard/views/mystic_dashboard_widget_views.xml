@@ -493,6 +493,10 @@
                                         <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                         <field name="pivot_show_col_totals" widget="boolean_toggle"/>
                                         <field name="pivot_measure_headers" invisible="not pivot_col_field_id"/>
+                                        <field name="pivot_fills_dates" invisible="1"/>
+                                        <field name="show_empty_dates"
+                                               widget="boolean_toggle"
+                                               invisible="not pivot_fills_dates"/>
                                     </group>
                                 </group>
                             </group>
@@ -547,6 +551,10 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                             <field name="show_value_labels" widget="boolean_toggle"
                                                    invisible="chart_type != 'bar'"
                                                    help="Print each bar's value inside it; a bar too small to hold its label stays blank"/>
+                                            <!-- Where a date can be filled: on the axis, or as the
+                                                 series of bars side by side -->
+                                            <field name="show_empty_dates" widget="boolean_toggle"
+                                                   invisible="chart_type == 'pie' or (x_axis_type != 'date' and (chart_type != 'bar' or series_field_type not in ('date', 'datetime') or show_stacked))"/>
                                             <field name="palette_id"
                                                    placeholder="The dashboard's palette"
                                                    options="{'no_create': True, 'no_quick_create': True}"/>

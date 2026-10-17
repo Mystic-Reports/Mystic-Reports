@@ -1,12 +1,13 @@
 import logging
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from odoo import models
+from odoo import fields, models
 from odoo.exceptions import AccessError
 from odoo.osv import expression
 
 from ..tools.aggregates import Extreme, Mean, Share, settle
+from ..tools.date_groups import empty_date_groups
 from ..tools.drilldown import drilldown_action
 from ..tools.listed_groups import (
     OTHERS,
@@ -455,6 +456,76 @@ class PivotToListAdapter(models.AbstractModel):
             key = self._fold_group_value(group.get(groupby, False), config)[0]
             rank.setdefault(key, len(rank))
         return rank
+
+    def _date_ranges(self, groups, config):
+        """The intervals of a date slot's groups by label, as ``read_group``
+        bounds them: ``from`` and ``to``, in UTC for a datetime. Empty for
+        another slot."""
+        groupby = config["groupby_field"]
+        return {
+            group[groupby]: group["__range"][groupby]
+            for group in groups
+            if group.get("__range", {}).get(groupby)
+        }
+
+    def _empty_date_groups(self, model, config):
+        """The groups of a date slot for the intervals no record falls in,
+        when the widget shows them, noted in the slot's ``ranges`` too.
+
+        They run over the widget's period, up to now, when it filters by one,
+        records or not, and from the first interval found to the last: a date
+        other than the one the period filters may fall outside it, though
+        most follow it (a flight's day, its moment filtered).
+
+        :param config: the slot's config, its ``ranges`` those found
+        """
+        field = model._fields.get(config["name"])
+        if not (self.show_empty_dates and field and field.type in ("date", "datetime")):
+            return []
+        found = config["ranges"]
+        groupby = config["groupby_field"]
+        is_date = field.type == "date"
+        if is_date:
+            moments = [fields.Date.to_date(b["from"]) for b in found.values()]
+        else:
+            moments = [
+                self._utc_to_user_datetime(fields.Datetime.to_datetime(b["from"]))
+                for b in found.values()
+            ]
+        bounds = None
+        # Without a date field, its period filters nothing
+        if self.sudo().date_field_id:
+            bounds = self._period_bounds(self._dashboard_period_config())
+        if bounds:
+            now = self._utc_to_user_datetime(fields.Datetime.now())
+            start = bounds[0]
+            end = min(bounds[1] - timedelta(microseconds=1), now)
+            if is_date:
+                start, end = start.date(), end.date()
+            if start <= end:
+                moments += [start, end]
+        if not moments:
+            return []
+        filled = [
+            group
+            for group in empty_date_groups(model, groupby, min(moments), max(moments))
+            if group[groupby] not in found
+        ]
+        found.update(self._date_ranges(filled, config))
+        return filled
+
+    def _drill_value(self, raw_value, config):
+        """A grouped value as the client sends it back to drill into it: a
+        date's group as its interval, since its label cannot be searched."""
+        ranges = config.get("ranges", {})
+        bounds = ranges.get(raw_value) if isinstance(raw_value, str) else None
+        return bounds or self._serialize_for_json(raw_value)
+
+    def _time_order(self, config):
+        """A sort key putting a date slot's keys in time, the group of the
+        records without a date last."""
+        ranges = config["ranges"]
+        return lambda key: (key not in ranges, ranges.get(key, {}).get("from", ""))
 
     def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
         """Take the values cells and totals carry as parts; a row keeps the
@@ -963,11 +1034,32 @@ class PivotToListAdapter(models.AbstractModel):
                     rank.get(key, len(rank)) for rank, key in zip(ranks, keys)
                 ]
             )
+        for config in slots:
+            config["ranges"] = self._date_ranges(groups, config)
+        # Under another dimension, a date's empty intervals would be repeated
+        # under each of its groups
+        if len(row_configs) == 1:
+            row_config = row_configs[0]
+            filled = self._empty_date_groups(target_model, row_config)
+            for group in filled:
+                raw = group[row_config["groupby_field"]]
+                row_key_tuples.append((self._group_key(raw),))
+                row_raw_data[row_key_tuples[-1]] = [raw]
+            if filled:
+                in_time = self._time_order(row_config)
+                row_key_tuples.sort(key=lambda keys: in_time(keys[0]))
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_configs)
         if col_config:
             # The query sorts by the rows first
             rank = self._slot_rank(target_model, base_domain, col_config)
             col_keys.sort(key=lambda key: rank.get(key, len(rank)))
+            filled = self._empty_date_groups(target_model, col_config)
+            for group in filled:
+                raw = group[col_config["groupby_field"]]
+                col_keys.append(self._group_key(raw))
+                col_raw_data[col_keys[-1]] = raw
+            if filled:
+                col_keys.sort(key=self._time_order(col_config))
             col_keys, col_raw_data = arrange_flat_keys(
                 col_keys, col_raw_data, col_config
             )
@@ -1031,7 +1123,7 @@ class PivotToListAdapter(models.AbstractModel):
         if col_keys:
             for col_key in col_keys:
                 raw_val = col_raw_data.get(col_key, False)
-                col_raw_values.append(self._serialize_for_json(raw_val))
+                col_raw_values.append(self._drill_value(raw_val, col_config))
 
         return {
             "type": "pivot_table",
@@ -1223,7 +1315,10 @@ class PivotToListAdapter(models.AbstractModel):
                 highlight_column = indent_level
 
                 # Store raw values for drill-down (preserve tuples as lists for JSON)
-                raw_values_list = [self._serialize_for_json(rv) for rv in raw_values]
+                raw_values_list = [
+                    self._drill_value(raw, config)
+                    for raw, config in zip(raw_values, row_configs)
+                ]
 
                 hierarchical_rows.append(
                     {
@@ -1281,8 +1376,8 @@ class PivotToListAdapter(models.AbstractModel):
             list: Odoo domain clauses
 
         Note:
-            Date/datetime fields with grouped display strings (e.g., "April 2025")
-            are automatically skipped since they can't be used in equality filters.
+            A date's group comes as its interval, ``from`` and ``to``. Its
+            label (e.g., "April 2025") cannot be searched and is skipped.
         """
 
         domain = []
@@ -1299,6 +1394,15 @@ class PivotToListAdapter(models.AbstractModel):
             # A group a set line folds several values into
             if is_folded(raw_val):
                 domain.append((field_name, "in", raw_val["group_of"]))
+                continue
+            # A date's group, sent as its interval
+            if isinstance(raw_val, dict) and "from" in raw_val:
+                domain.extend(
+                    [
+                        (field_name, ">=", raw_val["from"]),
+                        (field_name, "<", raw_val["to"]),
+                    ]
+                )
                 continue
 
             # Get field type to validate value compatibility

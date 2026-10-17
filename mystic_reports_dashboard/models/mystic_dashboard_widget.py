@@ -74,6 +74,19 @@ class MysticDashboardWidget(models.Model):
         copy=True,
         help="Calculated measures for pivot table cells",
     )
+    pivot_fills_dates = fields.Boolean(
+        compute="_compute_pivot_fills_dates",
+        help="Whether the pivot has a date it can show the empty intervals "
+        "of: its column, or its only row dimension",
+    )
+
+    @api.depends("pivot_col_is_date_field", "pivot_dimension_ids.is_date_field")
+    def _compute_pivot_fills_dates(self):
+        for record in self:
+            dimensions = record.pivot_dimension_ids
+            record.pivot_fills_dates = record.pivot_col_is_date_field or (
+                len(dimensions) == 1 and dimensions.is_date_field
+            )
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
