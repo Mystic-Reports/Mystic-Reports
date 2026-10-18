@@ -26,6 +26,10 @@ $mystic-paper-font-family: join(("Mystic Paper",), $font-family-sans-serif, $sep
 
 .o_mystic_paper {
   padding: 0;
+  // The gap between a widget's title, its content and its note, narrower than
+  // on screen, where the dashboard around the widgets sets it; the print page
+  // has no dashboard around them
+  --dashboard-header-spacing: #{$spacing-xs};
   font-family: $mystic-paper-font-family;
   // Figures too: Roboto's are all as wide, so columns of numbers still align
   --#{$prefix}font-monospace: #{inspect($mystic-paper-font-family)};
