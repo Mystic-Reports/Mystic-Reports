@@ -10,11 +10,19 @@ In the server's configuration file:
 
 ```ini
 [mystic_chrome_headless]
-binary = /usr/bin/google-chrome   ; found on PATH when unset
-timeout = 60                      ; seconds for the page to load and get ready
-no_sandbox = False                ; needed when Odoo runs as root, e.g. in a container
+; Found on PATH when unset
+binary = /usr/bin/google-chrome
+; Seconds for the page to load and get ready
+timeout = 60
+; Only where Chrome's sandbox cannot run: as root, or in a container that
+; refuses it to other users, where Chrome stops with "Zygote process exited
+; prematurely"
+no_sandbox = False
 base_url = https://dashboards.example.org
 ```
+
+Keep comments on lines of their own: Odoo reads a comment after a value as
+part of the value.
 
 `base_url` is where Chrome fetches pages from. It defaults to
 `http://127.0.0.1:<http_port>`, which is only right when the server serves a

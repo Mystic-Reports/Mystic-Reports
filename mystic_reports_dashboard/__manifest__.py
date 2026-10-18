@@ -2,7 +2,7 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.3.7.1",
+    "version": "18.0.3.7.2",
     "depends": [
         "web",
         "mail",
@@ -52,6 +52,10 @@
         ],
         "web.assets_tests": [
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
+        ],
+        # Hoot specs, run by tests/test_js.py
+        "web.assets_unit_tests": [
+            "mystic_reports_dashboard/static/tests/**/*.test.js",
         ],
     },
     "license": "OPL-1",

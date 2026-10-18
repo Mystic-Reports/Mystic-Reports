@@ -11,6 +11,8 @@ from odoo.tests.common import HttpCase, TransactionCase
 
 from odoo.addons.mystic_chrome_headless.tools import chrome
 
+from .common import run_chrome_without_sandbox
+
 PAGE = (
     "data:text/html,<html><body style='font-family:sans-serif'>"
     "<h1>Printed by Chrome</h1></body></html>"
@@ -101,6 +103,10 @@ class TestRenderPath(TransactionCase):
 class TestChromeRenderer(TransactionCase):
     """Driving Chrome, whose failures are quiet ones."""
 
+    def setUp(self):
+        super().setUp()
+        run_chrome_without_sandbox(self)
+
     def test_a_page_comes_back_as_a_pdf(self):
         pdf = self.env["mystic.chrome.headless"]._render_url(
             PAGE, paper={"width_mm": 210, "height_mm": 297, "margin_mm": 10}
@@ -126,8 +132,9 @@ class TestChromeRenderer(TransactionCase):
 
     def test_a_browser_that_will_not_start_says_why(self):
         """A confined or too-old browser is diagnosed, not just reported."""
+        # With the sandbox, so that the first flag it refuses is Chrome's own
         with self.assertRaises(chrome.ChromeError) as refused:
-            chrome.render_pdf(PAGE, binary="/bin/ls", timeout=5)
+            chrome.render_pdf(PAGE, binary="/bin/ls", timeout=5, no_sandbox=False)
 
         self.assertIn("/bin/ls", str(refused.exception))
         self.assertIn("--headless", str(refused.exception))
@@ -153,6 +160,10 @@ class TestChromeRenderer(TransactionCase):
 @tagged("-at_install", "post_install")
 class TestWhatTheServerAnswered(HttpCase):
     """A page the server refused is not a page to print."""
+
+    def setUp(self):
+        super().setUp()
+        run_chrome_without_sandbox(self)
 
     def test_an_error_page_is_not_printed(self):
         """It renders like anything else, so only its status tells it apart."""

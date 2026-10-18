@@ -1,6 +1,15 @@
 /** @odoo-module **/
 
-import {Component, onPatched, onWillUnmount, toRaw, useRef, useState} from "@odoo/owl";
+import {
+    Component,
+    onPatched,
+    onWillStart,
+    onWillUnmount,
+    onWillUpdateProps,
+    toRaw,
+    useRef,
+    useState,
+} from "@odoo/owl";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
@@ -8,8 +17,19 @@ import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
 import {_t} from "@web/core/l10n/translation";
 import {fitPaperTables} from "./fit_tables";
+import {loadPaperFonts} from "./paper_fonts";
 
 const MIN_CELLS = 1;
+
+/**
+ * Whether a dashboard with these props is a sheet of paper being edited.
+ *
+ * @param {Object} props
+ * @returns {Boolean}
+ */
+function drawsSheet(props) {
+    return Boolean(props.layout?.page && props.editMode);
+}
 
 /**
  * @param {Object} a
@@ -150,6 +170,10 @@ export class Dashboard extends Component {
         this.canvasRef = useRef("canvas");
         // Outline of where a widget dragged out of the palette would land
         this.state = useState({ghost: null});
+        // A sheet is drawn once the paper's font is in, so that its tables
+        // are fitted and its charts drawn in the font they print in
+        onWillStart(() => drawsSheet(this.props) && loadPaperFonts());
+        onWillUpdateProps((nextProps) => drawsSheet(nextProps) && loadPaperFonts());
         // The sheet sets its tables at the size they print at
         onPatched(() => {
             if (this.onPaper) {
@@ -302,7 +326,7 @@ export class Dashboard extends Component {
 
     /** Whether the canvas is a sheet of paper being edited */
     get onPaper() {
-        return Boolean(this.props.layout?.page && this.props.editMode);
+        return drawsSheet(this.props);
     }
 
     /**

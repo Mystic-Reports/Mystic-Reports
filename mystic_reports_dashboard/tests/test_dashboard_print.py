@@ -1,5 +1,3 @@
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-
 import unittest
 from unittest.mock import patch
 
@@ -7,6 +5,7 @@ import odoo.tests
 from odoo import Command
 from odoo.tests.common import HttpCase, TransactionCase
 
+from odoo.addons.mystic_chrome_headless.tests.common import run_chrome_without_sandbox
 from odoo.addons.mystic_chrome_headless.tools import chrome
 
 from ..models.mystic_dashboard import MysticDashboard
@@ -193,8 +192,56 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
                 login="admin",
             )
 
+    def test_paper_is_set_in_the_font_shipped_with_odoo(self):
+        """Its tables are fitted in that font, whatever fonts the server's
+        Chrome has, before the page says it is ready."""
+        self.browser_js(
+            f"/mystic_dashboard/print/{self.dashboard.id}",
+            """
+            const started = Date.now();
+            (function check() {
+                if (!document.body.dataset.printReady) {
+                    if (Date.now() - started > 20000) {
+                        throw new Error("the page never became ready");
+                    }
+                    return setTimeout(check, 50);
+                }
+                const faces = [...document.fonts]
+                    .filter((face) => face.family.replaceAll('"', "") === "Mystic Paper")
+                    .map((face) => `${face.weight} ${face.status}`)
+                    .sort();
+                if (faces.join() !== "400 loaded,500 600 loaded,700 loaded") {
+                    throw new Error(`the paper's faces: ${faces.join() || "none"}`);
+                }
+                // Headers and subtotals are semibold: the medium face, not the bold
+                const width = (weight) => {
+                    const sample = document.createElement("span");
+                    sample.textContent = "РАЗОМ 1234567890";
+                    // Out of the flow, as wide as its text whatever holds it
+                    sample.style.cssText = `position: absolute; font-weight: ${weight}`;
+                    document.querySelector(".o_mystic_paper").append(sample);
+                    const measured = sample.getBoundingClientRect().width;
+                    sample.remove();
+                    return measured;
+                };
+                if (width(600) !== width(500)) {
+                    throw new Error(`semibold is ${width(600)}px wide, medium ${width(500)}px`);
+                }
+                const table = document.querySelector(".mystic-table td");
+                const family = getComputedStyle(table).fontFamily;
+                if (!family.startsWith('"Mystic Paper"')) {
+                    throw new Error(`a table is set in ${family}`);
+                }
+                console.log("test successful");
+            })();
+            """,
+            login="admin",
+        )
+
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):
+        run_chrome_without_sandbox(self)
+
         pdf = self.dashboard._render_print_pdf({"period": "all_time"})
 
         self.assertTrue(pdf.startswith(b"%PDF"))
