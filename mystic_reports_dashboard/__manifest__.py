@@ -53,6 +53,10 @@
         "web.assets_tests": [
             "mystic_reports_dashboard/static/tests/tours/**/*.esm.js",
         ],
+        # Hoot specs, run by tests/test_js.py
+        "web.assets_unit_tests": [
+            "mystic_reports_dashboard/static/tests/**/*.test.js",
+        ],
     },
     "license": "OPL-1",
 }

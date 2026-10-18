@@ -22,3 +22,4 @@ from . import test_multi_source
 from . import test_chart_labels
 from . import test_placeholders
 from . import test_widget_kinds
+from . import test_js
