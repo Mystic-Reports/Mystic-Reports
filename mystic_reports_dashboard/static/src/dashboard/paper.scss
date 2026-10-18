@@ -10,7 +10,9 @@
 // and fits its tables a size smaller. The family name is private: Odoo's
 // report fonts declare "Roboto" with its regular weight alone. paper_fonts.js
 // loads these faces before paper is drawn.
-@each $weight, $type in (400: "Regular", 500: "Medium", 700: "Bold") {
+// Odoo ships no semibold: the medium face serves it, lighter than the bold that
+// would otherwise stand in, so subtotals read apart from totals
+@each $type, $weight in ("Regular": 400, "Medium": 500 600, "Bold": 700) {
   @font-face {
     font-family: "Mystic Paper";
     // Spelled out from its leading slash: the asset bundle reads any other

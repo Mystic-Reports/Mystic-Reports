@@ -211,8 +211,22 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
                     .filter((face) => face.family.replaceAll('"', "") === "Mystic Paper")
                     .map((face) => `${face.weight} ${face.status}`)
                     .sort();
-                if (faces.join() !== "400 loaded,500 loaded,700 loaded") {
+                if (faces.join() !== "400 loaded,500 600 loaded,700 loaded") {
                     throw new Error(`the paper's faces: ${faces.join() || "none"}`);
+                }
+                // Headers and subtotals are semibold: the medium face, not the bold
+                const width = (weight) => {
+                    const sample = document.createElement("span");
+                    sample.textContent = "РАЗОМ 1234567890";
+                    // Out of the flow, as wide as its text whatever holds it
+                    sample.style.cssText = `position: absolute; font-weight: ${weight}`;
+                    document.querySelector(".o_mystic_paper").append(sample);
+                    const measured = sample.getBoundingClientRect().width;
+                    sample.remove();
+                    return measured;
+                };
+                if (width(600) !== width(500)) {
+                    throw new Error(`semibold is ${width(600)}px wide, medium ${width(500)}px`);
                 }
                 const table = document.querySelector(".mystic-table td");
                 const family = getComputedStyle(table).fontFamily;
