@@ -5,6 +5,7 @@ import odoo.tests
 from odoo import Command
 from odoo.tests.common import HttpCase, TransactionCase
 
+from odoo.addons.mystic_chrome_headless.tests.common import run_chrome_without_sandbox
 from odoo.addons.mystic_chrome_headless.tools import chrome
 
 from ..models.mystic_dashboard import MysticDashboard
@@ -239,6 +240,8 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
 
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):
+        run_chrome_without_sandbox(self)
+
         pdf = self.dashboard._render_print_pdf({"period": "all_time"})
 
         self.assertTrue(pdf.startswith(b"%PDF"))
