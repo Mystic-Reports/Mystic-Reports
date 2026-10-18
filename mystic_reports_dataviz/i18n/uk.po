@@ -1532,7 +1532,7 @@ msgstr "Топ N"
 #. odoo-javascript
 #: code:addons/mystic_reports_dataviz/static/src/components/pivot_table.xml:0
 msgid "Total"
-msgstr "Загалом"
+msgstr "Разом"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__tree
