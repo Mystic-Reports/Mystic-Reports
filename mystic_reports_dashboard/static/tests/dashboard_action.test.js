@@ -1,5 +1,3 @@
-/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-
 import {Deferred, advanceTime, animationFrame} from "@odoo/hoot-mock";
 import {contains, getService, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
 import {expect, test} from "@odoo/hoot";

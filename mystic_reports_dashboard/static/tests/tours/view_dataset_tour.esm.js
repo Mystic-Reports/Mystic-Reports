@@ -1,5 +1,3 @@
-/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-
 import {registry} from "@web/core/registry";
 
 registry.category("web_tour.tours").add("view_dataset_tour", {

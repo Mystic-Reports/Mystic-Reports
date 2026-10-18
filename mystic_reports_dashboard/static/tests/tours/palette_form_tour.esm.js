@@ -1,5 +1,3 @@
-/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-
 import {registry} from "@web/core/registry";
 
 const LINE = '.o_field_widget[name="color_ids"] .o_data_row';

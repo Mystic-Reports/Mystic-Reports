@@ -1,5 +1,3 @@
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-
 import unittest
 
 from odoo.tests import HttpCase, tagged

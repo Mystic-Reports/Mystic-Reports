@@ -1,5 +1,3 @@
-/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
-
 import {Component, useState, xml} from "@odoo/owl";
 import {Deferred, animationFrame} from "@odoo/hoot-mock";
 import {expect, test} from "@odoo/hoot";

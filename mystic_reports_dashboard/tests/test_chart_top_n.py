@@ -1,5 +1,3 @@
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
