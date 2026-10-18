@@ -6,6 +6,14 @@
   min-height: 500px;
 }
 
+// The widget form's tabs differ in height, and Odoo centres a dialog on its
+// content: at full height the dialog no longer moves the tabs under the pointer
+@include media-breakpoint-up(sm) {
+  .modal-content:has(.o_mystic_widget_form) {
+    height: 100%;
+  }
+}
+
 // Preview field widget
 .o_widget_preview_field {
   flex: 1;
