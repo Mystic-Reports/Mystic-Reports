@@ -11,7 +11,7 @@
                 <field name="widget_type"/>
                 <field name="chart_type" optional="show"/>
                 <field name="model_id" optional="show"/>
-                <field name="x_axis_field_id" optional="hide"/>
+                <field name="x_axis_field_id" optional="hide" context="{'hide_model': True}"/>
                 <field name="y_axis_aggregation" optional="hide"/>
                 <field name="active" column_invisible="1"/>
             </list>
@@ -22,7 +22,7 @@
         <field name="name">mystic.dashboard.widget.form</field>
         <field name="model">mystic.dashboard.widget</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_mystic_widget_form">
                 <sheet>
                     <field name="x_axis_relation_model_id" invisible="1"/>
                     <field name="series_relation_model_id" invisible="1"/>
@@ -41,508 +41,477 @@
                                 <h1><field name="name" placeholder="Widget name"/></h1>
                                 <h2><field name="title"
                                            placeholder="Title shown above it: the name when empty, placeholders such as {period} allowed"/></h2>
-                                <div class="text-muted small" colspan="2">
-                                    You can use following placeholders in title:
+                                <div class="text-muted small mb-3">
+                                    Placeholders in the title and the note, filled with the period of the figures:
                                     {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
                                 </div>
                             </div>
-                            <group>
-                                <group string="Basic Information">
-                                    <field name="widget_type" widget="radio"/>
+                            <!-- 7/5: at half the width, the type's radio wraps beside
+                                 the table mode's longer label -->
+                            <group col="12">
+                                <group colspan="7">
+                                    <field name="widget_type" widget="radio"
+                                           options="{'horizontal': true}"/>
                                     <field name="chart_type" invisible="widget_type != 'chart'"
                                            required="widget_type == 'chart'"/>
                                     <field name="table_mode" invisible="widget_type != 'table'"
                                            required="widget_type == 'table'"/>
                                 </group>
-                                <group string="Model Selection">
+                                <group colspan="5">
                                     <field name="model_id" required="True"
                                            placeholder="Select a model to configure data sources"/>
                                 </group>
                             </group>
 
-                            <group string="Pie Chart Configuration"
-                                   invisible="widget_type != 'chart' or chart_type != 'pie'">
-                                <div class="alert alert-info" role="alert" colspan="2">
-                                    Pie charts show distribution across categories
-                                </div>
+                            <notebook>
+                                <page string="Data" name="data">
+                                    <group name="data_pie" invisible="widget_type != 'chart' or chart_type != 'pie'">
+                                        <group string="Categories (Slices)" colspan="2">
+                                            <field name="x_axis_field_id"
+                                                   string="Dimension"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   placeholder="Field to group by (e.g., state, category)..."
+                                                   required="widget_type == 'chart' and chart_type == 'pie'"
+                                                   help="Field that defines pie chart slices"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="x_axis_display_field_id"
+                                                   string="Label By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="not x_axis_relation_model_id"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="top_n"
+                                                   invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
+                                                   help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                            <field name="top_n_others"
+                                                   invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                            <field name="x_axis_groups_policy"
+                                                   string="Groups Shown"
+                                                   invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                            <field name="x_axis_others_label"
+                                                   string="Others Label"
+                                                   invisible="x_axis_groups_policy != 'listed_others'"
+                                                   placeholder="Others"/>
+                                            <field name="x_axis_group_set_id"
+                                                   string="Group Set"
+                                                   invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                                   required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                                   domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                                   context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
+                                            <field name="x_axis_type" invisible="1"/>
+                                            <field name="x_axis_field_type" invisible="1"/>
+                                        </group>
 
-                                <group string="Categories (Slices)">
-                                    <field name="x_axis_field_id"
-                                           string="Dimension"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           placeholder="Field to group by (e.g., state, category)..."
-                                           required="widget_type == 'chart' and chart_type == 'pie'"
-                                           help="Field that defines pie chart slices"/>
-                                    <field name="x_axis_display_field_id"
-                                           string="Label By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="not x_axis_relation_model_id"/>
-                                    <field name="top_n"
-                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
-                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
-                                    <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
-                                    <field name="x_axis_groups_policy"
-                                           string="Groups Shown"
-                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
-                                    <field name="x_axis_others_label"
-                                           string="Others Label"
-                                           invisible="x_axis_groups_policy != 'listed_others'"
-                                           placeholder="Others"/>
-                                    <field name="x_axis_group_set_id"
-                                           string="Group Set"
-                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
-                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
-                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
-                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
-                                    <field name="x_axis_type"
-                                           string="Dimension Type"
-                                           readonly="1"/>
-                                    <field name="x_axis_field_type" invisible="1"/>
-                                </group>
+                                        <group string="Value Calculation" colspan="2">
+                                            <field name="y_axis_aggregation"
+                                                   string="Aggregation"
+                                                   required="widget_type == 'chart' and chart_type == 'pie'"/>
+                                            <field name="y_axis_measure_id"
+                                                   string="Measure"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="y_axis_aggregation == 'count'"
+                                                   required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
+                                                   help="Numeric field to aggregate per slice"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="y_axis_decimals"/>
+                                        </group>
+                                    </group>
 
-                                <group string="Value Calculation">
-                                    <field name="y_axis_aggregation"
-                                           string="Aggregation"
-                                           required="widget_type == 'chart' and chart_type == 'pie'"/>
-                                    <field name="y_axis_measure_id"
-                                           string="Measure"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="y_axis_aggregation == 'count'"
-                                           required="widget_type == 'chart' and chart_type == 'pie' and y_axis_aggregation != 'count'"
-                                           help="Numeric field to aggregate per slice"/>
-                                    <field name="y_axis_decimals"/>
-                                </group>
-                            </group>
+                                    <group name="data_bar" invisible="widget_type != 'chart' or chart_type != 'bar'">
+                                        <group string="X-Axis (Categories/Time)" colspan="2">
+                                            <field name="x_axis_field_id"
+                                                   string="Dimension"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   placeholder="Field for X-axis (e.g., date, category)..."
+                                                   required="widget_type == 'chart' and chart_type == 'bar'"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="x_axis_display_field_id"
+                                                   string="Label By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="not x_axis_relation_model_id"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="top_n"
+                                                   invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
+                                                   help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                            <field name="top_n_others"
+                                                   invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                            <field name="x_axis_groups_policy"
+                                                   string="Groups Shown"
+                                                   invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                            <field name="x_axis_others_label"
+                                                   string="Others Label"
+                                                   invisible="x_axis_groups_policy != 'listed_others'"
+                                                   placeholder="Others"/>
+                                            <field name="x_axis_group_set_id"
+                                                   string="Group Set"
+                                                   invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                                   required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                                   domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                                   context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
+                                            <field name="x_axis_type" invisible="1"/>
+                                            <field name="x_axis_interval"
+                                                   string="Time Granularity"
+                                                   invisible="x_axis_type != 'date'"
+                                                   required="widget_type == 'chart' and chart_type == 'bar' and x_axis_type == 'date'"
+                                                   help="Group dates by day, week, month, etc."/>
+                                        </group>
 
-                            <group string="Bar Chart Configuration"
-                                   invisible="widget_type != 'chart' or chart_type != 'bar'">
-                                <div class="alert alert-info" role="alert" colspan="2">
-                                    Bar charts compare values across categories or time periods
-                                </div>
+                                        <group string="Y-Axis (Values)" colspan="2">
+                                            <field name="y_axis_aggregation"
+                                                   string="Aggregation"
+                                                   required="widget_type == 'chart' and chart_type == 'bar'"/>
+                                            <field name="y_axis_measure_id"
+                                                   string="Measure"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="y_axis_aggregation == 'count'"
+                                                   required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
+                                                   help="Numeric field to measure on Y-axis"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="y_axis_decimals"/>
+                                        </group>
 
-                                <group string="X-Axis (Categories/Time)">
-                                    <field name="x_axis_field_id"
-                                           string="Dimension"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           placeholder="Field for X-axis (e.g., date, category)..."
-                                           required="widget_type == 'chart' and chart_type == 'bar'"/>
-                                    <field name="x_axis_display_field_id"
-                                           string="Label By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="not x_axis_relation_model_id"/>
-                                    <field name="top_n"
-                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
-                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
-                                    <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
-                                    <field name="x_axis_groups_policy"
-                                           string="Groups Shown"
-                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
-                                    <field name="x_axis_others_label"
-                                           string="Others Label"
-                                           invisible="x_axis_groups_policy != 'listed_others'"
-                                           placeholder="Others"/>
-                                    <field name="x_axis_group_set_id"
-                                           string="Group Set"
-                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
-                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
-                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
-                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
-                                    <field name="x_axis_type"
-                                           string="Type"
-                                           readonly="1"/>
-                                    <field name="x_axis_interval"
-                                           string="Time Granularity"
-                                           invisible="x_axis_type != 'date'"
-                                           required="widget_type == 'chart' and chart_type == 'bar' and x_axis_type == 'date'"
-                                           help="Group dates by day, week, month, etc."/>
-                                </group>
+                                        <group string="Series/Grouping (Optional)" colspan="2">
+                                            <field name="series_field_id"
+                                                   string="Group By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   placeholder="Optional: create grouped or stacked bars"
+                                                   help="Creates multiple bar series per X-axis value"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="series_display_field_id"
+                                                   string="Name By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="not series_relation_model_id"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="series_groups_policy"
+                                                   string="Groups Shown"
+                                                   invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
+                                            <field name="series_others_label"
+                                                   string="Others Label"
+                                                   invisible="series_groups_policy != 'listed_others'"
+                                                   placeholder="Others"/>
+                                            <field name="series_group_set_id"
+                                                   string="Group Set"
+                                                   invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
+                                                   required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
+                                                   domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
+                                                   context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
+                                            <field name="series_field_type" invisible="1"/>
+                                            <field name="series_interval"
+                                                   string="Time Granularity"
+                                                   invisible="series_field_type not in ('date', 'datetime')"
+                                                   required="widget_type == 'chart' and chart_type == 'bar' and series_field_type in ('date', 'datetime')"
+                                                   help="One series per day, week, month, quarter or year"/>
+                                            <field name="show_stacked"
+                                                   string="Stacked"
+                                                   widget="boolean_toggle"
+                                                   invisible="not series_field_id"
+                                                   help="Stack bars on top of each other"/>
+                                            <field name="show_stacked_100"
+                                                   string="100% Stacked"
+                                                   widget="boolean_toggle"
+                                                   invisible="not series_field_id or not show_stacked"
+                                                   help="Show each series as a share of its category, so every bar fills the full height"/>
+                                        </group>
+                                    </group>
 
-                                <group string="Y-Axis (Values)">
-                                    <field name="y_axis_aggregation"
-                                           string="Aggregation"
-                                           required="widget_type == 'chart' and chart_type == 'bar'"/>
-                                    <field name="y_axis_measure_id"
-                                           string="Measure"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="y_axis_aggregation == 'count'"
-                                           required="widget_type == 'chart' and chart_type == 'bar' and y_axis_aggregation != 'count'"
-                                           help="Numeric field to measure on Y-axis"/>
-                                    <field name="y_axis_decimals"/>
-                                </group>
+                                    <group name="data_line" invisible="widget_type != 'chart' or chart_type != 'line'">
+                                        <group string="X-Axis (Time/Sequence)" colspan="2">
+                                            <field name="x_axis_field_id"
+                                                   string="Dimension"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   placeholder="Field for X-axis (typically date/time)..."
+                                                   required="widget_type == 'chart' and chart_type == 'line'"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="x_axis_display_field_id"
+                                                   string="Label By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="not x_axis_relation_model_id"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="top_n"
+                                                   invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
+                                                   help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
+                                            <field name="top_n_others"
+                                                   invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
+                                            <field name="x_axis_groups_policy"
+                                                   string="Groups Shown"
+                                                   invisible="x_axis_field_type not in ['many2one', 'selection']"/>
+                                            <field name="x_axis_others_label"
+                                                   string="Others Label"
+                                                   invisible="x_axis_groups_policy != 'listed_others'"
+                                                   placeholder="Others"/>
+                                            <field name="x_axis_group_set_id"
+                                                   string="Group Set"
+                                                   invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
+                                                   required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
+                                                   domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
+                                                   context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
+                                            <field name="x_axis_type" invisible="1"/>
+                                            <field name="x_axis_interval"
+                                                   string="Time Granularity"
+                                                   invisible="x_axis_type != 'date'"
+                                                   required="widget_type == 'chart' and chart_type == 'line' and x_axis_type == 'date'"
+                                                   help="Group dates by day, week, month, etc."/>
+                                        </group>
 
-                                <group string="Series/Grouping (Optional)" colspan="2">
-                                    <field name="series_field_id"
-                                           string="Group By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           placeholder="Optional: create grouped or stacked bars"
-                                           help="Creates multiple bar series per X-axis value"/>
-                                    <field name="series_display_field_id"
-                                           string="Name By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="not series_relation_model_id"/>
-                                    <field name="series_groups_policy"
-                                           string="Groups Shown"
-                                           invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
-                                    <field name="series_others_label"
-                                           string="Others Label"
-                                           invisible="series_groups_policy != 'listed_others'"
-                                           placeholder="Others"/>
-                                    <field name="series_group_set_id"
-                                           string="Group Set"
-                                           invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
-                                           required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
-                                           domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
-                                           context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
-                                    <field name="series_field_type" invisible="1"/>
-                                    <field name="series_interval"
-                                           string="Time Granularity"
-                                           invisible="series_field_type not in ('date', 'datetime')"
-                                           required="widget_type == 'chart' and chart_type == 'bar' and series_field_type in ('date', 'datetime')"
-                                           help="One series per day, week, month, quarter or year"/>
-                                    <field name="show_stacked"
-                                           string="Stacked"
-                                           widget="boolean_toggle"
-                                           invisible="not series_field_id"
-                                           help="Stack bars on top of each other"/>
-                                    <field name="show_stacked_100"
-                                           string="100% Stacked"
-                                           widget="boolean_toggle"
-                                           invisible="not series_field_id or not show_stacked"
-                                           help="Show each series as a share of its category, so every bar fills the full height"/>
-                                </group>
-                            </group>
+                                        <group string="Y-Axis (Values)" colspan="2">
+                                            <field name="y_axis_aggregation"
+                                                   string="Aggregation"
+                                                   required="widget_type == 'chart' and chart_type == 'line'"/>
+                                            <field name="y_axis_measure_id"
+                                                   string="Measure"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="y_axis_aggregation == 'count'"
+                                                   required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
+                                                   help="Numeric field to measure on Y-axis"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="y_axis_decimals"/>
+                                        </group>
 
-                            <group string="Line Chart Configuration"
-                                   invisible="widget_type != 'chart' or chart_type != 'line'">
-                                <div class="alert alert-info" role="alert" colspan="2">
-                                    Line charts show trends over time or progression across ordered values
-                                </div>
-
-                                <group string="X-Axis (Time/Sequence)">
-                                    <field name="x_axis_field_id"
-                                           string="Dimension"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           placeholder="Field for X-axis (typically date/time)..."
-                                           required="widget_type == 'chart' and chart_type == 'line'"/>
-                                    <field name="x_axis_display_field_id"
-                                           string="Label By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="not x_axis_relation_model_id"/>
-                                    <field name="top_n"
-                                           invisible="x_axis_type == 'date' or x_axis_groups_policy != 'found'"
-                                           help="Keep only the N categories with the highest values, highest first; 0 keeps them all"/>
-                                    <field name="top_n_others"
-                                           invisible="x_axis_type == 'date' or not top_n or x_axis_groups_policy != 'found'"/>
-                                    <field name="x_axis_groups_policy"
-                                           string="Groups Shown"
-                                           invisible="x_axis_field_type not in ['many2one', 'selection']"/>
-                                    <field name="x_axis_others_label"
-                                           string="Others Label"
-                                           invisible="x_axis_groups_policy != 'listed_others'"
-                                           placeholder="Others"/>
-                                    <field name="x_axis_group_set_id"
-                                           string="Group Set"
-                                           invisible="x_axis_groups_policy == 'found' or x_axis_field_type not in ['many2one', 'selection']"
-                                           required="x_axis_groups_policy != 'found' and x_axis_field_type in ['many2one', 'selection']"
-                                           domain="[('target_type', '=', x_axis_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', x_axis_relation_model_id)]"
-                                           context="{'default_target_type': x_axis_field_type, 'default_model_id': x_axis_relation_model_id or model_id}"/>
-                                    <field name="x_axis_type"
-                                           string="Type"
-                                           readonly="1"/>
-                                    <field name="x_axis_interval"
-                                           string="Time Granularity"
-                                           invisible="x_axis_type != 'date'"
-                                           required="widget_type == 'chart' and chart_type == 'line' and x_axis_type == 'date'"
-                                           help="Group dates by day, week, month, etc."/>
-                                </group>
-
-                                <group string="Y-Axis (Values)">
-                                    <field name="y_axis_aggregation"
-                                           string="Aggregation"
-                                           required="widget_type == 'chart' and chart_type == 'line'"/>
-                                    <field name="y_axis_measure_id"
-                                           string="Measure"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="y_axis_aggregation == 'count'"
-                                           required="widget_type == 'chart' and chart_type == 'line' and y_axis_aggregation != 'count'"
-                                           help="Numeric field to measure on Y-axis"/>
-                                    <field name="y_axis_decimals"/>
-                                </group>
-
-                                <group string="Multiple Lines (Optional)" colspan="2">
-                                    <field name="series_field_id"
-                                           string="Series"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           placeholder="Optional: create multiple trend lines"
-                                           help="Creates separate line per series value"/>
-                                    <field name="series_display_field_id"
-                                           string="Name By"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           invisible="not series_relation_model_id"/>
-                                    <field name="series_groups_policy"
-                                           string="Groups Shown"
-                                           invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
-                                    <field name="series_others_label"
-                                           string="Others Label"
-                                           invisible="series_groups_policy != 'listed_others'"
-                                           placeholder="Others"/>
-                                    <field name="series_group_set_id"
-                                           string="Group Set"
-                                           invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
-                                           required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
-                                           domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
-                                           context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
-                                    <field name="series_interval"
-                                           string="Time Granularity"
-                                           invisible="series_field_type not in ('date', 'datetime')"
-                                           required="widget_type == 'chart' and chart_type == 'line' and series_field_type in ('date', 'datetime')"
-                                           help="One line per day, week, month, quarter or year"/>
-                                </group>
-                            </group>
-
-                            <group string="Table Configuration" invisible="widget_type != 'table'">
-                                <div class="alert alert-info" role="alert" colspan="2">
-                                    Table shows raw records. Pivot table shows aggregated cross-tabulation.
-                                </div>
-
-                                <group colspan="2" string="Column Headers">
-                                    <field name="table_header_orientation"
-                                           string="Orientation"
-                                           help="Turn column headers to fit more columns on screen"/>
-                                    <field name="table_row_label_width"
-                                           string="Row Labels"
-                                           invisible="table_mode != 'pivot'"
-                                           help="How much room row labels get"/>
-                                </group>
-
-                                <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
-                                    <field name="table_field_ids">
-                                        <list editable="bottom">
-                                            <field name="sequence" widget="handle"/>
-                                            <field name="field_id"
-                                                   domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
-                                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                                            <field name="title" optional="show"
-                                                   placeholder="Optional: custom column header"/>
-                                        </list>
-                                    </field>
-                                </group>
-
-                                <group colspan="2" string="Sorting" invisible="table_mode != 'simple'">
-                                    <field name="simple_sort_field_id"
-                                           options="{'no_create': True, 'no_quick_create': True}"
-                                           domain="[('id', 'in', groupable_field_ids)]"
-                                           placeholder="e.g., sale_amount, create_date"
-                                           help="Sort records by this field"/>
-                                    <field name="simple_sort_order"
-                                           invisible="not simple_sort_field_id"/>
-                                </group>
-
-                                <group colspan="2" invisible="table_mode != 'pivot'">
-                                    <div class="alert alert-info" role="alert" colspan="2">
-                                        Configure row dimensions (hierarchical) and measures for your pivot table.
-                                        The column field remains single for simplicity.
-                                    </div>
-
-                                    <group string="Row Dimensions (Hierarchical)" colspan="4">
-                                        <field name="pivot_dimension_ids" nolabel="1">
-                                            <form>
-                                                <group>
-                                                    <field name="sequence"/>
+                                        <group string="Multiple Lines (Optional)" colspan="2">
+                                            <field name="series_field_id"
+                                                   string="Series"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   placeholder="Optional: create multiple trend lines"
+                                                   help="Creates separate line per series value"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="series_display_field_id"
+                                                   string="Name By"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="not series_relation_model_id"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="series_groups_policy"
+                                                   string="Groups Shown"
+                                                   invisible="not series_field_id or series_field_type not in ['many2one', 'selection']"/>
+                                            <field name="series_others_label"
+                                                   string="Others Label"
+                                                   invisible="series_groups_policy != 'listed_others'"
+                                                   placeholder="Others"/>
+                                            <field name="series_group_set_id"
+                                                   string="Group Set"
+                                                   invisible="series_groups_policy == 'found' or series_field_type not in ['many2one', 'selection']"
+                                                   required="series_groups_policy != 'found' and series_field_type in ['many2one', 'selection']"
+                                                   domain="[('target_type', '=', series_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', series_relation_model_id)]"
+                                                   context="{'default_target_type': series_field_type, 'default_model_id': series_relation_model_id or model_id}"/>
+                                            <field name="series_interval"
+                                                   string="Time Granularity"
+                                                   invisible="series_field_type not in ('date', 'datetime')"
+                                                   required="widget_type == 'chart' and chart_type == 'line' and series_field_type in ('date', 'datetime')"
+                                                   help="One line per day, week, month, quarter or year"/>
+                                        </group>
+                                    </group>
+                                    <group name="data_table" invisible="widget_type != 'table'">
+                                        <group colspan="4" string="Columns" invisible="table_mode != 'simple'">
+                                            <field name="table_field_ids" nolabel="1">
+                                                <list editable="bottom">
+                                                    <field name="sequence" widget="handle"/>
                                                     <field name="field_id"
-                                                           domain="[('id', 'in', parent.groupable_field_ids)]"
+                                                           domain="[('model_id', '=', parent.model_id), ('store', '=', True)]"
                                                            options="{'no_create': True, 'no_quick_create': True}"
-                                                           required="True"/>
-                                                    <field name="relation_model_id" invisible="1"/>
-                                                    <field name="display_field_id"
-                                                           domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
-                                                           options="{'no_create': True, 'no_quick_create': True}"/>
-                                                    <field name="field_type" invisible="1"/>
-                                                    <field name="is_date_field" invisible="1"/>
-                                                    <field name="date_granularity"
-                                                           invisible="field_type not in ['date', 'datetime']"/>
-                                                    <field name="title"
+                                                           context="{'hide_model': True}"/>
+                                                    <field name="title" optional="show"
                                                            placeholder="Optional: custom column header"/>
-                                                    <field name="groups_policy"
-                                                           invisible="field_type not in ['many2one', 'selection']"/>
-                                                    <field name="others_label"
-                                                           invisible="groups_policy != 'listed_others'"
-                                                           placeholder="Others"/>
-                                                    <field name="group_set_id"
-                                                           invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']"
-                                                           required="groups_policy != 'found' and field_type in ['many2one', 'selection']"
-                                                           domain="[('target_type', '=', field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', relation_model_id)]"
-                                                           context="{'default_target_type': field_type, 'default_model_id': relation_model_id or parent.model_id}"/>
-                                                </group>
+                                                </list>
+                                            </field>
+                                        </group>
 
-                                            </form>
-                                            <!-- Not editable in place: a dimension's settings are a form's worth,
-                                                 so clicking the line opens it -->
-                                            <list>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="field_id"
-                                                       domain="[('id', 'in', parent.groupable_field_ids)]"
+                                        <group colspan="2" string="Sorting" invisible="table_mode != 'simple'">
+                                            <field name="simple_sort_field_id"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   domain="[('id', 'in', groupable_field_ids)]"
+                                                   placeholder="e.g., sale_amount, create_date"
+                                                   help="Sort records by this field"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="simple_sort_order"
+                                                   invisible="not simple_sort_field_id"/>
+                                            <field name="max_records"
+                                                   string="Rows"/>
+                                        </group>
+
+                                        <group colspan="2" invisible="table_mode != 'pivot'">
+                                            <group string="Row Dimensions (Hierarchical)" colspan="4">
+                                                <field name="pivot_dimension_ids" nolabel="1">
+                                                    <form>
+                                                        <group>
+                                                            <field name="sequence"/>
+                                                            <field name="field_id"
+                                                                   domain="[('id', 'in', parent.groupable_field_ids)]"
+                                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                                   required="True"
+                                                                   context="{'hide_model': True}"/>
+                                                            <field name="relation_model_id" invisible="1"/>
+                                                            <field name="display_field_id"
+                                                                   domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
+                                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                                   context="{'hide_model': True}"/>
+                                                            <field name="field_type" invisible="1"/>
+                                                            <field name="is_date_field" invisible="1"/>
+                                                            <field name="date_granularity"
+                                                                   invisible="field_type not in ['date', 'datetime']"/>
+                                                            <field name="title"
+                                                                   placeholder="Optional: custom column header"/>
+                                                            <field name="groups_policy"
+                                                                   invisible="field_type not in ['many2one', 'selection']"/>
+                                                            <field name="others_label"
+                                                                   invisible="groups_policy != 'listed_others'"
+                                                                   placeholder="Others"/>
+                                                            <field name="group_set_id"
+                                                                   invisible="groups_policy == 'found' or field_type not in ['many2one', 'selection']"
+                                                                   required="groups_policy != 'found' and field_type in ['many2one', 'selection']"
+                                                                   domain="[('target_type', '=', field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', relation_model_id)]"
+                                                                   context="{'default_target_type': field_type, 'default_model_id': relation_model_id or parent.model_id}"/>
+                                                        </group>
+
+                                                    </form>
+                                                    <!-- Not editable in place: a dimension's settings are a form's worth,
+                                                         so clicking the line opens it -->
+                                                    <list>
+                                                        <field name="sequence" widget="handle"/>
+                                                        <field name="field_id"
+                                                               domain="[('id', 'in', parent.groupable_field_ids)]"
+                                                               options="{'no_create': True, 'no_quick_create': True}"
+                                                               required="True"
+                                                               context="{'hide_model': True}"/>
+                                                        <field name="relation_model_id" column_invisible="1"/>
+                                                        <field name="display_field_id"
+                                                               domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
+                                                               optional="hide"
+                                                               options="{'no_create': True, 'no_quick_create': True}"
+                                                               context="{'hide_model': True}"/>
+                                                        <field name="field_type" column_invisible="1"/>
+                                                        <field name="is_date_field" column_invisible="1"/>
+                                                        <field name="date_granularity"
+                                                               optional="show"
+                                                               invisible="field_type not in ['date', 'datetime']"/>
+                                                        <field name="title" optional="show"
+                                                               placeholder="Optional: custom column header"/>
+                                                        <field name="groups_policy"
+                                                               optional="show"
+                                                               invisible="field_type not in ['many2one', 'selection']"/>
+                                                    </list>
+                                                </field>
+                                            </group>
+
+                                            <group string="Measures" colspan="4">
+                                                <field name="pivot_measure_ids" nolabel="1">
+                                                    <form>
+                                                        <group>
+                                                            <field name="sequence"/>
+                                                            <field name="aggregation"/>
+                                                            <field name="field_id"
+                                                                   domain="[('id', 'in', parent.aggregatable_field_ids)]"
+                                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                                   invisible="aggregation in ('count', 'share')"
+                                                                   required="aggregation not in ('count', 'share')"
+                                                                   context="{'hide_model': True}"/>
+                                                            <field name="model_name" invisible="1"/>
+                                                            <field name="condition"
+                                                                   widget="domain"
+                                                                   options="{'model': 'model_name'}"
+                                                                   required="aggregation == 'share'"/>
+                                                            <field name="field_type" invisible="1"/>
+                                                            <field name="format_as_time"
+                                                                   invisible="field_type != 'float'"/>
+                                                            <field name="decimals"
+                                                                   invisible="format_as_time"/>
+                                                            <field name="blank_zero"/>
+                                                            <field name="show_values_as"
+                                                                   readonly="aggregation not in ('count', 'sum')"
+                                                                   help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
+                                                            <field name="title"
+                                                                   placeholder="Optional: custom column header"/>
+                                                        </group>
+                                                    </form>
+                                                    <!-- Opened in the form above: a condition's editor
+                                                         does not fit a cell -->
+                                                    <list>
+                                                        <field name="sequence" widget="handle"/>
+                                                        <field name="aggregation"/>
+                                                        <field name="field_id" context="{'hide_model': True}"/>
+                                                        <field name="condition" optional="hide"/>
+                                                        <field name="field_type" column_invisible="1"/>
+                                                        <field name="format_as_time"
+                                                               widget="boolean_toggle"
+                                                               optional="show"
+                                                               invisible="field_type != 'float'"/>
+                                                        <field name="decimals"
+                                                               optional="show"
+                                                               invisible="format_as_time"/>
+                                                        <field name="blank_zero"
+                                                               widget="boolean_toggle"
+                                                               optional="hide"/>
+                                                        <field name="show_values_as"
+                                                               optional="show"
+                                                               readonly="aggregation not in ('count', 'sum')"/>
+                                                        <field name="title" optional="show"
+                                                               placeholder="Optional: custom column header"/>
+                                                    </list>
+                                                </field>
+                                            </group>
+
+                                            <group string="Column Configuration" colspan="2">
+                                                <field name="pivot_col_field_id"
                                                        options="{'no_create': True, 'no_quick_create': True}"
-                                                       required="True"/>
-                                                <field name="relation_model_id" column_invisible="1"/>
-                                                <field name="display_field_id"
-                                                       domain="[('model_id', '=', relation_model_id), ('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]"
-                                                       optional="hide"
-                                                       options="{'no_create': True, 'no_quick_create': True}"/>
-                                                <field name="field_type" column_invisible="1"/>
-                                                <field name="is_date_field" column_invisible="1"/>
-                                                <field name="date_granularity"
-                                                       optional="show"
-                                                       invisible="field_type not in ['date', 'datetime']"/>
-                                                <field name="title" optional="show"
-                                                       placeholder="Optional: custom column header"/>
-                                                <field name="groups_policy"
-                                                       optional="show"
-                                                       invisible="field_type not in ['many2one', 'selection']"/>
-                                            </list>
-                                        </field>
+                                                       domain="[('id', 'in', groupable_field_ids)]"
+                                                       placeholder="e.g., user_id, category_id"
+                                                       help="Single field to group by as columns"
+                                                       context="{'hide_model': True}"/>
+                                                <field name="pivot_col_relation_model_id" invisible="1"/>
+                                                <field name="pivot_col_display_field_id"
+                                                       invisible="not pivot_col_relation_model_id"
+                                                       options="{'no_create': True, 'no_quick_create': True}"
+                                                       placeholder="Optional: select field for display name"
+                                                       help="Field from related model to use as display name (leave empty for default)"
+                                                       context="{'hide_model': True}"/>
+                                                <field name="pivot_col_is_date_field" invisible="1"/>
+                                                <field name="pivot_col_date_granularity"
+                                                       invisible="not pivot_col_is_date_field"/>
+                                            <field name="pivot_col_field_type" invisible="1"/>
+                                                <field name="pivot_col_groups_policy"
+                                                       invisible="pivot_col_field_type not in ['many2one', 'selection']"/>
+                                                <field name="pivot_col_others_label"
+                                                       invisible="pivot_col_groups_policy != 'listed_others'"
+                                                       placeholder="Others"/>
+                                                <field name="pivot_col_group_set_id"
+                                                       invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']"
+                                                       required="pivot_col_groups_policy != 'found' and pivot_col_field_type in ['many2one', 'selection']"
+                                                       domain="[('target_type', '=', pivot_col_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', pivot_col_relation_model_id)]"
+                                                       context="{'default_target_type': pivot_col_field_type, 'default_model_id': pivot_col_relation_model_id or model_id}"/>
+                                            </group>
+                                        </group>
                                     </group>
-
-                                    <group string="Measures" colspan="4">
-                                        <field name="pivot_measure_ids" nolabel="1">
-                                            <form>
-                                                <group>
-                                                    <field name="sequence"/>
-                                                    <field name="aggregation"/>
-                                                    <field name="field_id"
-                                                           domain="[('id', 'in', parent.aggregatable_field_ids)]"
-                                                           options="{'no_create': True, 'no_quick_create': True}"
-                                                           invisible="aggregation in ('count', 'share')"
-                                                           required="aggregation not in ('count', 'share')"/>
-                                                    <field name="model_name" invisible="1"/>
-                                                    <field name="condition"
-                                                           widget="domain"
-                                                           options="{'model': 'model_name'}"
-                                                           required="aggregation == 'share'"/>
-                                                    <field name="field_type" invisible="1"/>
-                                                    <field name="format_as_time"
-                                                           invisible="field_type != 'float'"/>
-                                                    <field name="decimals"
-                                                           invisible="format_as_time"/>
-                                                    <field name="blank_zero"/>
-                                                    <field name="show_values_as"
-                                                           readonly="aggregation not in ('count', 'sum')"
-                                                           help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
-                                                    <field name="title"
-                                                           placeholder="Optional: custom column header"/>
-                                                </group>
-                                            </form>
-                                            <!-- Opened in the form above: a condition's editor
-                                                 does not fit a cell -->
-                                            <list>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="aggregation"/>
-                                                <field name="field_id"/>
-                                                <field name="condition" optional="hide"/>
-                                                <field name="field_type" column_invisible="1"/>
-                                                <field name="format_as_time"
-                                                       widget="boolean_toggle"
-                                                       optional="show"
-                                                       invisible="field_type != 'float'"/>
-                                                <field name="decimals"
-                                                       optional="show"
-                                                       invisible="format_as_time"/>
-                                                <field name="blank_zero"
-                                                       widget="boolean_toggle"
-                                                       optional="hide"/>
-                                                <field name="show_values_as"
-                                                       optional="show"
-                                                       readonly="aggregation not in ('count', 'sum')"/>
-                                                <field name="title" optional="show"
-                                                       placeholder="Optional: custom column header"/>
-                                            </list>
-                                        </field>
-                                    </group>
-
-                                    <group string="Column Configuration">
-                                        <field name="pivot_col_field_id"
+                                </page>
+                                <page string="Filter" name="filter">
+                                    <group name="filter">
+                                        <field name="date_field_id"
                                                options="{'no_create': True, 'no_quick_create': True}"
-                                               domain="[('id', 'in', groupable_field_ids)]"
-                                               placeholder="e.g., user_id, category_id"
-                                               help="Single field to group by as columns"/>
-                                        <field name="pivot_col_relation_model_id" invisible="1"/>
-                                        <field name="pivot_col_display_field_id"
-                                               invisible="not pivot_col_relation_model_id"
-                                               options="{'no_create': True, 'no_quick_create': True}"
-                                               placeholder="Optional: select field for display name"
-                                               help="Field from related model to use as display name (leave empty for default)"/>
-                                        <field name="pivot_col_is_date_field" invisible="1"/>
-                                        <field name="pivot_col_date_granularity"
-                                               invisible="not pivot_col_is_date_field"/>
-                                    <field name="pivot_col_field_type" invisible="1"/>
-                                        <field name="pivot_col_groups_policy"
-                                               invisible="pivot_col_field_type not in ['many2one', 'selection']"/>
-                                        <field name="pivot_col_others_label"
-                                               invisible="pivot_col_groups_policy != 'listed_others'"
-                                               placeholder="Others"/>
-                                        <field name="pivot_col_group_set_id"
-                                               invisible="pivot_col_groups_policy == 'found' or pivot_col_field_type not in ['many2one', 'selection']"
-                                               required="pivot_col_groups_policy != 'found' and pivot_col_field_type in ['many2one', 'selection']"
-                                               domain="[('target_type', '=', pivot_col_field_type), '|', ('target_type', '=', 'selection'), ('model_id', '=', pivot_col_relation_model_id)]"
-                                               context="{'default_target_type': pivot_col_field_type, 'default_model_id': pivot_col_relation_model_id or model_id}"/>
-                                    </group>
-
-                                    <group string="Display Options">
-                                        <field name="pivot_show_row_totals" widget="boolean_toggle"/>
-                                        <field name="pivot_show_col_totals" widget="boolean_toggle"/>
-                                        <field name="pivot_measure_headers" invisible="not pivot_col_field_id"/>
-                                        <field name="pivot_fills_dates" invisible="1"/>
-                                        <field name="show_empty_dates"
-                                               widget="boolean_toggle"
-                                               invisible="not pivot_fills_dates"/>
-                                    </group>
-                                </group>
-                            </group>
-
-                            <group string="Advanced: Custom Domain Filter">
-                                <div class="alert alert-warning" role="alert" colspan="2">
-                                    Optional: Add advanced filtering (period or custom domain)
-                                </div>
-                                <group>
-                                    <field name="date_field_id"
-                                           options="{'no_create': True, 'no_quick_create': True}"/>
-                                    <field name="override_dashboard_period"
-                                           invisible="date_field_id == False"
-                                           help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
-                                    <field name="period_type"
-                                           invisible="date_field_id == False or override_dashboard_period == False"/>
-                                    <field name="mystic_period_id"
-                                           invisible="period_type != 'mystic_period' or override_dashboard_period == False"
-                                           required="period_type == 'mystic_period' and override_dashboard_period == True"/>
-                                    <field name="fixed_start_date"
-                                           invisible="period_type != 'fixed_start' or override_dashboard_period == False"
-                                           required="period_type == 'fixed_start' and override_dashboard_period == True"/>
-                                    <field name="custom_start_date"
-                                           invisible="period_type != 'custom' or override_dashboard_period == False"
-                                           required="period_type == 'custom' and override_dashboard_period == True"/>
-                                    <field name="custom_end_date"
-                                           invisible="period_type != 'custom' or override_dashboard_period == False"
-                                           required="period_type == 'custom' and override_dashboard_period == True"/>
-                                </group>
-
-                            </group>
-                            <field name="domain" widget="domain"
-                                   options="{'model': 'model_name'}"
-                                   nolabel="1"
-                                   placeholder="Optional custom domain filter...
+                                               context="{'hide_model': True}"/>
+                                        <field name="override_dashboard_period"
+                                               invisible="date_field_id == False"
+                                               help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
+                                        <field name="period_type"
+                                               invisible="date_field_id == False or override_dashboard_period == False"/>
+                                        <field name="mystic_period_id"
+                                               invisible="period_type != 'mystic_period' or override_dashboard_period == False"
+                                               required="period_type == 'mystic_period' and override_dashboard_period == True"/>
+                                        <field name="fixed_start_date"
+                                               invisible="period_type != 'fixed_start' or override_dashboard_period == False"
+                                               required="period_type == 'fixed_start' and override_dashboard_period == True"/>
+                                        <field name="custom_start_date"
+                                               invisible="period_type != 'custom' or override_dashboard_period == False"
+                                               required="period_type == 'custom' and override_dashboard_period == True"/>
+                                        <field name="custom_end_date"
+                                               invisible="period_type != 'custom' or override_dashboard_period == False"
+                                               required="period_type == 'custom' and override_dashboard_period == True"/>
+                                        <label for="domain" colspan="2"/>
+                                        <field name="domain" widget="domain"
+                                               nolabel="1"
+                                               colspan="2"
+                                               options="{'model': 'model_name'}"
+                                               placeholder="Optional custom domain filter...
 e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
-                            <group>
-
-                                <field name="max_records"
-                                       string="Rows"
-                                       invisible="widget_type != 'table' or table_mode != 'simple'"/>
-                            </group>
-
-                            <notebook invisible="widget_type != 'chart'">
-                                <page string="Display Options" name="display_options">
-                                    <group>
+                                    </group>
+                                </page>
+                                <page string="Display" name="display">
+                                    <group name="display_chart" invisible="widget_type != 'chart'">
                                         <group>
                                             <field name="show_legend" widget="boolean_toggle"/>
                                             <field name="legend_position" invisible="not show_legend"/>
@@ -564,17 +533,35 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                             <field name="y_axis_label" invisible="chart_type == 'pie'"/>
                                         </group>
                                     </group>
+                                    <group name="display_table" invisible="widget_type != 'table'">
+                                        <group>
+                                            <field name="table_header_orientation"
+                                                   string="Column Headers"
+                                                   help="Turn column headers to fit more columns on screen"/>
+                                            <field name="table_row_label_width"
+                                                   string="Row Labels"
+                                                   invisible="table_mode != 'pivot'"
+                                                   help="How much room row labels get"/>
+                                            <field name="pivot_measure_headers"
+                                                   invisible="table_mode != 'pivot' or not pivot_col_field_id"/>
+                                        </group>
+                                        <group invisible="table_mode != 'pivot'">
+                                            <field name="pivot_show_row_totals" widget="boolean_toggle"/>
+                                            <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                                            <field name="pivot_fills_dates" invisible="1"/>
+                                            <field name="show_empty_dates"
+                                                   widget="boolean_toggle"
+                                                   invisible="not pivot_fills_dates"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Note" name="note">
+                                    <group name="note">
+                                        <field name="note" nolabel="1" colspan="2"
+                                               placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                                    </group>
                                 </page>
                             </notebook>
-
-                            <group string="Note">
-                                <field name="note" nolabel="1" colspan="2"
-                                       placeholder="Shown under the widget: what the data includes, where it comes from..."/>
-                                <div class="text-muted small" colspan="2">
-                                    Placeholders, filled with the period of the figures:
-                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
-                                </div>
-                            </group>
                         </div>
                         <!-- Right column: Preview -->
                         <div class="col-lg-6">
