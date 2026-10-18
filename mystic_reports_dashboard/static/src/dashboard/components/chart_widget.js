@@ -8,8 +8,24 @@ import {_t} from "@web/core/l10n/translation";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {loadBundle} from "@web/core/assets";
+import {paperFontFamily} from "../paper_fonts";
 import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
+
+/**
+ * Draw a chart's legend and axes in one font family: Chart.js takes a family
+ * for all of a chart's text from its global defaults alone.
+ *
+ * @param {Object} options the chart's options
+ * @param {String} family
+ */
+function setChartFont(options, family) {
+    options.plugins.legend.labels.font = {family};
+    for (const scale of Object.values(options.scales || {})) {
+        scale.ticks.font = {...scale.ticks.font, family};
+        scale.title.font = {...scale.title.font, family};
+    }
+}
 
 export class ChartWidget extends Component {
     static template = "mystic_reports_dashboard.ChartWidget";
@@ -31,6 +47,8 @@ export class ChartWidget extends Component {
             await loadBundle("web.chartjs_lib");
         });
 
+        // Drawn again when its data changes, and on moving onto paper or off
+        // it, whose font it draws in
         useEffect(() => {
             if (this.props.data) {
                 this.renderChart();
@@ -41,7 +59,7 @@ export class ChartWidget extends Component {
                     this.chart = null;
                 }
             };
-        }, () => [this.props.data]);
+        }, () => [this.props.data, paperFontFamily(this.canvasRef.el)]);
     }
 
     renderChart() {
@@ -309,6 +327,11 @@ export class ChartWidget extends Component {
             config.plugins = [pieOutlabelsPlugin];
         } else if (showValueLabels) {
             config.plugins = [barDatalabelsPlugin];
+        }
+        // On paper the labels are in the paper's font, as its tables are
+        const paperFont = paperFontFamily(this.canvasRef.el);
+        if (paperFont) {
+            setChartFont(config.options, paperFont);
         }
         return config;
     }

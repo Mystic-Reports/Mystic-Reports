@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import {paperFontFamily} from "@mystic_reports_dashboard/dashboard/paper_fonts";
+
 const BAR_LABEL_CONFIG = {
     FONT_SIZE: 12,
     FONT_WEIGHT: 600,
@@ -148,8 +150,10 @@ export const barDatalabelsPlugin = {
         const textColors = new Map();
 
         ctx.save();
+        // On paper, the paper's font
         // eslint-disable-next-line no-undef
-        ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${Chart.defaults.font.family}`;
+        const family = paperFontFamily(chart.canvas) || Chart.defaults.font.family;
+        ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${family}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 

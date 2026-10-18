@@ -3,8 +3,43 @@
 // the rows the server counted for it (rows_per_page, at a 13mm pitch), so a
 // page ends exactly on a row: the gap is 3mm and the row takes the rest.
 // What does not fit a widget's box is cut.
+
+// Paper is set in a font of its own, Odoo's copy of Roboto: the editor draws
+// with the viewer's fonts and the PDF with those of the server's Chrome, and a
+// server without the screen's fonts falls back to a wider one (DejaVu Sans)
+// and fits its tables a size smaller. The family name is private: Odoo's
+// report fonts declare "Roboto" with its regular weight alone. paper_fonts.js
+// loads these faces before paper is drawn.
+@each $weight, $type in (400: "Regular", 500: "Medium", 700: "Bold") {
+  @font-face {
+    font-family: "Mystic Paper";
+    // Spelled out from its leading slash: the asset bundle reads any other
+    // address, a variable's too, as relative to this file
+    src: url("/web/static/fonts/google/Roboto/Roboto-#{$type}.ttf") format("truetype");
+    font-weight: $weight;
+    font-style: normal;
+  }
+}
+
+// One flat list: nested, it would print in parentheses into a variable
+$mystic-paper-font-family: join(("Mystic Paper",), $font-family-sans-serif, $separator: comma);
+
 .o_mystic_paper {
   padding: 0;
+  font-family: $mystic-paper-font-family;
+  // Figures too: Roboto's are all as wide, so columns of numbers still align
+  --#{$prefix}font-monospace: #{inspect($mystic-paper-font-family)};
+
+  // Headings and widget titles name their family themselves
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .display-3 {
+    font-family: inherit !important;
+  }
 
   .o_mystic_dashboard_widgets {
     padding: 0 !important;

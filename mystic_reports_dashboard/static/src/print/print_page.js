@@ -5,6 +5,7 @@ import {Dashboard} from "../dashboard/dashboard";
 import {deserializeDateTime} from "@web/core/l10n/dates";
 import {fitPaperTables} from "../dashboard/fit_tables";
 import {loadBundle} from "@web/core/assets";
+import {loadPaperFonts} from "../dashboard/paper_fonts";
 
 /**
  * The dashboard alone on a page, without the web client: what Print Preview
@@ -51,8 +52,9 @@ export class DashboardPrintPage extends Component {
         };
 
         // A chart drawn once its data is in would load Chart.js then, and
-        // keep its skeleton on screen until the bundle is in
-        onWillStart(() => loadBundle("web.chartjs_lib"));
+        // keep its skeleton on screen until the bundle is in; the paper's
+        // font is in before the tables are fitted and the charts drawn
+        onWillStart(() => Promise.all([loadBundle("web.chartjs_lib"), loadPaperFonts()]));
         onMounted(() => this._announceWhenDrawn());
     }
 

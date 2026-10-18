@@ -193,6 +193,38 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
                 login="admin",
             )
 
+    def test_paper_is_set_in_the_font_shipped_with_odoo(self):
+        """Its tables are fitted in that font, whatever fonts the server's
+        Chrome has, before the page says it is ready."""
+        self.browser_js(
+            f"/mystic_dashboard/print/{self.dashboard.id}",
+            """
+            const started = Date.now();
+            (function check() {
+                if (!document.body.dataset.printReady) {
+                    if (Date.now() - started > 20000) {
+                        throw new Error("the page never became ready");
+                    }
+                    return setTimeout(check, 50);
+                }
+                const faces = [...document.fonts]
+                    .filter((face) => face.family.replaceAll('"', "") === "Mystic Paper")
+                    .map((face) => `${face.weight} ${face.status}`)
+                    .sort();
+                if (faces.join() !== "400 loaded,500 loaded,700 loaded") {
+                    throw new Error(`the paper's faces: ${faces.join() || "none"}`);
+                }
+                const table = document.querySelector(".mystic-table td");
+                const family = getComputedStyle(table).fontFamily;
+                if (!family.startsWith('"Mystic Paper"')) {
+                    throw new Error(`a table is set in ${family}`);
+                }
+                console.log("test successful");
+            })();
+            """,
+            login="admin",
+        )
+
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):
         pdf = self.dashboard._render_print_pdf({"period": "all_time"})

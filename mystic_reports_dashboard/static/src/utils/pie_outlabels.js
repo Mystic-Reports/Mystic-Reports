@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
+import {paperFontFamily} from "@mystic_reports_dashboard/dashboard/paper_fonts";
 
 const PIE_LABEL_CONFIG = {
     BASE_STRETCH: 20,
@@ -57,7 +58,11 @@ export function getPieLabelsConfig(labelCount, chart) {
                 Math.min(labelCount * PIE_LABEL_CONFIG.STRETCH_PER_LABEL, PIE_LABEL_CONFIG.MAX_EXTRA_STRETCH),
             Math.min(chart.width, chart.height) * PIE_LABEL_CONFIG.MAX_STRETCH_SHARE),
         fontSize,
-        font: `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`,
+        // On paper, the paper's font
+        font: `500 ${fontSize}px ${
+            paperFontFamily(chart.canvas) ||
+            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        }`,
         padding: PIE_LABEL_CONFIG.PADDING,
         maxLabelWidth: PIE_LABEL_CONFIG.MAX_LABEL_WIDTH,
     };
