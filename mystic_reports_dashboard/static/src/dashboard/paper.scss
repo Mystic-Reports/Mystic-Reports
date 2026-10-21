@@ -93,6 +93,17 @@ $mystic-paper-font-family: join(("Mystic Paper",), $font-family-sans-serif, $sep
     .table-col-label {
       min-width: 0 !important;
     }
+
+    // A table running onto the next page repeats its header, and would
+    // repeat its totals too, under the rows of each page as if theirs
+    tfoot {
+      display: table-row-group;
+    }
+  }
+
+  // A widget's title stays with the start of what it titles
+  .o_dashboard_widget_header {
+    break-after: avoid;
   }
 
   .o_dashboard_placement {
@@ -102,6 +113,14 @@ $mystic-paper-font-family: join(("Mystic Paper",), $font-family-sans-serif, $sep
     // Page rules of the print layout
     &.o_keep_whole {
       break-inside: avoid;
+    }
+
+    // A box that fits its content may run across a page end, its table's
+    // header repeated: a box that scrolls or hides prints as one piece
+    &.o_fit_content,
+    &.o_fit_content .o_dashboard_widget_table {
+      overflow-x: clip !important;
+      overflow-y: visible !important;
     }
 
     &.o_break_before {

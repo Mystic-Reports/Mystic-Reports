@@ -176,6 +176,7 @@ class MysticDashboardLayout(models.Model):
                     "h": placement.h,
                     "allow_page_break": placement.allow_page_break,
                     "page_break_before": placement.page_break_before,
+                    "fit_content": placement.fit_content,
                 }
                 for placement in self.placement_ids
             ],
@@ -188,10 +189,19 @@ class MysticDashboardLayout(models.Model):
         request.
 
         :param placements: list of dicts with ``id`` and any of ``x``, ``y``,
-            ``w``, ``h``, ``allow_page_break``, ``page_break_before``
+            ``w``, ``h``, ``allow_page_break``, ``page_break_before``,
+            ``fit_content``
         """
         self.ensure_one()
-        writable = ("x", "y", "w", "h", "allow_page_break", "page_break_before")
+        writable = (
+            "x",
+            "y",
+            "w",
+            "h",
+            "allow_page_break",
+            "page_break_before",
+            "fit_content",
+        )
         mine = {placement.id: placement for placement in self.placement_ids}
         for values in placements:
             placement = mine.get(values.get("id"))
@@ -292,6 +302,12 @@ class MysticDashboardLayoutPlacement(models.Model):
     )
     page_break_before = fields.Boolean(
         help="Start this widget on a new page.",
+    )
+    # The box's height is then measured from what it shows, on every render,
+    # and never stored: it changes with the period's data
+    fit_content = fields.Boolean(
+        help="The box grows to show all of its table or text, pushing the "
+        "widgets below it down; its height is the least it takes.",
     )
 
     _sql_constraints = [

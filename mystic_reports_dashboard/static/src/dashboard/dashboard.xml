@@ -48,17 +48,18 @@
                    t-key="placed.placement.item_id">
                     <div class="o_dashboard_placement"
                          t-att-class="{
-                             'o_dashboard_placement_split': straddlesPage(placed.placement),
+                             'o_dashboard_placement_split': straddlesPage(placed.shown),
                              'o_keep_whole': !placed.placement.allow_page_break,
                              'o_break_before': placed.placement.page_break_before,
+                             'o_fit_content': placed.fits,
                          }"
-                         t-att-title="straddlesPage(placed.placement) ? 'This widget crosses a page break' : ''"
+                         t-att-title="straddlesPage(placed.shown) ? 'This widget crosses a page break' : ''"
                          t-att-data-item-id="placed.placement.item_id"
                          t-att-data-x="placed.placement.x"
                          t-att-data-y="placed.placement.y"
                          t-att-data-w="placed.placement.w"
                          t-att-data-h="placed.placement.h"
-                         t-att-style="areaStyle(placed.placement)"
+                         t-att-style="areaStyle(placed.shown)"
                          t-on-pointerdown="(ev) => this.startGesture(ev, placed.placement, 'move')">
                         <t t-set="widget" t-value="placed.widget"/>
                         <t t-call="mystic_reports_dashboard.DashboardWidgetBody"/>
@@ -66,17 +67,24 @@
                         <t t-if="props.editMode">
                             <!-- A press on a control must not start dragging the widget -->
                             <div class="o_dashboard_placement_controls" t-on-pointerdown.stop="">
+                                <button t-if="placed.canFit"
+                                        class="btn btn-sm o_dashboard_fit_content"
+                                        t-att-class="placed.placement.fit_content ? 'o_active' : ''"
+                                        title="Grow with the content: the box takes the height its rows need, pushing the widgets below down, and never less than its own"
+                                        t-on-click.stop="() => this.togglePlacementSetting(placed.placement, 'fit_content')">
+                                    <i class="fa fa-arrows-v"/>
+                                </button>
                                 <t t-if="props.layout.page">
                                     <button class="btn btn-sm"
                                             t-att-class="placed.placement.page_break_before ? 'o_active' : ''"
                                             title="Start this widget on a new page"
-                                            t-on-click.stop="() => this.togglePageRule(placed.placement, 'page_break_before')">
+                                            t-on-click.stop="() => this.togglePlacementSetting(placed.placement, 'page_break_before')">
                                         <i class="fa fa-file-o"/>
                                     </button>
                                     <button class="btn btn-sm o_dashboard_page_rule_keep"
                                             t-att-class="placed.placement.allow_page_break ? '' : 'o_active'"
                                             title="Keep this widget whole instead of letting it run onto the next page"
-                                            t-on-click.stop="() => this.togglePageRule(placed.placement, 'allow_page_break')">
+                                            t-on-click.stop="() => this.togglePlacementSetting(placed.placement, 'allow_page_break')">
                                         <i class="fa fa-lock"/>
                                     </button>
                                 </t>

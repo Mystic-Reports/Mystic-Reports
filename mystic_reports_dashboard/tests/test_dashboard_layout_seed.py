@@ -117,6 +117,32 @@ class TestDashboardLayoutSeed(TransactionCase):
             copy._get_layout("screen").placement_ids.item_id.dashboard_id, copy
         )
 
+    def test_a_box_fitting_its_content_is_saved_read_back_and_copied(self):
+        """What the editor saves through save_placements comes back with the
+        layout the view loads, and in a copy of the dashboard."""
+        table = self.items[1]
+        data = self.dashboard.ensure_layout("screen")
+        layout = self.dashboard._get_layout("screen")
+        placement = next(p for p in data["placements"] if p["item_id"] == table.id)
+
+        layout.save_placements([{"id": placement["id"], "fit_content": True}])
+
+        self.assertEqual(
+            [
+                p["item_id"]
+                for p in layout._get_layout_data()["placements"]
+                if p["fit_content"]
+            ],
+            [table.id],
+        )
+        copy = self.dashboard.copy()
+        self.assertEqual(
+            copy._get_layout("screen")
+            .placement_ids.filtered("fit_content")
+            .item_id.mapped("item_name"),
+            ["Table"],
+        )
+
     def test_a_copy_keeps_archived_items(self):
         self.items[1].active = False
 
