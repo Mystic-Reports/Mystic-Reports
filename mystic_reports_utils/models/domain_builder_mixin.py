@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime, timedelta
 
-from odoo import api, exceptions, fields, models
+from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools.safe_eval import datetime as safe_datetime, safe_eval, time as safe_time
 
@@ -67,6 +67,14 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         help="Optional domain filter as Python expression. "
         "Available variables: time, datetime, uid (the current user). "
         "Example: [('state', '=', 'done'), ('user_id', '=', uid)]",
+    )
+    # No relation table named: each model built on the mixin gets its own
+    filter_ids = fields.Many2many(
+        "mystic.filter",
+        string="Filters",
+        domain="[('model_id', '=', model_id)]",
+        help="Shared filters of the model: the records shown match the "
+        "custom domain and every one of them.",
     )
 
     period_type = fields.Selection(
@@ -145,6 +153,21 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
             if record.period_type == "mystic_period" and not record.mystic_period_id:
                 raise exceptions.ValidationError(
                     self.env._("Choose the Mystic period to show.")
+                )
+
+    @api.constrains("model_id", "filter_ids")
+    def _check_filter_model(self):
+        for record in self:
+            others = record.sudo().filter_ids.filtered_domain(
+                [("model_id", "!=", record.sudo().model_id.id)]
+            )
+            if others:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "The filters %(filters)s are not for the model of %(name)s.",
+                        filters=", ".join(others.mapped("name")),
+                        name=record.display_name,
+                    )
                 )
 
     @api.depends("date_field_id", "date_field_id.ttype")
@@ -375,9 +398,17 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 ) from error
 
     def _build_custom_domain(self):
-        """The domain, evaluated as a filter."""
+        """The domain and the filters, each evaluated as a filter: a record
+        must match all of them."""
         self.ensure_one()
-        return filter_domain(self.env, self.domain)
+        domain = filter_domain(self.env, self.domain)
+        # Whoever may read the widget gets its filters applied, access to
+        # filters or not; ``uid`` in them still names the reader
+        filters = self.sudo().filter_ids
+        if not filters:
+            # As written, not normalized: it is passed on to actions as is
+            return domain
+        return expression.AND([domain, filters._domain()])
 
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain.
@@ -399,3 +430,4 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         """
         for record in self:
             record.domain = "[]"
+            record.filter_ids = [Command.clear()]

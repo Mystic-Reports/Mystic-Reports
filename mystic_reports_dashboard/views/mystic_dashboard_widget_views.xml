@@ -501,6 +501,10 @@
                                         <field name="custom_end_date"
                                                invisible="period_type != 'custom' or override_dashboard_period == False"
                                                required="period_type == 'custom' and override_dashboard_period == True"/>
+                                        <field name="filter_ids" widget="many2many_tags"
+                                               invisible="not model_id"
+                                               options="{'no_quick_create': True}"
+                                               context="{'default_model_id': model_id}"/>
                                         <label for="domain" colspan="2"/>
                                         <field name="domain" widget="domain"
                                                nolabel="1"
