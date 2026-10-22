@@ -422,3 +422,30 @@ class MysticDashboardWidget(models.Model):
             }
 
         return super().get_widget_data()
+
+    # -------------------------------------------------------------------------
+    # ACTIONS
+    # -------------------------------------------------------------------------
+
+    def action_convert_to_filter(self):
+        """Open a new filter holding the widget's domain."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Convert to Filter"),
+            "res_model": "mystic.filter",
+            "views": [
+                (
+                    self.env.ref(
+                        "mystic_reports_dashboard.mystic_filter_view_form_convert"
+                    ).id,
+                    "form",
+                )
+            ],
+            "target": "new",
+            "context": {
+                "default_model_id": self.model_id.id,
+                "default_domain": self.domain,
+                "mystic_filter_convert_widget_id": self.id,
+            },
+        }

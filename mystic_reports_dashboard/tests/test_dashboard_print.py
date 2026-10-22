@@ -238,6 +238,61 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
             login="admin",
         )
 
+    def test_the_page_is_ready_once_a_table_fitting_its_content_has_grown(self):
+        """The page is not ready while the box has its stored height."""
+        layout = self.env["mystic.dashboard.layout"].create(
+            {"dashboard_id": self.dashboard.id, "kind": "print"}
+        )
+        self.env["mystic.dashboard.layout.placement"].create(
+            [
+                {
+                    "layout_id": layout.id,
+                    "item_id": self.table_item.id,
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 1,
+                    "fit_content": True,
+                },
+                {
+                    "layout_id": layout.id,
+                    "item_id": self.chart_item.id,
+                    "x": 0,
+                    "y": 1,
+                    "w": 12,
+                    "h": 6,
+                },
+            ]
+        )
+        self.browser_js(
+            f"/mystic_dashboard/print/{self.dashboard.id}",
+            """
+            const started = Date.now();
+            (function check() {
+                if (!document.body.dataset.printReady) {
+                    if (Date.now() - started > 20000) {
+                        throw new Error("the page never became ready");
+                    }
+                    return setTimeout(check, 50);
+                }
+                const box = document.querySelector(".o_dashboard_placement.o_fit_content");
+                const table = box.querySelector(".mystic-table");
+                const chart = document.querySelector(
+                    ".o_dashboard_placement:has(.o_dashboard_widget_chart)"
+                );
+                const boxRect = box.getBoundingClientRect();
+                if (table.getBoundingClientRect().bottom > boxRect.bottom + 1) {
+                    throw new Error("ready with the table running past its box");
+                }
+                if (chart.getBoundingClientRect().top < boxRect.bottom) {
+                    throw new Error("ready with the chart over the table");
+                }
+                console.log("test successful");
+            })();
+            """,
+            login="admin",
+        )
+
     @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
     def test_the_page_prints(self):
         run_chrome_without_sandbox(self)

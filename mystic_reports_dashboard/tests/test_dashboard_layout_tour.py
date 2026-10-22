@@ -171,6 +171,43 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
 
         self.start_tour("/odoo", "dashboard_multi_widget_fit_tour", login="admin")
 
+    def test_a_table_grows_with_its_rows(self):
+        """A table fitting its content pushes the chart below down; its
+        stored height is unchanged."""
+        chart, table = self.dashboard.item_ids.sorted("sequence")
+        layout = self.env["mystic.dashboard.layout"].create(
+            {"dashboard_id": self.dashboard.id, "kind": "screen"}
+        )
+        self.env["mystic.dashboard.layout.placement"].create(
+            [
+                {
+                    "layout_id": layout.id,
+                    "item_id": table.id,
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 2,
+                },
+                {
+                    "layout_id": layout.id,
+                    "item_id": chart.id,
+                    "x": 0,
+                    "y": 2,
+                    "w": 6,
+                    "h": 6,
+                },
+            ]
+        )
+
+        self.start_tour("/odoo", "dashboard_fit_content_tour", login="admin")
+
+        placement = layout.placement_ids.filtered(lambda p: p.item_id == table)
+        self.assertTrue(placement.fit_content)
+        self.assertEqual((placement.y, placement.h), (0, 2))
+        # Dropped just below the grown table: stored just below its two rows
+        below = layout.placement_ids.filtered(lambda p: p.item_id == chart)
+        self.assertEqual((below.x, below.y), (0, 2))
+
     def test_print_layout_tour(self):
         """Edit the print layout: pages, paper, and back to the screen one."""
         self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")

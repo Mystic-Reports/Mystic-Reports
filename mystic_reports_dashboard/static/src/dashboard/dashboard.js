@@ -2,6 +2,7 @@
 
 import {
     Component,
+    onMounted,
     onPatched,
     onWillStart,
     onWillUnmount,
@@ -10,6 +11,7 @@ import {
     useRef,
     useState,
 } from "@odoo/owl";
+import {canFitContent, fitLayout, resizedHeight, storedRow} from "./fit_layout";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
@@ -170,12 +172,23 @@ export class Dashboard extends Component {
         this.canvasRef = useRef("canvas");
         // Outline of where a widget dragged out of the palette would land
         this.state = useState({ghost: null});
+        // Measured content of each box fitting its content, by item id
+        this.fitState = useState({measured: {}});
+        // Observed widgets by item id, and measure versions: the canvas is
+        // marked pending until a render uses the latest (the print page waits
+        // for it). One object, because template getters run on a derived
+        // context where assignments to `this` are lost.
+        this._fit = {observed: new Map(), version: 0, drawnVersion: 0};
+        this._fitObserver = new ResizeObserver(() => this._measureFit());
+        onMounted(() => this._observeFit());
+        onWillUnmount(() => this._fitObserver.disconnect());
         // A sheet is drawn once the paper's font is in, so that its tables
         // are fitted and its charts drawn in the font they print in
         onWillStart(() => drawsSheet(this.props) && loadPaperFonts());
         onWillUpdateProps((nextProps) => drawsSheet(nextProps) && loadPaperFonts());
         // The sheet sets its tables at the size they print at
         onPatched(() => {
+            this._observeFit();
             if (this.onPaper) {
                 requestAnimationFrame(() => {
                     if (this.canvasRef.el) {
@@ -197,14 +210,80 @@ export class Dashboard extends Component {
         return this.props.layout.placements;
     }
 
-    /** Placements paired with the widget they place, skipping any gone stale */
+    /**
+     * Placements paired with their widget, stale ones skipped, and where each
+     * shows (`shown`) once boxes fitting their content have grown.
+     *
+     * @returns {Object[]}
+     */
     get placedWidgets() {
+        const placed = this._pairs();
+        this._fit.drawnVersion = this._fit.version;
+        const shown = this._shown(placed);
+        for (const entry of placed) {
+            const {x, w} = entry.placement;
+            entry.shown = {x, w, ...shown.get(entry.placement.item_id)};
+        }
+        return placed;
+    }
+
+    /**
+     * Placements paired with their widget, stale ones skipped.
+     *
+     * @returns {Object[]} `placement`, `widget`, `canFit` and `fits`
+     */
+    _pairs() {
         const byItem = new Map(
             this.props.widgets.map((widget) => [widget.item_id, widget])
         );
         return this.placements
             .filter((placement) => byItem.has(placement.item_id))
-            .map((placement) => ({placement, widget: byItem.get(placement.item_id)}));
+            .map((placement) => {
+                const widget = byItem.get(placement.item_id);
+                const canFit = canFitContent(widget);
+                const fits = canFit && placement.fit_content;
+                return {placement, widget, canFit, fits};
+            });
+    }
+
+    /**
+     * @param {Object[]} pairs placements with whether they fit their content
+     * @returns {Map<Number, Object>} shown `y` and `h` by item id
+     */
+    _shown(pairs) {
+        const measured = new Map();
+        for (const {placement, fits} of pairs) {
+            const measure = fits && this.fitState.measured[placement.item_id];
+            if (measure) {
+                measured.set(placement.item_id, measure);
+            }
+        }
+        return fitLayout(
+            pairs.map(({placement}) => placement),
+            measured,
+            this.props.layout?.page?.rows_per_page || 0
+        );
+    }
+
+    /**
+     * The other boxes of a drag, stored and shown without the dragged one.
+     *
+     * @param {Number|null} itemId the dragged box, when placed
+     * @returns {Object[]} `placement` (a copy), `fits` and `shown`
+     */
+    _othersShown(itemId) {
+        const pairs = this._pairs().filter(({placement}) => placement.item_id !== itemId);
+        const shown = this._shown(pairs);
+        return pairs.map(({placement, fits}) => ({
+            placement: {...placement},
+            fits,
+            shown: shown.get(placement.item_id),
+        }));
+    }
+
+    /** Bottom row of the lowest box, as shown */
+    get usedRows() {
+        return Math.max(0, ...this.placedWidgets.map(({shown}) => shown.y + shown.h));
     }
 
     /** Widgets the layout does not place: the palette's contents */
@@ -233,10 +312,7 @@ export class Dashboard extends Component {
         if (!page?.rows_per_page) {
             return [];
         }
-        const used = Math.max(
-            page.rows_per_page,
-            ...this.placements.map((placement) => placement.y + placement.h)
-        );
+        const used = Math.max(page.rows_per_page, this.usedRows);
         const pages = Math.ceil(used / page.rows_per_page);
         return Array.from({length: pages}, (_, index) => ({
             // 1-based grid row of the first row of the next page
@@ -246,9 +322,9 @@ export class Dashboard extends Component {
     }
 
     /**
-     * Does this placement sit across a page break?
+     * Does this box sit across a page break?
      *
-     * @param {Object} placement
+     * @param {Object} placement where the box shows
      * @returns {Boolean}
      */
     straddlesPage(placement) {
@@ -292,11 +368,7 @@ export class Dashboard extends Component {
     /** The cells drawn behind the widgets while editing */
     get editCells() {
         const columns = this.props.layout.columns;
-        const used = Math.max(
-            0,
-            ...this.placements.map((placement) => placement.y + placement.h)
-        );
-        const rows = used + 4;
+        const rows = this.usedRows + 4;
         const cells = [];
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < columns; x++) {
@@ -330,14 +402,117 @@ export class Dashboard extends Component {
     }
 
     /**
-     * Turn one of a placement's page rules on or off.
+     * Turn one of a placement's settings on or off.
      *
      * @param {Object} placement
-     * @param {String} rule "page_break_before" or "allow_page_break"
+     * @param {String} setting "page_break_before", "allow_page_break" or
+     *   "fit_content"
      */
-    togglePageRule(placement, rule) {
-        placement[rule] = !placement[rule];
+    togglePlacementSetting(placement, setting) {
+        placement[setting] = !placement[setting];
         this.props.onPlacementsChanged?.([placement]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Boxes that fit their content
+    // -------------------------------------------------------------------------
+
+    /**
+     * Observe the widgets of boxes fitting their content: tables grow when
+     * data arrives and shrink when set to paper size.
+     */
+    _observeFit() {
+        const canvas = this.canvasRef.el;
+        const current = new Map();
+        for (const box of canvas?.querySelectorAll(
+            ":scope > .o_dashboard_placement.o_fit_content"
+        ) || []) {
+            const content = box.querySelector(
+                ":scope > :not(.o_dashboard_placement_controls):not(.o_dashboard_resize)"
+            );
+            if (content) {
+                current.set(Number(box.dataset.itemId), content);
+            }
+        }
+        for (const [itemId, content] of this._fit.observed) {
+            if (current.get(itemId) !== content) {
+                this._fitObserver.unobserve(content);
+            }
+        }
+        for (const [itemId, content] of current) {
+            if (this._fit.observed.get(itemId) !== content) {
+                this._fitObserver.observe(content);
+            }
+        }
+        this._fit.observed = current;
+        canvas?.toggleAttribute("data-fit-pending", this._fitPending());
+    }
+
+    /**
+     * Whether a box fitting its content is drawn without its latest measure.
+     *
+     * @returns {Boolean}
+     */
+    _fitPending() {
+        return (
+            this._fit.drawnVersion !== this._fit.version ||
+            [...this._fit.observed.keys()].some(
+                (itemId) => !this.fitState.measured[itemId]
+            )
+        );
+    }
+
+    /** Measure the rows of the observed widgets, redrawing on change */
+    _measureFit() {
+        const canvas = this.canvasRef.el;
+        if (!canvas) {
+            return;
+        }
+        const {cellHeight, rowGap} = this._canvasMetrics();
+        // A span of n rows covers n rows and the n - 1 gaps between them
+        const rowsFor = (height) =>
+            Math.max(1, Math.ceil((height + rowGap) / cellHeight - 0.01));
+        let changed = false;
+        for (const [itemId, content] of this._fit.observed) {
+            // A loading skeleton says nothing: keep the previous measure
+            if (content.querySelector(".o_dashboard_widget_loading")) {
+                continue;
+            }
+            // Room a page end may add: the title, header and a row when they
+            // move to the next page together; else the repeated header and
+            // the row moved on
+            const box = content.getBoundingClientRect();
+            const table = content.querySelector("table");
+            let pageEnd = 0;
+            if (table) {
+                const head =
+                    table.querySelector("thead")?.getBoundingClientRect().height || 0;
+                const tallestRow = Math.max(
+                    0,
+                    ...[...table.querySelectorAll("tbody tr")].map(
+                        (row) => row.getBoundingClientRect().height
+                    )
+                );
+                pageEnd = table.getBoundingClientRect().top - box.top + head + tallestRow;
+            }
+            const measure = {
+                rows: rowsFor(box.height),
+                splitRows: rowsFor(pageEnd),
+            };
+            const known = this.fitState.measured[itemId];
+            if (
+                !known ||
+                known.rows !== measure.rows ||
+                known.splitRows !== measure.splitRows
+            ) {
+                this.fitState.measured[itemId] = measure;
+                changed = true;
+            }
+        }
+        if (changed) {
+            this._fit.version++;
+            canvas.toggleAttribute("data-fit-pending", true);
+        }
     }
 
     /**
@@ -403,6 +578,7 @@ export class Dashboard extends Component {
             columns: this.props.layout.columns,
             cellWidth: (width + columnGap) / this.props.layout.columns,
             cellHeight: rowHeight + rowGap,
+            rowGap,
         };
     }
 
@@ -427,6 +603,7 @@ export class Dashboard extends Component {
                 w: widget.default_w || min.w,
                 h: widget.default_h || min.h,
             },
+            others: this._othersShown(null),
         };
         window.addEventListener("pointermove", this.onPointerMove);
         window.addEventListener("pointerup", this.onPointerUp);
@@ -444,6 +621,9 @@ export class Dashboard extends Component {
         ev.preventDefault();
 
         const min = this.minSizes.get(placement.item_id) || {w: MIN_CELLS, h: MIN_CELLS};
+        const pairs = this._pairs();
+        const fits = pairs.find((pair) => pair.placement.item_id === placement.item_id)?.fits;
+        const measure = fits && this.fitState.measured[placement.item_id];
         this.gesture = {
             ...this._canvasMetrics(),
             mode,
@@ -452,6 +632,12 @@ export class Dashboard extends Component {
             startX: ev.clientX,
             startY: ev.clientY,
             origin: {...placement},
+            // The pointer moves over boxes as shown; the drop row is mapped
+            // back to a stored row
+            shownY: this._shown(pairs).get(placement.item_id).y,
+            others: this._othersShown(placement.item_id),
+            // Shown height of a box fitting its content
+            grownH: Math.max(placement.h, measure?.rows || 0),
             // Moves are resolved from the layout as the drag found it, so
             // widgets pushed aside spring back when the pointer leaves them
             snapshot: this.placements.map((other) => ({...other})),
@@ -475,11 +661,21 @@ export class Dashboard extends Component {
         const dx = Math.round((ev.clientX - startX) / cellWidth);
         const dy = Math.round((ev.clientY - startY) / cellHeight);
 
+        const moveX = clamp(origin.x + dx, 0, columns - origin.w);
+        // Unmoved, it keeps its stored row: on paper a page end may show it
+        // lower than that row maps back to
+        const moved = moveX !== origin.x || dy !== 0;
         const candidate =
             mode === "move"
                 ? {
-                      x: clamp(origin.x + dx, 0, columns - origin.w),
-                      y: Math.max(origin.y + dy, 0),
+                      x: moveX,
+                      y: moved
+                          ? storedRow(
+                                Math.max(this.gesture.shownY + dy, 0),
+                                {x: moveX, w: origin.w},
+                                this.gesture.others
+                            )
+                          : origin.y,
                       w: origin.w,
                       h: origin.h,
                   }
@@ -487,7 +683,7 @@ export class Dashboard extends Component {
                       x: origin.x,
                       y: origin.y,
                       w: clamp(origin.w + dx, min.w, columns - origin.x),
-                      h: Math.max(origin.h + dy, min.h),
+                      h: resizedHeight(origin.h, this.gesture.grownH, dy, min.h),
                   };
 
         const byId = new Map(this.placements.map((other) => [other.id, other]));
@@ -525,12 +721,22 @@ export class Dashboard extends Component {
             return;
         }
         const {w, h} = this.gesture.size;
-        this.state.ghost = {
-            x: clamp(Math.floor((ev.clientX - left) / cellWidth), 0, columns - w),
-            y: Math.max(Math.floor((ev.clientY - top) / cellHeight), 0),
-            w,
-            h,
+        const x = clamp(Math.floor((ev.clientX - left) / cellWidth), 0, columns - w);
+        const row = Math.max(Math.floor((ev.clientY - top) / cellHeight), 0);
+        const others = this.gesture.others;
+        const stored = {x, y: storedRow(row, {x, w}, others), w, h};
+        // Outlined where it will show: on paper maybe the next page
+        const landing = {
+            placement: {
+                ...stored,
+                item_id: null,
+                allow_page_break: true,
+                page_break_before: false,
+            },
+            fits: false,
         };
+        const shown = this._shown([...others, landing]).get(null);
+        this.state.ghost = {x, w, ...shown, stored};
     }
 
     onPointerUp() {
@@ -547,10 +753,10 @@ export class Dashboard extends Component {
                 // would; they are saved before the new placement asks the
                 // server for its spot
                 const before = this.placements.map((other) => ({...other}));
-                pushDown(this.placements, {id: null, ...ghost});
+                pushDown(this.placements, {id: null, ...ghost.stored});
                 this._placementsChanged(before);
             }
-            this.props.onPlaceItem?.(widget.item_id, ghost);
+            this.props.onPlaceItem?.(widget.item_id, ghost?.stored || null);
             return;
         }
         // No gravity: a widget stays where it was dropped, gaps and all

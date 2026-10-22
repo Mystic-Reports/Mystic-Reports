@@ -737,6 +737,18 @@
     }
   }
 
+  // Fitting its content: the widget takes its natural height, the grid gives
+  // the box the rows it needs (fit_layout.js)
+  .o_dashboard_placement.o_fit_content {
+    > *:not(.o_dashboard_placement_controls):not(.o_dashboard_resize),
+    .o_dashboard_widget,
+    .o_table_widget_view,
+    .o_dashboard_widget_table {
+      // Over .h-100, which is !important
+      height: auto !important;
+    }
+  }
+
   // Too narrow for the grid: one column, in the order the placements are
   // sorted by (y, then x)
   @media (max-width: 991.98px) {

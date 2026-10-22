@@ -307,6 +307,159 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
     ],
 });
 
+/**
+ * Wait until the table's box has grown past its stored two rows and the chart
+ * has moved below it.
+ *
+ * @param {String} scope selector of the dashboard's widgets
+ */
+async function tableGrownAndChartPushed(scope) {
+    const span = (element) => {
+        const [start, end] = getComputedStyle(element).gridRow.split("/");
+        const first = parseInt(start, 10);
+        const last = end.includes("span") ? first + parseInt(end.replace("span", ""), 10) : parseInt(end, 10);
+        return {first, last};
+    };
+    const deadline = Date.now() + 5000;
+    for (;;) {
+        const table = document.querySelector(`${scope} .o_dashboard_placement.o_fit_content`);
+        const chart = document.querySelector(
+            `${scope} .o_dashboard_placement:not(.o_fit_content):has(.o_dashboard_widget_chart)`
+        );
+        const rows = table && span(table);
+        if (rows && rows.last - rows.first > 2 && span(chart).first >= rows.last) {
+            const content = table.querySelector(":scope > .o_dashboard_widget");
+            if (content.offsetHeight > table.clientHeight + 1) {
+                throw new Error(`the table is ${content.offsetHeight}px in a ${table.clientHeight}px box`);
+            }
+            return;
+        }
+        if (Date.now() > deadline) {
+            throw new Error(
+                `table rows ${JSON.stringify(rows)}, chart rows ${JSON.stringify(chart && span(chart))}`
+            );
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+}
+
+/**
+ * Drag a box by its top-left corner onto a cell's: a whole number of cells.
+ *
+ * @param {HTMLElement} box
+ * @param {Number} x
+ * @param {Number} y
+ */
+function dragBoxOnto(box, x, y) {
+    const from = box.getBoundingClientRect();
+    const to = document
+        .querySelector(`[data-cell-x='${x}'][data-cell-y='${y}']`)
+        .getBoundingClientRect();
+    const at = (rect) => ({clientX: rect.left + 5, clientY: rect.top + 5, bubbles: true});
+    box.dispatchEvent(new PointerEvent("pointerdown", {...at(from), button: 0}));
+    window.dispatchEvent(new PointerEvent("pointermove", at(to)));
+    window.dispatchEvent(new PointerEvent("pointerup", at(to)));
+}
+
+/**
+ * @param {HTMLElement} box
+ * @returns {Number} the first grid row a box shows on, from 0
+ */
+function shownRow(box) {
+    return parseInt(getComputedStyle(box).gridRowStart, 10) - 1;
+}
+
+registry.category("web_tour.tours").add("dashboard_fit_content_tour", {
+    test: true,
+    url: "/odoo",
+    steps: () => [
+        ...openLayoutTourDashboard(),
+        {
+            content: "Enter layout mode",
+            trigger: ".o_dashboard_layout_toggle",
+            run: "click",
+        },
+        {
+            content: "A chart cannot fit its content: it scales to its box",
+            trigger:
+                ".o_dashboard_layout_editing .o_dashboard_placement:has(.o_dashboard_widget_chart):not(:has(.o_dashboard_fit_content))",
+        },
+        {
+            content: "Let the table grow with its rows",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_placement[data-y='0'] .o_dashboard_fit_content",
+            run: "click",
+        },
+        {
+            content: "The setting sticks to the table",
+            trigger: ".o_dashboard_placement[data-y='0'] .o_dashboard_fit_content.o_active",
+        },
+        {
+            content: "Its box takes its rows, and the chart under it moves down",
+            trigger: ".o_dashboard_layout_editing .o_dashboard_placement.o_fit_content",
+            run: () => tableGrownAndChartPushed(".o_dashboard_layout_editing"),
+        },
+        {
+            content: "Move the chart beside the table",
+            trigger: ".o_dashboard_placement:has(.o_dashboard_widget_chart)",
+            run() {
+                dragBoxOnto(
+                    document.querySelector(".o_dashboard_placement:has(.o_dashboard_widget_chart)"),
+                    6,
+                    0
+                );
+            },
+        },
+        {
+            content: "It stands beside it",
+            trigger: ".o_dashboard_placement[data-x='6'][data-y='0']:has(.o_dashboard_widget_chart)",
+        },
+        {
+            content: "Drag it back onto the first row under the table as it shows",
+            trigger: ".o_dashboard_placement[data-x='6']:has(.o_dashboard_widget_chart)",
+            run() {
+                const table = document.querySelector(".o_dashboard_placement.o_fit_content");
+                const below = shownRow(table) + parseInt(getComputedStyle(table).gridRowEnd.replace("span", ""), 10);
+                dragBoxOnto(
+                    document.querySelector(".o_dashboard_placement:has(.o_dashboard_widget_chart)"),
+                    0,
+                    below
+                );
+            },
+        },
+        {
+            content: "It shows right there, stored right under the table's own two rows",
+            trigger: ".o_dashboard_placement[data-x='0'][data-y='2']:has(.o_dashboard_widget_chart)",
+            run() {
+                const table = document.querySelector(".o_dashboard_placement.o_fit_content");
+                const chart = document.querySelector(
+                    ".o_dashboard_placement:has(.o_dashboard_widget_chart)"
+                );
+                const tableBottom = table.getBoundingClientRect().bottom;
+                const gap = parseFloat(getComputedStyle(table.parentElement).rowGap);
+                const chartTop = chart.getBoundingClientRect().top;
+                if (Math.abs(chartTop - tableBottom - gap) > 1) {
+                    throw new Error(
+                        `the chart shows ${chartTop - tableBottom}px under the table, ` +
+                            `not one gap (${gap}px)`
+                    );
+                }
+            },
+        },
+        {
+            content: "Leave layout mode",
+            trigger: ".o_dashboard_layout_save",
+            run: "click",
+        },
+        {
+            content: "Viewed, the table shows all its rows too",
+            trigger:
+                ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_placement.o_fit_content",
+            run: () =>
+                tableGrownAndChartPushed(".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing)"),
+        },
+    ],
+});
+
 registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
     test: true,
     url: "/odoo",

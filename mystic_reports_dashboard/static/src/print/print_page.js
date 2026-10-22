@@ -7,6 +7,9 @@ import {fitPaperTables} from "../dashboard/fit_tables";
 import {loadBundle} from "@web/core/assets";
 import {loadPaperFonts} from "../dashboard/paper_fonts";
 
+// Frame pairs to wait for boxes fitting their content to settle
+const FIT_SETTLE_ATTEMPTS = 30;
+
 /**
  * The dashboard alone on a page, without the web client: what Print Preview
  * shows and what the PDF is printed from. Its data is embedded in the page,
@@ -91,6 +94,30 @@ export class DashboardPrintPage extends Component {
                     return;
                 }
                 fitPaperTables(document.body);
+                this._announceWhenSettled();
+            })
+        );
+    }
+
+    /**
+     * Mark the page ready once boxes fitting their content are drawn from
+     * their measures at paper size.
+     *
+     * @param {Number} attempt
+     */
+    _announceWhenSettled(attempt = 0) {
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                const pending = document.querySelector(
+                    ".o_dashboard_canvas[data-fit-pending]"
+                );
+                if (pending && attempt < FIT_SETTLE_ATTEMPTS) {
+                    this._announceWhenSettled(attempt + 1);
+                    return;
+                }
+                if (pending) {
+                    console.warn("Printing before the boxes that fit their content settled");
+                }
                 document.body.dataset.printReady = "1";
             })
         );

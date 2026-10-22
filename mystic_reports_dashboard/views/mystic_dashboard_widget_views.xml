@@ -501,6 +501,10 @@
                                         <field name="custom_end_date"
                                                invisible="period_type != 'custom' or override_dashboard_period == False"
                                                required="period_type == 'custom' and override_dashboard_period == True"/>
+                                        <field name="filter_ids" widget="many2many_tags"
+                                               invisible="not model_id"
+                                               options="{'no_quick_create': True}"
+                                               context="{'default_model_id': model_id}"/>
                                         <label for="domain" colspan="2"/>
                                         <field name="domain" widget="domain"
                                                nolabel="1"
@@ -508,6 +512,12 @@
                                                options="{'model': 'model_name'}"
                                                placeholder="Optional custom domain filter...
 e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
+                                        <button name="action_convert_to_filter" type="object"
+                                                string="Convert to Filter" icon="fa-filter"
+                                                class="btn-link" colspan="2"
+                                                invisible="not model_id or domain in (False, '', '[]')"
+                                                groups="mystic_reports_dashboard.group_mystic_dashboard_admin"
+                                                help="Move this domain into a new filter that other widgets can share"/>
                                     </group>
                                 </page>
                                 <page string="Display" name="display">

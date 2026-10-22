@@ -283,6 +283,7 @@ class MysticDashboard(models.Model):
                     "id": False,
                     "allow_page_break": True,
                     "page_break_before": False,
+                    "fit_content": False,
                     **placement,
                 }
                 for placement in self._flow_placements()

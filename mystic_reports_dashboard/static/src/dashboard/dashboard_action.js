@@ -580,7 +580,7 @@ export class MysticDashboardAction extends Component {
         const values = dirty
             .map((id) => byId.get(id))
             .filter(Boolean)
-            .map(({id, x, y, w, h, allow_page_break, page_break_before}) => ({
+            .map(({id, x, y, w, h, allow_page_break, page_break_before, fit_content}) => ({
                 id,
                 x,
                 y,
@@ -588,6 +588,7 @@ export class MysticDashboardAction extends Component {
                 h,
                 allow_page_break,
                 page_break_before,
+                fit_content,
             }));
         if (values.length) {
             // Not through the orm service: it refuses calls once the
@@ -613,10 +614,17 @@ export class MysticDashboardAction extends Component {
         );
         for (const placement of layout.placements) {
             if (this._dirtyPlacements.has(placement.id) && local.has(placement.id)) {
-                const {x, y, w, h, allow_page_break, page_break_before} = local.get(
-                    placement.id
-                );
-                Object.assign(placement, {x, y, w, h, allow_page_break, page_break_before});
+                const {x, y, w, h, allow_page_break, page_break_before, fit_content} =
+                    local.get(placement.id);
+                Object.assign(placement, {
+                    x,
+                    y,
+                    w,
+                    h,
+                    allow_page_break,
+                    page_break_before,
+                    fit_content,
+                });
             }
         }
         this.state.layout = layout;
