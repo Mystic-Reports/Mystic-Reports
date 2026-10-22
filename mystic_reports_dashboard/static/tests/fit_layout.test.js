@@ -1,5 +1,5 @@
 import {expect, test} from "@odoo/hoot";
-import {fitLayout, storedRow} from "@mystic_reports_dashboard/dashboard/fit_layout";
+import {fitLayout, resizedHeight, storedRow} from "@mystic_reports_dashboard/dashboard/fit_layout";
 
 /**
  * @param {Number} item_id
@@ -125,4 +125,16 @@ test("a box dropped under one a grown table moved is stored under that one", () 
     // The full-width box shows at rows 15 and 16; its right half is under
     // nothing that grew, but the box itself moved
     expect(storedRow(17, {x: 6, w: 6}, among)).toBe(5);
+});
+
+test("dragging a grown box's edge up never raises its stored height", () => {
+    // Stored 2 rows high, grown to 15: it cannot show shorter, and keeps 2
+    expect(resizedHeight(2, 15, -3, 1)).toBe(2);
+    // Taller than it shows: stored as shown
+    expect(resizedHeight(2, 15, 3, 1)).toBe(18);
+    // Not grown: as dragged, down to its minimum
+    expect(resizedHeight(8, 8, -3, 1)).toBe(5);
+    expect(resizedHeight(8, 8, -9, 2)).toBe(2);
+    // Sideways: unchanged
+    expect(resizedHeight(2, 15, 0, 1)).toBe(2);
 });

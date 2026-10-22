@@ -516,7 +516,7 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                                 string="Convert to Filter" icon="fa-filter"
                                                 class="btn-link" colspan="2"
                                                 invisible="not model_id or domain in (False, '', '[]')"
-                                                groups="mystic_reports_dashboard.group_mystic_dashboard_manager"
+                                                groups="mystic_reports_dashboard.group_mystic_dashboard_admin"
                                                 help="Move this domain into a new filter that other widgets can share"/>
                                     </group>
                                 </page>

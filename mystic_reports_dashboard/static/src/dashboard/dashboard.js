@@ -11,7 +11,7 @@ import {
     useRef,
     useState,
 } from "@odoo/owl";
-import {canFitContent, fitLayout, storedRow} from "./fit_layout";
+import {canFitContent, fitLayout, resizedHeight, storedRow} from "./fit_layout";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
@@ -683,8 +683,7 @@ export class Dashboard extends Component {
                       x: origin.x,
                       y: origin.y,
                       w: clamp(origin.w + dx, min.w, columns - origin.x),
-                      // From the shown height; a sideways drag keeps it
-                      h: dy ? Math.max(this.gesture.grownH + dy, min.h) : origin.h,
+                      h: resizedHeight(origin.h, this.gesture.grownH, dy, min.h),
                   };
 
         const byId = new Map(this.placements.map((other) => [other.id, other]));

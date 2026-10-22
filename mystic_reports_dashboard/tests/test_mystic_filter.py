@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
 
@@ -208,3 +208,22 @@ class TestMysticFilter(TransactionCase):
             self.env[listed["res_model"]].search(listed["domain"]),
             self.dashboard | second,
         )
+
+    def test_only_administrators_edit_filters(self):
+        def user(login, group):
+            return self.env["res.users"].create(
+                {
+                    "name": login,
+                    "login": login,
+                    "groups_id": [
+                        (6, 0, [self.env.ref(f"mystic_reports_dashboard.{group}").id])
+                    ],
+                }
+            )
+
+        manager = user("filter_manager", "group_mystic_dashboard_manager")
+        admin = user("filter_admin", "group_mystic_dashboard_admin")
+
+        with self.assertRaises(AccessError):
+            self.kyiv.with_user(manager).domain = "[]"
+        self.kyiv.with_user(admin).domain = "[('name', 'like', 'Lviv')]"

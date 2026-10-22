@@ -129,3 +129,22 @@ export function storedRow(row, area, others) {
         }
     }
 }
+
+/**
+ * The stored height of a box whose bottom edge is dragged `dy` rows from
+ * where it shows. A box grown to its content cannot show shorter, so
+ * dragging up never raises its stored height.
+ *
+ * @param {Number} stored its stored height
+ * @param {Number} shown its shown height
+ * @param {Number} dy rows dragged, down is positive
+ * @param {Number} least its minimum height
+ * @returns {Number}
+ */
+export function resizedHeight(stored, shown, dy, least) {
+    if (!dy) {
+        return stored;
+    }
+    const height = shown + dy;
+    return Math.max(dy < 0 ? Math.min(height, stored) : height, least);
+}
