@@ -188,8 +188,7 @@ msgid ""
 "\n"
 "    name, partner_id.name"
 msgstr ""
-"Залежності методу обчислення; список назв полів, розділених комами, "
-"наприклад\n"
+"Залежності методу обчислення; список назв полів, розділених комами, наприклад\n"
 "\n"
 "    name, partner_id.name"
 
@@ -320,6 +319,11 @@ msgid "Fields to Export"
 msgstr "Поля для експорту"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__filter_ids
+msgid "Filters"
+msgstr "Фільтри"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__fixed_start_date
 msgid "Fixed Start Date"
 msgstr "Фіксована дата початку"
@@ -386,10 +390,8 @@ msgid ""
 "few records (e.g. Stages, Job Positions, Event Types, etc.)."
 msgstr ""
 "Якщо позначено, всі записи цільової моделі будуть включені\n"
-"у згрупований результат (наприклад, фільтри 'Групувати за', стовпці Kanban "
-"тощо).\n"
-"Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова "
-"модель\n"
+"у згрупований результат (наприклад, фільтри 'Групувати за', стовпці Kanban тощо).\n"
+"Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова модель\n"
 "поля містить багато записів; зазвичай використовується для моделей з\n"
 "небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
 
@@ -463,8 +465,8 @@ msgstr "Вручну"
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sub_field_ids
 msgid ""
-"Many2one only: export these fields from the related record, one column each. "
-"Empty exports the related record's display name."
+"Many2one only: export these fields from the related record, one column each."
+" Empty exports the related record's display name."
 msgstr ""
 "Лише для полів many2one: експортувати ці поля з пов'язаного запису, кожне "
 "окремою колонкою. Якщо не вказано, експортується назва пов'язаного запису "
@@ -524,8 +526,8 @@ msgid ""
 "Number of records matching the selected model, period, date field, and "
 "domain."
 msgstr ""
-"Кількість записів які відповідають параметрам полів експорту модель, період, "
-"дата і дрмена."
+"Кількість записів які відповідають параметрам полів експорту модель, період,"
+" дата і дрмена."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__on_delete
@@ -711,6 +713,12 @@ msgid "Sequence"
 msgstr "Послідовність"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__filter_ids
+msgid "Shared filters: records must match the domain and all of them."
+msgstr ""
+"Спільні фільтри: записи мають відповідати домену та всім цим фільтрам."
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__page_id
 msgid "Sheet/Page"
 msgstr "Аркуш/Сторінка"
@@ -771,8 +779,8 @@ msgid ""
 "specified as a Python expression defining a list of triplets. For example: "
 "[('color','=','red')]"
 msgstr ""
-"Необов'язковий домен для обмеження можливих значень полів зв'язку, заданий у "
-"вигляді виразу Python, що визначає список трійок. Наприклад: "
+"Необов'язковий домен для обмеження можливих значень полів зв'язку, заданий у"
+" вигляді виразу Python, що визначає список трійок. Наприклад: "
 "[('color','=','red')]"
 
 #. module: mystic_reports_export_gs
@@ -792,7 +800,8 @@ msgstr "Тип"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_table
-msgid "Used for custom many2many fields to define a custom relation table name"
+msgid ""
+"Used for custom many2many fields to define a custom relation table name"
 msgstr ""
 "Використовується для власних полів many2many для визначення власної назви "
 "таблиці зв'язку"
@@ -813,7 +822,8 @@ msgid ""
 "Whether values for this field can be translated (enables the translation "
 "mechanism for that field)"
 msgstr ""
-"Чи можна перекладати значення цього поля (вмикає механізм перекладу для поля)"
+"Чи можна перекладати значення цього поля (вмикає механізм перекладу для "
+"поля)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent

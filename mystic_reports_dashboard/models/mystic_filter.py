@@ -51,11 +51,11 @@ class MysticFilter(models.Model):
         result = super().write(vals)
         # Linked, not tracked: the chatter would show the domain as raw text
         for change in self._record_history(before):
+            # Not inline: a call nested in another escapes term extraction
+            link = change._get_html_link(self.env._("View"))
             change.filter_id._message_log(
                 body=self.env._(
-                    "Changed %(fields)s (%(link)s)",
-                    fields=change.summary,
-                    link=change._get_html_link(self.env._("View")),
+                    "Changed %(fields)s (%(link)s)", fields=change.summary, link=link
                 )
             )
         return result

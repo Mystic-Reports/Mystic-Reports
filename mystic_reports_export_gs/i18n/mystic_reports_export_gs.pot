@@ -303,6 +303,11 @@ msgid "Fields to Export"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__filter_ids
+msgid "Filters"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__fixed_start_date
 msgid "Fixed Start Date"
 msgstr ""
@@ -669,6 +674,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__filter_ids
+msgid "Shared filters: records must match the domain and all of them."
 msgstr ""
 
 #. module: mystic_reports_export_gs
