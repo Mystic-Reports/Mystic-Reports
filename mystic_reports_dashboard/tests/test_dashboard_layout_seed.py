@@ -118,8 +118,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         )
 
     def test_a_box_fitting_its_content_is_saved_read_back_and_copied(self):
-        """What the editor saves through save_placements comes back with the
-        layout the view loads, and in a copy of the dashboard."""
+        """Saved through save_placements, read back, and kept by a copy."""
         table = self.items[1]
         data = self.dashboard.ensure_layout("screen")
         layout = self.dashboard._get_layout("screen")

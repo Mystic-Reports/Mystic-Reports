@@ -239,8 +239,7 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
         )
 
     def test_the_page_is_ready_once_a_table_fitting_its_content_has_grown(self):
-        """A box measured from its table after the table is set at its paper
-        size: the printer must not catch it at its stored height."""
+        """The page is not ready while the box has its stored height."""
         layout = self.env["mystic.dashboard.layout"].create(
             {"dashboard_id": self.dashboard.id, "kind": "print"}
         )

@@ -7,8 +7,7 @@ import {fitPaperTables} from "../dashboard/fit_tables";
 import {loadBundle} from "@web/core/assets";
 import {loadPaperFonts} from "../dashboard/paper_fonts";
 
-// Frames to wait for the boxes that fit their content to settle before
-// printing as they are: their measures would have to keep changing
+// Frame pairs to wait for boxes fitting their content to settle
 const FIT_SETTLE_ATTEMPTS = 30;
 
 /**
@@ -101,8 +100,8 @@ export class DashboardPrintPage extends Component {
     }
 
     /**
-     * Raise the flag once the boxes that fit their content are drawn from
-     * what it measures, the tables set at their paper size.
+     * Mark the page ready once boxes fitting their content are drawn from
+     * their measures at paper size.
      *
      * @param {Number} attempt
      */

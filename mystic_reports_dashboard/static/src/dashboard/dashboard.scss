@@ -737,8 +737,8 @@
     }
   }
 
-  // A box that fits its content: its widget takes the height it needs, and
-  // the grid gives the box the rows that height takes (fit_layout.js)
+  // Fitting its content: the widget takes its natural height, the grid gives
+  // the box the rows it needs (fit_layout.js)
   .o_dashboard_placement.o_fit_content {
     > *:not(.o_dashboard_placement_controls):not(.o_dashboard_resize),
     .o_dashboard_widget,

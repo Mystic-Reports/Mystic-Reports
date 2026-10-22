@@ -172,8 +172,8 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.start_tour("/odoo", "dashboard_multi_widget_fit_tour", login="admin")
 
     def test_a_table_grows_with_its_rows(self):
-        """A table set to fit its content takes the rows it needs, pushing the
-        chart below it down; its own height stays stored as its least."""
+        """A table fitting its content pushes the chart below down; its
+        stored height is unchanged."""
         chart, table = self.dashboard.item_ids.sorted("sequence")
         layout = self.env["mystic.dashboard.layout"].create(
             {"dashboard_id": self.dashboard.id, "kind": "screen"}

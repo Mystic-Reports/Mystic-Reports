@@ -172,13 +172,12 @@ export class Dashboard extends Component {
         this.canvasRef = useRef("canvas");
         // Outline of where a widget dragged out of the palette would land
         this.state = useState({ghost: null});
-        // What the content of each box that fits it measures, by item id
+        // Measured content of each box fitting its content, by item id
         this.fitState = useState({measured: {}});
-        // The widgets watched, by item id, and the count of measures taken
-        // against the one the last render drew from: the canvas is marked
-        // pending while they differ, which the print page waits on. Fields
-        // of one object: a template reads getters on a context derived from
-        // the component, where an assignment to `this` would land.
+        // Observed widgets by item id, and measure versions: the canvas is
+        // marked pending until a render uses the latest (the print page waits
+        // for it). One object, because template getters run on a derived
+        // context where assignments to `this` are lost.
         this._fit = {observed: new Map(), version: 0, drawnVersion: 0};
         this._fitObserver = new ResizeObserver(() => this._measureFit());
         onMounted(() => this._observeFit());
@@ -212,9 +211,8 @@ export class Dashboard extends Component {
     }
 
     /**
-     * Placements paired with the widget they place, skipping any gone stale,
-     * and where each shows (`shown`): a box that fits its content takes the
-     * rows it measures, moving what lies below it.
+     * Placements paired with their widget, stale ones skipped, and where each
+     * shows (`shown`) once boxes fitting their content have grown.
      *
      * @returns {Object[]}
      */
@@ -230,10 +228,9 @@ export class Dashboard extends Component {
     }
 
     /**
-     * Placements paired with the widget they place, skipping any gone stale.
+     * Placements paired with their widget, stale ones skipped.
      *
-     * @returns {Object[]} `placement`, `widget`, whether it `canFit` its
-     *   content and whether it `fits` it
+     * @returns {Object[]} `placement`, `widget`, `canFit` and `fits`
      */
     _pairs() {
         const byItem = new Map(
@@ -251,7 +248,7 @@ export class Dashboard extends Component {
 
     /**
      * @param {Object[]} pairs placements with whether they fit their content
-     * @returns {Map<Number, Object>} where each shows, `y` and `h` by item id
+     * @returns {Map<Number, Object>} shown `y` and `h` by item id
      */
     _shown(pairs) {
         const measured = new Map();
@@ -269,12 +266,10 @@ export class Dashboard extends Component {
     }
 
     /**
-     * The boxes a dragged one moves among, as stored and as they show
-     * without it: what it lands below decides where it shows.
+     * The other boxes of a drag, stored and shown without the dragged one.
      *
-     * @param {Number|null} itemId the dragged box's, when it is placed
-     * @returns {Object[]} `placement` (a copy), whether it `fits` its
-     *   content, and where it is `shown`
+     * @param {Number|null} itemId the dragged box, when placed
+     * @returns {Object[]} `placement` (a copy), `fits` and `shown`
      */
     _othersShown(itemId) {
         const pairs = this._pairs().filter(({placement}) => placement.item_id !== itemId);
@@ -286,7 +281,7 @@ export class Dashboard extends Component {
         }));
     }
 
-    /** Rows down to the bottom of the lowest box, as shown */
+    /** Bottom row of the lowest box, as shown */
     get usedRows() {
         return Math.max(0, ...this.placedWidgets.map(({shown}) => shown.y + shown.h));
     }
@@ -423,8 +418,8 @@ export class Dashboard extends Component {
     // -------------------------------------------------------------------------
 
     /**
-     * Watch the widgets of the boxes that fit their content: a table grows
-     * when its data comes, and shrinks when paper sets it smaller.
+     * Observe the widgets of boxes fitting their content: tables grow when
+     * data arrives and shrink when set to paper size.
      */
     _observeFit() {
         const canvas = this.canvasRef.el;
@@ -454,8 +449,7 @@ export class Dashboard extends Component {
     }
 
     /**
-     * Whether a box that fits its content is drawn from no measure, or from
-     * an older one than its widget's.
+     * Whether a box fitting its content is drawn without its latest measure.
      *
      * @returns {Boolean}
      */
@@ -468,7 +462,7 @@ export class Dashboard extends Component {
         );
     }
 
-    /** Count the rows the watched widgets take, redrawing what changed */
+    /** Measure the rows of the observed widgets, redrawing on change */
     _measureFit() {
         const canvas = this.canvasRef.el;
         if (!canvas) {
@@ -480,15 +474,13 @@ export class Dashboard extends Component {
             Math.max(1, Math.ceil((height + rowGap) / cellHeight - 0.01));
         let changed = false;
         for (const [itemId, content] of this._fit.observed) {
-            // A skeleton's height says nothing of the rows to come: the box
-            // keeps what it had through a refresh
+            // A loading skeleton says nothing: keep the previous measure
             if (content.querySelector(".o_dashboard_widget_loading")) {
                 continue;
             }
-            // What a page end may add: at worst the room left above it, when
-            // that cannot hold the widget's title, the table's header and a
-            // row, and all of them start the next page; else the header the
-            // table repeats and the row moving on
+            // Room a page end may add: the title, header and a row when they
+            // move to the next page together; else the repeated header and
+            // the row moved on
             const box = content.getBoundingClientRect();
             const table = content.querySelector("table");
             let pageEnd = 0;
@@ -640,11 +632,11 @@ export class Dashboard extends Component {
             startX: ev.clientX,
             startY: ev.clientY,
             origin: {...placement},
-            // The pointer moves over the boxes as they show: a drop is
-            // stored where it shows at the row it was let go
+            // The pointer moves over boxes as shown; the drop row is mapped
+            // back to a stored row
             shownY: this._shown(pairs).get(placement.item_id).y,
             others: this._othersShown(placement.item_id),
-            // A box fitting its content is as tall as that, at least
+            // Shown height of a box fitting its content
             grownH: Math.max(placement.h, measure?.rows || 0),
             // Moves are resolved from the layout as the drag found it, so
             // widgets pushed aside spring back when the pointer leaves them
@@ -670,8 +662,8 @@ export class Dashboard extends Component {
         const dy = Math.round((ev.clientY - startY) / cellHeight);
 
         const moveX = clamp(origin.x + dx, 0, columns - origin.w);
-        // Still on the cell it was taken from, it keeps its stored row: on
-        // paper a page end may show it lower than that row maps back to
+        // Unmoved, it keeps its stored row: on paper a page end may show it
+        // lower than that row maps back to
         const moved = moveX !== origin.x || dy !== 0;
         const candidate =
             mode === "move"
@@ -691,8 +683,7 @@ export class Dashboard extends Component {
                       x: origin.x,
                       y: origin.y,
                       w: clamp(origin.w + dx, min.w, columns - origin.x),
-                      // Taller or shorter than it shows; a sideways drag
-                      // keeps its height
+                      // From the shown height; a sideways drag keeps it
                       h: dy ? Math.max(this.gesture.grownH + dy, min.h) : origin.h,
                   };
 
@@ -735,7 +726,7 @@ export class Dashboard extends Component {
         const row = Math.max(Math.floor((ev.clientY - top) / cellHeight), 0);
         const others = this.gesture.others;
         const stored = {x, y: storedRow(row, {x, w}, others), w, h};
-        // Outlined where it will show, which on paper may be the next page
+        // Outlined where it will show: on paper maybe the next page
         const landing = {
             placement: {
                 ...stored,

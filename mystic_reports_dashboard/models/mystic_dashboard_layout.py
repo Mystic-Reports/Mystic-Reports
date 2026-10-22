@@ -303,11 +303,10 @@ class MysticDashboardLayoutPlacement(models.Model):
     page_break_before = fields.Boolean(
         help="Start this widget on a new page.",
     )
-    # The box's height is then measured from what it shows, on every render,
-    # and never stored: it changes with the period's data
+    # The grown height is measured on render, never stored: it depends on data
     fit_content = fields.Boolean(
-        help="The box grows to show all of its table or text, pushing the "
-        "widgets below it down; its height is the least it takes.",
+        help="The box grows to show all its table or text rows, pushing the "
+        "widgets below down. Its height is the minimum.",
     )
 
     _sql_constraints = [

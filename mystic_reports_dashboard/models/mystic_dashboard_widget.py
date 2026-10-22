@@ -428,8 +428,7 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
 
     def action_convert_to_filter(self):
-        """A new filter holding the domain, to name: saved, it takes the
-        domain's place on the widget."""
+        """Open a new filter holding the widget's domain."""
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",

@@ -517,7 +517,7 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                                 class="btn-link" colspan="2"
                                                 invisible="not model_id or domain in (False, '', '[]')"
                                                 groups="mystic_reports_dashboard.group_mystic_dashboard_manager"
-                                                help="Move this domain into a new filter, which other widgets of the model can then name"/>
+                                                help="Move this domain into a new filter that other widgets can share"/>
                                     </group>
                                 </page>
                                 <page string="Display" name="display">

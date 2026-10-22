@@ -309,7 +309,7 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
 
 /**
  * Wait until the table's box has grown past its stored two rows and the chart
- * under it has moved below it: a box is measured after its table is drawn.
+ * has moved below it.
  *
  * @param {String} scope selector of the dashboard's widgets
  */
@@ -344,8 +344,7 @@ async function tableGrownAndChartPushed(scope) {
 }
 
 /**
- * Drag a box by its top-left corner onto a cell's, as a pointer does: the
- * move is then a whole number of cells.
+ * Drag a box by its top-left corner onto a cell's: a whole number of cells.
  *
  * @param {HTMLElement} box
  * @param {Number} x

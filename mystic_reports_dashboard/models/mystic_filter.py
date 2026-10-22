@@ -13,15 +13,13 @@ class MysticFilter(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Create the filters; converting a widget's domain
-        (``mystic_filter_convert_widget_id`` in the context), they hold it
-        and take its place on the widget."""
+        """With ``mystic_filter_convert_widget_id`` in the context, the
+        widget's domain moves into the new filter."""
         widget = self.env[WIDGET].browse(
             self.env.context.get("mystic_filter_convert_widget_id")
         )
         if widget:
-            # Taken from the widget, not the form: the widget must show the
-            # same records once its domain has moved
+            # From the widget, not the form, so the widget shows the same records
             vals_list = [
                 {**vals, "model_id": widget.model_id.id, "domain": widget.domain}
                 for vals in vals_list
@@ -44,8 +42,8 @@ class MysticFilter(models.Model):
             record.dashboard_count = len(dashboard_ids)
 
     def _get_usage(self):
-        """The ids of the widgets naming each of these filters and of the
-        dashboards showing them, as far as the user sees them."""
+        """Ids of the widgets using each filter and of their dashboards,
+        among those the user can see."""
         widget_ids = {
             filter_.id: ids
             for filter_, ids in self.env[WIDGET]._read_group(
@@ -58,8 +56,7 @@ class MysticFilter(models.Model):
                 ("item_id", "in", [i for ids in widget_ids.values() for i in ids]),
             ]
         )
-        # Counted as the button lists them: archived dashboards and those out
-        # of the user's sight left out
+        # Same as the button lists: no archived or invisible dashboards
         visible = set(
             self.env["mystic.dashboard"]
             .search([("id", "in", items.dashboard_id.ids)])

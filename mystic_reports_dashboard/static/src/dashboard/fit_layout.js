@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 /**
- * Whether a widget's box can grow with its content: a table's rows and a
- * text's lines take a height of their own, a chart scales to its box.
+ * Whether a widget's box can grow with its content: tables and texts have a
+ * height of their own, charts scale to their box.
  *
  * @param {Object} widget as the dashboard view receives it
  * @returns {Boolean}
@@ -24,8 +24,7 @@ function shareColumns(a, b) {
 }
 
 /**
- * Where a box goes on paper once the boxes above have moved it or its
- * content has grown it.
+ * Where a moved or grown box goes on paper.
  *
  * @param {Object} placement
  * @param {Object|undefined} fit what its content measures, when it fits it
@@ -44,21 +43,20 @@ function settleOnPaper(placement, fit, top, height, rowsPerPage) {
     if (placement.page_break_before && y % rowsPerPage) {
         y = nextPage(y);
     }
-    // Kept whole where a page holds it: a chart cut in two shows neither half
+    // Kept whole when a page can hold it: half a chart is useless
     const runsAcross = (fit && placement.allow_page_break) || h > rowsPerPage;
     if (!runsAcross && pageEnds(y, h)) {
         y = nextPage(y);
     }
     if (fit && runsAcross) {
         const perEnd = Math.min(fit.splitRows, rowsPerPage - 1);
-        // Too close to a page end for its title, its table's header and a
-        // row, the browser would push it to the next page, and with it the
-        // grid's rows, those of the widgets beside it too
+        // Too close to a page end for its title, header and a row, the
+        // browser would push it, and the grid rows beside it, to the next page
         if (pageEnds(y, h) && nextPage(y) - y < perEnd) {
             y = nextPage(y);
         }
-        // Each page end takes room of its own, which may take it past one
-        // more; less than a page each, so it ends
+        // Each page end adds room, which may cross one more; each adds less
+        // than a page, so this ends
         let ends = 0;
         while (pageEnds(y, h) > ends) {
             ends = pageEnds(y, h);
@@ -69,28 +67,24 @@ function settleOnPaper(placement, fit, top, height, rowsPerPage) {
 }
 
 /**
- * Where the placements show once the boxes that fit their content have
- * grown to it.
+ * Where the placements show once boxes fitting their content have grown.
  *
- * A box grows to the rows its content takes, never below its own height,
- * and what lies under it in its columns moves down as far as it grew, the
- * gaps kept as arranged; what stands beside it stays. On paper, a box this
- * moves or grows does not cross a page end: it starts the next page, unless
- * it fits its content and may break, when it runs across with room for what
- * each page end may add (a table's header, repeated) and with room for a
- * start before the first. A layout without such boxes shows as stored.
+ * A box grows to its content's rows, never below its own height; boxes
+ * under it in its columns move down by as much, keeping their gaps. On
+ * paper, a moved or grown box starts the next page instead of crossing a
+ * page end, unless it fits its content and may break: then it runs across,
+ * with room for what each page end adds (the repeated table header).
  *
  * @param {Object[]} placements as stored
- * @param {Map<Number, Object>} measured by item id, for the boxes that fit
- *   their content: the `rows` it takes, and the `splitRows` a page end may
- *   add to it, which is also the room it needs above the first
+ * @param {Map<Number, Object>} measured by item id: `rows` the content takes
+ *   and `splitRows` a page end adds (also the room needed before the first)
  * @param {Number} [rowsPerPage] rows of a page, on paper
- * @returns {Map<Number, Object>} `y` and `h` of each placement, by item id
+ * @returns {Map<Number, Object>} `y` and `h` by item id
  */
 export function fitLayout(placements, measured, rowsPerPage = 0) {
     const shown = new Map();
     const settled = [];
-    // Top-down, so whatever lies above a box has settled before it
+    // Top-down, so the boxes above have settled
     for (const placement of [...placements].sort((a, b) => a.y - b.y || a.x - b.x)) {
         let shift = 0;
         for (const above of settled) {
@@ -112,16 +106,13 @@ export function fitLayout(placements, measured, rowsPerPage = 0) {
 }
 
 /**
- * The stored row of a box that is to show at `row`, or where nothing can
- * show there, at the first row below. Under a box grown to its content a
- * box shows lower than it is stored, by as much as that one grew, so a box
- * dropped just below a grown table is stored just below the table's stored
- * height; one dropped onto the rows the table grew into lands below it.
+ * The stored row for a box to show at `row`, or at the first row below where
+ * it can. Under a grown box, boxes show lower than stored by as much as it
+ * grew; a box dropped onto the rows it grew into lands below it.
  *
- * @param {Number} row the grid row it is to show at
+ * @param {Number} row the grid row to show at
  * @param {Object} area its columns, `x` and `w`
- * @param {Object[]} others the other boxes: `placement` as stored, `shown`
- *   where it shows
+ * @param {Object[]} others the other boxes: `placement` (stored) and `shown`
  * @returns {Number}
  */
 export function storedRow(row, area, others) {
@@ -132,7 +123,7 @@ export function storedRow(row, area, others) {
                 shift = Math.max(shift, shown.y + shown.h - placement.y - placement.h);
             }
         }
-        // A shift never takes a row back, so this ends by `row` at the latest
+        // Shifts are never negative, so this ends by `row`
         if (y + shift >= row) {
             return y;
         }

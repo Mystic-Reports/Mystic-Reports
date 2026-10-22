@@ -73,8 +73,7 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
         "mystic.filter",
         string="Filters",
         domain="[('model_id', '=', model_id)]",
-        help="Shared filters of the model: the records shown match the "
-        "custom domain and every one of them.",
+        help="Shared filters: records must match the domain and all of them.",
     )
 
     period_type = fields.Selection(
@@ -398,15 +397,13 @@ class DomainBuilderMixin(PeriodBoundsMixin, models.AbstractModel):
                 ) from error
 
     def _build_custom_domain(self):
-        """The domain and the filters, each evaluated as a filter: a record
-        must match all of them."""
+        """The domain AND all the filters."""
         self.ensure_one()
         domain = filter_domain(self.env, self.domain)
-        # Whoever may read the widget gets its filters applied, access to
-        # filters or not; ``uid`` in them still names the reader
+        # Sudo: readers need no access to filters; ``uid`` is still the reader
         filters = self.sudo().filter_ids
         if not filters:
-            # As written, not normalized: it is passed on to actions as is
+            # Kept as written: actions receive it unchanged
             return domain
         return expression.AND([domain, filters._domain()])
 

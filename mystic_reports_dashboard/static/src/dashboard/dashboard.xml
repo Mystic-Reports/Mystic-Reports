@@ -70,7 +70,7 @@
                                 <button t-if="placed.canFit"
                                         class="btn btn-sm o_dashboard_fit_content"
                                         t-att-class="placed.placement.fit_content ? 'o_active' : ''"
-                                        title="Grow with the content: the box takes the height its rows need, pushing the widgets below down, and never less than its own"
+                                        title="Grow with content, pushing the widgets below down"
                                         t-on-click.stop="() => this.togglePlacementSetting(placed.placement, 'fit_content')">
                                     <i class="fa fa-arrows-v"/>
                                 </button>

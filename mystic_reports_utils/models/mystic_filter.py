@@ -5,8 +5,7 @@ from .domain_builder_mixin import eval_domain, filter_domain
 
 
 class MysticFilter(models.Model):
-    """A named domain of a model, defined once: every widget of that model
-    naming it shows only the records matching it, and follows its changes."""
+    """A named domain, shared by the widgets of its model."""
 
     _name = "mystic.filter"
     _description = "Mystic Filter"
@@ -30,11 +29,10 @@ class MysticFilter(models.Model):
     domain = fields.Text(
         required=True,
         default="[]",
-        help="The records to keep, as a Python expression. "
-        "Available variables: time, datetime, uid (the current user).",
+        help="Available variables: time, datetime, uid (the current user).",
     )
 
-    # A widget lists its filters by name, among those of its model alone
+    # Widgets show filters by name
     _sql_constraints = [
         (
             "model_name_uniq",
@@ -48,8 +46,7 @@ class MysticFilter(models.Model):
         for record in self:
             try:
                 domain = eval_domain(record.env, record.domain)
-                # Parsing against the model catches a field it does not have,
-                # which would otherwise break every widget naming the filter
+                # Catches unknown fields, which would break every widget using it
                 record.env[record.sudo().model_id.model].sudo()._search(domain)
             except Exception as error:
                 raise exceptions.ValidationError(
@@ -76,8 +73,7 @@ class MysticFilter(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_in_use(self):
-        # Deleting would drop the filter from its users, which would then
-        # silently show records it kept out
+        # Its users would silently show the records it kept out
         for record in self:
             names = [
                 name
@@ -95,8 +91,8 @@ class MysticFilter(models.Model):
                 )
 
     def _get_users(self):
-        """The records naming these filters, archived ones included: a
-        recordset per model built on the domain builder."""
+        """Records using these filters, archived included: one recordset per
+        model."""
         users = []
         registry = self.env.registry
         for model_name in registry.descendants(
@@ -115,7 +111,7 @@ class MysticFilter(models.Model):
         return users
 
     def _domain(self):
-        """What a record must match to pass all these filters."""
+        """The AND of these filters."""
         return expression.AND(
             [filter_domain(self.env, record.domain) for record in self]
         )

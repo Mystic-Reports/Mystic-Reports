@@ -4,8 +4,7 @@ from odoo.tests import Form, TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestMysticFilter(TransactionCase):
-    """A widget shows the records matching its own domain and every filter it
-    names; a filter stays usable by the widgets naming it."""
+    """Widgets show records matching their domain and all their filters."""
 
     @classmethod
     def setUpClass(cls):
@@ -139,7 +138,7 @@ class TestMysticFilter(TransactionCase):
 
     def test_a_filter_in_use_cannot_be_deleted(self):
         self.widget.filter_ids = self.kyiv
-        # An archived widget would show what the filter kept out once restored
+        # Restored, an archived widget would show what the filter kept out
         self.widget.active = False
 
         with self.assertRaisesRegex(UserError, "By country"):
