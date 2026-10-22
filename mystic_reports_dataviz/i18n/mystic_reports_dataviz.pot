@@ -277,6 +277,12 @@ msgid "Color"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Column '%s' is not a field of the widget's model."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
 msgid "Column Date Granularity"
 msgstr ""
@@ -610,6 +616,11 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__simple_sort_field_id
 msgid "Field to sort records by"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__filter_ids
+msgid "Filters"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1224,8 +1235,18 @@ msgid "Set"
 msgstr ""
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__filter_ids
+msgid "Shared filters: records must match the domain and all of them."
+msgstr ""
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
 msgid "Show Column Totals"
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_empty_dates
+msgid "Show Empty Dates"
 msgstr ""
 
 #. module: mystic_reports_dataviz
@@ -1260,6 +1281,16 @@ msgstr ""
 msgid ""
 "Show the categories Top N leaves out as one last category, so the chart "
 "still describes the whole. Records with the field unset count among them."
+msgstr ""
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_empty_dates
+msgid ""
+"Show the dates without records too, as zero: every interval of the period up"
+" to now, and, grouped by another date than the period's, up to the dates "
+"found outside it. On a chart, for a date on the axis, and for a date series "
+"of bars side by side; in a pivot table, for a date in the columns or as the "
+"only row dimension."
 msgstr ""
 
 #. module: mystic_reports_dataviz

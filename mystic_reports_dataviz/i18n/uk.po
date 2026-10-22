@@ -115,8 +115,8 @@ msgstr "%(set)s перелічує %(target)s; %(field)s — поле типу %
 msgid ""
 "%(set)s lists records of %(set_model)s; %(field)s refers to %(relation)s."
 msgstr ""
-"%(set)s перелічує записи %(set_model)s; %(field)s посилається на %"
-"(relation)s."
+"%(set)s перелічує записи %(set_model)s; %(field)s посилається на "
+"%(relation)s."
 
 #. module: mystic_reports_dataviz
 #. odoo-python
@@ -285,6 +285,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__color
 msgid "Color"
 msgstr "Колір"
+
+#. module: mystic_reports_dataviz
+#. odoo-python
+#: code:addons/mystic_reports_dataviz/models/dataviz_widget_mixin.py:0
+msgid "Column '%s' is not a field of the widget's model."
+msgstr "Стовпець '%s' не є полем моделі віджета."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_date_granularity
@@ -539,8 +545,8 @@ msgstr "Відображати десяткові години у форматі
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_measure_mixin__show_values_as
 msgid ""
-"Display each value as a share of its column, of its row, of the whole table, "
-"or of the row group above it (within the same column) instead of the "
+"Display each value as a share of its column, of its row, of the whole table,"
+" or of the row group above it (within the same column) instead of the "
 "absolute aggregate"
 msgstr ""
 "Показувати кожне значення як частку його стовпця, його рядка, всієї таблиці "
@@ -587,7 +593,8 @@ msgid ""
 "field, or a related/inherited field with compute_sudo enabled."
 msgstr ""
 "Поле '%(field)s' не можна використовувати як поле %(role)s: воно має бути "
-"збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
+"збереженим полем або пов'язаним/успадкованим полем з увімкненим "
+"compute_sudo."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__field_name
@@ -628,7 +635,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__y_axis_measure_id
 msgid "Field to aggregate for Y-axis values (leave empty to count records)"
 msgstr ""
-"Поле для агрегації по осі Y значень (залиште порожнім щоб підрахувати записи)"
+"Поле для агрегації по осі Y значень (залиште порожнім щоб підрахувати "
+"записи)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_col_field_id
@@ -641,6 +649,11 @@ msgid "Field to sort records by"
 msgstr "Поле за яким сортувати записи"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__filter_ids
+msgid "Filters"
+msgstr "Фільтри"
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__fixed_start_date
 msgid "Fixed Start Date"
 msgstr "Фіксована дата початку"
@@ -648,8 +661,8 @@ msgstr "Фіксована дата початку"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__tree
 msgid ""
-"For records that form a tree: whether everything under this record joins its "
-"group, with or without the record itself. Leave empty for the record alone."
+"For records that form a tree: whether everything under this record joins its"
+" group, with or without the record itself. Leave empty for the record alone."
 msgstr ""
 "Для записів, що утворюють дерево: чи входить до групи все, що під цим "
 "записом, разом із самим записом чи без нього. Залиште порожнім, щоб група "
@@ -730,8 +743,8 @@ msgstr "Показані групи"
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/tools/listed_groups.py:0
 msgid ""
-"Groups can be listed for a Many2one or Selection field only; %(field)s is a %"
-"(type)s field."
+"Groups can be listed for a Many2one or Selection field only; %(field)s is a "
+"%(type)s field."
 msgstr ""
 "Перелічувати групи можна лише для полів Many2one або Selection; %(field)s — "
 "поле типу %(type)s."
@@ -739,7 +752,8 @@ msgstr ""
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_table_field_mixin__title
 msgid "Header for this column. Leave empty to use the field name."
-msgstr "Заголовок цього стовпця. Залиште порожнім, щоб використати назву поля."
+msgstr ""
+"Заголовок цього стовпця. Залиште порожнім, щоб використати назву поля."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_pivot_dimension_mixin__title
@@ -754,8 +768,8 @@ msgid ""
 "Header for this measure's column. Leave empty to build one from the "
 "aggregation and the field."
 msgstr ""
-"Заголовок стовпця цього вимірювання. Залиште порожнім, щоб сформувати його з "
-"агрегування та поля."
+"Заголовок стовпця цього вимірювання. Залиште порожнім, щоб сформувати його з"
+" агрегування та поля."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields.selection,name:mystic_reports_dataviz.selection__dataviz_widget_mixin__table_header_orientation__horizontal
@@ -767,8 +781,8 @@ msgstr "Горизонтально"
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__table_row_label_width
 msgid ""
 "How much room row labels get: wrap them within a capped width, let the "
-"column grow to the longest label, or keep one line and cut what does not fit "
-"(the full text stays in the tooltip)."
+"column grow to the longest label, or keep one line and cut what does not fit"
+" (the full text stays in the tooltip)."
 msgstr ""
 "Скільки місця отримують підписи рядків: переносити їх у межах обмеженої "
 "ширини, дозволити стовпцю розширитися до найдовшого підпису, або залишити "
@@ -818,8 +832,8 @@ msgid ""
 "Keep only the N categories with the highest values on a chart, highest "
 "first; 0 shows every category. Time axes are never cut."
 msgstr ""
-"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до "
-"меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
+"Лишити на графіку лише N категорій з найбільшими значеннями, від більшого до"
+" меншого; 0 показує всі категорії. Осі часу ніколи не обрізаються."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set__write_uid
@@ -1049,8 +1063,8 @@ msgid ""
 "Only the records this domain matches are aggregated; for % Matching, the "
 "records counted as matching. The current user is uid."
 msgstr ""
-"Агрегуються лише записи, що відповідають цьому домену; для «% відповідних» "
-"— записи, які вважаються відповідними. Поточний користувач — uid."
+"Агрегуються лише записи, що відповідають цьому домену; для «% відповідних» —"
+" записи, які вважаються відповідними. Поточний користувач — uid."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__domain
@@ -1099,8 +1113,8 @@ msgstr "Перевизначити період дешборду"
 #. odoo-python
 #: code:addons/mystic_reports_dataviz/models/dataviz_pivot_measure_mixin.py:0
 msgid ""
-"Percentages are only available for Count and Sum measures; %(agg)s cannot be "
-"expressed as a share of a total."
+"Percentages are only available for Count and Sum measures; %(agg)s cannot be"
+" expressed as a share of a total."
 msgstr ""
 "Відсотки доступні лише для вимірювань «Кількість» та «Сума»; %(agg)s не "
 "можна виразити як частку від загального."
@@ -1147,7 +1161,8 @@ msgid ""
 "field, or a related/inherited field with compute_sudo enabled."
 msgstr ""
 "Поле виміру зведеної таблиці '%(field)s' не можна групувати: воно має бути "
-"збереженим полем або пов'язаним/успадкованим полем з увімкненим compute_sudo."
+"збереженим полем або пов'язаним/успадкованим полем з увімкненим "
+"compute_sudo."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_field_id
@@ -1294,9 +1309,20 @@ msgid "Set"
 msgstr "Набір"
 
 #. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__filter_ids
+msgid "Shared filters: records must match the domain and all of them."
+msgstr ""
+"Спільні фільтри: записи мають відповідати домену та всім цим фільтрам."
+
+#. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__pivot_show_col_totals
 msgid "Show Column Totals"
 msgstr "Показати стовпець підсумків"
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_empty_dates
+msgid "Show Empty Dates"
+msgstr "Показувати порожні дати"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__show_grid
@@ -1324,8 +1350,8 @@ msgid ""
 "Show each series as a share of its category, so every bar fills the full "
 "height (requires Stack Series)"
 msgstr ""
-"Показувати кожну серію як частку її категорії, щоб кожен стовпчик заповнював "
-"усю висоту (потребує «Скласти групи»)"
+"Показувати кожну серію як частку її категорії, щоб кожен стовпчик заповнював"
+" усю висоту (потребує «Скласти групи»)"
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__top_n_others
@@ -1335,6 +1361,20 @@ msgid ""
 msgstr ""
 "Показувати категорії, які Топ N відкинув, однією останньою категорією, щоб "
 "графік і далі описував ціле. Записи з незаповненим полем теж входять до неї."
+
+#. module: mystic_reports_dataviz
+#: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__show_empty_dates
+msgid ""
+"Show the dates without records too, as zero: every interval of the period up"
+" to now, and, grouped by another date than the period's, up to the dates "
+"found outside it. On a chart, for a date on the axis, and for a date series "
+"of bars side by side; in a pivot table, for a date in the columns or as the "
+"only row dimension."
+msgstr ""
+"Показувати й дати без записів, як нуль: кожен інтервал періоду до сьогодні, "
+"а при групуванні за іншою датою, ніж дата періоду, — і до знайдених поза ним"
+" дат. На графіку — для дати на осі та для серії дат зі стовпчиками поруч; у "
+"зведеній таблиці — для дати в стовпцях або як єдиного виміру рядків."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_group_set_line__label
@@ -1433,8 +1473,8 @@ msgid ""
 "The colour this group has on charts. Leave empty for a colour chosen from "
 "the palette, the same for this group everywhere."
 msgstr ""
-"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з палітри "
-"— для цієї групи він буде однаковий усюди."
+"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з палітри"
+" — для цієї групи він буде однаковий усюди."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__field_id
@@ -1457,8 +1497,8 @@ msgid ""
 "that names it, so a group added to the set appears everywhere."
 msgstr ""
 "Набір груп, що визначає, які групи показувати: записи моделі поля або "
-"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів, "
-"які його використовують, тож додана до набору група з'являється всюди."
+"значення поля вибору з такими самими значеннями. Спільний для всіх віджетів,"
+" які його використовують, тож додана до набору група з'являється всюди."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__label
@@ -1601,10 +1641,11 @@ msgstr "Тиждень"
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__target_type
 msgid ""
-"What the groups are: records of a model, for Many2one fields, or values of a "
-"Selection field."
+"What the groups are: records of a model, for Many2one fields, or values of a"
+" Selection field."
 msgstr ""
-"Чим є групи: записами моделі (для полів Many2one) або значеннями поля вибору."
+"Чим є групи: записами моделі (для полів Many2one) або значеннями поля "
+"вибору."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__members
@@ -1637,8 +1678,8 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set__model_has_parent
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_group_set_line__model_has_parent
 msgid ""
-"Whether the records form a tree, so a line can take a record with everything "
-"under it"
+"Whether the records form a tree, so a line can take a record with everything"
+" under it"
 msgstr ""
 "Чи утворюють записи дерево, тож рядок може взяти запис разом з усім, що під "
 "ним"
@@ -1649,11 +1690,11 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__series_groups_policy
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__x_axis_groups_policy
 msgid ""
-"Which groups of a Many2one or Selection field the table shows. As found: the "
-"groups the data has. Listed and found: the listed groups always, zeros "
+"Which groups of a Many2one or Selection field the table shows. As found: the"
+" groups the data has. Listed and found: the listed groups always, zeros "
 "included, plus whatever else the data has. Listed only: the listed groups "
-"and nothing else; totals and shares count only them. Listed, rest as Others: "
-"the listed groups, then every other value, records with the field unset "
+"and nothing else; totals and shares count only them. Listed, rest as Others:"
+" the listed groups, then every other value, records with the field unset "
 "included, as one Others group. The listed groups are the lines of the group "
 "set, in their order; an empty set shows the groups as found."
 msgstr ""
@@ -1662,8 +1703,8 @@ msgstr ""
 "включно, плюс усе інше, що є в даних. Лише перелічені: перелічені групи й "
 "нічого більше; підсумки та частки рахують лише їх. Перелічені, решта — "
 "«Інші»: перелічені групи, а далі всі інші значення, разом із записами з "
-"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору "
-"груп у їхньому порядку; порожній набір показує групи як є в даних."
+"незаповненим полем, однією групою «Інші». Перелічені групи — це рядки набору"
+" груп у їхньому порядку; порожній набір показує групи як є в даних."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,field_description:mystic_reports_dataviz.field_dataviz_widget_mixin__widget_type
