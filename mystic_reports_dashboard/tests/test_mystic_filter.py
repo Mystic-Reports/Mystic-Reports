@@ -1,3 +1,5 @@
+from lxml import html
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
@@ -13,6 +15,7 @@ class TestMysticFilter(TransactionCase):
             {
                 "name": "Viewer",
                 "login": "filter_viewer",
+                "email": "filter_viewer@example.com",
                 "groups_id": [
                     (
                         6,
@@ -209,21 +212,68 @@ class TestMysticFilter(TransactionCase):
             self.dashboard | second,
         )
 
-    def test_only_administrators_edit_filters(self):
-        def user(login, group):
-            return self.env["res.users"].create(
-                {
-                    "name": login,
-                    "login": login,
-                    "groups_id": [
-                        (6, 0, [self.env.ref(f"mystic_reports_dashboard.{group}").id])
-                    ],
-                }
-            )
+    def _user(self, login, group):
+        return self.env["res.users"].create(
+            {
+                "name": login,
+                "login": login,
+                "groups_id": [
+                    (6, 0, [self.env.ref(f"mystic_reports_dashboard.{group}").id])
+                ],
+            }
+        )
 
-        manager = user("filter_manager", "group_mystic_dashboard_manager")
-        admin = user("filter_admin", "group_mystic_dashboard_admin")
+    def test_only_administrators_edit_filters(self):
+        manager = self._user("filter_manager", "group_mystic_dashboard_manager")
+        admin = self._user("filter_admin", "group_mystic_dashboard_admin")
 
         with self.assertRaises(AccessError):
             self.kyiv.with_user(manager).domain = "[]"
         self.kyiv.with_user(admin).domain = "[('name', 'like', 'Lviv')]"
+
+    def test_each_change_is_kept_with_its_author_and_values(self):
+        admin = self._user("filter_admin", "group_mystic_dashboard_admin")
+        kyiv = self.kyiv.with_user(admin)
+
+        kyiv.name = "Kyiv city"
+        kyiv.domain = "[('name', 'like', 'Kyiv')]"
+        kyiv.domain = "[('name', '=', 'Kyiv A')]"
+
+        history = self.kyiv.history_ids
+        self.assertEqual(history.mapped("summary"), ["Domain", "Name", "Created"])
+        self.assertEqual(
+            [(h.old_domain, h.new_domain) for h in history],
+            [
+                ("[('name', 'like', 'Kyiv')]", "[('name', '=', 'Kyiv A')]"),
+                ("[('name', 'like', 'Kyiv')]", "[('name', 'like', 'Kyiv')]"),
+                (False, "[('name', 'like', 'Kyiv')]"),
+            ],
+        )
+        self.assertEqual(history[1].old_name, "Kyiv")
+        self.assertEqual(history[1].new_name, "Kyiv city")
+        self.assertEqual(history[:2].create_uid, admin)
+
+    def test_the_chatter_notes_each_change_with_a_link_to_it(self):
+        admin = self._user("filter_admin", "group_mystic_dashboard_admin")
+        kyiv = self.kyiv.with_user(admin)
+        messages = self.kyiv.message_ids
+
+        kyiv.write({"name": "Kyiv city", "domain": "[('name', '=', 'Kyiv A')]"})
+        kyiv.name = "Kyiv city"  # Unchanged: no note
+
+        note = self.kyiv.message_ids - messages
+        self.assertEqual(note.author_id, admin.partner_id)
+        body = html.fromstring(note.body)
+        self.assertEqual(body.text_content(), "Changed Name, Domain (View)")
+        [link] = body.xpath("//a")
+        self.assertEqual(
+            (link.get("data-oe-model"), int(link.get("data-oe-id")), link.text),
+            ("mystic.filter.history", self.kyiv.history_ids[0].id, "View"),
+        )
+
+    def test_a_reader_comments_on_a_filter(self):
+        self.kyiv.with_user(self.viewer).message_post(
+            body="Lviv too?", message_type="comment", subtype_xmlid="mail.mt_note"
+        )
+
+        self.assertIn("Lviv too?", self.kyiv.message_ids[0].body)

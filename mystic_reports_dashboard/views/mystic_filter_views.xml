@@ -30,6 +30,10 @@
                                 class="oe_stat_button" icon="fa-th-large">
                             <field name="dashboard_count" widget="statinfo"/>
                         </button>
+                        <button name="action_view_history" type="object"
+                                class="oe_stat_button" icon="fa-history">
+                            <field name="history_count" widget="statinfo"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="e.g. Heavy bombers"/></h1>
@@ -41,6 +45,58 @@
                         <field name="domain" widget="domain"
                                invisible="not model_id"
                                options="{'model': 'model_name'}"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mystic_filter_history_view_list" model="ir.ui.view">
+        <field name="name">mystic.filter.history.view.list</field>
+        <field name="model">mystic.filter.history</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date" string="Changed on"/>
+                <field name="create_uid" string="Changed by"/>
+                <field name="summary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mystic_filter_history_view_form" model="ir.ui.view">
+        <field name="name">mystic.filter.history.view.form</field>
+        <field name="model">mystic.filter.history</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="create_date" string="Changed on"/>
+                        <field name="create_uid" string="Changed by"/>
+                        <field name="old_model_name" invisible="1"/>
+                        <field name="new_model_name" invisible="1"/>
+                    </group>
+                    <group>
+                        <group string="Before" invisible="not old_domain">
+                            <field name="old_name" string="Name"
+                                   invisible="old_name == new_name"/>
+                            <field name="old_model_id" string="Model"
+                                   invisible="old_model_id == new_model_id"/>
+                            <field name="old_domain" string="Domain"
+                                   widget="domain"
+                                   options="{'model': 'old_model_name'}"
+                                   invisible="old_domain == new_domain"/>
+                        </group>
+                        <group string="After">
+                            <field name="new_name" string="Name"
+                                   invisible="old_name == new_name"/>
+                            <field name="new_model_id" string="Model"
+                                   invisible="old_model_id == new_model_id"/>
+                            <field name="new_domain" string="Domain"
+                                   widget="domain"
+                                   options="{'model': 'new_model_name'}"
+                                   invisible="old_domain == new_domain"/>
+                        </group>
                     </group>
                 </sheet>
             </form>

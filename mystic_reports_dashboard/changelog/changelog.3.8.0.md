@@ -6,4 +6,6 @@
   and all its filters. Only administrators can edit filters.
 - [ADD] *Convert to Filter* on a widget's Filter tab moves its domain into a
   new filter.
-- [ADD] Filters show how many widgets and dashboards use them.
+- [ADD] Filters show how many widgets and dashboards use them and keep a
+  history of their changes: who, when, before and after. Their chatter takes
+  notes and links each change to its history record.
