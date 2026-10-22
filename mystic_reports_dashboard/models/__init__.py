@@ -12,3 +12,4 @@ from . import mystic_dashboard_multi_widget_data_source
 from . import mystic_dashboard_static_widget
 from . import mystic_dashboard_item
 from . import mystic_dashboard_layout
+from . import mystic_filter

@@ -59,15 +59,23 @@ class TestMysticFilter(TransactionCase):
                 "domain": "[('user_id', '=', uid)]",
             }
         )
-        dashboard = cls.env["mystic.dashboard"].create(
-            {"name": "Partners", "visibility": "public"}
+        cls.dashboard = cls._create_dashboard("Partners")
+        cls.widget = cls._create_widget(cls.dashboard, name="By country")
+
+    @classmethod
+    def _create_dashboard(cls, name):
+        return cls.env["mystic.dashboard"].create(
+            {"name": name, "visibility": "public"}
         )
-        cls.widget = (
+
+    @classmethod
+    def _create_widget(cls, dashboard, **vals):
+        return (
             cls.env["mystic.dashboard.widget"]
             .with_context(default_dashboard_id=dashboard.id)
             .create(
                 {
-                    "name": "By country",
+                    "name": "Partners by country",
                     "widget_type": "chart",
                     "chart_type": "bar",
                     "model_id": cls.partner_model.id,
@@ -77,6 +85,7 @@ class TestMysticFilter(TransactionCase):
                     ._get("res.partner", "country_id")
                     .id,
                     "y_axis_aggregation": "count",
+                    **vals,
                 }
             )
         )
@@ -157,3 +166,46 @@ class TestMysticFilter(TransactionCase):
         form.model_id = self.env["ir.model"]._get("res.country")
 
         self.assertFalse(form.filter_ids)
+
+    def test_converting_the_domain_to_a_filter_keeps_the_records_shown(self):
+        self.widget.domain = (
+            f"[('id', 'in', {self.partners.ids}), ('country_id.code', '=', 'UA')]"
+        )
+        self.widget.filter_ids = self.kyiv
+        action = self.widget.action_convert_to_filter()
+
+        # The form shows the domain read-only; one sent anyway is not taken
+        converted = (
+            self.env["mystic.filter"]
+            .with_context(**action["context"])
+            .create({"name": "Ours", "domain": "[]"})
+        )
+
+        self.assertEqual(self._shown(self.widget), self.partners[:2])
+        self.assertEqual(self.widget.filter_ids, self.kyiv | converted)
+        self.assertEqual(self.widget.domain, "[]")
+
+    def test_a_filter_counts_the_widgets_naming_it_and_their_dashboards(self):
+        second = self._create_dashboard("Second")
+        archived = self._create_dashboard("Archived")
+        widgets = (
+            self.widget
+            | self._create_widget(self.dashboard)
+            | self._create_widget(second)
+            | self._create_widget(archived)
+        )
+        widgets.filter_ids = self.kyiv
+        self._create_widget(self.dashboard, filter_ids=self.ukrainian.ids)
+        archived.active = False
+
+        self.assertEqual(self.kyiv.widget_count, 4)
+        self.assertEqual(self.kyiv.dashboard_count, 2)
+        listed = self.kyiv.action_view_widgets()
+        self.assertEqual(
+            self.env[listed["res_model"]].search(listed["domain"]), widgets
+        )
+        listed = self.kyiv.action_view_dashboards()
+        self.assertEqual(
+            self.env[listed["res_model"]].search(listed["domain"]),
+            self.dashboard | second,
+        )

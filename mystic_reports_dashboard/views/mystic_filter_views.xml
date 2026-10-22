@@ -9,6 +9,8 @@
                 <field name="name"/>
                 <field name="model_id"/>
                 <field name="domain" optional="hide"/>
+                <field name="widget_count"/>
+                <field name="dashboard_count"/>
             </list>
         </field>
     </record>
@@ -19,6 +21,16 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_widgets" type="object"
+                                class="oe_stat_button" icon="fa-bar-chart">
+                            <field name="widget_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_dashboards" type="object"
+                                class="oe_stat_button" icon="fa-th-large">
+                            <field name="dashboard_count" widget="statinfo"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="e.g. Heavy bombers"/></h1>
                     </div>
@@ -26,14 +38,40 @@
                         <field name="model_id"
                                options="{'no_create': True, 'no_quick_create': True}"/>
                         <field name="model_name" invisible="1"/>
-                        <label for="domain" colspan="2"/>
                         <field name="domain" widget="domain"
-                               nolabel="1"
-                               colspan="2"
                                invisible="not model_id"
                                options="{'model': 'model_name'}"/>
                     </group>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mystic_filter_view_form_convert" model="ir.ui.view">
+        <field name="name">mystic.filter.view.form.convert</field>
+        <field name="model">mystic.filter</field>
+        <field name="priority" eval="20"/>
+        <field name="arch" type="xml">
+            <form>
+                <div class="oe_title">
+                    <h1><field name="name" placeholder="e.g. Heavy bombers"/></h1>
+                </div>
+                <p class="text-muted">
+                    The domain moves from the widget into the filter: the widget
+                    shows the same records, and follows every change to the filter.
+                </p>
+                <group>
+                    <field name="model_id" readonly="1"/>
+                    <field name="model_name" invisible="1"/>
+                    <field name="domain" widget="domain"
+                           readonly="1"
+                           options="{'model': 'model_name'}"/>
+                </group>
+                <footer>
+                    <button string="Convert" special="save" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Discard" special="cancel" data-hotkey="x"/>
+                </footer>
             </form>
         </field>
     </record>

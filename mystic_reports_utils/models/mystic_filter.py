@@ -34,6 +34,15 @@ class MysticFilter(models.Model):
         "Available variables: time, datetime, uid (the current user).",
     )
 
+    # A widget lists its filters by name, among those of its model alone
+    _sql_constraints = [
+        (
+            "model_name_uniq",
+            "UNIQUE (model_id, name)",
+            "Another filter of this model already has this name.",
+        ),
+    ]
+
     @api.constrains("model_id", "domain")
     def _check_domain(self):
         for record in self:

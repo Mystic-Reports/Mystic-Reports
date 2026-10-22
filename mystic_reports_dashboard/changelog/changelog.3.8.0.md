@@ -8,3 +8,8 @@
   On its Filter tab a widget takes any filters of its model; it shows the
   records matching its own domain and all of them, and follows every change
   to them. A filter in use cannot be deleted.
+- [ADD] *Convert to Filter*, under a widget's domain: the domain moves into a
+  new filter, which the widget then names, so other widgets can name it too;
+  the widget shows the same records as before.
+- [ADD] A filter shows how many widgets and dashboards use it, in the list and
+  as buttons on its form opening them.
