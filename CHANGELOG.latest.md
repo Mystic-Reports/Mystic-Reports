@@ -1,231 +1,282 @@
 # Changelog
 
-## Release 18.0.2.0.0 (2026-Oct-07 15:57:49)
+## Release 18.0.2.1.0 (2026-Oct-26 15:01:04)
 
 ### Updated addons
 
-- `mystic_reports_export_gs` (18.0.0.1.19 -> 18.0.0.1.20)
-- `mystic_chrome_headless` (18.0.1.0.1 -> 18.0.1.0.2)
-- `mystic_reports_design_system` (18.0.1.1.1 -> 18.0.1.1.2)
-- `mystic_reports_utils` (18.0.0.1.19 -> 18.0.0.1.21)
-- `mystic_reports_dashboard` (18.0.2.7.0 -> 18.0.3.4.1)
-- `mystic_reports_dataviz` (18.0.1.3.1 -> 18.0.1.6.0)
-- `mystic_gs` (18.0.0.0.12 -> 18.0.0.0.13)
+- `mystic_chrome_headless` (18.0.1.0.2 -> 18.0.1.0.4)
+- `mystic_reports_dataviz` (18.0.1.6.0 -> 18.0.1.10.2)
+- `mystic_reports_export_gs` (18.0.0.1.20 -> 18.0.0.1.22)
+- `mystic_reports_design_system` (18.0.1.1.2 -> 18.0.1.2.0)
+- `mystic_reports_utils` (18.0.0.1.21 -> 18.0.0.2.1)
+- `mystic_reports_dashboard` (18.0.3.4.1 -> 18.0.3.8.1)
 
 ### Notable changes
 
-#### Addon `mystic_reports_export_gs`
+#### Addon `mystic_chrome_headless`
 
-##### Version 0.1.20
-- [ADD] *Mystic Period* among the export periods, counted from today, so a
-  rolling period such as *Last 7 days to yesterday* with a day starting at
-  08:00 can drive a scheduled export.
+##### Version 1.0.4
+- [FIX] The configuration example in the README works as written. Its comments
+  shared a line with the values, which Odoo reads as part of the value: copied,
+  `no_sandbox = False` turned Chrome's sandbox off. It also says where the
+  sandbox has to go: in a container that refuses it, not only as root.
 
-
-#### Addon `mystic_reports_design_system`
-
-##### Version 1.1.2
-- [IMP] Tables on a dashboard's print page are printed exactly as the page
-  shows them on screen.
-
-
-#### Addon `mystic_reports_utils`
-
-##### Version 0.1.21
-- [ADD] *Last 7 Days* among the widget periods, next to *Last 14 Days*.
-- [ADD] *Mystic Periods*: named periods relative to the dashboard period a
-  viewer has chosen, or to today, selectable as a widget's own period. Kinds:
-  the days, weeks, months or years ending with the dashboard period (or
-  stopping before its last day), the ones before it starts, the previous
-  period of the same length, the dashboard period shifted back, and a rolling
-  period up to today whose day may start at a time such as 08:00. A period
-  ending in the future stops with today.
-
-##### Version 0.1.20
-- [IMP] A widget's custom domain no longer gets `env`: it can filter on
-  the record's own fields, the current user and dates, but not read other
-  models.
-
-
-#### Addon `mystic_reports_dashboard`
-
-##### Version 3.4.1
-- [IMP] Value labels on bar charts are drawn without the white outline: dark
-  on light blocks, white on dark ones.
-
-##### Version 3.4.0
-- [ADD] *Mystic Dashboards → Configuration → Group Sets*: named lists of
-  records or selection values, shared by every widget that names one.
-- [IMP] A pivot's *Row Dimensions* lines open a form when clicked, instead of
-  editing in place. The form and *Column Configuration* carry *Groups Shown*,
-  the group set and the label of *Others*; so do a chart's axis and series,
-  where *Top N* gives way to them.
-- [ADD] *Blank When Zero* on a pivot measure.
-- [IMP] Value labels on bar charts are drawn without the white outline: dark
-  on light blocks, white on dark ones.
-
-##### Version 3.3.2
-- [IMP] Shares on charts (100% stacked bar axis, labels and tooltips, pie
-  slice labels) read as whole percents, with one decimal kept under 5%.
-- [ADD] *Last 7 Days* and *Last 14 Days* in the dashboard period picker and
-  as a dashboard's default period.
-- [ADD] *Mystic Period* as a widget's own period: a period relative to the
-  one the viewer picked, such as the week ending with it, the previous period
-  or the same period a year earlier. Managed under *Mystic Dashboards →
-  Configuration → Periods*.
-- [ADD] *Predefined Period* in the dashboard period picker: the periods
-  anchored on today (*Up to today*), shown by the dashboard, its print and its
-  drilldowns. A dashboard can open on one by default.
-- [IMP] The widget form shows the widget's name as its title.
-- [ADD] *Time Granularity* beside a chart's series field when it is a date.
-- [ADD] *Decimals* on a pivot measure and on a chart's measure, 0 to 3.
-- [IMP] A pie labels as many slices as fit around it, largest first, so
-  labels never overlap. The rest keep their name in the tooltip and legend.
-
-##### Version 3.3.1
-- [FIX] A manager can no longer edit or delete a widget of someone else's
-  dashboard by putting it on a dashboard of their own.
-- [FIX] The print layout's pages end where the printed page does on every
-  paper size and orientation, not only on A4 portrait.
-- [FIX] A widget dropped onto a tall column of widgets pushes every one of
-  them down, not only the first four.
-- [FIX] In the layout editor, the wheel over the widget list scrolls the
-  list, and Ctrl+wheel zooms the page as usual.
-- [FIX] A move made just before leaving the layout editor is saved; a widget
-  taken off the grid while another was being placed stays off it.
-- [FIX] Printing with a custom date range no longer fails the widgets whose
-  data the print page has to fetch itself.
-
-##### Version 3.3.0
-- [ADD] A third access level, *Administrator*, above *Manager*. Managers
-  make dashboards and edit their own, and those where they are named an
-  editor; administrators see and edit every dashboard, and are the only
-  ones to arrange a system dashboard. Viewers only look: they no longer make
-  dashboards of their own or arrange any. On upgrade every manager becomes
-  an administrator, so nothing changes until an administrator demotes
-  someone. A dashboard's editors are managers now; a viewer named in a
-  group of editors sees the dashboard and nothing more.
-
-##### Version 3.2.0
-- [ADD] *Add to Mystic dashboard* in the cog menu of any pivot or graph view
-  puts what the view shows on a dashboard of your choice as a widget: the
-  pivot's rows, column and measures, or the graph's axis, series, measure
-  and type, over the records as filtered. An active date filter is not
-  frozen: the widget follows the dashboard period on that field.
-- [ADD] *View dataset* on a widget opens every record it is drawn from, for
-  the period on screen, in the view closest to the widget: a chart as a
-  graph grouped as the chart is, a pivot table as a pivot with its rows,
-  column and measures, a table as a list.
-- [IMP] *Print Dashboard* stays available while the print layout is edited,
-  so the arrangement can be checked on paper without leaving the editor.
-- [IMP] Dashboards have readable addresses: `/odoo/mystic-dashboards` for
-  the list, `/odoo/mystic-dashboards/<id>/mystic-dashboard` for a dashboard.
-
-##### Version 3.1.0
-- [IMP] Every dashboard is shown on the grid. Until its layout is edited, a
-  dashboard shows its widgets as they flowed before, so one defined by a
-  module reflects the module's changes at once; editing starts from that
-  arrangement.
-- [IMP] The layout editor's panel now edits, duplicates and removes widgets,
-  so widgets are managed in one place. *Edit Layout* is on the dashboard
-  list too.
-- [REM] The dashboard form's widget list and *Add …* buttons; the form keeps
-  the dashboard's name, access and default period.
-- [ADD] Dashboard managers can arrange a system dashboard's widgets, on
-  screen and for print, though not change which widgets it has.
-- [FIX] Copying a dashboard copies its layouts too.
-- [ADD] A card view of the dashboards, next to the list. A card shows the
-  dashboard's picture, set on its form, or an outline of its layout, and
-  opens the dashboard or its layout editor.
-- [ADD] On a chart widget's form, *Label By* next to the dimension and *Name
-  By* next to the series choose the field of the related record shown on
-  the axis and in the legend.
-- [ADD] An icon for the app in the apps menu.
-- [ADD] An empty dashboard says what to do next — add a widget, or drag one
-  from the panel — and opens its layout editor from there.
-- [FIX] Copying a dashboard whose widget was deleted no longer fails.
-- [REM] The hidden widget library (*My Widgets*, *Add Existing Widget*):
-  widgets belong to one dashboard and are duplicated from its layout editor.
-- [FIX] The preview on a widget's form applies the widget's domain and
-  period, as the dashboard does, and can be drawn for any dashboard period
-  chosen above it.
-
-##### Version 3.0.0
-- [ADD] Layout editor. *Edit* on a dashboard, or *Edit Layout* on its form,
-  places widgets on a grid instead of letting them flow: drag widgets from
-  the panel onto the grid, move and resize them; a widget dropped onto
-  another pushes it down. The panel also tidies the grid, clears it, adds all
-  waiting widgets at once, adds new widgets, and removes a widget placed
-  nowhere.
-- [ADD] Print layout: a separate arrangement for paper, on a sheet of the
-  chosen size and orientation with page ends marked. A widget can start on a
-  new page or be kept whole.
-- [IMP] *Print Dashboard* downloads a PDF rendered on the server for the
-  period on screen, charts included. Chrome or Chromium must be installed on
-  the server.
-- [ADD] *Print Preview* opens the page the PDF is printed from.
-- [IMP] Printed tables use smaller type, shrunk further when too wide, and
-  wrap numbers instead of cutting them short.
-- [IMP] The dashboard form's widget list shows which layouts place each
-  widget.
-- [REM] The dashboard's *Printing* orientation setting; the print layout's
-  paper settings replace it.
-- [FIX] Turning a table widget into a chart on its form no longer crashes the
-  preview.
-- [FIX] Dashboard managers can edit every dashboard's layout.
-- [IMP] Only those who may edit a dashboard can change its widgets and
-  layout; a widget on no dashboard, only its creator or a manager.
-- [FIX] A printed dashboard no longer shows a widget still loading.
+##### Version 1.0.3
+- [IMP] A page answering 404 names the likely cause: the configured
+  base_url is not a host the server's dbfilter accepts.
 
 
 #### Addon `mystic_reports_dataviz`
 
-##### Version 1.6.0
-- [ADD] *Group Sets*: named lists of records or selection values, in order,
-  defined once and shared by widgets.
-- [ADD] *Groups Shown* on a pivot row dimension, on the pivot column and on
-  a chart's axis and series, for Many2one and Selection fields: *Listed and found* always shows the groups of
-  a group set, zeros included; *Listed only* shows nothing else, so totals and
-  shares count only them; *Listed, rest as Others* folds every other value,
-  unset ones included, into one *Others* group, which opens its records when
-  clicked and can be given its own label. Listed groups come first, in the
-  set's order.
-- [ADD] *Blank When Zero* on a pivot measure: print nothing instead of 0.
-  Totals keep their numbers.
+##### Version 1.10.0
+- [ADD] Charts and pivot tables grouped by date show the dates without
+  records too, as zero: every day, week or month of the period up to today,
+  even when no record falls in it, and, grouped by another date than the one
+  the period filters (a flight's day when the period filters its time), up to
+  the dates found outside it. A bar chart shows them for a date series too
+  when its bars are side by side; a pivot table, for a date in its columns or
+  as its only row dimension; a pie chart does not. A range of more than 1,000
+  days, weeks or months shows only the dates found. *Show Empty Dates* turns
+  this off for a widget.
+- [FIX] Drilling down on a date of a chart or a pivot table opens the records
+  of that date instead of all those of the period.
 
-##### Version 1.5.2
-- [IMP] Pivot shares (*% of Column*, *% of Row*, *% of Total*) read as whole
-  percents, with one decimal kept under 5%.
-- [ADD] A chart's series can be a date grouped by day, week, month, quarter
-  or year. *View dataset* and *Add to Mystic dashboard* carry the interval.
-- [ADD] *Decimals* on a pivot measure and on a chart's values: 0 to 3 digits
-  after the point, printed for every value. Left empty, whole numbers print
-  as such and anything else with two digits.
-- [ADD] *Group the rest as Others* beside a chart's *Top N*: the categories
-  left out become one last category, records with the field unset among
-  them. Clicking *Others* opens those records.
+##### Version 1.9.3
+- [FIX] Changing a widget's model clears its pivot rows and measures, and a
+  widget naming fields of another model is refused.
+- [FIX] Simple tables show Yes/No for booleans, and coordinates as text
+  instead of blank cells.
+- [IMP] Pivots and charts labelled by a display field load faster: the field
+  is read once for all rows, columns or categories.
+- [FIX] Drilling down opens the records even when the model's own action
+  expects to be opened from a record.
+- [FIX] Pivot rows and columns, and chart categories and series, come in
+  their own order, months in time order, even when the first row or series
+  lacks some of them or only an Others group has them.
+- [FIX] Value labels show on bar charts without a series too.
 
-##### Version 1.5.0
-- [ADD] A widget's whole dataset can be opened in the view closest to the
-  widget — graph, pivot or list — laid out as the widget is.
+##### Version 1.9.2
+- [FIX] A copied widget keeps the conditions of its measures; a widget with a
+  *% Matching* measure can be copied at all.
 
-##### Version 1.4.1
-- [ADD] A chart's categories, and its series, can be labelled by a field of
-  the related record — a country's code rather than its name, say — chosen
-  next to the axis and series fields, as pivot columns already could.
-- [ADD] *Top N* on charts keeps only the N categories with the highest
-  values, highest first; time axes are left whole.
-- [FIX] A table's *Rows* set to 0 shows every row, as its help always said;
-  the setting is shown for tables only.
-- [IMP] Drilling down from a chart or a pivot cell opens the records in the
-  model's own window when it has one — its views, its filters — and
-  otherwise with every view the model has, not only the list.
+##### Version 1.9.0
+- [ADD] A group set line can hold several selection values, or a record with
+  its whole subtree or the subtree alone, shown as one group. The first line
+  in the set claims a value; a line left with nothing is not shown.
+- [ADD] *% Matching* pivot measure: the share of a cell's records that match
+  a condition, such as successful flights out of all flights.
+- [ADD] A *Condition* on any pivot measure: only the records it matches are
+  aggregated.
+- [FIX] Two records sharing a name are two groups, not one.
+- [FIX] Subtotals and totals of Average, Minimum and Maximum measures are
+  exact; Average measures get totals.
 
-##### Version 1.4.0
-- [IMP] Tables on a dashboard's print page are printed exactly as the page
-  shows them on screen.
-- [FIX] Switching a widget between chart and table, or a table between
-  simple and pivot, no longer wipes the settings of the mode switched away
-  from; switching back finds them as they were.
+##### Version 1.8.0
+- [ADD] *Shown As* on a group set line: the name the group has on every
+  widget showing the set, in place of the record's or value's own name.
+- [FIX] Pivot totals are taken per measure: with several measures the
+  *Total* column and the grand total show one value for each, instead of
+  adding a count and a percentage together. A measure is totalled only where
+  that means something — a share along its base, a minimum or maximum as the
+  least or greatest, an average not at all — and is blank elsewhere.
+
+##### Version 1.7.0
+- [ADD] A colour on a group set line: the group's colour on every chart.
+- [ADD] *Measure Headers* on a pivot table: when needed, always, or never
+  for a single measure.
+- [ADD] *% of Parent Group* among a pivot measure's *Show Values As*: each
+  row as a share of the row group above it, within its column — with rows
+  *Drone model › Result* and units as columns, the result breakdown of every
+  model in every unit. Neither total is shown for it.
+
+
+#### Addon `mystic_reports_design_system`
+
+##### Version 1.2.0
+- [ADD] A chart palette: eight hues in a fixed order, each in three lightness
+  steps, and a neutral for *Others* and *Not set*, with their dark-mode
+  values.
+
+
+#### Addon `mystic_reports_utils`
+
+##### Version 0.2.0
+- [ADD] Filters: named domains that widgets of the same model can share. A
+  filter in use cannot be deleted or change its model.
+
+##### Version 0.1.26
+- [FIX] The module declares its dependency on Odoo's base module, which
+  Odoo's JavaScript test runner needs to load the modules built on it.
+
+##### Version 0.1.25
+- [IMP] A widget can name the period its figures cover, for the placeholders
+  of Mystic Dashboards' text widgets and notes.
+
+##### Version 0.1.24
+- [FIX] A widget's predefined period anchored on a dashboard's custom range of
+  dates includes the range's last day.
+
+##### Version 0.1.22
+- [FIX] A widget's domain can no longer use the current user's record,
+  which let it run any action as superuser. The current user is `uid`;
+  stored domains using `user.id` are rewritten. A domain that cannot be
+  evaluated is refused on save and, if stored, selects nothing instead of
+  everything.
+
+
+#### Addon `mystic_reports_dashboard`
+
+##### Version 3.8.0
+- [ADD] Table and text widgets on a layout can grow with their content,
+  pushing the widgets below down. On paper, a growing table continues on the
+  next page with its header repeated.
+- [ADD] Filters (Configuration → Filters): named domains that widgets of the
+  same model can share. A widget shows the records matching its own domain
+  and all its filters. Only administrators can edit filters.
+- [ADD] *Convert to Filter* on a widget's Filter tab moves its domain into a
+  new filter.
+- [ADD] Filters show how many widgets and dashboards use them and keep a
+  history of their changes: who, when, before and after. Their chatter takes
+  notes and links each change to its history record.
+
+##### Version 3.7.3
+- [IMP] The widget form groups its settings in tabs, Data, Filter, Display and
+  Note, beside the preview, so each fits on one screen; the widget type, its
+  chart type or table mode and the model stay above the tabs.
+- [IMP] The widget form is easier to scan: the explanatory banners are gone,
+  settings take the full width, and field choices show the field's name
+  without its model.
+- [IMP] In the widget form, the custom domain has its own label and the full
+  width of the Filter tab, and the list of placeholders appears once, under
+  the title, for both the title and the note.
+
+##### Version 3.7.2
+- [FIX] Tables in a printed dashboard no longer come out smaller than the
+  print layout editor shows them when the server lacks the fonts the screen
+  uses: the editor and the PDF set paper text, chart labels included, in the
+  same font (Roboto, as shipped with Odoo).
+- [FIX] The print layout editor and the printed dashboard leave the same gap
+  between a widget's title, its table or chart and its note, narrower than on
+  screen, so a chart comes out as tall in the PDF as in the editor.
+- [FIX] The sheet in the print layout editor no longer narrows a page's content
+  by the width of its edge, so a table fits at the same type size in the editor
+  as in the PDF.
+
+##### Version 3.7.1
+- [IMP] Multi-source widgets read each source as a chart of that source
+  alone would, so the two always agree on the period, the dates without
+  records and what drilling down opens.
+- [FIX] A cloned multi-source widget is named "<name> copy", like any other
+  cloned widget, instead of taking the very same name.
+
+##### Version 3.7.0
+- [ADD] Placeholders in text widgets and in the titles and notes of widgets,
+  filled with the period shown: `{period}` (one date for a single day, the
+  first and the last day for longer, date-times for a range of moments),
+  `{period_label}` (the period's name, such as *Yesterday*), `{start_date}`,
+  `{end_date}`, `{start_datetime}`, `{end_datetime}`, `{date_today}` and
+  `{datetime_now}` (when the data was read, on a PDF when it was printed). A
+  widget's title and note name the period of its own figures, which may differ
+  from the dashboard's. Dates are written as the user's language writes them,
+  in their timezone.
+- [ADD] A widget can have a title, shown above it instead of its name and in
+  the form's preview; the name stays what the widget is listed by.
+- [FIX] A table whose name or title holds `/`, `\`, `?`, `*`, `[`, `]` or `:`
+  exports to Excel instead of failing.
+- [ADD] Multi-source widgets show the dates without records too, as zero:
+  every interval of the dashboard period up to today, even when no record
+  falls in it, and on to the last date found; without a period, those between
+  the first and the last date found. A range of more than 1,000 intervals
+  shows only the dates found. Their form has a *Show Empty Dates* setting to
+  turn this off.
+
+##### Version 3.6.1
+- [FIX] A module update can remove the system dashboards, widgets and items
+  its data no longer ships, and only module data marks a record as system.
+- [FIX] A copied system text widget can be edited.
+- [FIX] The form preview follows date granularities, display fields and group
+  sets of the rows, and the columns of a simple table.
+- [FIX] A copy of a dashboard keeps its archived widgets.
+- [FIX] The labels Mystic Dashboards draws beside pie slices no longer appear
+  on other charts of the page, such as Odoo's own pies.
+- [FIX] A dashboard prints when a pivot measure's condition compares with a
+  date.
+- [FIX] Deleting a dashboard deletes its widgets, and removing a widget from a
+  dashboard keeps it on the other dashboards that show it.
+- [FIX] A multi-source chart's filter can use dates and the current user as a
+  widget's filter does; a filter that cannot be read shows nothing instead of
+  every record.
+- [FIX] In the layout editor, a drag started while a widget is still being
+  placed no longer pushes other widgets around without moving the dragged
+  one, and an auto-refresh finishing after the editor opens no longer undoes
+  the first moves.
+- [FIX] The layout sketch of a long dashboard draws the widgets of its last
+  row instead of near-empty boxes.
+- [FIX] Multi-source charts show their periods in time order with their usual
+  labels, line up sources on dates and on date-times in the user's timezone,
+  and drill down into the period clicked instead of the whole dashboard period.
+- [FIX] Users with the Viewer role can load and drill into multi-source charts.
+- [FIX] Pressing F puts the whole dashboard in fullscreen, instead of one of
+  its widgets, and Ctrl+F searches the page again.
+- [FIX] The Excel export of a pivot names its Total column when only row
+  totals are shown.
+- [FIX] Charts drawn with the built-in palette no longer start with several
+  shades of yellow: values take different colours before lighter or darker
+  shades, and yellow, the hardest to see, only after the seven others. Some
+  existing charts change colours.
+- [FIX] A value keeps its colour when a chart shows it in another place, as
+  a pie does when its slices change size.
+- [FIX] Pies without a legend no longer cut the labels beside their slices at
+  the edges of a narrow or printed widget: a label wraps to the room it has,
+  and a slice whose label cannot fit goes unnamed. Such pies change size in
+  some widgets, to leave their labels room.
+
+##### Version 3.6.0
+- [ADD] Chart palettes under *Configuration → Palettes*: the default one is
+  chosen in the settings, a dashboard or a chart can name its own. A
+  categorical palette keeps each value's colour, and adding or removing a
+  colour recolours only a few values; a sequential one colours dates and
+  other ordered values along a gradient. Colours have an optional dark mode
+  variant and, here and in group sets, can be typed as codes such as
+  #c9daf8. Three palettes ship with the module and follow its updates:
+  *Colour-blind safe*, *Blues* and *Yellow-Green-Blue*; they can be
+  archived or duplicated, not changed.
+  Charts on the built-in palette change their colours once.
+- [FIX] Each source of a multi-source chart has its own colour again; folded
+  groups no longer come out as shades of one colour; a group set's colour on
+  a pie slice stays on that slice.
+
+##### Version 3.5.4
+- [ADD] On group set lines: several values of a selection, a *Tree* choice
+  for records that form a tree, and a *Members* column saying what each line
+  holds.
+- [IMP] Pivot measures open in a form, with room for their *Condition*.
+
+##### Version 3.5.3
+- [FIX] A widget note deleted in the editor no longer leaves an empty line
+  under the widget; notes already cleared that way are dropped on update.
+- [IMP] In the layout editor a table can be made as low as two rows; charts
+  keep their minimum of four.
+
+##### Version 3.5.2
+- [ADD] *Shown As* column on a group set's lines.
+- [FIX] A pivot table exported to XLSX carries one *Total* column per
+  measure, as the table on the dashboard does.
+
+##### Version 3.5.0
+- [IMP] Charts colour a category or series by what it is, so the same value
+  has the same colour on every widget, in print and in the preview. *Others*
+  and *Not set* are grey. A group set line can fix a group's colour. Beyond
+  eight categories the palette continues in lighter and darker steps of the
+  same hues; pie slices are separated by a thin gap.
+- [ADD] *Measure Headers* under a pivot's display options: name the measure
+  under each column value when needed, always, or never for a single
+  measure, so a lone titled measure can do without its own header row.
+- [ADD] *Note* on a widget: a caption shown under its content, on the
+  dashboard, in print and in the preview, for what the data includes or
+  where it comes from.
+- [IMP] The layout editor's side panel can be resized by dragging its left
+  edge; the width is remembered in the browser. A waiting widget's full name
+  shows on hover where it is cut short.
 
 
