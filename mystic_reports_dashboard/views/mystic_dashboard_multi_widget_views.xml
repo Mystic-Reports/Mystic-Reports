@@ -19,7 +19,7 @@
         <field name="name">mystic.dashboard.multi.widget.form</field>
         <field name="model">mystic.dashboard.multi.widget</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_mystic_widget_form">
                 <sheet>
                     <field name="active" invisible="1"/>
                     <!-- What its sources make together: the preview's axes -->
@@ -27,69 +27,81 @@
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
 
-                    <!-- The settings beside their preview; the sources below,
-                         at full width for their many columns -->
+                    <!-- Two-column layout, as the data widget's: Form | Preview -->
                     <div class="row">
                         <div class="col-lg-6">
-                            <group string="Basic Information">
-                                <field name="name" placeholder="Multi-Source Widget Name..."/>
-                                <field name="title"
-                                       placeholder="The name; placeholders such as {period} allowed"/>
-                                <field name="x_axis_interval"/>
-                            </group>
+                            <div class="oe_title">
+                                <h1><field name="name" placeholder="Widget name"/></h1>
+                                <h2><field name="title"
+                                           placeholder="Title shown above it: the name when empty, placeholders such as {period} allowed"/></h2>
+                                <div class="text-muted small mb-3">
+                                    Placeholders in the title and the note, filled with the period of the figures:
+                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                </div>
+                            </div>
 
-                            <group string="Display Options">
-                                <field name="show_legend" widget="boolean_toggle"/>
-                                <field name="legend_position" invisible="not show_legend"/>
-                                <field name="show_grid" widget="boolean_toggle"/>
-                                <field name="show_empty_dates" widget="boolean_toggle"/>
-                                <field name="palette_id"
-                                       placeholder="The dashboard's palette"
-                                       options="{'no_create': True, 'no_quick_create': True}"/>
-                                <field name="x_axis_label" placeholder="e.g., Time"/>
-                                <field name="y_axis_label" placeholder="e.g., Amount"/>
-                            </group>
+                            <notebook>
+                                <page string="Sources" name="sources">
+                                    <group>
+                                        <field name="x_axis_interval"/>
+                                    </group>
+                                    <div class="alert alert-info" role="alert">
+                                        Add data sources from different models. Each source can be displayed as bar or line.
+                                    </div>
+                                    <field name="data_source_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="label" required="1" placeholder="e.g., Sales, Expenses"/>
+                                            <field name="model_id"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   required="1"/>
+                                            <field name="date_field_id"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   required="1"/>
+                                            <field name="aggregation" required="1"/>
+                                            <field name="measure_field_id"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   invisible="aggregation == 'count'"
+                                                   required="aggregation != 'count'"/>
+                                            <field name="chart_type" required="1"/>
+                                            <field name="domain" optional="hide" placeholder="[]"/>
+                                            <field name="model_name" column_invisible="1"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Display" name="display">
+                                    <group>
+                                        <group>
+                                            <field name="show_legend" widget="boolean_toggle"/>
+                                            <field name="legend_position" invisible="not show_legend"/>
+                                            <field name="show_grid" widget="boolean_toggle"/>
+                                            <field name="show_empty_dates" widget="boolean_toggle"/>
+                                            <field name="palette_id"
+                                                   placeholder="The dashboard's palette"
+                                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                                        </group>
+                                        <group>
+                                            <field name="x_axis_label" placeholder="e.g., Time"/>
+                                            <field name="y_axis_label" placeholder="e.g., Amount"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Note" name="note">
+                                    <group name="note">
+                                        <field name="note" nolabel="1" colspan="2"
+                                               placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                                    </group>
+                                </page>
+                            </notebook>
                         </div>
+                        <!-- Right column: Preview -->
                         <div class="col-lg-6">
-                            <div class="o_form_preview_panel border rounded p-3 bg-view overflow-auto">
+                            <div class="o_form_preview_panel border rounded p-3 bg-view overflow-auto"
+                                 style="position: sticky; top: 10px; max-height: calc(100vh - 100px);">
                                 <field name="id" widget="widget_preview" nolabel="1"/>
                             </div>
                         </div>
                     </div>
-
-                    <group string="Data Sources">
-                        <div class="alert alert-info" role="alert" colspan="2">
-                            Add data sources from different models. Each source can be displayed as bar or line.
-                        </div>
-                        <field name="data_source_ids" nolabel="1">
-                            <list editable="bottom">
-                                <field name="sequence" widget="handle"/>
-                                <field name="label" required="1" placeholder="e.g., Sales, Expenses"/>
-                                <field name="model_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       required="1"/>
-                                <field name="date_field_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       required="1"/>
-                                <field name="aggregation" required="1"/>
-                                <field name="measure_field_id"
-                                       options="{'no_create': True, 'no_quick_create': True}"
-                                       invisible="aggregation == 'count'"
-                                       required="aggregation != 'count'"/>
-                                <field name="chart_type" required="1"/>
-                                <field name="domain" optional="hide" placeholder="[]"/>
-                                <field name="model_name" column_invisible="1"/>
-                            </list>
-                        </field>
-                    </group>
-                    <group string="Note">
-                        <field name="note" nolabel="1" colspan="2"
-                               placeholder="Shown under the widget: what the data includes, where it comes from..."/>
-                        <div class="text-muted small" colspan="2">
-                            Placeholders, filled with the period of the figures:
-                            {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
-                        </div>
-                    </group>
                 </sheet>
             </form>
         </field>
