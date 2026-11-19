@@ -158,3 +158,29 @@ registry.category("web_tour.tours").add("chart_colour_order_tour", {
         ];
     },
 });
+
+registry.category("web_tour.tours").add("multi_source_preview_tour", {
+    url: "/odoo",
+    steps: () => [
+        ...openDashboard("Preview Tour Dashboard"),
+        {
+            // The widget's buttons are shown on hover, which the tour cannot do
+            content: "Edit the multi-source widget",
+            trigger: '.o_dashboard_widget:contains("Preview Tour Sources") .o_widget_edit_btn:not(:visible)',
+            run: "click",
+        },
+        {
+            content: "Its preview draws its sources in order, in its dashboard's palette",
+            trigger: ".modal .o_widget_preview canvas",
+            async run() {
+                const colors = await drawnColors(this.anchor);
+                const labels = window.Chart.getChart(this.anchor).data.datasets.map(
+                    (dataset) => dataset.label
+                );
+                if (labels.join() !== "First,Second" || colors.join() !== PALETTE.slice(0, 2).join()) {
+                    throw new Error(`The preview draws ${labels} in ${colors}`);
+                }
+            },
+        },
+    ],
+});

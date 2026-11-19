@@ -5,6 +5,7 @@ import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
 import {dataWidgetPreview} from "./preview/data_widget_preview";
+import {multiWidgetPreview} from "./preview/multi_widget_preview";
 import {registry} from "@web/core/registry";
 
 /**
@@ -36,6 +37,8 @@ widgetKinds
         component: DashboardMultiWidget,
         loadsData: true,
         canFitContent: () => false,
+        model: "mystic.dashboard.multi.widget",
+        preview: multiWidgetPreview,
     })
     .add("text", {
         component: DashboardTextWidget,

@@ -52,3 +52,48 @@ test("a widget is previewed as its kind, once its form says enough", async () =>
     expect.verifySteps(["data on 12"]);
     expect(".o_widget_preview .o_dashboard_widget_chart canvas").toHaveCount(1);
 });
+
+/** A multi-source widget's form, its sources set by the test. */
+class SourcesForm extends Component {
+    static components = {WidgetPreview};
+    static template = xml`<WidgetPreview kind="'multi'" widgetConfig="state.config"/>`;
+    static props = ["*"];
+
+    setup() {
+        this.state = useState({
+            config: {name: "Over time", x_axis_interval: "month", data_source_ids: []},
+        });
+    }
+}
+
+test("a multi-source widget is previewed once one of its sources can be drawn", async () => {
+    onRpc("/mystic_dashboard/widget_preview", async (request) => {
+        const {params} = await request.json();
+        expect.step(`${params.widget_kind} of ${params.widget_config.data_source_ids.length}`);
+        return {
+            labels: ["May 2026"],
+            datasets: [{label: "Partners", type: "bar", data: [1]}],
+            palette: null,
+            placeholders: {},
+        };
+    });
+    const form = await mountWithCleanup(SourcesForm);
+    const source = {label: "Partners", model_id: 5, aggregation: "count", chart_type: "bar"};
+    const show = async (sources) => {
+        form.state.config = {...form.state.config, data_source_ids: sources};
+        await animationFrame();
+        await advanceTime(500);
+        await animationFrame();
+    };
+
+    await show([]);
+    expect(".o_widget_preview .o_preview_placeholder .fa-eye-slash").toHaveCount(1);
+    // No date field yet: nothing to draw
+    await show([source]);
+    expect(".o_widget_preview .o_preview_placeholder .fa-cog").toHaveCount(1);
+    expect.verifySteps([]);
+
+    await show([{...source, date_field_id: 9}, {label: "Rates"}]);
+    expect.verifySteps(["multi of 2"]);
+    expect(".o_widget_preview .o_dashboard_widget_chart canvas").toHaveCount(1);
+});

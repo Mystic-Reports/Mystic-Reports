@@ -22,29 +22,40 @@
             <form>
                 <sheet>
                     <field name="active" invisible="1"/>
+                    <!-- What its sources make together: the preview's axes -->
+                    <field name="chart_type" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
                             invisible="active == True"/>
 
-                    <group>
-                        <group string="Basic Information">
-                            <field name="name" placeholder="Multi-Source Widget Name..."/>
-                            <field name="title"
-                                   placeholder="The name; placeholders such as {period} allowed"/>
-                            <field name="x_axis_interval"/>
-                        </group>
+                    <!-- The settings beside their preview; the sources below,
+                         at full width for their many columns -->
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <group string="Basic Information">
+                                <field name="name" placeholder="Multi-Source Widget Name..."/>
+                                <field name="title"
+                                       placeholder="The name; placeholders such as {period} allowed"/>
+                                <field name="x_axis_interval"/>
+                            </group>
 
-                        <group string="Display Options">
-                            <field name="show_legend" widget="boolean_toggle"/>
-                            <field name="legend_position" invisible="not show_legend"/>
-                            <field name="show_grid" widget="boolean_toggle"/>
-                            <field name="show_empty_dates" widget="boolean_toggle"/>
-                            <field name="palette_id"
-                                   placeholder="The dashboard's palette"
-                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                            <field name="x_axis_label" placeholder="e.g., Time"/>
-                            <field name="y_axis_label" placeholder="e.g., Amount"/>
-                        </group>
-                    </group>
+                            <group string="Display Options">
+                                <field name="show_legend" widget="boolean_toggle"/>
+                                <field name="legend_position" invisible="not show_legend"/>
+                                <field name="show_grid" widget="boolean_toggle"/>
+                                <field name="show_empty_dates" widget="boolean_toggle"/>
+                                <field name="palette_id"
+                                       placeholder="The dashboard's palette"
+                                       options="{'no_create': True, 'no_quick_create': True}"/>
+                                <field name="x_axis_label" placeholder="e.g., Time"/>
+                                <field name="y_axis_label" placeholder="e.g., Amount"/>
+                            </group>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="o_form_preview_panel border rounded p-3 bg-view overflow-auto">
+                                <field name="id" widget="widget_preview" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
 
                     <group string="Data Sources">
                         <div class="alert alert-info" role="alert" colspan="2">
