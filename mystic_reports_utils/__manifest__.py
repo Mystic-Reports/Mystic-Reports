@@ -3,7 +3,7 @@
     "name": "Mystic Reports Utils",
     "summary": "Core report rendering infrastructure for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.0.2.1",
+    "version": "18.0.0.2.2",
     "depends": ["base"],
     "data": [
         "security/ir.model.access.csv",

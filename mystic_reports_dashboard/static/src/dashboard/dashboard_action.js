@@ -93,6 +93,10 @@ export class MysticDashboardAction extends Component {
             // What the placeholders of text widgets, titles and notes read,
             // put in with the period and the widgets they are read for
             placeholders: null,
+            // What a widget's copy to another dashboard needs: the one it is
+            // on, and whether the user has dashboards of their own to edit
+            dashboardId: null,
+            canCopyWidgets: false,
         });
         // Widget load tracking callbacks (not reactive state)
         this.dashboardConfig.registerWidgetLoad = (loaderKey) => this._registerWidgetLoad(loaderKey);
@@ -236,6 +240,10 @@ export class MysticDashboardAction extends Component {
             this.state.canEditLayout = Boolean(data.can_edit_layout);
             this.state.canEditContent = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
+            this.dashboardConfig.dashboardId = data.dashboard.id;
+            this.dashboardConfig.canCopyWidgets = await user.hasGroup(
+                "mystic_reports_dashboard.group_mystic_dashboard_manager"
+            );
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
             // Before the dashboard is drawn: no text shows its placeholders

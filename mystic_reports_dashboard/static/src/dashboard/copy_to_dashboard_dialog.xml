@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.CopyToDashboardDialog">
+        <Dialog title="title" size="'md'" contentClass="'o_mystic_copy_to_dashboard_dialog'">
+            <div t-if="state.dashboards.length">
+                <t t-call="mystic_reports_dashboard.DashboardPicker"/>
+                <label class="form-label mt-3" for="mystic_copy_widget_name">Name</label>
+                <input id="mystic_copy_widget_name" class="form-control o_mystic_copy_widget_name"
+                       t-model="state.name" t-att-placeholder="props.name"/>
+                <p class="small text-muted mt-2 mb-0">
+                    The copy is a widget of its own: changing it leaves this one as it is.
+                    It shows on that dashboard at once. A print layout, if the dashboard has
+                    one, keeps it in the layout editor's palette until you place it there.
+                </p>
+            </div>
+            <p t-else="" class="text-muted mb-0">
+                There is no other dashboard you can edit.
+            </p>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_mystic_copy_to_dashboard_confirm"
+                        t-att-disabled="!state.dashboardId or state.saving"
+                        t-on-click="copy">Copy</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

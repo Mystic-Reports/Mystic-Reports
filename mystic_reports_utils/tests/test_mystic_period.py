@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from freezegun import freeze_time
+
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -15,6 +17,11 @@ class TestMysticPeriod(TransactionCase):
     def _bounds(self, dashboard=DASHBOARD, now=NOW, **vals):
         period = self.env["mystic.period"].create(vals)
         return period.get_bounds(dashboard, now)
+
+    def _example(self, **vals):
+        with freeze_time(NOW):
+            Period = self.env["mystic.period"].with_context(tz="UTC", lang="en_US")
+            return Period.create(vals).example
 
     def test_before_end_counts_whole_days_ending_with_the_end_day(self):
         self.assertEqual(
@@ -104,6 +111,18 @@ class TestMysticPeriod(TransactionCase):
         self.assertEqual(
             self._bounds(dashboard=None, kind="previous"),
             (datetime(2026, 10, 4), datetime(2026, 10, 5)),
+        )
+
+    def test_example_ends_a_cut_period_at_its_cut(self):
+        self.assertEqual(
+            self._example(kind="to_date", span=1, day_cut=8.0, include_anchor=False),
+            "For a dashboard period of today: 10/04/2026 08:00 to 10/05/2026 08:00",
+        )
+
+    def test_example_ends_whole_days_with_the_last_day_in_them(self):
+        self.assertEqual(
+            self._example(kind="to_date", span=7, include_anchor=False),
+            "For a dashboard period of today: 09/28/2026 to 10/04/2026",
         )
 
     def test_name_describes_the_settings(self):

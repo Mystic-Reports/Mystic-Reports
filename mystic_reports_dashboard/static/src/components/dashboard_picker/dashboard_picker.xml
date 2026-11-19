@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- Called from a dialog whose state holds the dashboards to choose from
+         (editableDashboards) and the chosen one's id -->
+    <t t-name="mystic_reports_dashboard.DashboardPicker">
+        <label class="form-label" for="mystic_dashboard_picker">Dashboard</label>
+        <select id="mystic_dashboard_picker" class="form-select o_mystic_dashboard_picker"
+                t-model.number="state.dashboardId">
+            <option t-foreach="state.dashboards" t-as="dashboard" t-key="dashboard.id"
+                    t-att-value="dashboard.id" t-esc="dashboard.name"/>
+        </select>
+    </t>
+
+</templates>
