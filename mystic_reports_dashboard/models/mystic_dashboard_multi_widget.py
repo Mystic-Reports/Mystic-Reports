@@ -1,6 +1,6 @@
 """Multi-source dashboard widget for combining data from multiple models."""
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 MULTI_CHART_TYPE_DISPLAY = {
     "bar": "Multi-Bar Chart",
@@ -56,15 +56,15 @@ class MysticDashboardMultiWidget(models.Model):
         "includes, where it comes from, how to read it.",
     )
 
+    # Each source is drawn as its own type: the widget's is what they make
+    # together, which names it, draws its sketch and sets the chart's axes
     chart_type = fields.Selection(
         [
             ("bar", "Bar Chart"),
             ("line", "Line Chart"),
             ("mixed", "Mixed (Bar + Line)"),
         ],
-        default="mixed",
-        required=True,
-        help="Primary chart type - use 'mixed' to combine bars and lines",
+        compute="_compute_chart_type",
     )
 
     x_axis_interval = fields.Selection(
@@ -120,6 +120,15 @@ class MysticDashboardMultiWidget(models.Model):
         copy=True,
         help="Configure multiple data sources from different models",
     )
+
+    @api.depends("data_source_ids.chart_type")
+    def _compute_chart_type(self):
+        for widget in self:
+            types = set(widget.data_source_ids.mapped("chart_type"))
+            if len(types) > 1:
+                widget.chart_type = "mixed"
+            else:
+                widget.chart_type = types.pop() if types else False
 
     def _dashboard_view_data(self, palette):
         return {

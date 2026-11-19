@@ -120,7 +120,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.start_tour("/odoo", "dashboard_layout_scroll_tour", login="admin")
 
     def test_multi_source_widget_fits_its_cell(self):
-        """The multi-source widget's shell is a card: it must fit its cell too."""
+        """The multi-source widget fits its cell as the data widgets do."""
         partner_model = self.env["ir.model"].search([("model", "=", "res.partner")])
         create_date = self.env["ir.model.fields"].search(
             [("model_id", "=", partner_model.id), ("name", "=", "create_date")]
@@ -128,7 +128,6 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         multi = self.env["mystic.dashboard.multi.widget"].create(
             {
                 "name": "Partners over time",
-                "chart_type": "bar",
                 "x_axis_interval": "month",
                 "data_source_ids": [
                     (

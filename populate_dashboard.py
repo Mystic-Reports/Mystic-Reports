@@ -391,10 +391,10 @@ def create_multi_widget(cursor, name, data_sources):
     cursor.execute(
         """
         INSERT INTO mystic_dashboard_multi_widget (
-            name, chart_type, x_axis_interval, show_legend, show_grid,
+            name, x_axis_interval, show_legend, show_grid,
             active, system, create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'mixed', 'month', TRUE, TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'month', TRUE, TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name,),

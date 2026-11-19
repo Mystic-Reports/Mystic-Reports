@@ -257,7 +257,9 @@ export class ChartWidget extends Component {
     }
 
     getChartConfig() {
-        const chartType = this.props.widget.chart_type || 'bar';
+        // A multi-source chart mixing bars and lines is drawn on a bar chart's
+        // axes: each of its datasets names its own type
+        const chartType = (this.props.widget.chart_type === 'mixed' ? 'bar' : this.props.widget.chart_type) || 'bar';
         let data = this.props.data;
         const widget = this.props.widget;
 
@@ -292,6 +294,10 @@ export class ChartWidget extends Component {
                         position: widget.legend_position || 'right',
                         labels: {
                             color: theme.legend,
+                            // In the datasets' order: Chart.js sorts the legend by
+                            // drawing order, which a multi-source chart sets to put
+                            // its lines over its bars
+                            sort: (a, b) => (a.datasetIndex ?? 0) - (b.datasetIndex ?? 0),
                         },
                     },
                     tooltip: {

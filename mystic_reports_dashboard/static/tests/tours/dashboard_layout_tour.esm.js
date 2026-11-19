@@ -284,22 +284,23 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
         ...openLayoutTourDashboard(),
         {
             content: "The multi-source widget is on the grid",
-            trigger: ".o_dashboard_placement .o_dashboard_widget.card",
+            trigger: ".o_dashboard_placement .o_dashboard_multi_widget",
         },
         {
             content: "and it fits the cell it was given",
-            trigger: ".o_dashboard_placement .o_dashboard_widget.card",
+            trigger: ".o_dashboard_placement .o_dashboard_multi_widget",
             async run() {
-                const card = document.querySelector(
-                    ".o_dashboard_placement .o_dashboard_widget.card"
+                const widget = document.querySelector(
+                    ".o_dashboard_placement .o_dashboard_multi_widget"
                 );
-                const cell = card.closest(".o_dashboard_placement");
-                if (card.offsetHeight > cell.clientHeight + 1) {
-                    const body = card.querySelector(".card-body");
+                const cell = widget.closest(".o_dashboard_placement");
+                if (widget.offsetHeight > cell.clientHeight + 1) {
+                    const content = widget.querySelector(".o_dashboard_widget_content");
+                    const view = widget.querySelector(".o_multi_chart_widget_view");
                     throw new Error(
-                        `card=${card.offsetHeight} cell=${cell.clientHeight} ` +
-                            `body=${body.offsetHeight}/${body.scrollHeight} ` +
-                            `view=${body.firstElementChild?.offsetHeight}`
+                        `widget=${widget.offsetHeight} cell=${cell.clientHeight} ` +
+                            `content=${content.offsetHeight}/${content.scrollHeight} ` +
+                            `view=${view?.offsetHeight}`
                     );
                 }
             },
