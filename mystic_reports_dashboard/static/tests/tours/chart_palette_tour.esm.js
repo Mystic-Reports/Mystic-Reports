@@ -158,3 +158,71 @@ registry.category("web_tour.tours").add("chart_colour_order_tour", {
         ];
     },
 });
+
+registry.category("web_tour.tours").add("multi_source_preview_tour", {
+    url: "/odoo",
+    steps: () => [
+        ...openDashboard("Preview Tour Dashboard"),
+        {
+            // The widget's buttons are shown on hover, which the tour cannot do
+            content: "Edit the multi-source widget",
+            trigger: '.o_dashboard_widget:contains("Preview Tour Sources") .o_widget_edit_btn:not(:visible)',
+            run: "click",
+        },
+        {
+            content: "Its preview draws its sources in order, in its dashboard's palette",
+            trigger: ".modal .o_widget_preview canvas",
+            async run() {
+                const colors = await drawnColors(this.anchor);
+                const labels = window.Chart.getChart(this.anchor).data.datasets.map(
+                    (dataset) => dataset.label
+                );
+                if (labels.join() !== "First,Second" || colors.join() !== PALETTE.slice(0, 2).join()) {
+                    throw new Error(`The preview draws ${labels} in ${colors}`);
+                }
+            },
+        },
+        {
+            content: "Open the second source, in a form of its own",
+            trigger: '.modal .o_field_x2many_list .o_data_row:contains("Second") td[name="label"]',
+            run: "click",
+        },
+        {
+            content: "Rename it",
+            trigger: '.modal .o_field_widget[name="label"] input',
+            run: "edit Renamed",
+        },
+        {
+            content: "Save the source",
+            trigger: '.modal:has(.o_field_widget[name="label"]) .o_form_button_save',
+            run: "click",
+        },
+        {
+            content: "The preview draws the source under its new name",
+            trigger: ".modal .o_widget_preview canvas",
+            async run() {
+                // Drawn again once the server answers: a new canvas
+                let labels = [];
+                for (let attempt = 0; attempt < 50; attempt++) {
+                    const canvas = document.querySelector(".modal .o_widget_preview canvas");
+                    const chart = canvas && window.Chart.getChart(canvas);
+                    labels = chart ? chart.data.datasets.map((dataset) => dataset.label) : [];
+                    if (labels.join() === "First,Renamed") {
+                        return;
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 100));
+                }
+                throw new Error(`The preview draws ${labels}`);
+            },
+        },
+        {
+            content: "Leave the widget unchanged",
+            trigger: ".modal .o_form_button_cancel",
+            run: "click",
+        },
+        {
+            content: "The dashboard is shown again",
+            trigger: '.o_dashboard_widget:contains("Preview Tour Sources") canvas',
+        },
+    ],
+});

@@ -24,7 +24,7 @@ class Board extends Component {
     static props = ["*"];
 
     setup() {
-        this.widget = {_widget_model: "mystic.dashboard.widget"};
+        this.widget = {_widget_model: "data"};
         this.state = useState({config: {period: "this_month"}});
     }
 }
@@ -47,4 +47,18 @@ test("a widget shows the period last asked for when an earlier answer comes afte
 
     expect.verifySteps(["this_month", "last_month"]);
     expect(".o_figures").toHaveText("last_month");
+});
+
+test("a widget asks for its data as the kind it is, which names its model", async () => {
+    onRpc("/mystic_dashboard/widget_data", async (request) => {
+        const {params} = await request.json();
+        expect.step(`${params.widget_kind} ${params.widget_id}`);
+        return {period: "this_month"};
+    });
+    await mountWithCleanup(Figures, {
+        props: {widget: {_widget_model: "multi"}, dashboardConfig: {period: "this_month"}},
+    });
+    await animationFrame();
+
+    expect.verifySteps(["multi 7"]);
 });

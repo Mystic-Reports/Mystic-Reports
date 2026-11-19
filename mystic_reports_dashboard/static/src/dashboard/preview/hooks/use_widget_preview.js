@@ -3,6 +3,7 @@
 import {onWillUnmount, useEffect, useState} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
 import {rpc} from "@web/core/network/rpc";
+import {widgetKinds} from "../../widget_kinds";
 
 /**
  * @typedef {Object} PreviewOptions
@@ -19,77 +20,21 @@ import {rpc} from "@web/core/network/rpc";
  * @property {Function} refresh - Manually trigger preview refresh
  */
 
-// Required fields configuration - mirrors backend validation exactly
-// - Strings: always required
-// - Functions: conditional, return field name or null
-const REQUIRED_FIELDS = {
-    chart: [
-        'x_axis_field_id',
-        // Date interval required when x_axis_type is date
-        (config) => config.x_axis_type === 'date' ? 'x_axis_interval' : null,
-        // Measure required when aggregation is NOT count
-        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,
-    ],
-    // At least one column
-    simple_table: ['table_field_ids'],
-    // At least one dimension (measures optional)
-    pivot_table: ['pivot_dimension_ids'],
-    stat_card: [
-        // Measure required when aggregation is NOT count
-        (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,
-    ],
-};
-
-function getWidgetType(config) {
-    if (config.widget_type === 'chart') return 'chart';
-    if (config.widget_type === 'stat_card') return 'stat_card';
-    if (config.widget_type === 'table') {
-        return config.table_mode === 'pivot' ? 'pivot_table' : 'simple_table';
-    }
-    return null;
-}
-
-function getRequiredFields(config) {
-    const widgetType = getWidgetType(config);
-    if (!widgetType) return [];
-
-    const rules = REQUIRED_FIELDS[widgetType] || [];
-    return rules
-        .map(rule => typeof rule === 'function' ? rule(config) : rule)
-        .filter(Boolean);
-}
-
-function isFieldFilled(config, field) {
-    const value = config[field];
-    if (Array.isArray(value)) return value.length > 0;
-    return value !== null && value !== undefined && value !== false;
-}
-
-function getConfigStatus(config) {
-
-    const widgetType = getWidgetType(config);
-
-    if (!widgetType) return 'empty';
-
-    const required = getRequiredFields(config);
-    const filled = required.filter(field => isFieldFilled(config, field));
-    if (filled.length === 0) return 'empty';
-    if (filled.length < required.length) return 'partial';
-    return 'complete';
-}
-
 /**
  * Hook for live widget preview with debounced fetching.
- * Validates config completeness before making RPC calls.
+ * Validates config completeness before making RPC calls, by the rules of the
+ * widget's kind (its `preview` in `widgetKinds`).
  *
+ * @param {String} kind - The kind of widget previewed, a key of `widgetKinds`
  * @param {Function} getConfig - Returns current widget configuration object
  * @param {Function} [getPeriod] - Returns the dashboard period to draw for,
  *   empty for the widget's own
  * @param {PreviewOptions} [options] - Hook options
  * @returns {PreviewState}
  */
-export function useWidgetPreview(getConfig, getPeriod = () => "", options = {}) {
+export function useWidgetPreview(kind, getConfig, getPeriod = () => "", options = {}) {
     const {debounceMs = 500} = options;
+    const {status, dataType} = widgetKinds.get(kind).preview;
 
     const state = useState({
         data: null, loading: false, error: null, configStatus: 'empty',
@@ -115,10 +60,11 @@ export function useWidgetPreview(getConfig, getPeriod = () => "", options = {}) 
         state.error = null;
 
         try {
-            const widgetType = getWidgetType(config);
+            const widgetType = dataType(config);
             const [data] = await Promise.all([
                 rpc('/mystic_dashboard/widget_preview', {
                     widget_config: config,
+                    widget_kind: kind,
                     period: period || null,
                 }),
                 // A form opened on a table has no Chart.js until it is turned
@@ -152,7 +98,7 @@ export function useWidgetPreview(getConfig, getPeriod = () => "", options = {}) 
     function updatePreview() {
         const config = getConfig();
 
-        state.configStatus = getConfigStatus(config);
+        state.configStatus = status(config);
 
         if (state.configStatus !== 'complete') {
             state.data = null;
@@ -179,7 +125,7 @@ export function useWidgetPreview(getConfig, getPeriod = () => "", options = {}) 
 
     return {
         get data() {
-            return state.dataType === getWidgetType(getConfig()) ? state.data : null;
+            return state.dataType === dataType(getConfig()) ? state.data : null;
         }, get loading() {
             return state.loading;
         }, get error() {

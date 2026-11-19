@@ -41,3 +41,15 @@ export function fillPlaceholders(html, values) {
     }
     return template.innerHTML;
 }
+
+/**
+ * The placeholders' text for a widget's title, note or content on its
+ * dashboard: the period of its figures, under the key its data go by.
+ *
+ * @param {Object} widget as the dashboard view receives it
+ * @param {Object} [dashboardConfig] holding the server's `placeholders`
+ * @returns {Object|undefined} text by placeholder name
+ */
+export function widgetPlaceholders(widget, dashboardConfig) {
+    return dashboardConfig?.placeholders?.widgets?.[`${widget._widget_model}_${widget.id}`];
+}

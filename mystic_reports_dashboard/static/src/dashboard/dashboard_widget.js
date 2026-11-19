@@ -1,18 +1,17 @@
 /** @odoo-module **/
 
-import {Component, markup, useRef, useState} from "@odoo/owl";
-import {fillPlaceholders, fillText} from "./placeholders";
+import {Component, useState} from "@odoo/owl";
+import {DashboardWidgetFrame, widgetTitle} from "./dashboard_widget_frame";
 import {ChartWidgetView} from "./components/chart_widget_view";
-import {CopyToDashboardDialog} from "./copy_to_dashboard_dialog";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
-import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
 import {periodParams} from "./periods";
 import {rpc} from "@web/core/network/rpc";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
+import {widgetPlaceholders} from "./placeholders";
 
 /**
  * Build the /web/pivot/export_xlsx payload for a simple table widget.
@@ -230,30 +229,17 @@ export function buildExcelExportPayload(tableData, title) {
 
 export class DashboardWidget extends Component {
 
-    // The placeholders of its title and note name the period of its figures,
-    // which may be its own
-    get placeholders() {
-        return this.props.dashboardConfig.placeholders?.widgets?.[this.props.widget.id];
-    }
-
-    // The note is an Html field: sanitised by the server, trusted here
-    get noteMarkup() {
-        return markup(fillPlaceholders(this.props.widget.note, this.placeholders));
-    }
     static template = "mystic_reports_dashboard.DashboardWidget";
-    static components = {ToggleFullscreenButton, ChartWidgetView, StatCardWidgetView, TableWidgetView};
+    static components = {DashboardWidgetFrame, ChartWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {
         widget: Object,
         dashboardConfig: Object,
     };
 
     setup() {
-        this.widgetRef = useRef("widgetRoot");
         this.state = useState({
             hasMismatch: false,
         });
-        this.actionService = useService("action");
-        this.dialog = useService("dialog");
         this.notification = useService("notification")
         this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
     }
@@ -263,17 +249,17 @@ export class DashboardWidget extends Component {
         await this.drilldownService.drilldown("/mystic_dashboard/widget_dataset", {});
     }
 
-    onCopyClick() {
-        this.dialog.add(CopyToDashboardDialog, {
-            itemId: this.props.widget.item_id,
-            name: this.props.widget.name || "",
-            dashboardId: this.props.dashboardConfig.dashboardId,
-        });
+    get untitled() {
+        return _t("Untitled Widget");
     }
 
+    // The sheet an export is named after
     get widgetTitle() {
-        const {title, name} = this.props.widget;
-        return fillText(title, this.placeholders) || name || _t("Untitled Widget");
+        return widgetTitle(
+            this.props.widget,
+            widgetPlaceholders(this.props.widget, this.props.dashboardConfig),
+            this.untitled
+        );
     }
 
     get isTableWidget() {
@@ -282,26 +268,6 @@ export class DashboardWidget extends Component {
 
     onMismatchChange(hasMismatch) {
         this.state.hasMismatch = hasMismatch;
-    }
-
-    async onConfigClick() {
-        await this.actionService.doAction(
-            {
-                type: "ir.actions.act_window",
-                name: this.props.widget.name || _t("Configure Widget"),
-                res_model: "mystic.dashboard.widget",
-                res_id: this.props.widget.id,
-                views: [[false, "form"]],
-                view_mode: "form",
-                target: "new",
-            },
-            {
-                onClose: () => {
-                    // Reload the current action to refresh the dashboard
-                    location.reload();
-                },
-            }
-        );
     }
 
     async onExcelClick() {

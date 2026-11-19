@@ -3,7 +3,7 @@
 import {ChartWidget} from "./chart_widget";
 import {Component} from "@odoo/owl";
 import {DataStateWrapper} from "./data_state_wrapper";
-import {useMultiWidgetData} from "../hooks/use_multi_widget_data";
+import {useWidgetData} from "../hooks/use_widget_data";
 
 export class MultiChartWidgetView extends Component {
     static template = "mystic_reports_dashboard.MultiChartWidgetView";
@@ -14,6 +14,6 @@ export class MultiChartWidgetView extends Component {
     };
 
     setup() {
-        this.state = useMultiWidgetData(this.props.widget.id);
+        this.state = useWidgetData(this.props.widget.id);
     }
 }

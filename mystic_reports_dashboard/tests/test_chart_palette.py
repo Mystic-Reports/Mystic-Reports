@@ -232,7 +232,6 @@ class TestChartPalette(HttpCase):
         sources = self.env["mystic.dashboard.multi.widget"].create(
             {
                 "name": "Palette Tour Sources",
-                "chart_type": "bar",
                 "x_axis_interval": "month",
                 "data_source_ids": [
                     (0, 0, {**source, "label": label, "sequence": sequence})
@@ -242,6 +241,47 @@ class TestChartPalette(HttpCase):
         )
         self._place(dashboard, pie, sources, *self._ordered_pies(pie))
         self.start_tour("/odoo", "chart_palette_tour", login="admin")
+
+    def test_a_multi_source_widget_previews_as_its_dashboard_draws_it(self):
+        """Its form's preview draws its sources, a bar and a line, in order and
+        in the palette of the dashboard it is on: the sources travel from the
+        form to the server as the form holds them. A source changed in its
+        own form is drawn changed once saved."""
+        palette = self._palette("Preview", ["#aa0000", "#00aa00", "#0000aa"])
+        dashboard = self.env["mystic.dashboard"].create(
+            {
+                "name": "Preview Tour Dashboard",
+                "visibility": "public",
+                "palette_id": palette.id,
+            }
+        )
+        partner_model = self.env["ir.model"]._get("res.partner")
+        create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
+        sources = self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "Preview Tour Sources",
+                "x_axis_interval": "month",
+                "data_source_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "label": label,
+                            "sequence": sequence,
+                            "model_id": partner_model.id,
+                            "date_field_id": create_date.id,
+                            "aggregation": "count",
+                            "chart_type": chart_type,
+                        },
+                    )
+                    for sequence, (label, chart_type) in enumerate(
+                        [("First", "bar"), ("Second", "line")]
+                    )
+                ],
+            }
+        )
+        self._place(dashboard, sources)
+        self.start_tour("/odoo", "multi_source_preview_tour", login="admin")
 
     def test_a_value_takes_the_same_colour_whatever_the_chart_s_order(self):
         """A pie sorts its slices by size, a chart its series by name: two

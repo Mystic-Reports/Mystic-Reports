@@ -21,7 +21,7 @@
                 </select>
             </div>
             <div class="o_preview_container flex-grow-1" style="min-height: 300px;">
-                <WidgetPreview widgetConfig="widgetConfig" period="state.period"/>
+                <WidgetPreview kind="kind" widgetConfig="widgetConfig" period="state.period"/>
             </div>
         </div>
     </t>

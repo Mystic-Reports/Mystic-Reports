@@ -197,6 +197,65 @@ test("auto refresh counts down from the moment every widget has its figures", as
     expect.verifySteps([]);
 });
 
+test("a dashboard of text alone counts down from each refresh", async () => {
+    // Text has no figures to wait for: each refresh starts the next countdown
+    onRpc("/mystic_dashboard/load", () => {
+        expect.step("load dashboard");
+        const data = dashboardData();
+        data.widgets = [
+            {
+                ...data.widgets[0],
+                widget_type: "text_line",
+                _widget_model: "text",
+                text_style: "paragraph",
+                text_content: "<b>Read me</b>",
+            },
+        ];
+        return data;
+    });
+    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("mystic.period", "search_read", () => []);
+    await openDashboard();
+    expect.verifySteps(["load dashboard"]);
+
+    await contains("#o_dashboard_auto_refresh").check();
+    for (let refresh = 0; refresh < 2; refresh++) {
+        await advanceTime(30_000);
+        await animationFrame();
+        expect.verifySteps(["load dashboard"]);
+    }
+});
+
+test("a refresh that fails leaves the auto refresh running", async () => {
+    let loads = 0;
+    onRpc("/mystic_dashboard/load", () => {
+        loads++;
+        // The first refresh after the dashboard opened fails
+        if (loads === 2) {
+            expect.step("load fails");
+            return {error: "Dashboard not found"};
+        }
+        expect.step("load dashboard");
+        return dashboardData();
+    });
+    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("/mystic_dashboard/widget_data", () => {
+        expect.step("load table");
+        return TABLE;
+    });
+    onRpc("mystic.period", "search_read", () => []);
+    await openDashboard();
+    expect.verifySteps(["load dashboard", "load table"]);
+
+    await contains("#o_dashboard_auto_refresh").check();
+    await advanceTime(30_000);
+    await animationFrame();
+    expect.verifySteps(["load fails"]);
+    await advanceTime(30_000);
+    await animationFrame();
+    expect.verifySteps(["load dashboard", "load table"]);
+});
+
 test("a widget is copied to another dashboard its viewer may edit", async () => {
     serveDashboard(() => TABLE);
     onRpc("mystic.dashboard", "search_read", () => [

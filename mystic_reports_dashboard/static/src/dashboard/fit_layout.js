@@ -1,20 +1,6 @@
 /** @odoo-module **/
 
 /**
- * Whether a widget's box can grow with its content: tables and texts have a
- * height of their own, charts scale to their box.
- *
- * @param {Object} widget as the dashboard view receives it
- * @returns {Boolean}
- */
-export function canFitContent(widget) {
-    return (
-        widget._widget_model === "text" ||
-        (widget._widget_model === "data" && widget.widget_type === "table")
-    );
-}
-
-/**
  * @param {Object} a
  * @param {Object} b
  * @returns {Boolean} whether two placements share a column

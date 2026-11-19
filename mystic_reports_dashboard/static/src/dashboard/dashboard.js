@@ -12,12 +12,9 @@ import {
     useRef,
     useState,
 } from "@odoo/owl";
-import {canFitContent, fitLayout, resizedHeight, storedRow} from "./fit_layout";
+import {canFitContent, widgetKind} from "./widget_kinds";
+import {fitLayout, resizedHeight, storedRow} from "./fit_layout";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
-import {DashboardMultiWidget} from "./dashboard_multi_widget";
-import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
-import {DashboardTextWidget} from "./dashboard_text_widget";
-import {DashboardWidget} from "./dashboard_widget";
 import {_t} from "@web/core/l10n/translation";
 import {fitPaperTables} from "./fit_tables";
 import {loadPaperFonts} from "./paper_fonts";
@@ -135,13 +132,7 @@ function wheelPixels(ev) {
  */
 export class Dashboard extends Component {
     static template = "mystic_reports_dashboard.Dashboard";
-    static components = {
-        DashboardWidget,
-        DashboardMultiWidget,
-        DashboardTextWidget,
-        DashboardPageBreakWidget,
-        DashboardLayoutPanel,
-    };
+    static components = {DashboardLayoutPanel};
     static props = {
         widgets: Array,
         dashboardConfig: Object,
@@ -322,6 +313,14 @@ export class Dashboard extends Component {
 
     areaStyle(area) {
         return `grid-column: ${area.x + 1} / span ${area.w}; grid-row: ${area.y + 1} / span ${area.h};`;
+    }
+
+    /**
+     * @param {Object} widget as the dashboard view receives it
+     * @returns {Function} the component that draws it, by its kind
+     */
+    widgetComponent(widget) {
+        return widgetKind(widget).component;
     }
 
     /** Rows a page ends on, for the lines drawn across a print layout */

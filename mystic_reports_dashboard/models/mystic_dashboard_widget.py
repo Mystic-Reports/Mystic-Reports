@@ -374,6 +374,27 @@ class MysticDashboardWidget(models.Model):
             "palette": self._chart_palette(palette),
         }
 
+    def _dashboard_placeholder_values(self, dashboard, config, now=None):
+        """The period of its figures, which may be its own."""
+        # Without a date field the period filters none of its records
+        if not self.sudo().date_field_id:
+            return dashboard._placeholder_values(None, "", now)
+        return dashboard._placeholder_values(
+            self._period_bounds(config),
+            self._period_name(self._period_config(config)),
+            now,
+        )
+
+    def _dashboard_preview_data(self, dashboard, config):
+        if not self.model_id:
+            return {"error": "Model is required for preview"}
+        # A table previews its first rows only
+        self.max_records = min(self.max_records or 5, 5)
+        return {
+            **super()._dashboard_preview_data(dashboard, config),
+            "palette": self._chart_palette(dashboard._palette()),
+        }
+
     def _dashboard_type_label(self):
         if self.widget_type == "chart":
             return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")

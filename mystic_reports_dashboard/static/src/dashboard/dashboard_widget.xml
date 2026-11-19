@@ -2,67 +2,37 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.DashboardWidget">
-        <div class="o_dashboard_widget h-100" t-ref="widgetRoot">
-            <div class="o_dashboard_widget_content">
-                <!-- Widget Header with Action Buttons Panel -->
-                <div class="o_dashboard_widget_header d-flex align-items-center justify-content-between">
-                    <!-- Left: Widget Title -->
-                    <div class="o_widget_title_wrapper">
-                        <h6 class="mb-0" t-esc="widgetTitle"/>
-                        <!-- TODO: Enable mismatch indicator when date/datetime filtering feature is complete -->
-                        <t t-if="false and state.hasMismatch">
-                            <i class="fa fa-exclamation-triangle text-warning ms-2"
-                               title="Period filter type mismatch - filtering at reduced precision"/>
-                        </t>
-                    </div>
+        <DashboardWidgetFrame widget="props.widget"
+                              dashboardConfig="props.dashboardConfig"
+                              untitled="untitled">
+            <t t-set-slot="afterEdit">
+                <button class="o_widget_action_btn o_widget_dataset_btn"
+                        t-on-click="onDatasetClick"
+                        title="View dataset">
+                    <i class="fa fa-database"/>
+                </button>
+            </t>
+            <t t-set-slot="afterCopy">
+                <button t-if="isTableWidget"
+                        class="o_widget_action_btn o_widget_excel_btn"
+                        t-on-click="onExcelClick"
+                        t-att-disabled="state.exportingExcel"
+                        title="Export to Excel">
+                    <i class="fa fa-file-excel-o"/>
+                </button>
+            </t>
+            <t t-if="props.widget.widget_type === 'chart'">
+                <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+            </t>
 
-                    <!-- Right: Action Buttons Panel -->
-                    <div class="o_widget_actions_panel d-flex align-items-center gap-1">
-                        <button class="o_widget_action_btn o_widget_edit_btn"
-                                t-on-click="onConfigClick"
-                                title="Edit Widget">
-                            <i class="fa fa-pencil"/>
-                        </button>
-                        <button class="o_widget_action_btn o_widget_dataset_btn"
-                                t-on-click="onDatasetClick"
-                                title="View dataset">
-                            <i class="fa fa-database"/>
-                        </button>
-                        <button t-if="props.dashboardConfig.canCopyWidgets"
-                                class="o_widget_action_btn o_widget_copy_btn"
-                                t-on-click="onCopyClick"
-                                title="Copy to another dashboard">
-                            <i class="fa fa-clone"/>
-                        </button>
-                        <button t-if="isTableWidget"
-                                class="o_widget_action_btn o_widget_excel_btn"
-                                t-on-click="onExcelClick"
-                                t-att-disabled="state.exportingExcel"
-                                title="Export to Excel">
-                            <i class="fa fa-file-excel-o"/>
-                        </button>
-                        <ToggleFullscreenButton
-                                variant="'compact'"
-                                targetRef="widgetRef"
-                                fullscreenScope="'component'"/>
-                    </div>
-                </div>
+            <t t-elif="props.widget.widget_type === 'stat_card'">
+                <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+            </t>
 
-                <!-- Widget Content -->
-                <t t-if="props.widget.widget_type === 'chart'">
-                    <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
-                </t>
-
-                <t t-elif="props.widget.widget_type === 'stat_card'">
-                    <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
-                </t>
-
-                <t t-elif="props.widget.widget_type === 'table'">
-                    <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
-                </t>
-                <div t-if="props.widget.note" class="o_dashboard_widget_note" t-out="noteMarkup"/>
-            </div>
-        </div>
+            <t t-elif="props.widget.widget_type === 'table'">
+                <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+            </t>
+        </DashboardWidgetFrame>
     </t>
 
 </templates>

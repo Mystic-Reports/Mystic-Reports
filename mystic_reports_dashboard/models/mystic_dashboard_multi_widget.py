@@ -136,6 +136,12 @@ class MysticDashboardMultiWidget(models.Model):
             "palette": self._chart_palette(palette),
         }
 
+    def _dashboard_preview_data(self, dashboard, config):
+        return {
+            **super()._dashboard_preview_data(dashboard, config),
+            "palette": self._chart_palette(dashboard._palette()),
+        }
+
     def _dashboard_type_label(self):
         return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")
 

@@ -3,6 +3,8 @@ import logging
 from odoo import Command, http, models
 from odoo.http import request
 
+from ..models.mystic_dashboard_item import ITEM_MODELS
+
 _logger = logging.getLogger(__name__)
 
 
@@ -63,10 +65,25 @@ class MysticDashboardController(http.Controller):
         )
         return dashboard.with_context(**context)._placeholders()
 
+    @staticmethod
+    def _widget_model(kind):
+        """The model of the widgets of a kind, among those a dashboard item
+        holds, by the key their data go by; None for any other kind.
+
+        :param kind: a widget model's ``_dashboard_data_key``, which the
+            dashboard view sends as the widget's ``_widget_model``
+        """
+        for model_name, _label in ITEM_MODELS:
+            model = request.env[model_name]
+            if model._dashboard_data_key and model._dashboard_data_key == kind:
+                return model
+        return None
+
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
     def widget_data(
         self,
         widget_id,
+        widget_kind="data",
         dashboard_period=None,
         dashboard_custom_start=None,
         dashboard_custom_end=None,
@@ -77,6 +94,8 @@ class MysticDashboardController(http.Controller):
 
         Args:
             widget_id: ID of the widget to fetch data for
+            widget_kind: the kind of the widget, "data" or "multi" (see
+                `_widget_model`)
             dashboard_period: Period type (today, yesterday, this_week, this_month, etc.)
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
@@ -84,7 +103,10 @@ class MysticDashboardController(http.Controller):
             dashboard_period_id: the predefined period, when dashboard_period
                 is "mystic_period"
         """
-        widget = request.env["mystic.dashboard.widget"].browse(widget_id)
+        model = self._widget_model(widget_kind)
+        if model is None:
+            return {"error": "Unknown widget kind"}
+        widget = model.browse(widget_id)
 
         if not widget.exists():
             return {"error": "Widget not found"}
@@ -104,89 +126,44 @@ class MysticDashboardController(http.Controller):
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
 
-    @http.route("/mystic_dashboard/multi_widget_data", type="json", auth="user")
-    def multi_widget_data(
-        self,
-        widget_id,
-        dashboard_period=None,
-        dashboard_custom_start=None,
-        dashboard_custom_end=None,
-        dashboard_filter_type=None,
-        dashboard_period_id=None,
-    ):
-        """Fetch data for multi-source widget with optional dashboard period config.
-
-        Args:
-            widget_id: ID of the multi-widget to fetch data for
-            dashboard_period: Period type (today, yesterday, this_week, etc.)
-            dashboard_custom_start: ISO datetime string for custom period start
-            dashboard_custom_end: ISO datetime string for custom period end
-            dashboard_filter_type: Filter type ('date' or 'datetime')
-
-        Returns:
-            dict: Chart.js formatted data with aligned time-series
-        """
-        widget = request.env["mystic.dashboard.multi.widget"].browse(widget_id)
-
-        if not widget.exists():
-            return {"error": "Multi-widget not found"}
-
-        try:
-            # Build context with dashboard period configuration
-            context = self._build_dashboard_context(
-                dashboard_period,
-                dashboard_custom_start,
-                dashboard_custom_end,
-                dashboard_filter_type,
-                dashboard_period_id,
-            )
-
-            return widget.with_context(**context).get_widget_data()
-        except Exception as e:
-            _logger.error("Failed to load multi-widget data", exc_info=True)
-            return {"error": f"Failed to load multi-widget data: {str(e)}"}
-
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
-    def widget_preview(self, widget_config, period=None):
+    def widget_preview(self, widget_config, period=None, widget_kind="data"):
         """Generate preview data from unsaved widget configuration
 
         :param period: a dashboard period to draw for, as the dashboard
             would pass it; None for the widget's own
+        :param widget_kind: the kind of the widget previewed (see
+            `_widget_model`)
         """
+        model = self._widget_model(widget_kind)
+        if model is None:
+            return {"error": "Unknown widget kind"}
         try:
-            Widget = request.env["mystic.dashboard.widget"].with_context(
+            Widget = model.with_context(
                 **request.env["mystic.dashboard"]._period_context({"period": period})
             )
-
-            vals = self._record_vals(Widget, widget_config)
-
-            if not vals.get("model_id"):
-                return {"error": "Model is required for preview"}
-
-            # An in-memory record, with a table's rows clamped for the preview
-            preview_widget = Widget.new(vals)
-            preview_widget.max_records = min(preview_widget.max_records or 5, 5)
-            data = preview_widget.get_widget_data()
-            dashboard = self._preview_dashboard(widget_config.get("widget_id"))
-            data["palette"] = preview_widget._chart_palette(dashboard._palette())
-            data["placeholders"] = dashboard._widget_placeholder_values(
-                preview_widget, Widget._dashboard_period_config()
+            # An in-memory record, drawn as on the dashboard it is on
+            preview_widget = Widget.new(self._record_vals(Widget, widget_config))
+            dashboard = self._preview_dashboard(
+                model._name, widget_config.get("widget_id")
             )
-            return data
+            return preview_widget._dashboard_preview_data(
+                dashboard, Widget._dashboard_period_config()
+            )
 
         except Exception as e:
             _logger.error("Failed to generate preview", exc_info=True)
             return {"error": f"Preview failed: {str(e)}"}
 
     @staticmethod
-    def _preview_dashboard(widget_id):
+    def _preview_dashboard(model_name, widget_id):
         """The dashboard whose palette a saved widget's preview takes: the
         one the widget is on, when it is on exactly one."""
         dashboards = (
             request.env["mystic.dashboard.item"]
             .search(
                 [
-                    ("item_model", "=", "mystic.dashboard.widget"),
+                    ("item_model", "=", model_name),
                     ("item_id", "=", widget_id or 0),
                 ]
             )
