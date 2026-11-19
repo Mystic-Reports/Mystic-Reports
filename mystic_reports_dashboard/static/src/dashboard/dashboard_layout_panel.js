@@ -11,7 +11,7 @@ const PALETTE_MAX_WIDTH = 640;
 
 const LAYOUT_KINDS = [
     {kind: "screen", label: _t("Screen"), icon: "fa-desktop"},
-    {kind: "print", label: _t("Print"), icon: "fa-print"},
+    {kind: "print", label: _t("Print"), icon: "fa-file-text-o"},
 ];
 
 const ADD_ACTIONS = [

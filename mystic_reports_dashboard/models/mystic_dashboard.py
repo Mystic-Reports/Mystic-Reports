@@ -232,7 +232,9 @@ class MysticDashboard(models.Model):
 
         layout = self._get_layout(layout_kind)
         return {
-            "dashboard": self.read(["name", "sequence", "default_config"])[0],
+            "dashboard": self.read(
+                ["name", "sequence", "default_config", "has_print_layout"]
+            )[0],
             "widgets": widgets,
             "layout": (
                 layout._get_layout_data() if layout else self._flow_layout_data()

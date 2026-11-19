@@ -24,13 +24,13 @@ import {loadPaperFonts} from "./paper_fonts";
 const MIN_CELLS = 1;
 
 /**
- * Whether a dashboard with these props is a sheet of paper being edited.
+ * Whether a dashboard with these props draws its layout on a sheet of paper.
  *
  * @param {Object} props
  * @returns {Boolean}
  */
 function drawsSheet(props) {
-    return Boolean(props.layout?.page && props.editMode);
+    return Boolean(props.layout?.page && props.sheet);
 }
 
 /**
@@ -145,6 +145,9 @@ export class Dashboard extends Component {
         widgets: Array,
         dashboardConfig: Object,
         layout: Object,
+        // A print layout on a sheet of its paper, viewed or edited; the
+        // print page, which is the paper itself, leaves it out
+        sheet: {type: Boolean, optional: true},
         editMode: {type: Boolean, optional: true},
         // Whether widgets may be added, copied and removed while editing
         editContent: {type: Boolean, optional: true},
@@ -381,11 +384,11 @@ export class Dashboard extends Component {
     gridStyle() {
         const layout = this.props.layout;
         const page = layout.page;
-        if (!page || !this.props.editMode) {
+        if (!this.onPaper) {
             return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         }
-        // A print layout is edited on a sheet at the paper's own size; its
-        // rows come from paper.scss, which divides a page into them
+        // A sheet is drawn at the paper's own size; its rows come from
+        // paper.scss, which divides a page into them
         return [
             `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
             `width: ${page.width_mm}mm`,
@@ -396,7 +399,7 @@ export class Dashboard extends Component {
         ].join("; ");
     }
 
-    /** Whether the canvas is a sheet of paper being edited */
+    /** Whether the canvas is a sheet of paper */
     get onPaper() {
         return drawsSheet(this.props);
     }
