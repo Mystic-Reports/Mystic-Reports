@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DashboardWidgetFrame">
+        <div class="o_dashboard_widget h-100" t-att-class="props.className" t-ref="widgetRoot">
+            <div class="o_dashboard_widget_content">
+                <div class="o_dashboard_widget_header d-flex align-items-center justify-content-between">
+                    <div class="o_widget_title_wrapper">
+                        <h6 class="mb-0" t-esc="title"/>
+                    </div>
+                    <div class="o_widget_actions_panel d-flex align-items-center gap-1">
+                        <button class="o_widget_action_btn o_widget_edit_btn"
+                                t-on-click="onEditClick"
+                                title="Edit Widget">
+                            <i class="fa fa-pencil"/>
+                        </button>
+                        <t t-slot="afterEdit"/>
+                        <button t-if="props.dashboardConfig.canCopyWidgets"
+                                class="o_widget_action_btn o_widget_copy_btn"
+                                t-on-click="onCopyClick"
+                                title="Copy to another dashboard">
+                            <i class="fa fa-clone"/>
+                        </button>
+                        <t t-slot="afterCopy"/>
+                        <ToggleFullscreenButton
+                                variant="'compact'"
+                                targetRef="widgetRef"
+                                fullscreenScope="'component'"/>
+                    </div>
+                </div>
+                <t t-slot="default"/>
+                <div t-if="props.widget.note" class="o_dashboard_widget_note" t-out="noteMarkup"/>
+            </div>
+        </div>
+    </t>
+
+</templates>
