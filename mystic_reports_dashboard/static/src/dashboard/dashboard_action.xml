@@ -36,7 +36,8 @@
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <div t-if="state.dashboard.has_print_layout and !state.layoutMode"
                                      class="o_dashboard_layout_switch d-flex align-items-center gap-2">
-                                    <span id="o_dashboard_layout_switch_label" class="small">Layout:</span>
+                                    <span id="o_dashboard_layout_switch_label"
+                                          class="o_dashboard_layout_switch_label small">Layout:</span>
                                     <div class="btn-group" role="group"
                                          aria-labelledby="o_dashboard_layout_switch_label">
                                         <button class="btn o_dashboard_show_screen"

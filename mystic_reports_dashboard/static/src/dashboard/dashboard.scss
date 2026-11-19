@@ -98,12 +98,21 @@
       line-height: 1.2;
     }
 
+    // The settings of what is shown, each in a box with its label
+    .o_dashboard_layout_switch,
     .o_dashboard_auto_refresh {
       padding: $spacing-xs $spacing-sm;
       border: 1px solid $border-color;
       border-radius: $border-radius-base;
       background-color: $bg-white;
+    }
 
+    .o_dashboard_layout_switch_label {
+      color: $text-primary;
+      white-space: nowrap;
+    }
+
+    .o_dashboard_auto_refresh {
       .form-check-input {
         cursor: pointer;
       }
@@ -178,10 +187,18 @@
       }
     }
 
-    // The layout switch is one control: its buttons share a border, rounded
-    // only at the ends, and the layout shown is filled
+    // The layout switch is one control, as tall as the auto refresh's select:
+    // its buttons share a border, rounded only at the ends, and the layout
+    // shown is filled in the text's colour, which keeps its contrast in the
+    // dark theme too
     .o_dashboard_layout_switch .btn {
+      padding: $input-padding-y-sm $input-padding-x-sm;
+      font-size: $input-font-size-sm;
       border-radius: 0;
+
+      i {
+        font-size: inherit;
+      }
 
       &:first-child {
         border-start-start-radius: $border-radius-base;
@@ -201,9 +218,9 @@
       &.active:hover {
         position: relative;
         z-index: 1;
-        background-color: $neutral-700;
-        border-color: $neutral-700;
-        color: $white;
+        background-color: $text-primary;
+        border-color: $text-primary;
+        color: $bg-white;
         cursor: default;
       }
     }
