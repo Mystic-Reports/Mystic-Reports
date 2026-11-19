@@ -30,7 +30,6 @@
                             <field name="name" placeholder="Multi-Source Widget Name..."/>
                             <field name="title"
                                    placeholder="The name; placeholders such as {period} allowed"/>
-                            <field name="chart_type"/>
                             <field name="x_axis_interval"/>
                         </group>
 

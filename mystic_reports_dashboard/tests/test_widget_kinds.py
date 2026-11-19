@@ -46,7 +46,13 @@ class TestWidgetKinds(TransactionCase):
             "sources": (
                 "mystic.dashboard.multi.widget",
                 "4",
-                {"chart_type": "line", "x_axis_interval": "month"},
+                {
+                    "x_axis_interval": "month",
+                    "data_source_ids": [
+                        Command.create(cls._source("Partners", "line")),
+                        Command.create(cls._source("Countries", "line")),
+                    ],
+                },
             ),
             "heading": (
                 "mystic.dashboard.static.widget",
@@ -74,6 +80,47 @@ class TestWidgetKinds(TransactionCase):
                     "size": size,
                 }
             )
+
+    @classmethod
+    def _source(cls, label, chart_type):
+        """A multi-source widget's source, drawn as ``chart_type``."""
+        return {
+            "label": label,
+            "model_id": cls.env["ir.model"]._get("res.partner").id,
+            "date_field_id": cls.env["ir.model.fields"]
+            ._get("res.partner", "create_date")
+            .id,
+            "chart_type": chart_type,
+        }
+
+    def test_a_multi_source_widget_is_the_kind_its_sources_make(self):
+        """It is drawn as its sources are: its name and its sketch follow
+        them, as they change."""
+        widget = self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "Changing",
+                "data_source_ids": [Command.create(self._source("Bars", "bar"))],
+            }
+        )
+        item = self.env["mystic.dashboard.item"].create(
+            {
+                "dashboard_id": self.items["sources"].dashboard_id.id,
+                "item_model": widget._name,
+                "item_id": widget.id,
+            }
+        )
+
+        def kind():
+            item.invalidate_recordset(["item_type_display"])
+            return item.item_type_display, item._sketch_kind()
+
+        self.assertEqual(kind(), ("Multi-Bar Chart", "bar"))
+        widget.data_source_ids = [Command.create(self._source("Line", "line"))]
+        self.assertEqual(kind(), ("Mixed Chart", "bar"))
+        widget.data_source_ids.filtered(lambda s: s.chart_type == "bar").unlink()
+        self.assertEqual(kind(), ("Multi-Line Chart", "line"))
+        widget.data_source_ids.unlink()
+        self.assertEqual(kind(), ("Multi-Source Chart", "bar"))
 
     def test_each_kind_starts_and_shrinks_to_its_own_room(self):
         """In cells, (width, height): a chart needs the room to draw, a table

@@ -128,7 +128,6 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         multi = self.env["mystic.dashboard.multi.widget"].create(
             {
                 "name": "Partners over time",
-                "chart_type": "bar",
                 "x_axis_interval": "month",
                 "data_source_ids": [
                     (

@@ -41,7 +41,6 @@ class TestMultiSource(TransactionCase):
         cls.widget = cls.env["mystic.dashboard.multi.widget"].create(
             {
                 "name": "Rates and partners",
-                "chart_type": "mixed",
                 "x_axis_interval": "month",
                 "data_source_ids": [
                     Command.create(

@@ -98,7 +98,7 @@ class TestPrintSnapshot(DashboardPrintCase):
         sources = (
             self.env["mystic.dashboard.multi.widget"]
             .with_context(**on_dashboard)
-            .create({"name": "Sources", "chart_type": "bar"})
+            .create({"name": "Sources"})
         )
         self.env["mystic.dashboard.static.widget"].with_context(**on_dashboard).create(
             {"name": "Heading", "static_type": "text", "text_content": "<p>Hi</p>"}
@@ -266,7 +266,6 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
         ).create(
             {
                 "name": "Partners over time",
-                "chart_type": "mixed",
                 "data_source_ids": [
                     Command.create(
                         {

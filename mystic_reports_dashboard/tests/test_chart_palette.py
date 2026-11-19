@@ -39,7 +39,7 @@ class TestChartPalette(HttpCase):
             {**chart, "name": "No palette"}
         )
         cls.multi = cls.env["mystic.dashboard.multi.widget"].create(
-            {"name": "Sources", "chart_type": "mixed", "x_axis_interval": "month"}
+            {"name": "Sources", "x_axis_interval": "month"}
         )
         cls._place(cls.dashboard, cls.own_chart, cls.chart, cls.multi)
 

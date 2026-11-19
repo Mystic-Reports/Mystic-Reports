@@ -110,7 +110,6 @@ class TestDashboardTour(odoo.tests.HttpCase):
         multi_widget = cls.env["mystic.dashboard.multi.widget"].create(
             {
                 "name": "Growth Metrics Over Time",
-                "chart_type": "mixed",
                 "x_axis_interval": "month",
                 "show_legend": True,
                 "show_grid": True,

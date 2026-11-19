@@ -78,7 +78,6 @@ class TestDataAccess(TransactionCase):
             .create(
                 {
                     "name": "Over time",
-                    "chart_type": "mixed",
                     "x_axis_interval": "year",
                     "data_source_ids": [
                         Command.create(
