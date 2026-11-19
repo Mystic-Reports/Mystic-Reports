@@ -245,7 +245,8 @@ class TestChartPalette(HttpCase):
     def test_a_multi_source_widget_previews_as_its_dashboard_draws_it(self):
         """Its form's preview draws its sources, a bar and a line, in order and
         in the palette of the dashboard it is on: the sources travel from the
-        form to the server as the form holds them."""
+        form to the server as the form holds them. A source changed in its
+        own form is drawn changed once saved."""
         palette = self._palette("Preview", ["#aa0000", "#00aa00", "#0000aa"])
         dashboard = self.env["mystic.dashboard"].create(
             {
