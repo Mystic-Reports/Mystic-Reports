@@ -4,6 +4,7 @@ import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {dataWidgetPreview} from "./preview/data_widget_preview";
 import {registry} from "@web/core/registry";
 
 /**
@@ -13,7 +14,12 @@ import {registry} from "@web/core/registry";
  *   the `dashboardConfig`;
  * - `loadsData`: whether the widget fetches figures of its own once drawn,
  *   which the auto refresh waits for;
- * - `canFitContent(widget)`: whether its box can grow with its content.
+ * - `canFitContent(widget)`: whether its box can grow with its content;
+ * - `model` and `preview`, for a kind whose form previews it: the model the
+ *   form edits, and `component` (draws the preview from `widget` and
+ *   `data`), `dataType(config)` (the kind of data a configuration asks for,
+ *   "chart" loading Chart.js) and `status(config)` ("empty", "partial" or
+ *   "complete": whether the configuration is enough to draw).
  */
 export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
@@ -23,6 +29,8 @@ widgetKinds
         loadsData: true,
         // A table has a height of its own; a chart or a card scales to its box
         canFitContent: (widget) => widget.widget_type === "table",
+        model: "mystic.dashboard.widget",
+        preview: dataWidgetPreview,
     })
     .add("multi", {
         component: DashboardMultiWidget,
@@ -60,4 +68,15 @@ export function widgetKind(widget) {
  */
 export function canFitContent(widget) {
     return widgetKind(widget).canFitContent(widget);
+}
+
+/**
+ * The kind whose form previews records of a model.
+ *
+ * @param {String} model
+ * @returns {String|undefined} its key in `widgetKinds`
+ */
+export function previewKindOf(model) {
+    const found = widgetKinds.getEntries().find(([, kind]) => kind.preview && kind.model === model);
+    return found?.[0];
 }

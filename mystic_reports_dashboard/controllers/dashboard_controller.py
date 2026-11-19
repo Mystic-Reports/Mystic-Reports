@@ -127,46 +127,43 @@ class MysticDashboardController(http.Controller):
             return {"error": f"Failed to load widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
-    def widget_preview(self, widget_config, period=None):
+    def widget_preview(self, widget_config, period=None, widget_kind="data"):
         """Generate preview data from unsaved widget configuration
 
         :param period: a dashboard period to draw for, as the dashboard
             would pass it; None for the widget's own
+        :param widget_kind: the kind of the widget previewed (see
+            `_widget_model`)
         """
+        model = self._widget_model(widget_kind)
+        if model is None:
+            return {"error": "Unknown widget kind"}
         try:
-            Widget = request.env["mystic.dashboard.widget"].with_context(
+            Widget = model.with_context(
                 **request.env["mystic.dashboard"]._period_context({"period": period})
             )
-
-            vals = self._record_vals(Widget, widget_config)
-
-            if not vals.get("model_id"):
-                return {"error": "Model is required for preview"}
-
-            # An in-memory record, with a table's rows clamped for the preview
-            preview_widget = Widget.new(vals)
-            preview_widget.max_records = min(preview_widget.max_records or 5, 5)
-            data = preview_widget.get_widget_data()
-            dashboard = self._preview_dashboard(widget_config.get("widget_id"))
-            data["palette"] = preview_widget._chart_palette(dashboard._palette())
-            data["placeholders"] = dashboard._widget_placeholder_values(
-                preview_widget, Widget._dashboard_period_config()
+            # An in-memory record, drawn as on the dashboard it is on
+            preview_widget = Widget.new(self._record_vals(Widget, widget_config))
+            dashboard = self._preview_dashboard(
+                model._name, widget_config.get("widget_id")
             )
-            return data
+            return preview_widget._dashboard_preview_data(
+                dashboard, Widget._dashboard_period_config()
+            )
 
         except Exception as e:
             _logger.error("Failed to generate preview", exc_info=True)
             return {"error": f"Preview failed: {str(e)}"}
 
     @staticmethod
-    def _preview_dashboard(widget_id):
+    def _preview_dashboard(model_name, widget_id):
         """The dashboard whose palette a saved widget's preview takes: the
         one the widget is on, when it is on exactly one."""
         dashboards = (
             request.env["mystic.dashboard.item"]
             .search(
                 [
-                    ("item_model", "=", "mystic.dashboard.widget"),
+                    ("item_model", "=", model_name),
                     ("item_id", "=", widget_id or 0),
                 ]
             )

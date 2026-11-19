@@ -2,10 +2,8 @@
 
 import {Component, markup} from "@odoo/owl";
 import {fillPlaceholders, fillText} from "../placeholders";
-import {ChartWidget} from "../components/chart_widget";
-import {StatCardWidget} from "../components/stat_card_widget";
-import {TableWidget} from "../components/table_widget";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
+import {widgetKinds} from "../widget_kinds";
 
 export class WidgetPreview extends Component {
 
@@ -22,36 +20,27 @@ export class WidgetPreview extends Component {
         );
     }
     static template = "mystic_reports_dashboard.WidgetPreview";
-    static components = {ChartWidget, TableWidget, StatCardWidget};
     static props = {
+        // The kind of widget previewed, a key of `widgetKinds`
+        kind: String,
         widgetConfig: Object,
         // A dashboard period to draw for; empty for the widget's own
         period: {type: String, optional: true},
     };
 
-    // The chart reads its palette off the widget, as on a dashboard
-    get chartWidget() {
+    // What draws the widget, by its kind
+    get previewComponent() {
+        return widgetKinds.get(this.props.kind).preview.component;
+    }
+
+    // The widget reads its palette off itself, as on a dashboard
+    get previewWidget() {
         return {...this.props.widgetConfig, palette: this.preview.data.palette};
-    }
-
-    get widgetType() {
-        return this.props.widgetConfig.widget_type;
-    }
-
-    get showChart() {
-        return this.widgetType === 'chart' && this.preview.data;
-    }
-
-    get showTable() {
-        return this.widgetType === 'table' && this.preview.data;
-    }
-
-    get showStatCard() {
-        return this.widgetType === 'stat_card' && this.preview.data;
     }
 
     setup() {
         this.preview = useWidgetPreview(
+            this.props.kind,
             () => this.props.widgetConfig,
             () => this.props.period
         );

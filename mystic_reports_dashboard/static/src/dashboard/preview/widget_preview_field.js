@@ -4,6 +4,7 @@ import {Component, useState} from "@odoo/owl";
 import {serializeDate, serializeDateTime} from "@web/core/l10n/dates";
 import {PERIOD_OPTIONS} from "../periods";
 import {WidgetPreview} from "./widget_preview";
+import {previewKindOf} from "../widget_kinds";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
 
@@ -53,6 +54,11 @@ export class WidgetPreviewField extends Component {
 
     onPeriodChange(ev) {
         this.state.period = ev.target.value;
+    }
+
+    // The kind of widget the form edits, by its model
+    get kind() {
+        return previewKindOf(this.props.record.resModel);
     }
 
     /**

@@ -75,6 +75,30 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
             "_widget_model": self._dashboard_data_key,
         }
 
+    def _dashboard_placeholder_values(self, dashboard, config, now=None):
+        """The placeholders' text for the widget's title and note: by
+        default the dashboard period's.
+
+        :param dashboard: the dashboard it is shown on, or an empty recordset
+        :param config: the dashboard period, as `_dashboard_period_config`
+            returns it
+        """
+        return dashboard._period_placeholder_values(config, now)
+
+    def _dashboard_preview_data(self, dashboard, config):
+        """What the widget form's preview draws for this widget, unsaved: its
+        data, and the placeholders' text for its title and note.
+
+        :param dashboard: the dashboard it is on, or an empty recordset
+        :param config: the dashboard period to draw for, as
+            `_dashboard_period_config` returns it
+        """
+        self.ensure_one()
+        return {
+            **self.get_widget_data(),
+            "placeholders": self._dashboard_placeholder_values(dashboard, config),
+        }
+
     # Asked of an empty record too, for an item whose widget is gone
 
     def _dashboard_type_label(self):

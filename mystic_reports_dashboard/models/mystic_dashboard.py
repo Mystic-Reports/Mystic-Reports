@@ -395,13 +395,11 @@ class MysticDashboard(models.Model):
         config = Widget._dashboard_period_config()
         now = Widget._utc_to_user_datetime(fields.Datetime.now())
         values = {
-            "dashboard": self._placeholder_values(
-                Widget._dashboard_period_bounds(config),
-                Widget._period_name(config),
-                now,
-            ),
+            "dashboard": self._period_placeholder_values(config, now),
             "widgets": {},
         }
+        # Only data widgets: they alone may have a period of their own, and
+        # the ids of the other kinds would collide with theirs
         for item in self.item_ids.filtered(lambda i: i.item_model == Widget._name):
             widget = item.item_ref
             try:
@@ -410,26 +408,21 @@ class MysticDashboard(models.Model):
             except AccessError:
                 # A widget this user cannot read shows nothing either
                 continue
-            values["widgets"][widget.id] = self._widget_placeholder_values(
-                widget, config, now
+            values["widgets"][widget.id] = widget._dashboard_placeholder_values(
+                self, config, now
             )
         return values
 
     @api.model
-    def _widget_placeholder_values(self, widget, config, now=None):
-        """The placeholders' text for a widget's title and note: the period
-        of its figures, which may be its own.
+    def _period_placeholder_values(self, config, now=None):
+        """The placeholders' text for the dashboard period itself.
 
         :param config: the dashboard period, as `_dashboard_period_config`
             returns it
         """
-        # Without a date field the period filters none of its records
-        if not widget.sudo().date_field_id:
-            return self._placeholder_values(None, "", now)
+        Widget = self.env["mystic.dashboard.widget"]
         return self._placeholder_values(
-            widget._period_bounds(config),
-            widget._period_name(widget._period_config(config)),
-            now,
+            Widget._dashboard_period_bounds(config), Widget._period_name(config), now
         )
 
     @api.model

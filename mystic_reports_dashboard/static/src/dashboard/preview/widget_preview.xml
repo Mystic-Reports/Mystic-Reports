@@ -40,30 +40,10 @@
                 </div>
             </t>
 
-            <!-- Chart preview -->
-            <t t-elif="showChart">
+            <!-- The widget, as its kind draws it -->
+            <t t-elif="preview.data">
                 <div class="o_preview_content h-100 p-2">
-                    <ChartWidget
-                            widget="chartWidget"
-                            data="preview.data"/>
-                </div>
-            </t>
-
-            <!-- Table preview -->
-            <t t-elif="showTable">
-                <div class="o_preview_content h-100 p-2">
-                    <TableWidget
-                            widget="props.widgetConfig"
-                            data="preview.data"/>
-                </div>
-            </t>
-
-            <!-- Stat card preview -->
-            <t t-elif="showStatCard">
-                <div class="o_preview_content h-100 p-2">
-                    <StatCardWidget
-                            widget="props.widgetConfig"
-                            data="preview.data"/>
+                    <t t-component="previewComponent" widget="previewWidget" data="preview.data"/>
                 </div>
             </t>
             <div t-if="props.widgetConfig.note and preview.data" class="o_dashboard_widget_note px-2 pb-2" t-out="noteMarkup"/>

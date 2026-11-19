@@ -497,6 +497,56 @@ class TestDashboardController(HttpCase):
     # /mystic_dashboard/widget_preview endpoint tests
     # =========================================================================
 
+    def test_widget_preview_draws_the_widget_of_the_kind_sent(self):
+        """An unsaved multi-source widget previews through the same route:
+        its sources, its palette, and the placeholders the dashboard's period
+        gives every widget without a period of its own. A kind no dashboard
+        widget is, is refused."""
+        self.authenticate("admin", "admin")
+        create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
+        palette = self.env["mystic.dashboard.palette"].create(
+            {"name": "Own", "color_ids": [Command.create({"color": "#444444"})]}
+        )
+
+        def preview(kind):
+            return self.make_jsonrpc_request(
+                "/mystic_dashboard/widget_preview",
+                {
+                    "widget_kind": kind,
+                    "period": "this_month",
+                    "widget_config": {
+                        "name": "Partners over time",
+                        "x_axis_interval": "month",
+                        "palette_id": palette.id,
+                        "data_source_ids": [
+                            {
+                                "label": "Partners",
+                                "model_id": self.partner_model.id,
+                                "date_field_id": create_date.id,
+                                "aggregation": "count",
+                                "chart_type": "bar",
+                            }
+                        ],
+                    },
+                },
+            )
+
+        drawn = preview("multi")
+        self.assertEqual(
+            [dataset.get("label") for dataset in drawn.get("datasets", [])],
+            ["Partners"],
+            drawn.get("error"),
+        )
+        self.assertEqual(drawn["palette"]["colors"], ["#444444"])
+        dashboard_values = self.make_jsonrpc_request(
+            "/mystic_dashboard/placeholders",
+            {"dashboard_id": self.test_dashboard.id, "dashboard_period": "this_month"},
+        )["dashboard"]
+        for name in ("period", "period_label", "start_date", "end_date"):
+            self.assertEqual(drawn["placeholders"][name], dashboard_values[name], name)
+        self.assertTrue(drawn["placeholders"]["period"])
+        self.assertEqual(preview("text"), {"error": "Unknown widget kind"})
+
     def test_widget_preview_chart_success(self):
         """Test preview generation for chart widget."""
         self.authenticate("admin", "admin")
