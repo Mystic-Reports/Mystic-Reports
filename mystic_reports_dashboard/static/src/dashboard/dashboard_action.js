@@ -301,32 +301,35 @@ export class MysticDashboardAction extends Component {
         this._refreshInProgress = true;
         this._clearRefreshTimer();
         const kind = this.state.layout.kind;
+        let data = null;
         try {
-            const data = await this._fetchDashboard(kind);
-            // The editor opened meanwhile: the saved layout would undo its moves
-            if (this.state.layoutMode) {
-                return;
-            }
-            // The other layout was shown meanwhile: this answer would take it
-            // back. Its widgets may have loaded while this refresh held off
-            // the countdown, so the countdown is started here.
-            if (this.state.layout.kind !== kind) {
-                this._refreshInProgress = false;
-                this._scheduleNextRefresh();
-                return;
-            }
-            if (data.error) {
-                console.warn("Dashboard auto-refresh failed:", data.error);
-                this._scheduleNextRefresh();
-                return;
-            }
-            this._showDashboard(data);
+            data = await this._fetchDashboard(kind);
         } catch (error) {
-            console.warn("Dashboard auto-refresh failed:", error);
-            this._scheduleNextRefresh();
+            data = {error};
         } finally {
+            // Over once the answer is in: what follows may start the next
+            // countdown, which a refresh in progress holds off. Showing a
+            // dashboard none of whose widgets loads starts it, and so does a
+            // failed refresh.
             this._refreshInProgress = false;
         }
+        // The editor opened meanwhile: the saved layout would undo its moves
+        if (this.state.layoutMode) {
+            return;
+        }
+        // The other layout was shown meanwhile: this answer would take it
+        // back. Its widgets may have loaded while this refresh held off the
+        // countdown, so the countdown is started here.
+        if (this.state.layout.kind !== kind) {
+            this._scheduleNextRefresh();
+            return;
+        }
+        if (data.error) {
+            console.warn("Dashboard auto-refresh failed:", data.error);
+            this._scheduleNextRefresh();
+            return;
+        }
+        this._showDashboard(data);
     }
 
     /**
