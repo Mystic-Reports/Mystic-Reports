@@ -13,11 +13,6 @@ export class DashboardMultiWidget extends Component {
         dashboardConfig: Object,
     };
 
-    // Its sources follow the dashboard period, and so do its placeholders
-    get placeholders() {
-        return this.props.dashboardConfig.placeholders?.dashboard;
-    }
-
     get untitled() {
         return _t("Untitled Multi-Widget");
     }

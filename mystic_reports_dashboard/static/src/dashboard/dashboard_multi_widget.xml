@@ -3,7 +3,6 @@
     <t t-name="mystic_reports_dashboard.DashboardMultiWidget">
         <DashboardWidgetFrame widget="props.widget"
                               dashboardConfig="props.dashboardConfig"
-                              placeholders="placeholders"
                               untitled="untitled"
                               className="'o_dashboard_multi_widget'">
             <MultiChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>

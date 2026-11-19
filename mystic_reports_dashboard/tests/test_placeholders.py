@@ -125,13 +125,43 @@ class TestPlaceholderValues(TransactionCase):
 
         widgets = self.placeholders(period="yesterday")["widgets"]
 
-        self.assertEqual(widgets[following.id]["period"], "10/14/2026")
+        self.assertEqual(widgets[f"data_{following.id}"]["period"], "10/14/2026")
         self.assertEqual(
-            [widgets[own.id]["period"], widgets[own.id]["period_label"]],
+            [
+                widgets[f"data_{own.id}"]["period"],
+                widgets[f"data_{own.id}"]["period_label"],
+            ],
             ["09/01/2026 – 09/30/2026", "Last Month"],
         )
         # No date field: the period filters none of its records
-        self.assertEqual(widgets[undated.id]["period"], "")
+        self.assertEqual(widgets[f"data_{undated.id}"]["period"], "")
+
+    def test_every_kind_with_text_reads_the_values_under_its_own_key(self):
+        """A text widget and a multi-source widget's title take the dashboard
+        period's values, each under "<kind>_<id>" as its data go; a page
+        break, or a widget with no text, has none."""
+        on_dashboard = {"default_dashboard_id": self.dashboard.id}
+        Static = self.env["mystic.dashboard.static.widget"].with_context(**on_dashboard)
+        Multi = self.env["mystic.dashboard.multi.widget"].with_context(**on_dashboard)
+        text = Static.create(
+            {
+                "name": "Heading",
+                "static_type": "text",
+                "text_content": "<p>Report for {period}</p>",
+            }
+        )
+        Static.create({"name": "Break", "static_type": "page_break"})
+        sources = Multi.create({"name": "Sources", "title": "Sources for {period}"})
+        Multi.create({"name": "Silent"})
+
+        placeholders = self.placeholders(period="yesterday")
+
+        self.assertEqual(
+            sorted(placeholders["widgets"]),
+            sorted([f"text_{text.id}", f"multi_{sources.id}"]),
+        )
+        for values in placeholders["widgets"].values():
+            self.assertEqual(values["period"], "10/14/2026")
 
 
 @tagged("post_install", "-at_install")
@@ -169,6 +199,25 @@ class TestPlaceholdersShown(HttpCase):
             custom_start_date="2026-09-01 00:00:00",
             custom_end_date="2026-10-01 00:00:00",
         )
+        self.env["mystic.dashboard.multi.widget"].with_context(
+            default_dashboard_id=self.dashboard.id
+        ).create(
+            {
+                "name": "Placeholder Sources",
+                "title": "Sources for {period}",
+                "data_source_ids": [
+                    Command.create(
+                        {
+                            "label": "Partners",
+                            "model_id": self.env["ir.model"]._get("res.partner").id,
+                            "date_field_id": self.env["ir.model.fields"]
+                            ._get("res.partner", "create_date")
+                            .id,
+                        }
+                    )
+                ],
+            }
+        )
         period = {
             "period": "custom",
             "custom_start": "2026-10-13 06:00:00",
@@ -194,6 +243,7 @@ class TestPlaceholdersShown(HttpCase):
                     "Figures for 09/01/2026 – 09/30/2026",
                     "Flights for 09/01/2026 – 09/30/2026",
                     "Hits / misses for 10/13/2026 06:00 – 10/14/2026 06:00",
+                    "Sources for 10/13/2026 06:00 – 10/14/2026 06:00",
                 ]) {
                     if (!text.includes(expected)) {
                         throw new Error(`"${expected}" is not on the page: ${text}`);

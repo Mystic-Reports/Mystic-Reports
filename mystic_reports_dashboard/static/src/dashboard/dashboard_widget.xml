@@ -4,7 +4,6 @@
     <t t-name="mystic_reports_dashboard.DashboardWidget">
         <DashboardWidgetFrame widget="props.widget"
                               dashboardConfig="props.dashboardConfig"
-                              placeholders="placeholders"
                               untitled="untitled">
             <t t-set-slot="afterEdit">
                 <button class="o_widget_action_btn o_widget_dataset_btn"

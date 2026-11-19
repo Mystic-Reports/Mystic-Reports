@@ -34,6 +34,7 @@ class MysticDashboardStaticWidget(models.Model):
     _inherit = ["mystic.dashboard.widget.mixin"]
     _description = "Dashboard Static Widget (Text/Page Break)"
     _order = "name,id"
+    _dashboard_text_fields = ["text_content"]
 
     # -------------------------------------------------------------------------
     # FIELDS
@@ -122,8 +123,12 @@ class MysticDashboardStaticWidget(models.Model):
     # -------------------------------------------------------------------------
 
     def _dashboard_view_data(self, palette):
-        # Its content is all there is to draw, and it is drawn as its type
-        return {**self.get_widget_data(), "_widget_model": self.static_type}
+        # Its content is all there is to draw
+        return {**self.get_widget_data(), "_widget_model": self._dashboard_kind()}
+
+    def _dashboard_kind(self):
+        # Drawn as its type
+        return self.static_type
 
     def _dashboard_type_label(self):
         if self.static_type == "text":

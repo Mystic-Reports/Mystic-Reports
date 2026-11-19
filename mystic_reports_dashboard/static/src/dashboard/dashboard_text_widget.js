@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import {Component, markup} from "@odoo/owl";
-import {fillPlaceholders} from "./placeholders";
+import {fillPlaceholders, widgetPlaceholders} from "./placeholders";
 
 export class DashboardTextWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardTextWidget";
@@ -38,7 +38,7 @@ export class DashboardTextWidget extends Component {
         return markup(
             fillPlaceholders(
                 this.props.widget.text_content,
-                this.props.dashboardConfig?.placeholders?.dashboard
+                widgetPlaceholders(this.props.widget, this.props.dashboardConfig)
             )
         );
     }

@@ -11,6 +11,7 @@ import {periodParams} from "./periods";
 import {rpc} from "@web/core/network/rpc";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
+import {widgetPlaceholders} from "./placeholders";
 
 /**
  * Build the /web/pivot/export_xlsx payload for a simple table widget.
@@ -228,12 +229,6 @@ export function buildExcelExportPayload(tableData, title) {
 
 export class DashboardWidget extends Component {
 
-    // The placeholders of its title and note name the period of its figures,
-    // which may be its own
-    get placeholders() {
-        return this.props.dashboardConfig.placeholders?.widgets?.[this.props.widget.id];
-    }
-
     static template = "mystic_reports_dashboard.DashboardWidget";
     static components = {DashboardWidgetFrame, ChartWidgetView, StatCardWidgetView, TableWidgetView};
     static props = {
@@ -260,7 +255,11 @@ export class DashboardWidget extends Component {
 
     // The sheet an export is named after
     get widgetTitle() {
-        return widgetTitle(this.props.widget, this.placeholders, this.untitled);
+        return widgetTitle(
+            this.props.widget,
+            widgetPlaceholders(this.props.widget, this.props.dashboardConfig),
+            this.untitled
+        );
     }
 
     get isTableWidget() {

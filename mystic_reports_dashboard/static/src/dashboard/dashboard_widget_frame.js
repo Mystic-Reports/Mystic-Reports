@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import {Component, markup, useRef} from "@odoo/owl";
-import {fillPlaceholders, fillText} from "./placeholders";
+import {fillPlaceholders, fillText, widgetPlaceholders} from "./placeholders";
 import {CopyToDashboardDialog} from "./copy_to_dashboard_dialog";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {useService} from "@web/core/utils/hooks";
@@ -32,8 +32,6 @@ export class DashboardWidgetFrame extends Component {
     static props = {
         widget: Object,
         dashboardConfig: Object,
-        // The placeholders' text for the title and the note
-        placeholders: {type: Object, optional: true},
         // The title of a widget with neither a title nor a name
         untitled: String,
         // Telling a kind apart on the page
@@ -47,13 +45,17 @@ export class DashboardWidgetFrame extends Component {
         this.dialog = useService("dialog");
     }
 
+    get placeholders() {
+        return widgetPlaceholders(this.props.widget, this.props.dashboardConfig);
+    }
+
     get title() {
-        return widgetTitle(this.props.widget, this.props.placeholders, this.props.untitled);
+        return widgetTitle(this.props.widget, this.placeholders, this.props.untitled);
     }
 
     // The note is an Html field: sanitised by the server, trusted here
     get noteMarkup() {
-        return markup(fillPlaceholders(this.props.widget.note, this.props.placeholders));
+        return markup(fillPlaceholders(this.props.widget.note, this.placeholders));
     }
 
     /** Open the widget's form, through its item: whatever model it is of. */

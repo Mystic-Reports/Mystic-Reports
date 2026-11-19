@@ -384,11 +384,11 @@ class MysticDashboard(models.Model):
     def _placeholders(self):
         """What the placeholders of its text widgets, titles and notes read,
         for the dashboard period the context carries: the dashboard's values,
-        and those of each data widget with a title or a note, for the period
-        of its figures.
+        and those of each widget with such text, for the period of its
+        figures (`_dashboard_placeholder_values`).
 
         :return: dict with ``dashboard``, the values by name, and ``widgets``,
-            such values by widget id
+            such values by "<kind>_<id>", the key the widget's data go by
         """
         self.ensure_one()
         Widget = self.env["mystic.dashboard.widget"]
@@ -398,17 +398,18 @@ class MysticDashboard(models.Model):
             "dashboard": self._period_placeholder_values(config, now),
             "widgets": {},
         }
-        # Only data widgets: they alone may have a period of their own, and
-        # the ids of the other kinds would collide with theirs
-        for item in self.item_ids.filtered(lambda i: i.item_model == Widget._name):
+        for item in self.item_ids:
             widget = item.item_ref
             try:
-                if not widget or not (widget.title or widget.note):
+                if not widget or not any(
+                    widget[name] for name in widget._dashboard_text_fields
+                ):
                     continue
             except AccessError:
                 # A widget this user cannot read shows nothing either
                 continue
-            values["widgets"][widget.id] = widget._dashboard_placeholder_values(
+            key = f"{widget._dashboard_kind()}_{widget.id}"
+            values["widgets"][key] = widget._dashboard_placeholder_values(
                 self, config, now
             )
         return values
