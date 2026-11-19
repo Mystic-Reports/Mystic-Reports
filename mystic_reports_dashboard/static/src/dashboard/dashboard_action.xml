@@ -99,6 +99,7 @@
                         <Dashboard widgets="state.widgets"
                                    dashboardConfig="dashboardConfig"
                                    layout="state.layout"
+                                   sheet="true"
                                    editMode="state.layoutMode"
                                    editContent="state.canEditContent"
                                    onEdit="editFromGrid"

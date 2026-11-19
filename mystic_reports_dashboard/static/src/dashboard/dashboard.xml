@@ -18,7 +18,7 @@
                      t-att-data-cell-y="cell.y"
                      t-attf-style="grid-column: {{cell.x + 1}}; grid-row: {{cell.y + 1}};"/>
 
-                <div t-if="props.editMode" t-foreach="pageBoundaries" t-as="boundary"
+                <div t-if="onPaper" t-foreach="pageBoundaries" t-as="boundary"
                      t-key="boundary.page"
                      class="o_dashboard_page_break"
                      title="Where this page ends"
@@ -48,12 +48,12 @@
                    t-key="placed.placement.item_id">
                     <div class="o_dashboard_placement"
                          t-att-class="{
-                             'o_dashboard_placement_split': straddlesPage(placed.shown),
+                             'o_dashboard_placement_split': props.editMode and straddlesPage(placed.shown),
                              'o_keep_whole': !placed.placement.allow_page_break,
                              'o_break_before': placed.placement.page_break_before,
                              'o_fit_content': placed.fits,
                          }"
-                         t-att-title="straddlesPage(placed.shown) ? 'This widget crosses a page break' : ''"
+                         t-att-title="props.editMode and straddlesPage(placed.shown) ? 'This widget crosses a page break' : ''"
                          t-att-data-item-id="placed.placement.item_id"
                          t-att-data-x="placed.placement.x"
                          t-att-data-y="placed.placement.y"

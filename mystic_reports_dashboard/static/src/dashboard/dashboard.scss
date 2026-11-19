@@ -839,7 +839,15 @@
     background: linear-gradient(135deg, transparent 50%, $neutral-700 50%);
   }
 
-  // A print layout is edited on a sheet of its paper
+  // A widget crossing a page break
+  .o_dashboard_placement_split {
+    outline: 2px solid $warning;
+  }
+}
+
+// A print layout is drawn on a sheet of its paper, viewed or edited; the print
+// page is the paper itself
+.o_mystic_dashboard_widgets {
   .o_dashboard_canvas.o_dashboard_sheet {
     flex: 0 0 auto;
     margin-inline: auto;
@@ -853,7 +861,7 @@
       0 1px 6px rgba(0, 0, 0, 0.15);
   }
 
-  // Where the pages of a print layout end, and what crosses a break
+  // Where the pages of a print layout end
   .o_dashboard_page_break {
     position: relative;
     height: 0;
@@ -871,10 +879,6 @@
     font-size: 0.75rem;
     color: $warning;
     background: $bg-white;
-  }
-
-  .o_dashboard_placement_split {
-    outline: 2px solid $warning;
   }
 }
 
