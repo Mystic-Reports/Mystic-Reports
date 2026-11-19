@@ -225,9 +225,7 @@ export class MysticDashboardAction extends Component {
                 return;
             }
 
-            const data = await rpc('/mystic_dashboard/load', {
-                dashboard_id: dashboardId
-            });
+            const data = await this._requestDashboard(dashboardId);
 
             if (data.error) {
                 this.state.error = data.error;
@@ -675,13 +673,29 @@ export class MysticDashboardAction extends Component {
     async _fetchDashboard() {
         const change = this._periodChanges;
         const [data, placeholders] = await Promise.all([
-            rpc("/mystic_dashboard/load", {dashboard_id: this.dashboardId}),
+            this._requestDashboard(this.dashboardId),
             this._readPlaceholders(this.dashboardConfig),
         ]);
         if (placeholders && change === this._periodChanges) {
             data.placeholders = placeholders;
         }
         return data;
+    }
+
+    /**
+     * Ask for the dashboard with the kind of layout on screen, so a reload
+     * keeps it. The first load, with none on screen yet, takes the one the
+     * server sends by default.
+     *
+     * @param {Number} dashboardId
+     * @returns {Promise<Object>} what `/mystic_dashboard/load` returns
+     */
+    _requestDashboard(dashboardId) {
+        const params = {dashboard_id: dashboardId};
+        if (this.state.layout) {
+            params.layout_kind = this.state.layout.kind;
+        }
+        return rpc("/mystic_dashboard/load", params);
     }
 
     /**
