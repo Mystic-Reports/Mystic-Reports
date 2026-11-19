@@ -125,19 +125,23 @@ class MysticPeriod(models.Model):
             if period.kind != "previous" and period.span < 1:
                 period.example = False
                 continue
-            start, end = period.get_bounds(None, now)
-            last = end - TICK
+            start, end = period._format_bounds(*period.get_bounds(None, now))
             period.example = self.env._(
                 "For a dashboard period of today: %(start)s to %(end)s",
-                start=period._format_bound(start),
-                end=period._format_bound(last),
+                start=start,
+                end=end,
             )
 
-    def _format_bound(self, value):
-        day = format_date(self.env, value)
-        if value.time() in (time.min, time.max):
-            return day
-        return f"{day} {value.strftime('%H:%M')}"
+    def _format_bounds(self, start, end):
+        """Half-open bounds as the dashboard shows them: whole days by the
+        first and the last day in them, a period cut at a time of day by the
+        moments it starts and ends, as a daily report runs "08:00 to 08:00"."""
+        if start.time() == end.time() == time.min:
+            return format_date(self.env, start), format_date(self.env, end - TICK)
+        return tuple(
+            f"{format_date(self.env, value)} {value.strftime('%H:%M')}"
+            for value in (start, end)
+        )
 
     def _length_delta(self):
         self.ensure_one()
