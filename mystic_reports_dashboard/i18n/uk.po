@@ -469,6 +469,7 @@ msgstr "Може редагувати макет"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -730,6 +731,31 @@ msgid "Convert to Filter"
 msgstr "Перетворити на фільтр"
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Copied to %s"
+msgstr "Скопійовано на дашборд «%s»"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid "Copy"
+msgstr "Копіювати"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Copy \"%s\""
+msgstr "Копіювати «%s»"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_multi_widget.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.xml:0
+msgid "Copy to another dashboard"
+msgstr "Копіювати на інший дашборд"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__count
 msgid "Count"
 msgstr "Кількість"
@@ -835,7 +861,7 @@ msgstr "Колір у темному режимі"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/components/dashboard_picker/dashboard_picker.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__dashboard_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__dashboard_id
@@ -1972,6 +1998,12 @@ msgstr "Ескіз макета"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Layout:"
+msgstr "Макет:"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__layout_ids
 msgid "Layouts"
@@ -2209,6 +2241,8 @@ msgid "Mystic Period"
 msgstr "Період Mystic"
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__name
@@ -2375,9 +2409,9 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Open the page this dashboard is printed from"
-msgstr "Відкрити сторінку, з якої друкується цей дашборд"
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Open"
+msgstr "Відкрити"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -2655,6 +2689,7 @@ msgstr "Основний вимір групування (категорії, д
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.js:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__kind__print
 msgid "Print"
@@ -2665,12 +2700,6 @@ msgstr "Друк"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Print Dashboard"
 msgstr "Друкувати дешборд"
-
-#. module: mystic_reports_dashboard
-#. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Print Preview"
-msgstr "Попередній перегляд друку"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2849,6 +2878,7 @@ msgstr "Збережіть віджет, щоб увімкнути деталі�
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.js:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__kind__screen
 msgid "Screen"
@@ -3099,6 +3129,18 @@ msgstr ""
 "а при групуванні за іншою датою, ніж дата періоду, — і до знайдених поза ним"
 " дат. На графіку — для дати на осі та для серії дат зі стовпчиками поруч; у "
 "зведеній таблиці — для дати в стовпцях або як єдиного виміру рядків."
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Show the print layout, on its paper"
+msgstr "Показати макет для друку на його папері"
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Show the screen layout"
+msgstr "Показати екранний макет"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -3418,6 +3460,18 @@ msgstr ""
 "Кольори цього графіка. Порожньо: кольори дашборду, на якому він розміщений."
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid ""
+"The copy is a widget of its own: changing it leaves this one as it is.\n"
+"                    It shows on that dashboard at once. A print layout, if the dashboard has\n"
+"                    one, keeps it in the layout editor's palette until you place it there."
+msgstr ""
+"Копія — окремий віджет: зміни в ній не зачіпають цей.\n"
+"                    Вона одразу з'явиться на тому дашборді. Якщо дашборд має макет для друку,\n"
+"                    там копія чекатиме в палітрі редактора макета, доки ви її не розмістите."
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "The dashboard's palette"
@@ -3513,6 +3567,12 @@ msgstr ""
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
 msgid "There is no dashboard you can edit."
 msgstr "Немає дашборду, який ви можете редагувати."
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid "There is no other dashboard you can edit."
+msgstr "Немає іншого дашборду, який ви можете редагувати."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -4134,6 +4194,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_kanban
 msgid "· <i class=\"fa fa-print\" title=\"Has a print layout\"/>"
 msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\"/>"
+
+#~ msgid "Open the page this dashboard is printed from"
+#~ msgstr "Відкрити сторінку, з якої друкується цей дашборд"
+
+#~ msgid "Print Preview"
+#~ msgstr "Попередній перегляд друку"
 
 #~ msgid "Advanced: Custom Domain Filter"
 #~ msgstr "Додатково: користувацький фільтр домену"

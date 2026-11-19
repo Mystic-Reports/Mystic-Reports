@@ -448,6 +448,7 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
 msgid "Cancel"
 msgstr ""
 
@@ -704,6 +705,31 @@ msgid "Convert to Filter"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Copied to %s"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid "Copy"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Copy \"%s\""
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_multi_widget.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.xml:0
+msgid "Copy to another dashboard"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__count
 msgid "Count"
 msgstr ""
@@ -809,7 +835,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
+#: code:addons/mystic_reports_dashboard/static/src/components/dashboard_picker/dashboard_picker.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__dashboard_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__dashboard_id
@@ -1893,6 +1919,12 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Layout:"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__layout_ids
 msgid "Layouts"
@@ -2125,6 +2157,8 @@ msgid "Mystic Period"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__name
@@ -2287,8 +2321,8 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Open the page this dashboard is printed from"
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.js:0
+msgid "Open"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2553,6 +2587,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.js:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__kind__print
 msgid "Print"
@@ -2562,12 +2597,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Print Dashboard"
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
-msgid "Print Preview"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2735,6 +2764,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.js:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__kind__screen
 msgid "Screen"
@@ -2966,6 +2996,18 @@ msgid ""
 "found outside it. On a chart, for a date on the axis, and for a date series "
 "of bars side by side; in a pivot table, for a date in the columns or as the "
 "only row dimension."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Show the print layout, on its paper"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
+msgid "Show the screen layout"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3266,6 +3308,15 @@ msgid "The colours of this chart. Empty: those of the dashboard it is on."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid ""
+"The copy is a widget of its own: changing it leaves this one as it is.\n"
+"                    It shows on that dashboard at once. A print layout, if the dashboard has\n"
+"                    one, keeps it in the layout editor's palette until you place it there."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "The dashboard's palette"
@@ -3353,6 +3404,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
 msgid "There is no dashboard you can edit."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+msgid "There is no other dashboard you can edit."
 msgstr ""
 
 #. module: mystic_reports_dashboard
