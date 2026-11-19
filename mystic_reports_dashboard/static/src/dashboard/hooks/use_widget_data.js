@@ -17,9 +17,14 @@ export function useWidgetData(widgetId) {
     let currentRequestId = 0;
     let prevConfig = null;
 
+    // The kind of widget, "data" or "multi": it names the model the server
+    // reads the widget from, and the loader key with the widget's id
+    function getKind() {
+        return component.props.widget?._widget_model || "data";
+    }
+
     function getLoaderKey() {
-        const model = component.props.widget?._widget_model || "data";
-        return `${model}_${widgetId}`;
+        return `${getKind()}_${widgetId}`;
     }
 
     async function loadData({silent = false} = {}) {
@@ -43,7 +48,11 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            const params = {widget_id: widgetId, ...periodParams(config)};
+            const params = {
+                widget_id: widgetId,
+                widget_kind: getKind(),
+                ...periodParams(config),
+            };
             const data = await rpc('/mystic_dashboard/widget_data', params);
 
             // Only update if this is still the latest request

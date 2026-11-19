@@ -2,6 +2,7 @@
 
 import json
 
+from odoo import Command
 from odoo.tests import HttpCase, tagged
 
 
@@ -452,6 +453,45 @@ class TestDashboardController(HttpCase):
         # Should return error
         self.assertIn("error", data)
         self.assertEqual(data["error"], "Widget not found")
+
+    def test_widget_data_reads_the_widget_of_the_kind_sent(self):
+        """A multi-source widget's data come through the same route, by its
+        kind; a kind no dashboard widget reads data for is refused, so the
+        route never reads a model named by the client."""
+        self.authenticate("admin", "admin")
+        multi = self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "Partners over time",
+                "data_source_ids": [
+                    Command.create(
+                        {
+                            "label": "Partners",
+                            "model_id": self.partner_model.id,
+                            "date_field_id": self.env["ir.model.fields"]
+                            ._get("res.partner", "create_date")
+                            .id,
+                        }
+                    )
+                ],
+            }
+        )
+
+        def data(kind, widget_id):
+            return self.make_jsonrpc_request(
+                "/mystic_dashboard/widget_data",
+                {"widget_id": widget_id, "widget_kind": kind},
+            )
+
+        self.assertEqual(
+            [dataset.get("label") for dataset in data("multi", multi.id)["datasets"]],
+            ["Partners"],
+        )
+        for kind in ("text", "res.partner"):
+            self.assertEqual(
+                data(kind, self.test_partners[0].id),
+                {"error": "Unknown widget kind"},
+                kind,
+            )
 
     # =========================================================================
     # /mystic_dashboard/widget_preview endpoint tests

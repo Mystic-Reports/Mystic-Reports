@@ -3,6 +3,8 @@ import logging
 from odoo import Command, http, models
 from odoo.http import request
 
+from ..models.mystic_dashboard_item import ITEM_MODELS
+
 _logger = logging.getLogger(__name__)
 
 
@@ -63,10 +65,25 @@ class MysticDashboardController(http.Controller):
         )
         return dashboard.with_context(**context)._placeholders()
 
+    @staticmethod
+    def _widget_model(kind):
+        """The model of the widgets of a kind, among those a dashboard item
+        holds, by the key their data go by; None for any other kind.
+
+        :param kind: a widget model's ``_dashboard_data_key``, which the
+            dashboard view sends as the widget's ``_widget_model``
+        """
+        for model_name, _label in ITEM_MODELS:
+            model = request.env[model_name]
+            if model._dashboard_data_key and model._dashboard_data_key == kind:
+                return model
+        return None
+
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
     def widget_data(
         self,
         widget_id,
+        widget_kind="data",
         dashboard_period=None,
         dashboard_custom_start=None,
         dashboard_custom_end=None,
@@ -77,6 +94,8 @@ class MysticDashboardController(http.Controller):
 
         Args:
             widget_id: ID of the widget to fetch data for
+            widget_kind: the kind of the widget, "data" or "multi" (see
+                `_widget_model`)
             dashboard_period: Period type (today, yesterday, this_week, this_month, etc.)
             dashboard_custom_start: ISO datetime string for custom period start
             dashboard_custom_end: ISO datetime string for custom period end
@@ -84,7 +103,10 @@ class MysticDashboardController(http.Controller):
             dashboard_period_id: the predefined period, when dashboard_period
                 is "mystic_period"
         """
-        widget = request.env["mystic.dashboard.widget"].browse(widget_id)
+        model = self._widget_model(widget_kind)
+        if model is None:
+            return {"error": "Unknown widget kind"}
+        widget = model.browse(widget_id)
 
         if not widget.exists():
             return {"error": "Widget not found"}
@@ -103,48 +125,6 @@ class MysticDashboardController(http.Controller):
         except Exception as e:
             _logger.error("Failed to load widget data", exc_info=True)
             return {"error": f"Failed to load widget data: {str(e)}"}
-
-    @http.route("/mystic_dashboard/multi_widget_data", type="json", auth="user")
-    def multi_widget_data(
-        self,
-        widget_id,
-        dashboard_period=None,
-        dashboard_custom_start=None,
-        dashboard_custom_end=None,
-        dashboard_filter_type=None,
-        dashboard_period_id=None,
-    ):
-        """Fetch data for multi-source widget with optional dashboard period config.
-
-        Args:
-            widget_id: ID of the multi-widget to fetch data for
-            dashboard_period: Period type (today, yesterday, this_week, etc.)
-            dashboard_custom_start: ISO datetime string for custom period start
-            dashboard_custom_end: ISO datetime string for custom period end
-            dashboard_filter_type: Filter type ('date' or 'datetime')
-
-        Returns:
-            dict: Chart.js formatted data with aligned time-series
-        """
-        widget = request.env["mystic.dashboard.multi.widget"].browse(widget_id)
-
-        if not widget.exists():
-            return {"error": "Multi-widget not found"}
-
-        try:
-            # Build context with dashboard period configuration
-            context = self._build_dashboard_context(
-                dashboard_period,
-                dashboard_custom_start,
-                dashboard_custom_end,
-                dashboard_filter_type,
-                dashboard_period_id,
-            )
-
-            return widget.with_context(**context).get_widget_data()
-        except Exception as e:
-            _logger.error("Failed to load multi-widget data", exc_info=True)
-            return {"error": f"Failed to load multi-widget data: {str(e)}"}
 
     @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
     def widget_preview(self, widget_config, period=None):
