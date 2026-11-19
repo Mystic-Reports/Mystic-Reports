@@ -8,6 +8,12 @@
                 </h5>
                 <div class="o_dashboard_widget_actions d-flex gap-2">
                     <ToggleFullscreenButton targetRef="widgetRef"/>
+                    <button t-if="props.dashboardConfig.canCopyWidgets"
+                            class="btn btn-sm btn-light o_widget_copy_btn"
+                            t-on-click="onCopyClick"
+                            title="Copy to another dashboard">
+                        <i class="fa fa-clone"/>
+                    </button>
                     <button class="btn btn-sm btn-light"
                             t-on-click="onConfigClick"
                             title="Configure Widget">

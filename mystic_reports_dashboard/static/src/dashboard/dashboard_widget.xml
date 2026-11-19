@@ -28,6 +28,12 @@
                                 title="View dataset">
                             <i class="fa fa-database"/>
                         </button>
+                        <button t-if="props.dashboardConfig.canCopyWidgets"
+                                class="o_widget_action_btn o_widget_copy_btn"
+                                t-on-click="onCopyClick"
+                                title="Copy to another dashboard">
+                            <i class="fa fa-clone"/>
+                        </button>
                         <button t-if="isTableWidget"
                                 class="o_widget_action_btn o_widget_excel_btn"
                                 t-on-click="onExcelClick"

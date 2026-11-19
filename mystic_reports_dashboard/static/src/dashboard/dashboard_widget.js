@@ -3,6 +3,7 @@
 import {Component, markup, useRef, useState} from "@odoo/owl";
 import {fillPlaceholders, fillText} from "./placeholders";
 import {ChartWidgetView} from "./components/chart_widget_view";
+import {CopyToDashboardDialog} from "./copy_to_dashboard_dialog";
 import {StatCardWidgetView} from "./components/stat_card_widget_view";
 import {TableWidgetView} from "./components/table_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
@@ -252,6 +253,7 @@ export class DashboardWidget extends Component {
             hasMismatch: false,
         });
         this.actionService = useService("action");
+        this.dialog = useService("dialog");
         this.notification = useService("notification")
         this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
     }
@@ -259,6 +261,14 @@ export class DashboardWidget extends Component {
     /** Open every record the widget is drawn from, in the view closest to it. */
     async onDatasetClick() {
         await this.drilldownService.drilldown("/mystic_dashboard/widget_dataset", {});
+    }
+
+    onCopyClick() {
+        this.dialog.add(CopyToDashboardDialog, {
+            itemId: this.props.widget.item_id,
+            name: this.props.widget.name || "",
+            dashboardId: this.props.dashboardConfig.dashboardId,
+        });
     }
 
     get widgetTitle() {

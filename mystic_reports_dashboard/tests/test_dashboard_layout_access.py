@@ -207,6 +207,63 @@ class TestDashboardLayoutAccess(TransactionCase):
         with self.assertRaises(AccessError):
             self.widget.with_user(self.other_manager).write({"name": "Taken"})
 
+    def test_a_widget_is_copied_to_another_dashboard_and_shows_there(self):
+        """It lands on the arranged screen layout; a dashboard still shown in
+        its flow gets no layout for it."""
+        Dashboard = self.env["mystic.dashboard"].with_user(self.other_manager)
+        arranged, flowing = Dashboard.create(
+            [
+                {"name": "Arranged", "visibility": "private"},
+                {"name": "Flowing", "visibility": "private"},
+            ]
+        )
+        arranged.ensure_layout("screen")
+        arranged.ensure_layout("print")
+        item = self.item.with_user(self.other_manager)
+
+        copied = item.clone_widget(arranged.id)
+        flowed = item.clone_widget(flowing.id, name="Partners, mine")
+
+        self.assertEqual(copied.dashboard_id, arranged)
+        self.assertNotEqual(copied.item_ref, self.widget)
+        self.assertEqual(
+            copied.item_ref.name, "Partners", "a copy elsewhere keeps the name"
+        )
+        self.assertEqual(
+            copied.placement_ids.layout_id.mapped("kind"),
+            ["screen"],
+            "on paper it waits in the palette",
+        )
+        self.assertEqual(flowed.item_ref.name, "Partners, mine")
+        self.assertFalse(flowing.layout_ids)
+        self.assertEqual(self.dashboard.item_ids, self.item, "the source is unchanged")
+
+    def test_a_widget_is_copied_only_to_a_dashboard_one_may_edit(self):
+        """Seeing a dashboard is not editing it."""
+        theirs = self.env["mystic.dashboard"].create(
+            {"name": "Theirs", "visibility": "public"}
+        )
+        with self.assertRaises(AccessError):
+            self.item.with_user(self.other_manager).clone_widget(theirs.id)
+        self.assertFalse(theirs.item_ids)
+
+    def test_a_system_widget_s_copy_on_another_dashboard_is_its_copier_s(self):
+        """A shipped chart is taken onto a dashboard of one's own and changed
+        there."""
+        self.dashboard.sudo().system = True
+        self.widget.sudo().system = True
+        mine = (
+            self.env["mystic.dashboard"]
+            .with_user(self.other_manager)
+            .create({"name": "Mine", "visibility": "private"})
+        )
+
+        copy = self.item.with_user(self.other_manager).clone_widget(mine.id).item_ref
+
+        self.assertFalse(copy.system)
+        copy.with_user(self.other_manager).write({"name": "Partners, tuned"})
+        self.assertEqual(copy.name, "Partners, tuned")
+
     def test_a_widget_on_no_dashboard_answers_to_its_creator_or_an_administrator(
         self,
     ):

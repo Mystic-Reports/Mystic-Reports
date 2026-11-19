@@ -124,6 +124,32 @@ test("auto refresh counts down from the moment every widget has its figures", as
     expect.verifySteps([]);
 });
 
+test("a widget is copied to another dashboard its viewer may edit", async () => {
+    serveDashboard(() => TABLE);
+    onRpc("mystic.dashboard", "search_read", () => [
+        {id: 1, name: "Flights", can_edit: true},
+        {id: 2, name: "Weekly", can_edit: true},
+        {id: 4, name: "Theirs", can_edit: false},
+    ]);
+    onRpc("mystic.dashboard.item", "clone_widget", ({args, kwargs}) => {
+        expect.step(`copy item ${args[0]} to ${kwargs.dashboard_id} as ${kwargs.name}`);
+        return true;
+    });
+    await openDashboard();
+    expect.verifySteps(["load dashboard", "load table for last_week"]);
+
+    // The header's buttons show on hover, which a synthetic pointer does not give
+    await contains(".o_widget_copy_btn", {visible: false}).click();
+    // Neither the dashboard it is on nor one the viewer only sees
+    expect(".o_mystic_dashboard_picker option").toHaveCount(1);
+    expect(".o_mystic_dashboard_picker option").toHaveText("Weekly");
+    await contains(".o_mystic_copy_widget_name").edit("Partners, weekly");
+    await contains(".o_mystic_copy_to_dashboard_confirm").click();
+
+    expect.verifySteps(["copy item 3 to 2 as Partners, weekly"]);
+    expect(".o_notification").toHaveText(/Copied to Weekly/);
+});
+
 test("a stored period that does not read gives way to the dashboard's own, and is dropped", async () => {
     localStorage.setItem(STORED_CONFIG, "{not json");
     serveDashboard(() => TABLE);

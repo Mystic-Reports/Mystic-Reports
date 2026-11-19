@@ -4,6 +4,7 @@ import {Component, onWillStart, useState} from "@odoo/owl";
 import {Dialog} from "@web/core/dialog/dialog";
 import {DropdownItem} from "@web/core/dropdown/dropdown_item";
 import {_t} from "@web/core/l10n/translation";
+import {editableDashboards} from "../components/dashboard_picker/dashboard_picker";
 import {registry} from "@web/core/registry";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
@@ -62,12 +63,7 @@ export class AddToDashboardDialog extends Component {
         });
 
         onWillStart(async () => {
-            const dashboards = await this.orm.searchRead(
-                "mystic.dashboard",
-                [],
-                ["name", "can_edit"]
-            );
-            this.state.dashboards = dashboards.filter((dashboard) => dashboard.can_edit);
+            this.state.dashboards = await editableDashboards(this.orm);
             this.state.dashboardId = this.state.dashboards[0]?.id || null;
         });
     }

@@ -2,6 +2,7 @@
 
 import {Component, markup, useRef} from "@odoo/owl";
 import {fillPlaceholders, fillText} from "./placeholders";
+import {CopyToDashboardDialog} from "./copy_to_dashboard_dialog";
 import {MultiChartWidgetView} from "./components/multi_chart_widget_view";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
@@ -29,6 +30,15 @@ export class DashboardMultiWidget extends Component {
     setup() {
         this.widgetRef = useRef("widgetRoot");
         this.actionService = useService("action");
+        this.dialog = useService("dialog");
+    }
+
+    onCopyClick() {
+        this.dialog.add(CopyToDashboardDialog, {
+            itemId: this.props.widget.item_id,
+            name: this.props.widget.name || "",
+            dashboardId: this.props.dashboardConfig.dashboardId,
+        });
     }
 
     get widgetTitle() {

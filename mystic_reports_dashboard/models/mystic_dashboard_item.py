@@ -382,24 +382,45 @@ class MysticDashboardItem(models.Model):
             "target": "new",
         }
 
-    def clone_widget(self):
-        """Copy the widget onto the same dashboard, right after this item.
+    def clone_widget(self, dashboard_id=None, name=None):
+        """Copy the widget onto a dashboard, its own by default.
 
-        A system widget's copy is a regular one; the dashboard itself must
-        not be a system one.
+        On its own dashboard the copy comes right after this item, named
+        "<name> copy" unless given a name, and waits in the layout editor's
+        palette. On another it comes after the last item and keeps the
+        widget's name. A screen layout stored there takes it at its first
+        free spot: in the palette, nothing would show that it arrived (a
+        dashboard without one shows all its items in their flow). A print
+        layout keeps it in the palette: its pages are arranged by hand.
 
+        A system widget's copy is a regular one; the dashboard copied to must
+        be one the user may edit, so not a system one.
+
+        :param int dashboard_id: the dashboard to copy the widget to
+        :param str name: the copy's name
         :return: the new item
         """
         self.ensure_one()
         widget = self.item_ref
         if not widget:
             raise UserError(self.env._("The widget no longer exists."))
-        return self.create(
+        target = self.env["mystic.dashboard"].browse(dashboard_id) or self.dashboard_id
+        elsewhere = target != self.dashboard_id
+        default = {}
+        if name or elsewhere:
+            default["name"] = name or widget.name
+        item = self.create(
             {
-                "dashboard_id": self.dashboard_id.id,
-                "sequence": self.sequence + 1,
+                "dashboard_id": target.id,
+                "sequence": (
+                    target.last_item_sequence + 1 if elsewhere else self.sequence + 1
+                ),
                 "item_model": self.item_model,
-                "item_id": widget.copy().id,
+                "item_id": widget.copy(default).id,
                 "size": self.size,
             }
         )
+        layout = target._get_layout("screen")
+        if elsewhere and layout:
+            layout.place_item(item.id)
+        return item

@@ -13,12 +13,7 @@
     <t t-name="mystic_reports_dashboard.AddToDashboardDialog">
         <Dialog title.translate="Add to dashboard" size="'md'" contentClass="'o_mystic_add_to_dashboard_dialog'">
             <div t-if="state.dashboards.length">
-                <label class="form-label" for="mystic_add_to_dashboard_target">Dashboard</label>
-                <select id="mystic_add_to_dashboard_target" class="form-select"
-                        t-model.number="state.dashboardId">
-                    <option t-foreach="state.dashboards" t-as="dashboard" t-key="dashboard.id"
-                            t-att-value="dashboard.id" t-esc="dashboard.name"/>
-                </select>
+                <t t-call="mystic_reports_dashboard.DashboardPicker"/>
                 <p class="small text-muted mt-2 mb-0">
                     <b>Add</b> puts the widget on this dashboard at once: on the dashboard
                     itself, or in its layout editor's palette when the layout has been
