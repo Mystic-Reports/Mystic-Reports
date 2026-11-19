@@ -220,6 +220,29 @@ export class MysticDashboardAction extends Component {
         });
     }
 
+    /**
+     * Whether the print layout is shown, outside the editor: the browser
+     * then prints it as its PDF, the sheet alone on its paper.
+     */
+    get showsPaper() {
+        return Boolean(this.state.layout?.page) && !this.state.layoutMode;
+    }
+
+    /**
+     * The period shown, by its name and its dates, as the placeholders read
+     * it; one without a name, such as a custom range, by its dates alone.
+     */
+    get periodText() {
+        const values = this.dashboardConfig.placeholders?.dashboard;
+        if (!values?.period) {
+            return "";
+        }
+        if (!values.period_label || values.period_label === values.period) {
+            return values.period;
+        }
+        return `${values.period_label} · ${values.period}`;
+    }
+
     async loadDashboard() {
         try {
             const dashboardId = this.props.action.context.active_id || this.props.action.params?.dashboard_id;

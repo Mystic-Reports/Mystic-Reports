@@ -35,6 +35,30 @@
   .o_control_panel {
     display: none !important;
   }
+
+  // The dashboard is presented: its header keeps the name, the period and
+  // when the figures were read, and shows its controls only while the
+  // pointer is over it or the focus in it
+  .o_mystic_dashboard_controls {
+    opacity: 0;
+    transition: opacity $transition-base ease-in-out;
+  }
+
+  .o_mystic_dashboard_header:hover,
+  .o_mystic_dashboard_header:focus-within {
+    .o_mystic_dashboard_controls {
+      opacity: 1;
+    }
+  }
+
+  .o_dashboard_fullscreen_period {
+    display: inline;
+  }
+}
+
+// Out of fullscreen the period picker names the period
+.o_dashboard_fullscreen_period {
+  display: none;
 }
 
 // Dashboard content - the scrolling container
@@ -566,7 +590,9 @@
 // =============================================================================
 //
 // Widgets flow at full width, one column; a laid-out dashboard keeps its
-// columns. The print page (print_page.scss) is not styled here.
+// columns. The print layout prints as its PDF: paper.scss styles its sheet,
+// and the rules here for the screen stay off it. The print page
+// (print_page.scss) is not styled here.
 //
 // =============================================================================
 
@@ -607,9 +633,9 @@
         page-break-after: avoid;
         margin-bottom: $spacing-lg;
 
-        // Hide interactive header controls when printing
-        button,
-        .o_dashboard_auto_refresh,
+        // Its controls are for the screen
+        .o_mystic_dashboard_controls,
+        .o_dashboard_fullscreen_period,
         .o_dashboard_last_updated {
           display: none !important;
         }
@@ -622,12 +648,12 @@
         padding: 0;
         overflow: visible !important;
 
-        .o_dashboard_canvas {
+        .o_dashboard_canvas:not(.o_mystic_paper) {
           grid-auto-rows: auto;
           padding-bottom: 0;
         }
 
-        .o_dashboard_placement {
+        .o_dashboard_placement:not(.o_mystic_paper *) {
           overflow: visible;
           break-inside: avoid;
 
@@ -640,14 +666,40 @@
         }
 
         // A table may split across pages: its header repeats on each
-        .o_dashboard_placement:has(.o_dashboard_widget_table) {
+        .o_dashboard_placement:not(.o_mystic_paper *):has(.o_dashboard_widget_table) {
           break-inside: auto;
         }
       }
     }
 
-    // Widget print layout
-    .o_dashboard_widget {
+    // The print layout shown prints as its PDF: the sheet alone, its paper
+    // and margins those of the page (the `@page` rule the dashboard sets
+    // while it is shown), so its rows end each page where the layout does.
+    // !important over the sheet's own style and Bootstrap's utilities.
+    .o_mystic_dashboard_on_paper {
+      .o_mystic_dashboard_header {
+        display: none !important;
+      }
+
+      .o_mystic_dashboard_widgets {
+        padding: 0 !important;
+      }
+
+      .o_dashboard_canvas.o_dashboard_sheet {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .o_dashboard_page_break {
+        display: none;
+      }
+    }
+
+    // Widget print layout, off paper, where the print page's rules apply
+    .o_dashboard_widget:not(.o_mystic_paper *) {
       width: 100%;
       box-shadow: none;
       page-break-inside: avoid;

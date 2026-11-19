@@ -8,6 +8,7 @@ import {
     onWillUnmount,
     onWillUpdateProps,
     toRaw,
+    useEffect,
     useRef,
     useState,
 } from "@odoo/owl";
@@ -203,6 +204,20 @@ export class Dashboard extends Component {
         this.onPointerMove = this.onPointerMove.bind(this);
         this.onPointerUp = this.onPointerUp.bind(this);
         onWillUnmount(() => this.stopGesture());
+        // The browser prints a sheet on its paper, which only a page rule in
+        // the document can set
+        useEffect(
+            (rule) => {
+                if (!rule) {
+                    return;
+                }
+                const style = document.createElement("style");
+                style.textContent = rule;
+                document.head.append(style);
+                return () => style.remove();
+            },
+            () => [this.pageRule]
+        );
     }
 
     // -------------------------------------------------------------------------
@@ -402,6 +417,21 @@ export class Dashboard extends Component {
     /** Whether the canvas is a sheet of paper */
     get onPaper() {
         return drawsSheet(this.props);
+    }
+
+    /**
+     * The page a sheet prints on: its paper, at its margins, so that the
+     * browser's own printing ends each page on the row the print layout ends
+     * it, as the PDF does.
+     *
+     * @returns {String} an `@page` rule, empty off paper
+     */
+    get pageRule() {
+        const page = this.onPaper && this.props.layout.page;
+        if (!page) {
+            return "";
+        }
+        return `@page { size: ${page.width_mm}mm ${page.height_mm}mm; margin: ${page.margin_mm}mm; }`;
     }
 
     /**

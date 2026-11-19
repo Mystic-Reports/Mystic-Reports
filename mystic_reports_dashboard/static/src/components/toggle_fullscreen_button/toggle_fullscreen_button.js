@@ -63,8 +63,28 @@ export class ToggleFullscreenButton extends Component {
         return this.state.isFullscreen ? _t('Exit Fullscreen') : _t('Fullscreen');
     }
 
+    /** The element this button puts in fullscreen */
+    get target() {
+        if (this.isPage) {
+            return document.documentElement;
+        }
+        return this.props.targetRef?.el || this.__owl__.bdom.el.closest(".o_dashboard_widget");
+    }
+
+    /**
+     * Whether this button's fullscreen is on: the page's, whatever is in
+     * fullscreen, so that F leaves a widget's too; a widget's, only its own,
+     * so that in the page's fullscreen it still enlarges its widget.
+     */
+    get targetIsFullscreen() {
+        if (this.isPage) {
+            return Boolean(document.fullscreenElement);
+        }
+        return Boolean(document.fullscreenElement) && document.fullscreenElement === this.target;
+    }
+
     _onFullscreenChange() {
-        this.state.isFullscreen = Boolean(document.fullscreenElement);
+        this.state.isFullscreen = this.targetIsFullscreen;
     }
 
     _onKeyDown(ev) {
@@ -78,16 +98,13 @@ export class ToggleFullscreenButton extends Component {
         }
     }
 
+    /**
+     * Enter this button's fullscreen, or leave it. A widget enlarged from
+     * the page's fullscreen goes back to it on leaving: the browser keeps
+     * the elements put in fullscreen as a stack.
+     */
     async toggleFullscreen() {
-        const scope = this.props.fullscreenScope || 'component';
-        let target = scope === 'page'? document.documentElement : this.props.targetRef.el;
-
-        if (!target) {
-            // Fallback: find the closest fullscreen container
-            target = this.__owl__.bdom.el.closest('.o_dashboard_widget');
-        }
-
-        if (document.fullscreenElement) {
+        if (this.targetIsFullscreen) {
             try {
                 await document.exitFullscreen();
             } catch (err) {
@@ -95,7 +112,7 @@ export class ToggleFullscreenButton extends Component {
             }
         } else {
             try {
-                await target.requestFullscreen();
+                await this.target.requestFullscreen();
             } catch (err) {
                 console.error('Failed to enter fullscreen:', err);
             }
