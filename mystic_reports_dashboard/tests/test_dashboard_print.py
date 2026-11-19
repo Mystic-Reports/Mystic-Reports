@@ -257,6 +257,70 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
             login="admin",
         )
 
+    def test_paper_shows_no_widget_button(self):
+        """Nothing hovers a page being printed: the buttons of every kind of
+        widget stay hidden, the multi-source widget's too."""
+        partner_model = self.env["ir.model"]._get("res.partner")
+        self.env["mystic.dashboard.multi.widget"].with_context(
+            default_dashboard_id=self.dashboard.id
+        ).create(
+            {
+                "name": "Partners over time",
+                "chart_type": "mixed",
+                "data_source_ids": [
+                    Command.create(
+                        {
+                            "label": "Partners",
+                            "model_id": partner_model.id,
+                            "date_field_id": self.env["ir.model.fields"]
+                            ._get("res.partner", "create_date")
+                            .id,
+                            "chart_type": "bar",
+                        }
+                    )
+                ],
+            }
+        )
+        self.browser_js(
+            f"/mystic_dashboard/print/{self.dashboard.id}",
+            """
+            const started = Date.now();
+            (function check() {
+                if (!document.body.dataset.printReady) {
+                    if (Date.now() - started > 20000) {
+                        throw new Error("the page never became ready");
+                    }
+                    return setTimeout(check, 50);
+                }
+                if (!document.querySelector(".o_dashboard_multi_widget canvas")) {
+                    throw new Error("the multi-source chart is not drawn");
+                }
+                const shown = (element) => {
+                    for (let node = element; node; node = node.parentElement) {
+                        const style = getComputedStyle(node);
+                        if (
+                            style.display === "none" ||
+                            style.visibility === "hidden" ||
+                            style.opacity === "0"
+                        ) {
+                            return false;
+                        }
+                    }
+                    return true;
+                };
+                const buttons = [
+                    ...document.querySelectorAll(".o_dashboard_widget button"),
+                ].filter(shown);
+                if (buttons.length) {
+                    const names = buttons.map((button) => button.title || button.className);
+                    throw new Error(`buttons shown on paper: ${names.join(", ")}`);
+                }
+                console.log("test successful");
+            })();
+            """,
+            login="admin",
+        )
+
     def test_the_page_is_ready_once_a_table_fitting_its_content_has_grown(self):
         """The page is not ready while the box has its stored height."""
         layout = self.env["mystic.dashboard.layout"].create(

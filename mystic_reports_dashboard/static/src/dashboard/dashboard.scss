@@ -271,16 +271,8 @@
   }
 
   // With a note below it, the view yields the note's height instead of
-  // taking the whole box, and scrolls within what is left. The multi-source
-  // widget's card body is the same column.
-  .card-body:has(> .o_dashboard_widget_note) {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .o_dashboard_widget_content:has(> .o_dashboard_widget_note) > .h-100,
-  .card-body:has(> .o_dashboard_widget_note) > .h-100 {
+  // taking the whole box, and scrolls within what is left
+  .o_dashboard_widget_content:has(> .o_dashboard_widget_note) > .h-100 {
     height: auto !important;
     flex: 1 1 auto;
     min-height: 0;
@@ -825,13 +817,12 @@
 
     // Flex columns default to min-height: auto and refuse to shrink below
     // their content, so a long table would push past the cell instead of
-    // scrolling inside it. `.card-body` is the multi-source widget's shell.
+    // scrolling inside it.
     .o_dashboard_widget,
     .o_dashboard_widget_content,
     .o_dashboard_widget_chart,
     .o_dashboard_widget_loading,
-    .o_dashboard_widget_deleted,
-    .card-body {
+    .o_dashboard_widget_deleted {
       min-height: 0;
     }
   }

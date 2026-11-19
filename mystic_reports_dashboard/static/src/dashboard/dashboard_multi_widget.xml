@@ -1,27 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+    <!-- The data widget's frame (DashboardWidget), so the two look alike and
+         the print rules hide the buttons of both -->
     <t t-name="mystic_reports_dashboard.DashboardMultiWidget">
-        <div class="o_dashboard_widget card h-100" t-ref="widgetRoot">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
-                    <t t-esc="widgetTitle"/>
-                </h5>
-                <div class="o_dashboard_widget_actions d-flex gap-2">
-                    <ToggleFullscreenButton targetRef="widgetRef"/>
-                    <button t-if="props.dashboardConfig.canCopyWidgets"
-                            class="btn btn-sm btn-light o_widget_copy_btn"
-                            t-on-click="onCopyClick"
-                            title="Copy to another dashboard">
-                        <i class="fa fa-clone"/>
-                    </button>
-                    <button class="btn btn-sm btn-light"
-                            t-on-click="onConfigClick"
-                            title="Configure Widget">
-                        <i class="fa fa-cog"/>
-                    </button>
+        <div class="o_dashboard_widget o_dashboard_multi_widget h-100" t-ref="widgetRoot">
+            <div class="o_dashboard_widget_content">
+                <div class="o_dashboard_widget_header d-flex align-items-center justify-content-between">
+                    <div class="o_widget_title_wrapper">
+                        <h6 class="mb-0" t-esc="widgetTitle"/>
+                    </div>
+                    <div class="o_widget_actions_panel d-flex align-items-center gap-1">
+                        <button class="o_widget_action_btn o_widget_edit_btn"
+                                t-on-click="onConfigClick"
+                                title="Edit Widget">
+                            <i class="fa fa-pencil"/>
+                        </button>
+                        <button t-if="props.dashboardConfig.canCopyWidgets"
+                                class="o_widget_action_btn o_widget_copy_btn"
+                                t-on-click="onCopyClick"
+                                title="Copy to another dashboard">
+                            <i class="fa fa-clone"/>
+                        </button>
+                        <ToggleFullscreenButton
+                                variant="'compact'"
+                                targetRef="widgetRef"
+                                fullscreenScope="'component'"/>
+                    </div>
                 </div>
-            </div>
-            <div class="card-body">
                 <MultiChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
                 <div t-if="props.widget.note" class="o_dashboard_widget_note" t-out="noteMarkup"/>
             </div>
