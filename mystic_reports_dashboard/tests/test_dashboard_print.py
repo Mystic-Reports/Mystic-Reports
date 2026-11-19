@@ -1,14 +1,33 @@
+import io
 import unittest
 from unittest.mock import patch
 
 import odoo.tests
 from odoo import Command
 from odoo.tests.common import HttpCase, TransactionCase
+from odoo.tools.pdf import PdfReader
 
 from odoo.addons.mystic_chrome_headless.tests.common import run_chrome_without_sandbox
 from odoo.addons.mystic_chrome_headless.tools import chrome
 
 from ..models.mystic_dashboard import MysticDashboard
+
+# What a reader does before pressing Ctrl+P: show the print layout, and wait
+# for its widgets and the paper's font
+SHOWS_PRINT_LAYOUT = """
+(() => {
+    const show = document.querySelector(".o_dashboard_show_print:not(.active)");
+    if (show) {
+        show.click();
+        return false;
+    }
+    return Boolean(
+        document.querySelector(".o_dashboard_sheet .o_dashboard_placement")
+        && !document.querySelector(".o_dashboard_widget_loading")
+        && document.fonts.status === "loaded"
+    );
+})()
+"""
 
 
 class DashboardPrintCase(TransactionCase):
@@ -302,3 +321,34 @@ class TestPrintPage(HttpCase, DashboardPrintCase):
         self.assertTrue(pdf.startswith(b"%PDF"))
         # A page with nothing drawn on it is a fraction of this
         self.assertGreater(len(pdf), 10000)
+
+    @unittest.skipUnless(chrome.find_binary(), "Chrome is not installed")
+    def test_the_print_layout_shown_prints_as_its_pdf(self):
+        """Printed from the browser, the print layout shown on the dashboard
+        takes its own paper, whatever the browser was set to, and gives the
+        pages of its PDF."""
+        run_chrome_without_sandbox(self)
+        self.dashboard.ensure_layout("print")
+        layout = self.dashboard._get_layout("print")
+        rows = layout.rows_per_page
+        placements = {
+            placement.item_id: placement for placement in layout.placement_ids
+        }
+        # The table fills the first page, the chart the second: on Letter's
+        # shorter pages they would take three
+        placements[self.table_item].write({"x": 0, "y": 0, "w": 12, "h": rows})
+        placements[self.chart_item].write({"x": 0, "y": rows, "w": 12, "h": rows})
+        # Chrome's requests read the layout from the database
+        self.env.flush_all()
+
+        pdf = self.dashboard._render_print_pdf()
+        printed = self.env["mystic.chrome.headless"]._render_path(
+            f"/odoo/mystic-dashboards/{self.dashboard.id}/mystic-dashboard",
+            # US Letter, where the layout is set on A4
+            paper={"width_mm": 215.9, "height_mm": 279.4, "margin_mm": 12},
+            ready_expression=SHOWS_PRINT_LAYOUT,
+            user=self.env.ref("base.user_admin"),
+        )
+
+        self.assertEqual(len(PdfReader(io.BytesIO(pdf)).pages), 2)
+        self.assertEqual(len(PdfReader(io.BytesIO(printed)).pages), 2)

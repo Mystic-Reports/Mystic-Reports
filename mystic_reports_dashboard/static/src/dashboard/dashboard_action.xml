@@ -7,7 +7,10 @@
         <div t-att-class="props.className">
         <Layout display="display" className="'o_mystic_dashboard h-100'">
             <div class="o_content o_mystic_dashboard_content" t-ref="content"
-                 t-att-class="state.layoutMode ? 'o_mystic_dashboard_editing' : ''">
+                 t-att-class="{
+                     o_mystic_dashboard_editing: state.layoutMode,
+                     o_mystic_dashboard_on_paper: showsPaper,
+                 }">
                 <t t-if="state.loading">
                     <div class="o_mystic_dashboard_loading">
                         <i class="fa fa-spinner fa-spin fa-3x"/>
