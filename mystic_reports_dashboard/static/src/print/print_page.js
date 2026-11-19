@@ -11,10 +11,10 @@ import {loadPaperFonts} from "../dashboard/paper_fonts";
 const FIT_SETTLE_ATTEMPTS = 30;
 
 /**
- * The dashboard alone on a page, without the web client: what Print Preview
- * shows and what the PDF is printed from. Its data is embedded in the page,
- * so every widget shows the same moment; a widget the snapshot could not
- * read fetches its own, and the page is not ready until it has.
+ * The dashboard alone on a page, without the web client: what the PDF is
+ * printed from. Its data is embedded in the page, so every widget shows the
+ * same moment; a widget the snapshot could not read fetches its own, and the
+ * page is not ready until it has.
  */
 export class DashboardPrintPage extends Component {
     static template = "mystic_reports_dashboard.PrintPage";

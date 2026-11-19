@@ -1,6 +1,6 @@
 import {Deferred, advanceTime, animationFrame} from "@odoo/hoot-mock";
 import {contains, getService, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
-import {expect, test} from "@odoo/hoot";
+import {expect, test, waitFor} from "@odoo/hoot";
 import {WebClient} from "@web/webclient/webclient";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 
@@ -90,6 +90,60 @@ function serveDashboard(answerWidget) {
     onRpc("mystic.period", "search_read", () => []);
 }
 
+/**
+ * A placement of half the grid's width, on the first rows.
+ *
+ * @param {Number} itemId
+ * @param {Number} x
+ * @returns {Object}
+ */
+function placement(itemId, x) {
+    return {id: itemId, item_id: itemId, x, y: 0, w: 6, h: 6, allow_page_break: true};
+}
+
+/**
+ * What /mystic_dashboard/load answers for a dashboard with both layouts: the
+ * Partners table on both, the Countries table on paper only.
+ *
+ * @param {String} kind the layout asked for
+ * @returns {Object}
+ */
+function twoLayoutsData(kind) {
+    const data = dashboardData();
+    data.dashboard.has_print_layout = true;
+    data.widgets.push({...data.widgets[0], id: 8, item_id: 4, name: "Countries", sequence: 20});
+    if (kind === "print") {
+        data.layout = {
+            id: 5,
+            kind: "print",
+            columns: 12,
+            row_height: 44,
+            page: {width_mm: 210, height_mm: 297, margin_mm: 12, rows_per_page: 21},
+            placements: [placement(3, 0), placement(4, 6)],
+        };
+    }
+    return data;
+}
+
+/**
+ * Serve a dashboard with both layouts, each load logged with the layout it
+ * asks for.
+ *
+ * @param {Object} [held] by layout kind, a promise its loads wait for
+ */
+function serveTwoLayouts(held = {}) {
+    onRpc("/mystic_dashboard/load", async (request) => {
+        const {params} = await request.json();
+        const kind = params.layout_kind || "default";
+        expect.step(`load ${kind} layout`);
+        await held[kind];
+        return twoLayoutsData(kind);
+    });
+    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("/mystic_dashboard/widget_data", () => TABLE);
+    onRpc("mystic.period", "search_read", () => []);
+}
+
 async function openDashboard() {
     await mountWithCleanup(WebClient);
     await getService("action").doAction({
@@ -148,6 +202,50 @@ test("a widget is copied to another dashboard its viewer may edit", async () => 
 
     expect.verifySteps(["copy item 3 to 2 as Partners, weekly"]);
     expect(".o_notification").toHaveText(/Copied to Weekly/);
+});
+
+test("the print layout is shown on its paper, and a refresh keeps it", async () => {
+    serveTwoLayouts();
+    await openDashboard();
+    expect.verifySteps(["load default layout"]);
+    expect(".o_dashboard_sheet").toHaveCount(0);
+
+    await contains(".o_dashboard_show_print").click();
+    await waitFor(".o_dashboard_sheet");
+    expect.verifySteps(["load print layout"]);
+    // The table only the print layout places loads its figures
+    await waitFor(".o_dashboard_placement[data-item-id='4']:contains('YourCompany')");
+
+    await contains("#o_dashboard_auto_refresh").check();
+    await advanceTime(30_000);
+    await animationFrame();
+    expect.verifySteps(["load print layout"]);
+    expect(".o_dashboard_sheet .o_dashboard_placement").toHaveCount(2);
+});
+
+test("a refresh under way when the print layout is chosen does not take it back", async () => {
+    const held = {};
+    serveTwoLayouts(held);
+    await openDashboard();
+    expect.verifySteps(["load default layout"]);
+
+    await contains("#o_dashboard_auto_refresh").check();
+    held.screen = new Deferred();
+    await advanceTime(30_000);
+    await animationFrame();
+    expect.verifySteps(["load screen layout"]);
+
+    await contains(".o_dashboard_show_print").click();
+    await waitFor(".o_dashboard_sheet");
+    expect.verifySteps(["load print layout"]);
+    held.screen.resolve();
+    await animationFrame();
+    expect(".o_dashboard_sheet").toHaveCount(1);
+
+    // The countdown goes on, for the layout shown
+    await advanceTime(30_000);
+    await animationFrame();
+    expect.verifySteps(["load print layout"]);
 });
 
 test("a stored period that does not read gives way to the dashboard's own, and is dropped", async () => {

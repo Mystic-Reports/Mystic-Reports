@@ -70,6 +70,11 @@ export class MysticDashboardAction extends Component {
             widgets: [],
             layout: null,
             layoutMode: false,
+            // The kind of layout the editor was opened from, shown again on
+            // leaving it. In state rather than on `this`: the empty grid opens
+            // the editor through a getter, which runs on the template's
+            // context, where an assignment to `this` is lost.
+            viewedKind: null,
             // Arranging the widgets, and changing which widgets there are: a
             // manager may do the first on a system dashboard but not the second
             canEditLayout: false,
@@ -271,10 +276,19 @@ export class MysticDashboardAction extends Component {
         }
         this._refreshInProgress = true;
         this._clearRefreshTimer();
+        const kind = this.state.layout.kind;
         try {
-            const data = await this._fetchDashboard();
+            const data = await this._fetchDashboard(kind);
             // The editor opened meanwhile: the saved layout would undo its moves
             if (this.state.layoutMode) {
+                return;
+            }
+            // The other layout was shown meanwhile: this answer would take it
+            // back. Its widgets may have loaded while this refresh held off
+            // the countdown, so the countdown is started here.
+            if (this.state.layout.kind !== kind) {
+                this._refreshInProgress = false;
+                this._scheduleNextRefresh();
                 return;
             }
             if (data.error) {
@@ -282,32 +296,58 @@ export class MysticDashboardAction extends Component {
                 this._scheduleNextRefresh();
                 return;
             }
-            this.state.dashboard = data.dashboard;
-            this.state.widgets = data.widgets;
-            this.state.layout = data.layout;
-            if (data.placeholders) {
-                this.dashboardConfig.placeholders = data.placeholders;
-            }
-            // Bump refreshKey so all widget data hooks reload together
-            this.dashboardConfig.refreshKey += 1;
-            // Only the widgets the layout places load, and text never does:
-            // without one that loads, nothing would start the next countdown
-            const placed = new Set(data.layout.placements.map((p) => p.item_id));
-            const hasDataWidgets = (data.widgets || []).some(
-                (w) =>
-                    (w._widget_model === "data" || w._widget_model === "multi") &&
-                    placed.has(w.item_id)
-            );
-            if (!hasDataWidgets) {
-                this._markUpdated();
-                this._scheduleNextRefresh();
-            }
+            this._showDashboard(data);
         } catch (error) {
             console.warn("Dashboard auto-refresh failed:", error);
             this._scheduleNextRefresh();
         } finally {
             this._refreshInProgress = false;
         }
+    }
+
+    /**
+     * Put a fetched dashboard on screen and reload its widgets' data.
+     *
+     * @param {Object} data what `_fetchDashboard` returns
+     */
+    _showDashboard(data) {
+        this.state.dashboard = data.dashboard;
+        this.state.widgets = data.widgets;
+        this.state.layout = data.layout;
+        if (data.placeholders) {
+            this.dashboardConfig.placeholders = data.placeholders;
+        }
+        // Bump refreshKey so all widget data hooks reload together
+        this.dashboardConfig.refreshKey += 1;
+        // Only the widgets the layout places load, and text never does:
+        // without one that loads, nothing would start the next countdown
+        const placed = new Set(data.layout.placements.map((p) => p.item_id));
+        const hasDataWidgets = (data.widgets || []).some(
+            (w) =>
+                (w._widget_model === "data" || w._widget_model === "multi") &&
+                placed.has(w.item_id)
+        );
+        if (!hasDataWidgets) {
+            this._markUpdated();
+            this._scheduleNextRefresh();
+        }
+    }
+
+    /**
+     * Show the screen layout or the print one.
+     *
+     * @param {String} kind
+     */
+    async showLayout(kind) {
+        if (kind === this.state.layout.kind) {
+            return;
+        }
+        const data = await this._fetchDashboard(kind);
+        if (data.error) {
+            this.state.error = data.error;
+            return;
+        }
+        this._showDashboard(data);
     }
 
     onAutoRefreshToggle(ev) {
@@ -330,10 +370,11 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Start editing the layout. A dashboard still showing its flow gets a
-     * layout that starts from it.
+     * Start editing the layout shown. A dashboard still showing its flow gets
+     * a layout that starts from it.
      */
     async enterLayoutMode() {
+        this.state.viewedKind = this.state.layout.kind;
         if (!this.state.layout.id) {
             this.state.layout = await this.orm.call("mystic.dashboard", "ensure_layout", [
                 [this.dashboardId],
@@ -346,11 +387,11 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Leave the editor, showing the screen layout. Every edit is already
-     * saved as it is made; this only waits for the last ones.
+     * Leave the editor, showing the layout it was opened from. Every edit is
+     * already saved as it is made; this only waits for the last ones.
      */
     async saveLayout() {
-        await this.switchLayoutKind("screen");
+        await this.switchLayoutKind(this.state.viewedKind);
         await this._flushLayout();
         this.state.layoutMode = false;
     }
@@ -369,6 +410,10 @@ export class MysticDashboardAction extends Component {
             [this.dashboardId],
             kind,
         ]);
+        // Opened in the editor, a print layout is stored: the view offers it
+        if (kind === "print") {
+            this.state.dashboard.has_print_layout = true;
+        }
         // The palette says where else each widget is placed, and the layout
         // just left may have changed that
         await this._reloadWidgets({refresh: false});
@@ -666,14 +711,16 @@ export class MysticDashboardAction extends Component {
      * for the period on screen: a widget the answer brings shows its title
      * filled from the start.
      *
+     * @param {String} [kind] the kind of layout to fetch; without one the
+     *   server's default, for a reload that keeps only the widgets
      * @returns {Promise<Object>} what `/mystic_dashboard/load` returns, with
      *   the `placeholders` to put in, unless they could not be read or a
      *   period chosen meanwhile brought its own
      */
-    async _fetchDashboard() {
+    async _fetchDashboard(kind) {
         const change = this._periodChanges;
         const [data, placeholders] = await Promise.all([
-            this._requestDashboard(this.dashboardId),
+            this._requestDashboard(this.dashboardId, kind),
             this._readPlaceholders(this.dashboardConfig),
         ]);
         if (placeholders && change === this._periodChanges) {
@@ -683,17 +730,17 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Ask for the dashboard with the kind of layout on screen, so a reload
-     * keeps it. The first load, with none on screen yet, takes the one the
-     * server sends by default.
+     * Ask for the dashboard with a kind of layout; without one, the server
+     * sends its default.
      *
      * @param {Number} dashboardId
+     * @param {String} [kind] "screen" or "print"
      * @returns {Promise<Object>} what `/mystic_dashboard/load` returns
      */
-    _requestDashboard(dashboardId) {
+    _requestDashboard(dashboardId, kind) {
         const params = {dashboard_id: dashboardId};
-        if (this.state.layout) {
-            params.layout_kind = this.state.layout.kind;
+        if (kind) {
+            params.layout_kind = kind;
         }
         return rpc("/mystic_dashboard/load", params);
     }
@@ -940,32 +987,22 @@ export class MysticDashboardAction extends Component {
         await this._flushLayout();
         this.actionService.doAction({
             type: "ir.actions.act_url",
-            url: this._printUrl("print_pdf"),
+            url: this._printUrl(),
             target: "download",
         });
     }
 
-    /** Open the page the PDF is printed from. */
-    previewPrint() {
-        this.actionService.doAction({
-            type: "ir.actions.act_url",
-            url: this._printUrl("print"),
-            target: "new",
-        });
-    }
-
     /**
-     * @param {String} route "print" or "print_pdf"
-     * @returns {String} the route's address for the period on screen, which
+     * @returns {String} the PDF's address for the period on screen, which
      *   only this browser knows
      */
-    _printUrl(route) {
+    _printUrl() {
         const query = new URLSearchParams(
             Object.entries(periodParams(this.dashboardConfig, "")).filter(
                 ([, value]) => value
             )
         );
-        return `/mystic_dashboard/${route}/${this.dashboardId}?${query}`;
+        return `/mystic_dashboard/print_pdf/${this.dashboardId}?${query}`;
     }
 }
 

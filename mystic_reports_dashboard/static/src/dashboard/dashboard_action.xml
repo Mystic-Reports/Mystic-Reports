@@ -34,6 +34,30 @@
                             </div>
 
                             <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <div t-if="state.dashboard.has_print_layout and !state.layoutMode"
+                                     class="o_dashboard_layout_switch d-flex align-items-center gap-2">
+                                    <span id="o_dashboard_layout_switch_label" class="small">Layout:</span>
+                                    <div class="btn-group" role="group"
+                                         aria-labelledby="o_dashboard_layout_switch_label">
+                                        <button class="btn o_dashboard_show_screen"
+                                                t-att-class="{active: state.layout.kind === 'screen'}"
+                                                t-att-aria-pressed="state.layout.kind === 'screen'"
+                                                t-on-click="() => this.showLayout('screen')"
+                                                title="Show the screen layout">
+                                            <i class="fa fa-desktop"/>
+                                            Screen
+                                        </button>
+                                        <button class="btn o_dashboard_show_print"
+                                                t-att-class="{active: state.layout.kind === 'print'}"
+                                                t-att-aria-pressed="state.layout.kind === 'print'"
+                                                t-on-click="() => this.showLayout('print')"
+                                                title="Show the print layout, on its paper">
+                                            <i class="fa fa-file-text-o"/>
+                                            Print
+                                        </button>
+                                    </div>
+                                </div>
+
                                 <div t-if="!state.layoutMode"
                                      class="o_dashboard_auto_refresh d-flex align-items-center gap-2">
                                     <div class="form-check form-switch mb-0">
@@ -69,14 +93,6 @@
                                         variant="'base'"
                                         targetRef="dashboardWrapperRef"
                                         fullscreenScope="'page'"/>
-
-                                <button t-if="!state.layoutMode"
-                                        class="btn o_dashboard_print_preview"
-                                        t-on-click="previewPrint"
-                                        title="Open the page this dashboard is printed from">
-                                    <i class="fa fa-file-o"/>
-                                    Print Preview
-                                </button>
 
                                 <button t-if="!state.layoutMode or state.layout.kind === 'print'"
                                         class="btn"
