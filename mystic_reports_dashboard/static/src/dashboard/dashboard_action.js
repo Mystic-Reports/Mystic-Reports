@@ -21,6 +21,7 @@ import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
+import {widgetKind} from "./widget_kinds";
 
 /** Auto-refresh interval options (seconds) */
 const AUTO_REFRESH_INTERVALS = [
@@ -346,9 +347,7 @@ export class MysticDashboardAction extends Component {
         // without one that loads, nothing would start the next countdown
         const placed = new Set(data.layout.placements.map((p) => p.item_id));
         const hasDataWidgets = (data.widgets || []).some(
-            (w) =>
-                (w._widget_model === "data" || w._widget_model === "multi") &&
-                placed.has(w.item_id)
+            (w) => widgetKind(w).loadsData && placed.has(w.item_id)
         );
         if (!hasDataWidgets) {
             this._markUpdated();

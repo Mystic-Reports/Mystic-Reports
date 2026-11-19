@@ -143,17 +143,8 @@
                 <p class="text-muted">This widget has been archived</p>
             </div>
         </t>
-        <t t-elif="widget._widget_model === 'multi'">
-            <DashboardMultiWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
-        </t>
-        <t t-elif="widget._widget_model === 'text'">
-            <DashboardTextWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
-        </t>
-        <t t-elif="widget._widget_model === 'page_break'">
-            <DashboardPageBreakWidget widget="widget"/>
-        </t>
         <t t-else="">
-            <DashboardWidget widget="widget" dashboardConfig="props.dashboardConfig"/>
+            <t t-component="widgetComponent(widget)" widget="widget" dashboardConfig="props.dashboardConfig"/>
         </t>
     </t>
 
