@@ -1,6 +1,12 @@
 import {Deferred, advanceTime, animationFrame} from "@odoo/hoot-mock";
-import {contains, getService, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
-import {expect, test, waitFor} from "@odoo/hoot";
+import {after, expect, test, waitFor} from "@odoo/hoot";
+import {
+    contains,
+    getService,
+    mountWithCleanup,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import {WebClient} from "@web/webclient/webclient";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 
@@ -144,6 +150,19 @@ function serveTwoLayouts(held = {}) {
     onRpc("mystic.period", "search_read", () => []);
 }
 
+/**
+ * Put the page in fullscreen as far as the dashboard can tell: a browser
+ * refuses the real one without a user's gesture.
+ */
+function enterPageFullscreen() {
+    Object.defineProperty(document, "fullscreenElement", {
+        configurable: true,
+        get: () => document.documentElement,
+    });
+    after(() => delete document.fullscreenElement);
+    document.dispatchEvent(new Event("fullscreenchange"));
+}
+
 async function openDashboard() {
     await mountWithCleanup(WebClient);
     await getService("action").doAction({
@@ -246,6 +265,54 @@ test("a refresh under way when the print layout is chosen does not take it back"
     await advanceTime(30_000);
     await animationFrame();
     expect.verifySteps(["load print layout"]);
+});
+
+test("in the page's fullscreen, a widget's fullscreen button enlarges its widget", async () => {
+    serveDashboard(() => TABLE);
+    patchWithCleanup(Element.prototype, {
+        requestFullscreen() {
+            const isWidget = this.classList.contains("o_dashboard_widget");
+            expect.step(isWidget ? "enlarge the widget" : "enlarge something else");
+        },
+    });
+    patchWithCleanup(Document.prototype, {
+        exitFullscreen() {
+            expect.step("leave fullscreen");
+        },
+    });
+    await openDashboard();
+    expect.verifySteps(["load dashboard", "load table for last_week"]);
+
+    enterPageFullscreen();
+    await animationFrame();
+    const widgetButton = ".o_dashboard_widget .o_toggle_fullscreen_btn";
+    expect(`${widgetButton} i`).toHaveClass("fa-expand");
+    // The header's buttons show on hover, which a synthetic pointer does not give
+    await contains(widgetButton, {visible: false}).click();
+    expect.verifySteps(["enlarge the widget"]);
+});
+
+test("in the page's fullscreen, the header writes the period and shows its controls on demand", async () => {
+    serveDashboard(() => TABLE);
+    onRpc("/mystic_dashboard/placeholders", () => ({
+        dashboard: {period_label: "Last Week", period: "11/09/2026 – 11/15/2026"},
+        widgets: {},
+    }));
+    await openDashboard();
+    expect.verifySteps(["load dashboard", "load table for last_week"]);
+    expect(".o_mystic_dashboard_controls").toBeVisible();
+    expect(".o_dashboard_fullscreen_period").not.toBeVisible();
+
+    enterPageFullscreen();
+    await animationFrame();
+    expect(".o_dashboard_fullscreen_period").toBeVisible();
+    expect(".o_dashboard_fullscreen_period").toHaveText("Last Week · 11/09/2026 – 11/15/2026");
+    expect(".o_mystic_dashboard_controls").not.toBeVisible();
+
+    // A synthetic pointer gives no hover: the focus shows them by the same rule
+    document.querySelector(".o_dashboard_layout_toggle").focus();
+    await animationFrame();
+    expect(".o_mystic_dashboard_controls").toBeVisible();
 });
 
 test("a stored period that does not read gives way to the dashboard's own, and is dropped", async () => {

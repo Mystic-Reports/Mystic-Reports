@@ -27,13 +27,18 @@
                         <div class="o_mystic_dashboard_header p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="d-flex flex-column gap-1 min-w-0">
                                 <h2 t-esc="state.dashboard.name" class="mb-0"/>
+                                <!-- In fullscreen the period picker hides with the
+                                     other controls: the period is written here -->
+                                <span t-if="periodText"
+                                      class="o_dashboard_fullscreen_period small"
+                                      t-esc="periodText"/>
                                 <span t-if="state.lastUpdated"
                                       class="o_dashboard_last_updated text-muted small">
                                     <span class="mr4">Updated:</span>
                                     <t t-esc="formattedLastUpdated"/></span>
                             </div>
 
-                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <div class="o_mystic_dashboard_controls d-flex gap-2 align-items-center flex-wrap">
                                 <div t-if="state.dashboard.has_print_layout and !state.layoutMode"
                                      class="o_dashboard_layout_switch d-flex align-items-center gap-2">
                                     <span id="o_dashboard_layout_switch_label"
