@@ -51,7 +51,7 @@ export function useWidgetData(widgetId) {
             const params = {
                 widget_id: widgetId,
                 widget_kind: getKind(),
-                ...periodParams(config),
+                period: periodParams(config),
             };
             const data = await rpc('/mystic_dashboard/widget_data', params);
 

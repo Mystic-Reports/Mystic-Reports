@@ -33,8 +33,8 @@ test("a widget shows the period last asked for when an earlier answer comes afte
     const answers = {this_month: new Deferred(), last_month: new Deferred()};
     onRpc("/mystic_dashboard/widget_data", async (request) => {
         const {params} = await request.json();
-        expect.step(params.dashboard_period);
-        return answers[params.dashboard_period];
+        expect.step(params.period.period);
+        return answers[params.period.period];
     });
     const board = await mountWithCleanup(Board);
 

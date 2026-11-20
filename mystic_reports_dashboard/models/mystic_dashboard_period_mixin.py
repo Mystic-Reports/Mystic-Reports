@@ -23,10 +23,10 @@ class MysticDashboardPeriodMixin(models.AbstractModel):
 
         :param period: dict with ``period`` and optionally ``period_id``,
             ``filter_type``, ``custom_start``, ``custom_end``, as the client
-            sends them
+            sends them; ``None`` without a dashboard period
         """
         context = {}
-        if period.get("period"):
+        if period and period.get("period"):
             context["dashboard_period"] = period["period"]
             context["dashboard_filter_type"] = period.get("filter_type") or "datetime"
             if period.get("period_id"):

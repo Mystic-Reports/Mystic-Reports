@@ -275,7 +275,7 @@ export class DashboardWidget extends Component {
         try {
             const params = {
                 widget_id: this.props.widget.id,
-                ...periodParams(this.props.dashboardConfig),
+                period: periodParams(this.props.dashboardConfig),
             };
             const tableData = await rpc("/mystic_dashboard/widget_data", params);
             if (tableData?.error) {

@@ -90,7 +90,7 @@ function serveDashboard(answerWidget) {
     onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
     onRpc("/mystic_dashboard/widget_data", async (request) => {
         const {params} = await request.json();
-        expect.step(`load table for ${params.dashboard_period}`);
+        expect.step(`load table for ${params.period.period}`);
         return answerWidget();
     });
     onRpc("mystic.period", "search_read", () => []);

@@ -395,7 +395,7 @@ class TestDashboardController(HttpCase):
         self.assertIn("labels", data)
         self.assertIn("datasets", data)
 
-    def test_widget_data_follows_the_dashboard_period(self):
+    def test_a_widget_s_data_and_drill_downs_follow_the_dashboard_period(self):
         """Today keeps the partners made now; a custom range in 2024 none."""
         self.authenticate("admin", "admin")
         create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
@@ -410,25 +410,37 @@ class TestDashboardController(HttpCase):
                 "domain": f"[('id', 'in', {self.test_partners.ids})]",
             }
         )
+        alpha = self.test_partners[0]
 
-        def labels(**period):
+        def call(route, period, **params):
             return self.make_jsonrpc_request(
-                "/mystic_dashboard/widget_data",
-                {"widget_id": widget.id, "dashboard_filter_type": "datetime", **period},
-            )["labels"]
+                f"/mystic_dashboard/{route}",
+                {"widget_id": widget.id, "period": period, **params},
+            )
 
-        self.assertEqual(
-            sorted(labels(dashboard_period="today")),
-            sorted(self.test_partners.mapped("name")),
-        )
-        self.assertEqual(
-            labels(
-                dashboard_period="custom",
-                dashboard_custom_start="2024-01-01 00:00:00",
-                dashboard_custom_end="2024-12-31 23:59:59",
-            ),
-            [],
-        )
+        def shown(action):
+            return self.env["res.partner"].search(action["domain"])
+
+        today = {"period": "today", "filter_type": "datetime"}
+        in_2024 = {
+            "period": "custom",
+            "filter_type": "datetime",
+            "custom_start": "2024-01-01 00:00:00",
+            "custom_end": "2024-12-31 23:59:59",
+        }
+        for period, partners in (
+            (today, self.test_partners),
+            (in_2024, self.test_partners.browse()),
+        ):
+            self.assertEqual(
+                sorted(call("widget_data", period)["labels"]),
+                sorted(partners.mapped("name")),
+            )
+            self.assertEqual(shown(call("widget_dataset", period)), partners)
+            self.assertEqual(
+                shown(call("chart_drilldown", period, x_value=alpha.name)),
+                partners & alpha,
+            )
 
     def test_widget_data_not_found(self):
         """Test fetching data for non-existent widget."""
@@ -513,7 +525,7 @@ class TestDashboardController(HttpCase):
                 "/mystic_dashboard/widget_preview",
                 {
                     "widget_kind": kind,
-                    "period": "this_month",
+                    "period": {"period": "this_month"},
                     "widget_config": {
                         "name": "Partners over time",
                         "x_axis_interval": "month",
@@ -540,7 +552,10 @@ class TestDashboardController(HttpCase):
         self.assertEqual(drawn["palette"]["colors"], ["#444444"])
         dashboard_values = self.make_jsonrpc_request(
             "/mystic_dashboard/placeholders",
-            {"dashboard_id": self.test_dashboard.id, "dashboard_period": "this_month"},
+            {
+                "dashboard_id": self.test_dashboard.id,
+                "period": {"period": "this_month"},
+            },
         )["dashboard"]
         for name in ("period", "period_label", "start_date", "end_date"):
             self.assertEqual(drawn["placeholders"][name], dashboard_values[name], name)
@@ -614,7 +629,10 @@ class TestDashboardController(HttpCase):
                     {
                         "jsonrpc": "2.0",
                         "method": "call",
-                        "params": {"widget_config": config, "period": period},
+                        "params": {
+                            "widget_config": config,
+                            "period": period and {"period": period},
+                        },
                         "id": 1,
                     }
                 ),

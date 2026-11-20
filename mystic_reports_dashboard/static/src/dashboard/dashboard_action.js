@@ -722,7 +722,7 @@ export class MysticDashboardAction extends Component {
         try {
             const placeholders = await rpc("/mystic_dashboard/placeholders", {
                 dashboard_id: this.dashboardId,
-                ...periodParams(config),
+                period: periodParams(config),
             });
             return placeholders.error ? null : placeholders;
         } catch (error) {
@@ -1023,7 +1023,7 @@ export class MysticDashboardAction extends Component {
      */
     _printUrl() {
         const query = new URLSearchParams(
-            Object.entries(periodParams(this.dashboardConfig, "")).filter(
+            Object.entries(periodParams(this.dashboardConfig)).filter(
                 ([, value]) => value
             )
         );
