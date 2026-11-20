@@ -171,20 +171,6 @@ class MysticDashboardItem(models.Model):
     def _selection_item_ref(self):
         return self._fields["item_model"]._description_selection(self.env)
 
-    @api.model
-    def _widget_model_of_kind(self, kind):
-        """The model of the widgets of a kind, among those an item holds, by
-        the key their data go by; None for any other kind.
-
-        :param kind: a widget model's ``_dashboard_data_key``, which the
-            dashboard view sends as the widget's ``_widget_model``
-        """
-        for model_name in self._fields["item_model"].get_values(self.env):
-            model = self.env[model_name]
-            if model._dashboard_data_key and model._dashboard_data_key == kind:
-                return model
-        return None
-
     def _layout_widget(self):
         """The widget, as the layout sizes and draws it; one that is gone is
         sized and drawn as its model's by default."""

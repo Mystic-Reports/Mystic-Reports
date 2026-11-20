@@ -17,8 +17,10 @@ import {registry} from "@web/core/registry";
  * - `loadsData`: whether the widget fetches figures of its own once drawn,
  *   which the auto refresh waits for;
  * - `canFitContent(widget)`: whether its box can grow with its content;
- * - `model` and `preview`, for a kind whose form previews it: the model the
- *   form edits, and `component` (draws the preview from `widget` and
+ * - `model`, for a kind that loads data or whose form previews it: the
+ *   widget's model, which both are asked of;
+ * - `preview`, for a kind whose form previews it: `component` (draws the
+ *   preview from `widget` and
  *   `data`), `dataType(config)` (the kind of data a configuration asks for,
  *   "chart" loading Chart.js) and `status(config)` ("empty", "partial" or
  *   "complete": whether the configuration is enough to draw).

@@ -1,8 +1,12 @@
 """Common mixin for dashboard widget models."""
 
-from odoo import api, fields, models
+import logging
+
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import is_html_empty
+
+_logger = logging.getLogger(__name__)
 
 
 def check_system_flag(records):
@@ -20,6 +24,40 @@ def drop_blank_note(vals):
     widget and takes a line."""
     if "note" in vals and is_html_empty(vals["note"]):
         vals["note"] = False
+
+
+def record_vals(model, values):
+    """Values for ``model`` from a form's values: the fields a user sets,
+    many2ones by id (or ``[id, name]``), lines by their own values."""
+    vals = {}
+    for name, value in values.items():
+        field = model._fields.get(name)
+        if (
+            not field
+            or name in models.MAGIC_COLUMNS
+            or field.related
+            or (field.compute and not field.inverse)
+        ):
+            continue
+        if field.type == "many2one":
+            vals[name] = value[0] if isinstance(value, list) else value or False
+        elif field.type == "one2many":
+            comodel = model.env[field.comodel_name]
+            vals[name] = [
+                Command.create(
+                    {
+                        key: line_value
+                        for key, line_value in record_vals(comodel, line).items()
+                        if key != field.inverse_name
+                    }
+                )
+                for line in value or []
+            ]
+        elif field.type == "many2many":
+            vals[name] = [Command.set(value or [])]
+        else:
+            vals[name] = value
+    return vals
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -105,6 +143,67 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
             **self.get_widget_data(),
             "placeholders": self._dashboard_placeholder_values(dashboard),
         }
+
+    # -------------------------------------------------------------------------
+    # CALLED BY THE DASHBOARD VIEW
+    # -------------------------------------------------------------------------
+    # Whatever goes wrong is answered as ``{"error": message}``, which the
+    # view shows in the widget's place.
+
+    def dashboard_data(self, period=None):
+        """The widget's data, as the dashboard view draws it.
+
+        :param period: the dashboard period, as `_dashboard_period_context`
+            takes it; None without one
+        """
+        widget = self.exists()
+        if not widget:
+            return {"error": "Widget not found"}
+        try:
+            widget.ensure_one()
+            return widget.with_context(
+                **self._dashboard_period_context_for(period)
+            ).get_widget_data()
+        except Exception as e:
+            _logger.error("Failed to load widget data", exc_info=True)
+            return {"error": f"Failed to load widget data: {str(e)}"}
+
+    @api.model
+    def dashboard_preview(self, config, period=None):
+        """What the widget form's preview draws for an unsaved widget.
+
+        :param config: the widget as its form holds it, with the saved
+            widget's id as ``widget_id``
+        :param period: a dashboard period to draw for, as the dashboard would
+            pass it; None for the widget's own
+        """
+        try:
+            Widget = self.with_context(**self._dashboard_period_context_for(period))
+            # An in-memory record, drawn as on the dashboard it is on
+            widget = Widget.new(record_vals(Widget, config))
+            return widget._dashboard_preview_data(
+                self._preview_dashboard(config.get("widget_id"))
+            )
+        except Exception as e:
+            _logger.error("Failed to generate preview", exc_info=True)
+            return {"error": f"Preview failed: {str(e)}"}
+
+    @api.model
+    def _dashboard_period_context_for(self, period):
+        return self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
+            period
+        )
+
+    @api.model
+    def _preview_dashboard(self, widget_id):
+        """The dashboard whose palette a saved widget's preview takes: the
+        one the widget is on, when it is on exactly one."""
+        dashboards = (
+            self.env["mystic.dashboard.item"]
+            .search([("item_model", "=", self._name), ("item_id", "=", widget_id or 0)])
+            .dashboard_id
+        )
+        return dashboards if len(dashboards) == 1 else dashboards.browse()
 
     # Asked of an empty record too, for an item whose widget is gone
 

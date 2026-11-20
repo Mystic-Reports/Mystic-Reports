@@ -1,3 +1,5 @@
+// The kinds, whose models the hook asks: it looks them up in their registry
+import "@mystic_reports_dashboard/dashboard/widget_kinds";
 import {Component, useState, xml} from "@odoo/owl";
 import {Deferred, animationFrame} from "@odoo/hoot-mock";
 import {expect, test} from "@odoo/hoot";
@@ -31,10 +33,9 @@ class Board extends Component {
 
 test("a widget shows the period last asked for when an earlier answer comes after", async () => {
     const answers = {this_month: new Deferred(), last_month: new Deferred()};
-    onRpc("/mystic_dashboard/widget_data", async (request) => {
-        const {params} = await request.json();
-        expect.step(params.period.period);
-        return answers[params.period.period];
+    onRpc("dashboard_data", ({kwargs}) => {
+        expect.step(kwargs.period.period);
+        return answers[kwargs.period.period];
     });
     const board = await mountWithCleanup(Board);
 
@@ -49,10 +50,9 @@ test("a widget shows the period last asked for when an earlier answer comes afte
     expect(".o_figures").toHaveText("last_month");
 });
 
-test("a widget asks for its data as the kind it is, which names its model", async () => {
-    onRpc("/mystic_dashboard/widget_data", async (request) => {
-        const {params} = await request.json();
-        expect.step(`${params.widget_kind} ${params.widget_id}`);
+test("a widget asks the model of its kind for its data", async () => {
+    onRpc("dashboard_data", ({model, args}) => {
+        expect.step(`${model} ${args[0]}`);
         return {period: "this_month"};
     });
     await mountWithCleanup(Figures, {
@@ -60,5 +60,5 @@ test("a widget asks for its data as the kind it is, which names its model", asyn
     });
     await animationFrame();
 
-    expect.verifySteps(["multi 7"]);
+    expect.verifySteps(["mystic.dashboard.multi.widget 7"]);
 });

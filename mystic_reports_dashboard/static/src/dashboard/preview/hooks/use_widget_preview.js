@@ -3,7 +3,7 @@
 import {onWillUnmount, useEffect, useState} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
 import {periodParams} from "../../periods";
-import {rpc} from "@web/core/network/rpc";
+import {useService} from "@web/core/utils/hooks";
 import {widgetKinds} from "../../widget_kinds";
 
 /**
@@ -35,7 +35,9 @@ import {widgetKinds} from "../../widget_kinds";
  */
 export function useWidgetPreview(kind, getConfig, getPeriod = () => "", options = {}) {
     const {debounceMs = 500} = options;
-    const {status, dataType} = widgetKinds.get(kind).preview;
+    const {model, preview} = widgetKinds.get(kind);
+    const {status, dataType} = preview;
+    const orm = useService("orm");
 
     const state = useState({
         data: null, loading: false, error: null, configStatus: 'empty',
@@ -63,9 +65,7 @@ export function useWidgetPreview(kind, getConfig, getPeriod = () => "", options 
         try {
             const widgetType = dataType(config);
             const [data] = await Promise.all([
-                rpc('/mystic_dashboard/widget_preview', {
-                    widget_config: config,
-                    widget_kind: kind,
+                orm.call(model, "dashboard_preview", [config], {
                     period: period ? periodParams({period}) : null,
                 }),
                 // A form opened on a table has no Chart.js until it is turned

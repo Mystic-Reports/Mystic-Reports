@@ -3,10 +3,13 @@
 import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {periodParams} from "../periods";
-import {rpc} from "@web/core/network/rpc";
+import {registry} from "@web/core/registry";
 
 export function useWidgetData(widgetId) {
     const component = useComponent();
+    // Not `useService`: its calls never answer once the component is gone,
+    // and a load must always be counted as over
+    const orm = component.env.services.orm;
     const state = useState({
         data: null,
         loading: true,
@@ -17,10 +20,17 @@ export function useWidgetData(widgetId) {
     let currentRequestId = 0;
     let prevConfig = null;
 
-    // The kind of widget, "data" or "multi": it names the model the server
-    // reads the widget from, and the loader key with the widget's id
+    // The kind of widget, "data" or "multi": its entry in the kinds registry
+    // names the model the widget's data is asked of, and with the widget's
+    // id it makes the loader key
     function getKind() {
         return component.props.widget?._widget_model || "data";
+    }
+
+    // Looked up, not imported: the registry's file imports the components
+    // that use this hook
+    function getModel() {
+        return registry.category("mystic_dashboard_widget_kinds").get(getKind(), {}).model;
     }
 
     function getLoaderKey() {
@@ -48,12 +58,12 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            const params = {
-                widget_id: widgetId,
-                widget_kind: getKind(),
-                period: periodParams(config),
-            };
-            const data = await rpc('/mystic_dashboard/widget_data', params);
+            const model = getModel();
+            const data = model
+                ? await orm.call(model, "dashboard_data", [[widgetId]], {
+                      period: periodParams(config),
+                  })
+                : {error: "Unknown widget kind"};
 
             // Only update if this is still the latest request
             if (requestId !== currentRequestId) {
