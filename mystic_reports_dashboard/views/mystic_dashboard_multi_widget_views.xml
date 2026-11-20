@@ -80,6 +80,9 @@
                                                 </group>
                                             </group>
                                             <group invisible="not model_id">
+                                                <field name="filter_ids" widget="many2many_tags"
+                                                       options="{'no_quick_create': True}"
+                                                       context="{'default_model_id': model_id}"/>
                                                 <label for="domain" colspan="2"/>
                                                 <field name="domain" widget="domain"
                                                        nolabel="1"

@@ -3,7 +3,7 @@
 import logging
 from datetime import date, datetime, time
 
-from odoo import fields, models
+from odoo import Command, fields, models
 
 from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
 
@@ -166,6 +166,7 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                     "chart_type": "bar",
                     "model_id": config.model_id.id,
                     "domain": config.domain,
+                    "filter_ids": [Command.set(config.filter_ids.ids)],
                     "x_axis_field_id": config.date_field_id.id,
                     "x_axis_interval": self.x_axis_interval,
                     "y_axis_aggregation": config.aggregation,

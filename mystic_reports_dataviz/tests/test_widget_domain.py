@@ -37,7 +37,7 @@ class TestWidgetDomain(DatavizTestCase):
         )
         widget.invalidate_recordset(["domain"])
 
-        logger = "odoo.addons.mystic_reports_utils.models.domain_builder_mixin"
+        logger = "odoo.addons.mystic_reports_utils.models.domain_mixin"
         with self.assertLogs(logger, "ERROR"):
             self.assertEqual(widget._build_custom_domain(), expression.FALSE_DOMAIN)
             self.assertEqual(widget.get_widget_data()["rows"], [])

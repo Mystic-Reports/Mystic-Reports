@@ -99,6 +99,23 @@ class TestMultiSource(TransactionCase):
         )
         self.assertEqual(action["name"], "Partners - February 2026")
 
+    def test_a_source_counts_only_the_records_of_all_its_filters(self):
+        """The January partner is left out: its month goes with it."""
+        self.partner_source.filter_ids = self.env["mystic.filter"].create(
+            {
+                "name": "February",
+                "model_id": self.partner_source.model_id.id,
+                "domain": "[('name', '=', 'February')]",
+            }
+        )
+
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
+        self.assertEqual(
+            [dataset["data"] for dataset in data["datasets"]], [[2, 0, 1], [1, 0, 0]]
+        )
+
     @freeze_time("2026-04-20 10:00:00")
     def test_the_dashboard_period_bounds_the_chart_and_its_drill_down(self):
         """From 15 February: the rate of the 10th and both partners are left

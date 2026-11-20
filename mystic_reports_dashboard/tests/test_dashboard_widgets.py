@@ -928,12 +928,19 @@ class TestDashboardWidgets(TransactionCase):
         values, _labels = multi_widget._fetch_source_data(source)
         self.assertEqual(sum(values.values()), 1)
 
-    @mute_logger("odoo.addons.mystic_reports_utils.models.domain_builder_mixin")
+    @mute_logger("odoo.addons.mystic_reports_utils.models.domain_mixin")
     def test_a_multi_source_filter_that_is_not_a_list_selects_nothing(self):
         """``False`` is no domain: Odoo refuses to join it with the dashboard
         period, which would fail the whole chart, every source included. The
         years of the period are shown, at zero."""
-        multi_widget, source = self._users_source("False")
+        multi_widget, source = self._users_source("[]")
+        # Past the domain check, which guards saves, not what a row holds
+        self.env.cr.execute(
+            "UPDATE mystic_dashboard_multi_widget_data_source SET domain = 'False' "
+            "WHERE id = %s",
+            (source.id,),
+        )
+        source.invalidate_recordset(["domain"])
 
         values, _labels = multi_widget.with_context(
             dashboard_period="custom",

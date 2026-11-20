@@ -1,9 +1,7 @@
 from odoo import api, exceptions, fields, models
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import (
-    domain_eval_context,
-)
+from odoo.addons.mystic_reports_utils.models.domain_mixin import domain_eval_context
 
 
 class DatavizPivotMeasureMixin(models.AbstractModel):
