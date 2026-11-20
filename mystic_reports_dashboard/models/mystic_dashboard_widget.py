@@ -4,8 +4,12 @@ import logging
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
+from odoo.tools import LazyTranslate
+
+from .mystic_dashboard_widget_mixin import widget_query
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 CHART_TYPE_DISPLAY = {
     "bar": "Bar Chart",
@@ -410,15 +414,14 @@ class MysticDashboardWidget(models.Model):
             target["x_value"], target.get("series_value")
         )
 
-    def dashboard_dataset(self, period=None):
+    # No environment to translate with where a method is declared
+    # pylint: disable-next=prefer-env-translation
+    @widget_query(on_error=_lt("Opening the dataset failed"))
+    def dashboard_dataset(self):
         """The action opening every record the widget is drawn from, for the
-        dashboard period it is shown for; ``{"error": message}`` otherwise."""
-
-        def dataset(widget):
-            widget.env[widget.model_name].check_access("read")
-            return widget.get_dataset_action()
-
-        return self._dashboard_answer(period, dataset, "Opening the dataset failed")
+        dashboard period it is shown for."""
+        self.env[self.model_name].check_access("read")
+        return self.get_dataset_action()
 
     def _dashboard_type_label(self):
         if self.widget_type == "chart":

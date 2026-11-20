@@ -212,6 +212,7 @@ class MysticDashboard(models.Model):
     # CALLED BY THE DASHBOARD VIEW
     # -------------------------------------------------------------------------
 
+    @api.readonly
     def get_view_data(self, layout_kind="screen"):
         """What the dashboard view draws (`_view_data`), or
         ``{"error": message}`` for a dashboard that is gone.
@@ -223,6 +224,7 @@ class MysticDashboard(models.Model):
             return {"error": "Dashboard not found"}
         return dashboard._view_data(layout_kind)
 
+    @api.readonly
     def get_placeholders(self, period=None):
         """What the placeholders of the dashboard's text widgets, titles and
         notes read (`_placeholders`) for a dashboard period.

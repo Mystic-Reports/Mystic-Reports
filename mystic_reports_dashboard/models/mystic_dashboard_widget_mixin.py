@@ -1,12 +1,60 @@
 """Common mixin for dashboard widget models."""
 
+import functools
 import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import is_html_empty
+from odoo.tools import LazyTranslate, is_html_empty
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+
+def widget_query(on_error):
+    """Make a widget's method one the dashboard view reads through.
+
+    The method takes one more keyword, ``period``: the dashboard period, as
+    `_dashboard_period_context` takes it, None without one. It is called with
+    that period in its context, on the widget or, for a method of the model,
+    on the model. What goes wrong is answered as ``{"error": message}``
+    instead of raised: a widget that is gone, a user refused, anything else
+    as ``on_error`` and its cause.
+
+    Only for a method that writes nothing: an error answered is a
+    transaction committed, and the call may be given a read-only cursor
+    (`api.readonly`).
+
+    :param on_error: what failed, as the user reads it
+    """
+
+    def decorator(method):
+        @api.readonly
+        @functools.wraps(method)
+        def wrapper(self, *args, period=None, **kwargs):
+            widget = self
+            # Called with ids: on the one widget they name
+            if self.ids:
+                widget = self.exists()
+                if not widget:
+                    return {"error": self.env._("Widget not found")}
+            try:
+                if self.ids:
+                    widget.ensure_one()
+                context = self.env[
+                    "mystic.dashboard.period.mixin"
+                ]._dashboard_period_context(period)
+                return method(widget.with_context(**context), *args, **kwargs)
+            except AccessError as e:
+                # Refusing is an answer, not a failure to log
+                return {"error": str(e)}
+            except Exception as e:
+                _logger.error("%s failed", method.__qualname__, exc_info=True)
+                return {"error": f"{on_error}: {e}"}
+
+        return wrapper
+
+    return decorator
 
 
 def check_system_flag(records):
@@ -114,51 +162,26 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # CALLED BY THE DASHBOARD VIEW
     # -------------------------------------------------------------------------
     # Whatever goes wrong is answered as ``{"error": message}``, which the
-    # view shows in the widget's place.
+    # view shows in the widget's place (`widget_query`).
 
-    def _dashboard_answer(self, period, answer, failure):
-        """What ``answer`` gives for the widget, read for a dashboard period.
-
-        :param period: the dashboard period, as `_dashboard_period_context`
-            takes it; None without one
-        :param answer: called with the widget, its context carrying the period
-        :param failure: what the error says failed
-        """
-        widget = self.exists()
-        if not widget:
-            return {"error": "Widget not found"}
-        try:
-            widget.ensure_one()
-            return answer(
-                widget.with_context(**self._dashboard_period_context_for(period))
-            )
-        except AccessError as e:
-            # Refusing is an answer, not a failure to log
-            return {"error": str(e)}
-        except Exception as e:
-            _logger.error(failure, exc_info=True)
-            return {"error": f"{failure}: {str(e)}"}
-
-    def dashboard_data(self, period=None):
+    # No environment to translate with where a method is declared
+    # pylint: disable-next=prefer-env-translation
+    @widget_query(on_error=_lt("Failed to load widget data"))
+    def dashboard_data(self):
         """The widget's data, as the dashboard view draws it."""
-        return self._dashboard_answer(
-            period,
-            lambda widget: widget.get_widget_data(),
-            "Failed to load widget data",
-        )
+        return self.get_widget_data()
 
-    def dashboard_drilldown(self, target, period=None):
+    # No environment to translate with where a method is declared
+    # pylint: disable-next=prefer-env-translation
+    @widget_query(on_error=_lt("Drill-down failed"))
+    def dashboard_drilldown(self, target):
         """The action opening the records behind what was clicked on the
         widget, for the period it is shown for.
 
         :param target: dict, what was clicked, as the widget's kind names it
             (`_dashboard_drilldown_action`)
         """
-        return self._dashboard_answer(
-            period,
-            lambda widget: widget._dashboard_drilldown_action(target),
-            "Drill-down failed",
-        )
+        return self._dashboard_drilldown_action(target)
 
     def _dashboard_drilldown_action(self, target):
         """The drill-down of this kind of widget: an ir.actions.act_window
@@ -167,28 +190,19 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         return {"error": "This widget has no records to open"}
 
     @api.model
-    def dashboard_preview(self, config, period=None):
-        """What the widget form's preview draws for an unsaved widget.
+    # pylint: disable-next=prefer-env-translation
+    @widget_query(on_error=_lt("Preview failed"))
+    def dashboard_preview(self, config):
+        """What the widget form's preview draws for an unsaved widget, for
+        the dashboard period given, or the widget's own without one.
 
         :param config: the widget as its form holds it, with the saved
             widget's id as ``widget_id``
-        :param period: a dashboard period to draw for, as the dashboard would
-            pass it; None for the widget's own
         """
-        try:
-            Widget = self.with_context(**self._dashboard_period_context_for(period))
-            # An in-memory record, drawn as on the dashboard it is on
-            widget_id = config.pop("widget_id", None)
-            widget = Widget.new(config)
-            return widget._dashboard_preview_data(self._preview_dashboard(widget_id))
-        except Exception as e:
-            _logger.error("Failed to generate preview", exc_info=True)
-            return {"error": f"Preview failed: {str(e)}"}
-
-    @api.model
-    def _dashboard_period_context_for(self, period):
-        return self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
-            period
+        widget_id = config.pop("widget_id", None)
+        # An in-memory record, drawn as on the dashboard it is on
+        return self.new(config)._dashboard_preview_data(
+            self._preview_dashboard(widget_id)
         )
 
     @api.model
