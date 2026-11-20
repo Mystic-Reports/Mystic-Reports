@@ -37,7 +37,6 @@ class DatavizWidgetMixin(models.AbstractModel):
         "mystic.field.helper.mixin",
         "dataviz.widget.data.formatter.mixin",
         "dataviz.widget.table.adapter.mixin",
-        "dataviz.widget.chart.adapter.mixin",
     ]
 
     name = fields.Char(required=True, index=True)

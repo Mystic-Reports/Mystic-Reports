@@ -16,11 +16,6 @@ class MysticChromeHeadless(models.AbstractModel):
     _description = "Headless Chrome Rendering"
 
     @api.model
-    def _is_available(self):
-        """Whether this server can print with Chrome at all."""
-        return bool(chrome.settings()["binary"])
-
-    @api.model
     def _render_url(self, url, paper=None, ready_expression=None, user=None):
         """Print a page Chrome can reach.
 

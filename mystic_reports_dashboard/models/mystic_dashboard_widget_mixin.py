@@ -254,10 +254,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     # Asked of an empty record too, for an item whose widget is gone
 
-    def _dashboard_type_label(self):
-        """What the dashboard's item list calls this kind of widget."""
-        return "Widget"
-
     def _dashboard_sketch_kind(self):
         """What a sketch of the dashboard draws the widget as: "bar", "line",
         "table" or "text"."""

@@ -25,18 +25,6 @@ GS_NOTIFICATION_NO_DATA = {
 }
 
 # pylint: disable=prefer-env-translation
-GS_NOTIFICATION_API_ERROR = {
-    "type": "ir.actions.client",
-    "tag": "display_notification",
-    "params": {
-        "title": _lt("Export to Google Sheets failed"),
-        "message": _lt("API request failed: unable to connect to Google Sheets"),
-        "type": "danger",
-        "sticky": False,
-    },
-}
-
-# pylint: disable=prefer-env-translation
 GS_NOTIFICATION_SUCCESS = {
     "type": "ir.actions.client",
     "tag": "display_notification",

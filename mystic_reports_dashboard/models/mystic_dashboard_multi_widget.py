@@ -9,12 +9,6 @@ from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_grou
 
 _logger = logging.getLogger(__name__)
 
-MULTI_CHART_TYPE_DISPLAY = {
-    "bar": "Multi-Bar Chart",
-    "line": "Multi-Line Chart",
-    "mixed": "Mixed Chart",
-}
-
 
 class MysticDashboardMultiWidget(models.Model):
     """Dashboard widget combining multiple model data sources.
@@ -169,9 +163,6 @@ class MysticDashboardMultiWidget(models.Model):
         action["name"] = self.env._("Add Multi-Source Widget")
         action["context"]["default_name"] = "New Multi-Source Widget"
         return action
-
-    def _dashboard_type_label(self):
-        return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")
 
     def _dashboard_sketch_kind(self):
         return "line" if self.chart_type == "line" else "bar"

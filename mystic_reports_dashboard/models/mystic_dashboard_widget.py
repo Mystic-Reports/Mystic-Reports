@@ -11,17 +11,6 @@ from .mystic_dashboard_widget_mixin import widget_query
 _logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
 
-CHART_TYPE_DISPLAY = {
-    "bar": "Bar Chart",
-    "line": "Line Chart",
-    "pie": "Pie Chart",
-}
-
-TABLE_MODE_DISPLAY = {
-    "simple": "Table",
-    "pivot": "Pivot Table",
-}
-
 
 class MysticDashboardWidget(models.Model):
     """Dashboard widget model for data visualizations (charts and tables).
@@ -413,13 +402,6 @@ class MysticDashboardWidget(models.Model):
         dashboard period it is shown for."""
         self.env[self.model_name].check_access("read")
         return self.get_dataset_action()
-
-    def _dashboard_type_label(self):
-        if self.widget_type == "chart":
-            return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")
-        if self.widget_type == "table":
-            return TABLE_MODE_DISPLAY.get(self.table_mode, "Table")
-        return super()._dashboard_type_label()
 
     def _dashboard_sketch_kind(self):
         if self.widget_type == "table":

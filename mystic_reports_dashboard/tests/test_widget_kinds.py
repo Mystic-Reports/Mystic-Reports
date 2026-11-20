@@ -111,17 +111,13 @@ class TestWidgetKinds(TransactionCase):
             }
         )
 
-        def kind():
-            item.invalidate_recordset(["item_type_display"])
-            return item.item_type_display, item._sketch_kind()
-
-        self.assertEqual(kind(), ("Multi-Bar Chart", "bar"))
+        self.assertEqual((widget.chart_type, item._sketch_kind()), ("bar", "bar"))
         widget.data_source_ids = [Command.create(self._source("Line", "line"))]
-        self.assertEqual(kind(), ("Mixed Chart", "bar"))
+        self.assertEqual((widget.chart_type, item._sketch_kind()), ("mixed", "bar"))
         widget.data_source_ids.filtered(lambda s: s.chart_type == "bar").unlink()
-        self.assertEqual(kind(), ("Multi-Line Chart", "line"))
+        self.assertEqual((widget.chart_type, item._sketch_kind()), ("line", "line"))
         widget.data_source_ids.unlink()
-        self.assertEqual(kind(), ("Multi-Source Chart", "bar"))
+        self.assertEqual((widget.chart_type, item._sketch_kind()), (False, "bar"))
 
     def test_each_kind_starts_and_shrinks_to_its_own_room(self):
         """In cells, (width, height): a chart needs the room to draw, a table
@@ -164,17 +160,3 @@ class TestWidgetKinds(TransactionCase):
             self.assertEqual(action["context"]["default_dashboard_id"], dashboard.id)
         with self.assertRaises(UserError):
             dashboard.action_add_item("res.partner")
-
-    def test_the_item_list_names_each_kind(self):
-        self.assertEqual(
-            {name: item.item_type_display for name, item in self.items.items()},
-            {
-                "bar": "Bar Chart",
-                "line": "Line Chart",
-                "table": "Table",
-                "pivot": "Pivot Table",
-                "sources": "Multi-Line Chart",
-                "heading": "Heading 1",
-                "page_break": "Page Break",
-            },
-        )

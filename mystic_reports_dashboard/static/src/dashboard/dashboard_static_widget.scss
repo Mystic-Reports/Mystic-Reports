@@ -19,8 +19,7 @@
     page-break-after: always;
 
     // Hide visual elements in print
-    .o_page_break_line,
-    .o_page_break_label {
+    .o_page_break_line {
       display: none;
     }
 

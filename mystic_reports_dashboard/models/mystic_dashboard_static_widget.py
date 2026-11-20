@@ -8,14 +8,6 @@ from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
 
-TEXT_STYLE_DISPLAY = {
-    "heading_1": "Heading 1",
-    "heading_2": "Heading 2",
-    "heading_3": "Heading 3",
-    "paragraph": "Paragraph",
-    "small": "Small Text",
-}
-
 
 class MysticDashboardStaticWidget(models.Model):
     """Dashboard static widget model for non-data dashboard elements.
@@ -138,13 +130,6 @@ class MysticDashboardStaticWidget(models.Model):
             default_static_type="text", default_text_content="<p>Heading Text</p>"
         )
         return action
-
-    def _dashboard_type_label(self):
-        if self.static_type == "text":
-            return TEXT_STYLE_DISPLAY.get(self.text_style, "Heading")
-        if self.static_type == "page_break":
-            return "Page Break"
-        return super()._dashboard_type_label()
 
     def _dashboard_sketch_kind(self):
         return "text"

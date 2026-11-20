@@ -495,7 +495,6 @@ class TestDashboardWidgets(TransactionCase):
 
         # Verify computed fields
         self.assertEqual(item.item_name, widget.name)
-        self.assertIn("Chart", item.item_type_display)
 
     def test_table_widget_with_fields(self):
         """Test table widget with O2M field configuration."""
