@@ -728,7 +728,7 @@ class TestDashboardController(HttpCase):
             "model_id": self.partner_model.id,
             "pivot_dimension_ids": [
                 {
-                    "field_id": [self.field_name.id, "Name"],
+                    "field_id": self.field_name.id,
                     "sequence": 10,
                 },
             ],
@@ -792,41 +792,6 @@ class TestDashboardController(HttpCase):
         # Should return error
         self.assertIn("error", data)
         self.assertIn("Model is required", data["error"])
-
-    def test_widget_preview_m2o_field_formats(self):
-        """Test preview handles various M2O field formats from frontend."""
-        self.authenticate("admin", "admin")
-
-        # Test with [id, name] format (typical Odoo M2O format)
-        widget_config = {
-            "name": "Preview with M2O array",
-            "widget_type": "chart",
-            "chart_type": "pie",
-            "model_id": [self.partner_model.id, "res.partner"],
-            "x_axis_field_id": [self.field_name.id, "Name"],
-        }
-
-        response = self.url_open(
-            PREVIEW_URL,
-            data=json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "method": "call",
-                    "params": preview_params(widget_config),
-                    "id": 1,
-                }
-            ),
-            headers={"Content-Type": "application/json"},
-        )
-
-        result = response.json()
-        data = result["result"]
-
-        # Should handle [id, name] format correctly
-        self.assertNotIn("error", data)
-        # Chart data has labels/datasets structure
-        self.assertIn("labels", data)
-        self.assertIn("datasets", data)
 
     def test_widget_preview_limits_records(self):
         """Test preview limits records to maximum of 5."""

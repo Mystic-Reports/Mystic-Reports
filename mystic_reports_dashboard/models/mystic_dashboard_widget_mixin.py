@@ -2,7 +2,7 @@
 
 import logging
 
-from odoo import Command, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import is_html_empty
 
@@ -24,40 +24,6 @@ def drop_blank_note(vals):
     widget and takes a line."""
     if "note" in vals and is_html_empty(vals["note"]):
         vals["note"] = False
-
-
-def record_vals(model, values):
-    """Values for ``model`` from a form's values: the fields a user sets,
-    many2ones by id (or ``[id, name]``), lines by their own values."""
-    vals = {}
-    for name, value in values.items():
-        field = model._fields.get(name)
-        if (
-            not field
-            or name in models.MAGIC_COLUMNS
-            or field.related
-            or (field.compute and not field.inverse)
-        ):
-            continue
-        if field.type == "many2one":
-            vals[name] = value[0] if isinstance(value, list) else value or False
-        elif field.type == "one2many":
-            comodel = model.env[field.comodel_name]
-            vals[name] = [
-                Command.create(
-                    {
-                        key: line_value
-                        for key, line_value in record_vals(comodel, line).items()
-                        if key != field.inverse_name
-                    }
-                )
-                for line in value or []
-            ]
-        elif field.type == "many2many":
-            vals[name] = [Command.set(value or [])]
-        else:
-            vals[name] = value
-    return vals
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
@@ -180,10 +146,9 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         try:
             Widget = self.with_context(**self._dashboard_period_context_for(period))
             # An in-memory record, drawn as on the dashboard it is on
-            widget = Widget.new(record_vals(Widget, config))
-            return widget._dashboard_preview_data(
-                self._preview_dashboard(config.get("widget_id"))
-            )
+            widget_id = config.pop("widget_id", None)
+            widget = Widget.new(config)
+            return widget._dashboard_preview_data(self._preview_dashboard(widget_id))
         except Exception as e:
             _logger.error("Failed to generate preview", exc_info=True)
             return {"error": f"Preview failed: {str(e)}"}
