@@ -36,6 +36,7 @@ class MysticDashboardWidget(models.Model):
         "dataviz.widget.mixin",
         "mystic.dashboard.widget.mixin",
         "mystic.dashboard.palette.mixin",
+        "mystic.dashboard.period.mixin",
     ]
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
@@ -374,24 +375,24 @@ class MysticDashboardWidget(models.Model):
             "palette": self._chart_palette(palette),
         }
 
-    def _dashboard_placeholder_values(self, dashboard, config, now=None):
+    def _dashboard_placeholder_values(self, dashboard, now=None):
         """The period of its figures, which may be its own."""
         # Without a date field the period filters none of its records
         if not self.sudo().date_field_id:
             return dashboard._placeholder_values(None, "", now)
         return dashboard._placeholder_values(
-            self._period_bounds(config),
-            self._period_name(self._period_config(config)),
+            self._period_bounds(),
+            self._period_name(self._period_config()),
             now,
         )
 
-    def _dashboard_preview_data(self, dashboard, config):
+    def _dashboard_preview_data(self, dashboard):
         if not self.model_id:
             return {"error": "Model is required for preview"}
         # A table previews its first rows only
         self.max_records = min(self.max_records or 5, 5)
         return {
-            **super()._dashboard_preview_data(dashboard, config),
+            **super()._dashboard_preview_data(dashboard),
             "palette": self._chart_palette(dashboard._palette()),
         }
 

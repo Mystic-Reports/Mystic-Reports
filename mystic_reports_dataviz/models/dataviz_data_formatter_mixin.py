@@ -68,7 +68,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 "labels": [],
                 "datasets": [],
                 "record_count": 0,
-                "has_period_type_mismatch": self.has_period_type_mismatch,
             }
 
         slots = self._chart_slots()
@@ -272,7 +271,6 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             "raw_x_values": [self._drill_value(x_raw[x], x_config) for x in x_order],
             "label_colors": [x_config["colors"].get(x) for x in x_order],
             "record_count": record_count,
-            "has_period_type_mismatch": self.has_period_type_mismatch,
             "show_value_labels": self.show_value_labels,
         }
 

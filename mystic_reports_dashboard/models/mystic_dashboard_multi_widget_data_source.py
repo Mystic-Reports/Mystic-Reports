@@ -2,20 +2,19 @@
 
 from odoo import api, fields, models
 
-from odoo.addons.mystic_reports_utils.models.domain_builder_mixin import filter_domain
-
 
 class MysticDashboardMultiWidgetDataSource(models.Model):
     """Individual data source within a multi-widget.
 
     Each source defines:
-    - Which model to query
+    - Which model to query, and which of its records (`mystic.domain.mixin`)
     - Which date field to use for time-series
     - What to measure and how to aggregate
     - How to display (bar vs line, label)
     """
 
     _name = "mystic.dashboard.multi.widget.data.source"
+    _inherit = ["mystic.domain.mixin"]
     _description = "Multi-Widget Data Source"
     _order = "sequence, id"
 
@@ -36,18 +35,9 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         help="Display name in chart legend (e.g., 'Sales', 'Expenses')",
     )
 
-    # Model configuration
     model_id = fields.Many2one(
-        "ir.model",
         required=True,
-        ondelete="cascade",
         help="Source model to fetch data from",
-    )
-
-    model_name = fields.Char(
-        related="model_id.model",
-        store=True,
-        readonly=True,
     )
 
     date_field_id = fields.Many2one(
@@ -94,16 +84,11 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         help="How to render this data source",
     )
 
-    # Domain filtering
-    domain = fields.Char(
-        default="[]",
-        help="Optional filter (e.g., [('state', '=', 'done')])",
-    )
-
-    def _custom_domain(self):
-        """The filter as a domain, evaluated as a widget's own."""
-        self.ensure_one()
-        return filter_domain(self.env, self.domain)
+    @api.depends("multi_widget_id.name", "label")
+    def _compute_display_name(self):
+        # Named where it is listed apart from its widget: as a filter's user
+        for source in self:
+            source.display_name = f"{source.multi_widget_id.name} / {source.label}"
 
     @api.onchange("model_id")
     def _onchange_model_id(self):

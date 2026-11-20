@@ -1,5 +1,6 @@
 from lxml import html
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
@@ -150,6 +151,28 @@ class TestMysticFilter(TransactionCase):
         self.widget.filter_ids = False
         self.kyiv.unlink()
         self.assertFalse(self.kyiv.exists())
+
+    def test_a_filter_a_multi_source_widget_uses_cannot_be_deleted(self):
+        self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "Partners and rates",
+                "data_source_ids": [
+                    Command.create(
+                        {
+                            "label": "Partners",
+                            "model_id": self.partner_model.id,
+                            "date_field_id": self.env["ir.model.fields"]
+                            ._get("res.partner", "create_date")
+                            .id,
+                            "filter_ids": [Command.set(self.kyiv.ids)],
+                        }
+                    )
+                ],
+            }
+        )
+
+        with self.assertRaisesRegex(UserError, "Partners and rates / Partners"):
+            self.kyiv.unlink()
 
     def test_a_filter_naming_a_field_its_model_lacks_is_refused(self):
         with self.assertRaises(ValidationError):

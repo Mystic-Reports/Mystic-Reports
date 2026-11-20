@@ -3,24 +3,23 @@
 import logging
 from datetime import date, datetime, time
 
-from odoo import fields, models
+from odoo import Command, fields, models
 
 from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
-from odoo.addons.mystic_reports_utils.models.period_bounds_mixin import (
-    PeriodBoundsMixin,
-)
 
 _logger = logging.getLogger(__name__)
 
 
-class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
+class MysticDashboardMultiWidgetMixin(models.AbstractModel):
     """Mixin providing data fetching and Chart.js formatting for multi-source widgets.
 
-    Each source is read as a chart of its values by date (`_source_chart`);
-    the sources are then lined up by period.
+    Each source is read as a chart of its values by date (`_source_chart`),
+    for the dashboard's period or the widget's own; the sources are then
+    lined up by period.
     """
 
     _name = "mystic.dashboard.multi.widget.mixin"
+    _inherit = ["mystic.dashboard.period.mixin"]
     _description = "Multi-Widget Data Formatter Mixin"
 
     def get_widget_data(self):
@@ -154,7 +153,8 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
         config = source.sudo()
         if not config.model_id or not config.date_field_id:
             return None
-        period = bool(self._dashboard_period_config())
+        # The dashboard's period, or the widget's own
+        period = bool(self._dashboard_period_config()) or self.override_dashboard_period
         return (
             self.env["mystic.dashboard.widget"]
             # Grouped in the timezone the keys are read back in
@@ -166,16 +166,20 @@ class MysticDashboardMultiWidgetMixin(PeriodBoundsMixin, models.AbstractModel):
                     "chart_type": "bar",
                     "model_id": config.model_id.id,
                     "domain": config.domain,
+                    "filter_ids": [Command.set(config.filter_ids.ids)],
                     "x_axis_field_id": config.date_field_id.id,
                     "x_axis_interval": self.x_axis_interval,
                     "y_axis_aggregation": config.aggregation,
                     "y_axis_measure_id": config.measure_field_id.id,
-                    # Without a dashboard period, the chart would take its own
+                    # Without a period, the chart would take its own default
                     "date_field_id": period and config.date_field_id.id,
                     # and the dates are filled from the first to the last of
                     # all the sources (`_labels_between`): one filling its own
                     # would be filled where they are too far apart to be
                     "show_empty_dates": self.show_empty_dates and period,
+                    # The widget's own period, which a Mystic period anchors
+                    # on the dashboard's
+                    **self._period_values(),
                 }
             )
         )

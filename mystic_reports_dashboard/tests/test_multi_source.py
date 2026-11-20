@@ -99,6 +99,23 @@ class TestMultiSource(TransactionCase):
         )
         self.assertEqual(action["name"], "Partners - February 2026")
 
+    def test_a_source_counts_only_the_records_of_all_its_filters(self):
+        """The January partner is left out: its month goes with it."""
+        self.partner_source.filter_ids = self.env["mystic.filter"].create(
+            {
+                "name": "February",
+                "model_id": self.partner_source.model_id.id,
+                "domain": "[('name', '=', 'February')]",
+            }
+        )
+
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
+        self.assertEqual(
+            [dataset["data"] for dataset in data["datasets"]], [[2, 0, 1], [1, 0, 0]]
+        )
+
     @freeze_time("2026-04-20 10:00:00")
     def test_the_dashboard_period_bounds_the_chart_and_its_drill_down(self):
         """From 15 February: the rate of the 10th and both partners are left
@@ -155,4 +172,63 @@ class TestMultiSource(TransactionCase):
         self.assertEqual(data["labels"], ["June 2026", "July 2026", "August 2026"])
         self.assertEqual(
             [dataset["data"] for dataset in data["datasets"]], [[0, 0, 0], [0, 0, 0]]
+        )
+
+    @freeze_time("2026-03-10 10:00:00")
+    def test_a_period_of_its_own_bounds_every_source(self):
+        """Last month is February: its two rates and the partner made on its
+        first night, without a dashboard period and whatever the dashboard's."""
+        self.widget.write(
+            {"override_dashboard_period": True, "period_type": "last_month"}
+        )
+        on_dashboard = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv midnights, 01.04 to 01.05
+            dashboard_custom_start=datetime(2026, 3, 31, 21, 0),
+            dashboard_custom_end=datetime(2026, 4, 30, 21, 0),
+            dashboard_filter_type="date",
+        )
+
+        for widget in (self.widget, on_dashboard):
+            data = widget.get_widget_data()
+            self.assertEqual(data["labels"], ["February 2026"])
+            self.assertEqual(
+                [dataset["data"] for dataset in data["datasets"]], [[2], [1]]
+            )
+
+    @freeze_time("2026-04-20 10:00:00")
+    def test_a_mystic_period_of_its_own_is_anchored_on_the_dashboard_s(self):
+        """The dashboard's March shifted back a month is February: in the
+        chart, in its drill-down and in the title's placeholders."""
+        shifted = self.env["mystic.period"].create(
+            {"name": "Month before", "kind": "shifted", "span": 1, "unit": "month"}
+        )
+        self.widget.write(
+            {
+                "override_dashboard_period": True,
+                "period_type": "mystic_period",
+                "mystic_period_id": shifted.id,
+            }
+        )
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv dates, 01.03 to 31.03 (summer time from the 29th)
+            dashboard_custom_start=datetime(2026, 2, 28, 22, 0),
+            dashboard_custom_end=datetime(2026, 3, 30, 21, 0),
+            dashboard_filter_type="date",
+        )
+        rates = self.widget.data_source_ids - self.partner_source
+
+        data = widget.get_widget_data()
+        action = widget.get_source_drilldown_action(rates.id, "2026-02-01")
+        values = widget._dashboard_placeholder_values(self.env["mystic.dashboard"])
+
+        self.assertEqual(data["labels"], ["February 2026"])
+        self.assertEqual([dataset["data"] for dataset in data["datasets"]], [[2], [1]])
+        self.assertEqual(
+            self.env["res.currency.rate"].search(action["domain"]), self.rates[1:]
+        )
+        self.assertEqual(
+            [values["period_label"], values["start_date"], values["end_date"]],
+            ["Month before", "02/01/2026", "02/28/2026"],
         )

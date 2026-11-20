@@ -22,15 +22,15 @@
                 </button>
             </t>
             <t t-if="props.widget.widget_type === 'chart'">
-                <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+                <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
             </t>
 
             <t t-elif="props.widget.widget_type === 'stat_card'">
-                <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+                <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
             </t>
 
             <t t-elif="props.widget.widget_type === 'table'">
-                <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig" onMismatchChange.bind="onMismatchChange"/>
+                <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
             </t>
         </DashboardWidgetFrame>
     </t>

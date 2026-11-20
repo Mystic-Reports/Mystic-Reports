@@ -1,7 +1,7 @@
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
-from .domain_builder_mixin import eval_domain, filter_domain
+from .domain_mixin import eval_domain, filter_domain
 
 
 class MysticFilter(models.Model):
@@ -17,7 +17,7 @@ class MysticFilter(models.Model):
         required=True,
         ondelete="cascade",
         domain=lambda self: self.env[
-            "mystic.domain.builder.mixin"
+            "mystic.domain.mixin"
         ]._get_accessible_models_domain(),
     )
     model_name = fields.Char(
@@ -95,9 +95,7 @@ class MysticFilter(models.Model):
         model."""
         users = []
         registry = self.env.registry
-        for model_name in registry.descendants(
-            ["mystic.domain.builder.mixin"], "_inherit"
-        ):
+        for model_name in registry.descendants(["mystic.domain.mixin"], "_inherit"):
             if registry[model_name]._abstract:
                 continue
             found = (

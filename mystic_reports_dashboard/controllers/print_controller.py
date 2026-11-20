@@ -46,7 +46,9 @@ class MysticDashboardPrintController(http.Controller):
                         "payload": payload,
                         "snapshot": dashboard._print_snapshot(period),
                         "placeholders": dashboard.with_context(
-                            **dashboard._period_context(period)
+                            **request.env[
+                                "mystic.dashboard.period.mixin"
+                            ]._dashboard_period_context(period)
                         )._placeholders(),
                     },
                     default=json_default,

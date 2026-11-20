@@ -19,7 +19,7 @@ class MysticDashboardController(http.Controller):
     ):
         """The context keys a widget reads the dashboard period from, out of
         the period the client sends."""
-        return request.env["mystic.dashboard"]._period_context(
+        return request.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
             {
                 "period": period,
                 "period_id": period_id,
@@ -139,17 +139,13 @@ class MysticDashboardController(http.Controller):
         if model is None:
             return {"error": "Unknown widget kind"}
         try:
-            Widget = model.with_context(
-                **request.env["mystic.dashboard"]._period_context({"period": period})
-            )
+            Widget = model.with_context(**self._build_dashboard_context(period))
             # An in-memory record, drawn as on the dashboard it is on
             preview_widget = Widget.new(self._record_vals(Widget, widget_config))
             dashboard = self._preview_dashboard(
                 model._name, widget_config.get("widget_id")
             )
-            return preview_widget._dashboard_preview_data(
-                dashboard, Widget._dashboard_period_config()
-            )
+            return preview_widget._dashboard_preview_data(dashboard)
 
         except Exception as e:
             _logger.error("Failed to generate preview", exc_info=True)

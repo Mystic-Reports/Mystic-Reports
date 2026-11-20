@@ -153,12 +153,13 @@ class MysticPeriod(models.Model):
             return relativedelta(years=self.span)
         return timedelta(days=self.span)
 
-    def get_bounds(self, dashboard_bounds=None, now=None):
+    def get_bounds(self, anchor_bounds=None, now=None):
         """The period as a half-open ``(start, end)`` of naive datetimes in
         the user's timezone.
 
-        :param dashboard_bounds: the dashboard period, half-open, in the same
-            form; ``None`` when there is none, in which case today stands in
+        :param anchor_bounds: the period it counts from (a dashboard's),
+            half-open, in the same form; ``None`` when there is none, in
+            which case today stands in
         :param now: the current moment in the user's timezone
         """
         self.ensure_one()
@@ -167,9 +168,9 @@ class MysticPeriod(models.Model):
                 self, fields.Datetime.now()
             ).replace(tzinfo=None)
         today = datetime.combine(now.date(), time.min)
-        if not dashboard_bounds:
-            dashboard_bounds = (today, today + ONE_DAY)
-        start, end = dashboard_bounds
+        if not anchor_bounds:
+            anchor_bounds = (today, today + ONE_DAY)
+        start, end = anchor_bounds
 
         if self.kind == "previous":
             return (start - (end - start), start)
