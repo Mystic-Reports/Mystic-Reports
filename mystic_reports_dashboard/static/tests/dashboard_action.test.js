@@ -42,7 +42,8 @@ function dashboardData() {
                 title: false,
                 note: false,
                 widget_type: "table",
-                _widget_model: "data",
+                _kind: "data",
+                _model: "mystic.dashboard.widget",
                 palette: null,
                 min_w: 4,
                 min_h: 2,
@@ -204,7 +205,7 @@ test("a dashboard of text alone counts down from each refresh", async () => {
             {
                 ...data.widgets[0],
                 widget_type: "text_line",
-                _widget_model: "text",
+                _kind: "text",
                 text_style: "paragraph",
                 text_content: "<b>Read me</b>",
             },

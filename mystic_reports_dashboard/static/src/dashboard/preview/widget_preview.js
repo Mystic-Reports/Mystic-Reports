@@ -30,7 +30,8 @@ export class WidgetPreview extends Component {
 
     // What draws the widget, by its kind
     get previewComponent() {
-        return widgetKinds.get(this.props.kind).preview.component;
+        const kind = widgetKinds.get(this.props.kind);
+        return kind.preview.component || kind.view;
     }
 
     // The widget reads its palette off itself, as on a dashboard

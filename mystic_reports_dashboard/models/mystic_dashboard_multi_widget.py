@@ -37,23 +37,10 @@ class MysticDashboardMultiWidget(models.Model):
         "y_axis_label",
     ]
 
-    name = fields.Char(
-        string="Widget Name",
-        required=True,
-        index=True,
-    )
+    name = fields.Char(string="Widget Name")
 
     sequence = fields.Integer(
         default=10,
-    )
-
-    title = fields.Char(
-        help="Shown above the widget, its placeholders filled; empty, the "
-        "name is shown. The name is what the widget is listed by.",
-    )
-    note = fields.Html(
-        help="Shown under the widget, on screen and on paper: what the data "
-        "includes, where it comes from, how to read it.",
     )
 
     # Each source is drawn as its own type: the widget's is what they make
@@ -164,6 +151,13 @@ class MysticDashboardMultiWidget(models.Model):
         return self.get_source_drilldown_action(
             target["source_id"], target["x_value"], target.get("x_label")
         )
+
+    @api.model
+    def _dashboard_new_widget_action(self, dashboard):
+        action = super()._dashboard_new_widget_action(dashboard)
+        action["name"] = self.env._("Add Multi-Source Widget")
+        action["context"]["default_name"] = "New Multi-Source Widget"
+        return action
 
     def _dashboard_type_label(self):
         return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")

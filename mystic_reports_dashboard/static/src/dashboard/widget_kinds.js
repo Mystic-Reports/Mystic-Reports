@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
-import {DashboardMultiWidget} from "./dashboard_multi_widget";
+import {ChartWidget} from "./components/chart_widget";
+import {DashboardDataWidget} from "./dashboard_data_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
@@ -10,20 +11,29 @@ import {multiWidgetPreview} from "./preview/multi_widget_preview";
 import {registry} from "@web/core/registry";
 
 /**
- * The kinds of widget a dashboard draws, by the `_widget_model` the server
- * sends with each widget (`_dashboard_view_data`). An entry gives:
- * - `component`: what draws the widget in its cell, from its `widget` and
- *   the `dashboardConfig`;
- * - `loadsData`: whether the widget fetches figures of its own once drawn,
- *   which the auto refresh waits for;
- * - `canFitContent(widget)`: whether its box can grow with its content;
- * - `model`, for a kind that loads data or whose form previews it: the
- *   widget's model, which both are asked of;
- * - `preview`, for a kind whose form previews it: `component` (draws the
- *   preview from `widget` and
- *   `data`), `dataType(config)` (the kind of data a configuration asks for,
- *   "chart" loading Chart.js) and `status(config)` ("empty", "partial" or
- *   "complete": whether the configuration is enough to draw).
+ * The kinds of widget a dashboard draws, by the `_kind` the server
+ * sends with each widget (`_dashboard_view_data`).
+ *
+ * A kind with data of its own gives:
+ * - `view`: the component drawing the widget's content, from its `widget`,
+ *   its `data` (the model's `get_widget_data`) and the `dashboardConfig`.
+ *   The dashboard reads the data and puts the view in the common frame; the
+ *   widget form's preview draws the same view;
+ * - `untitled`, optional: what a widget with neither a title nor a name is
+ *   called;
+ * - `model` and `preview`, for a kind whose form previews it: the model the
+ *   form edits, by which the form finds its kind, and `dataType(config)` (the
+ *   kind of data a configuration asks for, "chart" loading Chart.js),
+ *   `status(config)` ("empty", "partial" or "complete": whether the
+ *   configuration is enough to draw) and, to draw the preview with another
+ *   component than the view, `component`.
+ *
+ * A kind drawing its whole cell itself gives `component` instead of `view`
+ * (from the `widget` and the `dashboardConfig`), and `loadsData` when it
+ * fetches figures of its own once drawn, which the auto refresh waits for.
+ *
+ * Either may give `canFitContent(widget)`: whether its box can grow with
+ * its content; it does not by default.
  */
 export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
@@ -37,46 +47,50 @@ widgetKinds
         preview: dataWidgetPreview,
     })
     .add("multi", {
-        component: DashboardMultiWidget,
-        loadsData: true,
-        canFitContent: () => false,
+        view: ChartWidget,
+        untitled: _t("Untitled Multi-Widget"),
         model: "mystic.dashboard.multi.widget",
         preview: multiWidgetPreview,
     })
     .add("text", {
         component: DashboardTextWidget,
-        loadsData: false,
         canFitContent: () => true,
     })
     .add("page_break", {
         component: DashboardPageBreakWidget,
-        loadsData: false,
-        canFitContent: () => false,
     });
 
 /**
- * The buttons of the layout editor that add a widget to the dashboard, by
- * the method of `mystic.dashboard` each calls (`action_add_*`, which answers
- * with the action opening the new widget's form): its `label` and `icon`,
- * in the registry's sequence. Not one per kind: one button adds both texts
- * and page breaks.
+ * The buttons of the layout editor that add a widget to the dashboard: the
+ * `model` of the widget each makes, its `label` and its `icon`, in the
+ * registry's sequence. The key names the button on the page
+ * (`o_dashboard_action_add_<key>`). Not one per kind: one button adds both
+ * texts and page breaks.
  */
 export const addActions = registry.category("mystic_dashboard_add_actions");
 
 addActions
     .add(
-        "action_add_widget",
-        {label: _t("Add widget"), icon: "fa-plus"},
+        "widget",
+        {model: "mystic.dashboard.widget", label: _t("Add widget"), icon: "fa-plus"},
         {sequence: 10}
     )
     .add(
-        "action_add_static_widget",
-        {label: _t("Add static widget"), icon: "fa-code"},
+        "static_widget",
+        {
+            model: "mystic.dashboard.static.widget",
+            label: _t("Add static widget"),
+            icon: "fa-code",
+        },
         {sequence: 20}
     )
     .add(
-        "action_add_multi_widget",
-        {label: _t("Add multi-source widget"), icon: "fa-random"},
+        "multi_widget",
+        {
+            model: "mystic.dashboard.multi.widget",
+            label: _t("Add multi-source widget"),
+            icon: "fa-random",
+        },
         {sequence: 30}
     );
 
@@ -89,7 +103,7 @@ addActions
  * @returns {Object} its entry in `widgetKinds`
  */
 export function widgetKind(widget) {
-    return widgetKinds.get(widget._widget_model, widgetKinds.get("data"));
+    return widgetKinds.get(widget._kind, widgetKinds.get("data"));
 }
 
 /**
@@ -99,7 +113,26 @@ export function widgetKind(widget) {
  * @returns {Boolean}
  */
 export function canFitContent(widget) {
-    return widgetKind(widget).canFitContent(widget);
+    return Boolean(widgetKind(widget).canFitContent?.(widget));
+}
+
+/**
+ * @param {Object} widget as the dashboard view receives it
+ * @returns {Function} the component drawing it in its cell
+ */
+export function widgetComponent(widget) {
+    return widgetKind(widget).component || DashboardDataWidget;
+}
+
+/**
+ * Whether a widget fetches figures of its own once drawn.
+ *
+ * @param {Object} widget as the dashboard view receives it
+ * @returns {Boolean}
+ */
+export function loadsData(widget) {
+    const kind = widgetKind(widget);
+    return Boolean(kind.view || kind.loadsData);
 }
 
 /**

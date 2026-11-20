@@ -45,7 +45,7 @@ export class DashboardLayoutPanel extends Component {
         this.layoutKinds = LAYOUT_KINDS;
         this.addActions = addActions
             .getEntries()
-            .map(([method, action]) => ({method, ...action}));
+            .map(([key, action]) => ({key, ...action}));
         this.state = useState({width: this._storedWidth()});
         this.resizing = null;
         this._onResizeMove = this._onResizeMove.bind(this);

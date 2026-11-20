@@ -320,13 +320,13 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify first widget (text)
         text_widget_data = widgets[0]
-        self.assertEqual(text_widget_data["_widget_model"], "text")
+        self.assertEqual(text_widget_data["_kind"], "text")
         self.assertEqual(text_widget_data["widget_type"], "text_line")
         self.assertEqual(text_widget_data["size"], "4")
 
         # Verify second widget (chart)
         chart_widget_data = widgets[1]
-        self.assertEqual(chart_widget_data["_widget_model"], "data")
+        self.assertEqual(chart_widget_data["_kind"], "data")
         self.assertEqual(chart_widget_data["name"], "Test Chart")
         self.assertEqual(chart_widget_data["widget_type"], "chart")
         self.assertEqual(chart_widget_data["chart_type"], "bar")
@@ -336,14 +336,14 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify third widget (table)
         table_widget_data = widgets[2]
-        self.assertEqual(table_widget_data["_widget_model"], "data")
+        self.assertEqual(table_widget_data["_kind"], "data")
         self.assertEqual(table_widget_data["name"], "Test Table")
         self.assertEqual(table_widget_data["widget_type"], "table")
         self.assertEqual(table_widget_data["size"], "2")
 
         # Verify fourth widget (page break)
         page_break_data = widgets[3]
-        self.assertEqual(page_break_data["_widget_model"], "page_break")
+        self.assertEqual(page_break_data["_kind"], "page_break")
         self.assertEqual(page_break_data["widget_type"], "page_break")
         self.assertEqual(page_break_data["size"], "4")
 
@@ -885,7 +885,7 @@ class TestDashboardViewCalls(HttpCase):
 
         # Step 2: Fetch data for each data widget
         for widget in widgets:
-            if widget.get("_widget_model") == "data":
+            if widget.get("_kind") == "data":
                 widget_id = widget["id"]
 
                 data_response = self.url_open(

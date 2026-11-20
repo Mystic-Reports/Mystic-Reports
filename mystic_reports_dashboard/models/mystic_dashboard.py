@@ -581,62 +581,17 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         return self.last_item_sequence + 10
 
-    def action_add_widget(self):
-        """Open the form of a new data widget (chart or table).
+    def action_add_item(self, model):
+        """Open the form of a new widget of a kind, which the layout editor
+        asks for by its model.
 
-        Its item is created with it, from the context.
+        :param model: the name of one of the models an item holds
         """
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Widget"),
-            "res_model": "mystic.dashboard.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
-            },
-        }
-
-    def action_add_multi_widget(self):
-        """Open modal form to create a new multi-source widget"""
-        self.ensure_one()
-
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Multi-Source Widget"),
-            "res_model": "mystic.dashboard.multi.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Multi-Source Widget",
-            },
-        }
-
-    def action_add_static_widget(self):
-        """Open the form of a new static widget (text or page break).
-
-        Its item is created with it, from the context.
-        """
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Static Widget"),
-            "res_model": "mystic.dashboard.static.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
-                "default_static_type": "text",
-                "default_text_content": "<p>Heading Text</p>",
-            },
-        }
+        Item = self.env["mystic.dashboard.item"]
+        if model not in Item._fields["item_model"].get_values(self.env):
+            raise UserError(self.env._("No widget of this kind can be added."))
+        return self.env[model]._dashboard_new_widget_action(self)
 
     @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):

@@ -6,17 +6,14 @@ import {periodParams} from "../periods";
 import {registry} from "@web/core/registry";
 
 /**
- * The model a widget's data and drill-downs are asked of: its kind's, as the
- * kinds registry names it. Looked up, not imported: the registry's file
- * imports the components that use this.
+ * The model a widget's data and drill-downs are asked of: its own, which the
+ * server sends with it (`_dashboard_view_data`).
  *
  * @param {Object} widget as the dashboard view receives it
- * @returns {String|undefined}
+ * @returns {String|undefined} none for a widget not saved yet, in a preview
  */
 export function widgetModel(widget) {
-    return registry
-        .category("mystic_dashboard_widget_kinds")
-        .get(widget?._widget_model || "data", {}).model;
+    return widget?._model;
 }
 
 export function useWidgetData(widgetId) {
@@ -37,7 +34,7 @@ export function useWidgetData(widgetId) {
     // The kind of widget, "data" or "multi": with the widget's id it makes
     // the loader key
     function getKind() {
-        return component.props.widget?._widget_model || "data";
+        return component.props.widget?._kind || "data";
     }
 
     function getLoaderKey() {
@@ -65,11 +62,19 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            const model = widgetModel(component.props.widget);
-            const data = model
-                ? await orm.call(model, "dashboard_data", [[widgetId]], {
-                      period: periodParams(config),
-                  })
+            // A kind no module registered is drawn as a data widget, which
+            // another kind's data would break. Looked up, not imported: the
+            // registry's file imports the components that use this hook
+            const known = registry
+                .category("mystic_dashboard_widget_kinds")
+                .contains(getKind());
+            const data = known
+                ? await orm.call(
+                      widgetModel(component.props.widget),
+                      "dashboard_data",
+                      [[widgetId]],
+                      {period: periodParams(config)}
+                  )
                 : {error: "Unknown widget kind"};
 
             // Only update if this is still the latest request

@@ -242,7 +242,7 @@ export class DashboardWidget extends Component {
         this.notification = useService("notification")
         this.orm = useService("orm");
         this.drilldownService = useDrilldown(
-            "mystic.dashboard.widget",
+            this.props.widget._model,
             this.props.widget.id,
             this.props.dashboardConfig
         );
@@ -278,7 +278,7 @@ export class DashboardWidget extends Component {
         this.state.exportingExcel = true;
         try {
             const tableData = await this.orm.call(
-                "mystic.dashboard.widget",
+                this.props.widget._model,
                 "dashboard_data",
                 [[this.props.widget.id]],
                 {period: periodParams(this.props.dashboardConfig)}

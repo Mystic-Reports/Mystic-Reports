@@ -12,7 +12,7 @@ import {
     useRef,
     useState,
 } from "@odoo/owl";
-import {canFitContent, widgetKind} from "./widget_kinds";
+import {canFitContent, widgetComponent} from "./widget_kinds";
 import {fitLayout, resizedHeight, storedRow} from "./fit_layout";
 import {DashboardLayoutPanel} from "./dashboard_layout_panel";
 import {_t} from "@web/core/l10n/translation";
@@ -320,7 +320,7 @@ export class Dashboard extends Component {
      * @returns {Function} the component that draws it, by its kind
      */
     widgetComponent(widget) {
-        return widgetKind(widget).component;
+        return widgetComponent(widget);
     }
 
     /** Rows a page ends on, for the lines drawn across a print layout */

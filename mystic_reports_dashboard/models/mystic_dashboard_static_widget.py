@@ -40,11 +40,7 @@ class MysticDashboardStaticWidget(models.Model):
     # FIELDS
     # -------------------------------------------------------------------------
 
-    name = fields.Char(
-        required=True,
-        index=True,
-        help="Internal name for this widget",
-    )
+    name = fields.Char(help="Internal name for this widget")
 
     sequence = fields.Integer(
         default=10,
@@ -122,9 +118,18 @@ class MysticDashboardStaticWidget(models.Model):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
-    def _dashboard_view_data(self, palette):
+    @api.model
+    def _dashboard_new_widget_action(self, dashboard):
+        action = super()._dashboard_new_widget_action(dashboard)
+        action["name"] = self.env._("Add Static Widget")
+        action["context"].update(
+            default_static_type="text", default_text_content="<p>Heading Text</p>"
+        )
+        return action
+
+    def _dashboard_view_values(self):
         # Its content is all there is to draw
-        return {**self.get_widget_data(), "_widget_model": self._dashboard_kind()}
+        return self.get_widget_data()
 
     def _dashboard_kind(self):
         # Drawn as its type

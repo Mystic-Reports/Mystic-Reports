@@ -8,11 +8,19 @@ import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 defineMailModels();
 preloadBundle("web.chartjs_lib");
 
+// The models of the kinds, as the server names them with each widget
+const MODELS = {
+    data: "mystic.dashboard.widget",
+    multi: "mystic.dashboard.multi.widget",
+    text: "mystic.dashboard.static.widget",
+    page_break: "mystic.dashboard.static.widget",
+};
+
 /**
  * A widget as the dashboard view receives it, held by item `itemId`.
  *
  * @param {Number} itemId
- * @param {String} kind its `_widget_model`
+ * @param {String} kind its `_kind`
  * @param {Object} [values]
  * @returns {Object}
  */
@@ -23,7 +31,8 @@ function widget(itemId, kind, values = {}) {
         name: `Widget ${itemId}`,
         title: false,
         note: false,
-        _widget_model: kind,
+        _kind: kind,
+        _model: MODELS[kind],
         min_w: 1,
         min_h: 1,
         default_w: 3,

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mystic_reports_dashboard.DashboardDataWidget">
+        <DashboardWidgetFrame widget="props.widget"
+                              dashboardConfig="props.dashboardConfig"
+                              untitled="untitled"
+                              className="className">
+            <DataStateWrapper state="state">
+                <t t-set-slot="default">
+                    <t t-component="kind.view"
+                       widget="props.widget"
+                       data="state.data"
+                       dashboardConfig="props.dashboardConfig"/>
+                </t>
+            </DataStateWrapper>
+        </DashboardWidgetFrame>
+    </t>
+</templates>

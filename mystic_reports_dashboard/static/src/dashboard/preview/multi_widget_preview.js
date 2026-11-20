@@ -1,7 +1,5 @@
 /** @odoo-module **/
 
-import {ChartWidget} from "../components/chart_widget";
-
 /**
  * Whether a source is enough to be drawn: the server leaves out the others.
  *
@@ -36,7 +34,6 @@ function getConfigStatus(config) {
  * `widgetKinds`): it is always a chart.
  */
 export const multiWidgetPreview = {
-    component: ChartWidget,
     dataType: () => "chart",
     status: getConfigStatus,
 };

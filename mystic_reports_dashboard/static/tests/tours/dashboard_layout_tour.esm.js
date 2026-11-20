@@ -296,7 +296,7 @@ registry.category("web_tour.tours").add("dashboard_multi_widget_fit_tour", {
                 const cell = widget.closest(".o_dashboard_placement");
                 if (widget.offsetHeight > cell.clientHeight + 1) {
                     const content = widget.querySelector(".o_dashboard_widget_content");
-                    const view = widget.querySelector(".o_multi_chart_widget_view");
+                    const view = widget.querySelector(".o_dashboard_widget_chart");
                     throw new Error(
                         `widget=${widget.offsetHeight} cell=${cell.clientHeight} ` +
                             `content=${content.offsetHeight}/${content.scrollHeight} ` +
