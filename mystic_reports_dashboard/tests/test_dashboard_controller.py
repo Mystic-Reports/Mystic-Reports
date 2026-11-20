@@ -438,10 +438,15 @@ class TestDashboardController(HttpCase):
         )
         alpha = self.test_partners[0]
 
-        def call(route, period, **params):
+        def call(method, period, *args):
             return self.make_jsonrpc_request(
-                f"/mystic_dashboard/{route}",
-                {"widget_id": widget.id, "period": period, **params},
+                f"/web/dataset/call_kw/{method}",
+                {
+                    "model": WIDGET,
+                    "method": method,
+                    "args": [[widget.id], *args],
+                    "kwargs": {"period": period},
+                },
             )
 
         def data(period):
@@ -467,9 +472,9 @@ class TestDashboardController(HttpCase):
                 sorted(data(period)["labels"]),
                 sorted(partners.mapped("name")),
             )
-            self.assertEqual(shown(call("widget_dataset", period)), partners)
+            self.assertEqual(shown(call("dashboard_dataset", period)), partners)
             self.assertEqual(
-                shown(call("chart_drilldown", period, x_value=alpha.name)),
+                shown(call("dashboard_drilldown", period, {"x_value": alpha.name})),
                 partners & alpha,
             )
 

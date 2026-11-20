@@ -5,6 +5,20 @@ import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {periodParams} from "../periods";
 import {registry} from "@web/core/registry";
 
+/**
+ * The model a widget's data and drill-downs are asked of: its kind's, as the
+ * kinds registry names it. Looked up, not imported: the registry's file
+ * imports the components that use this.
+ *
+ * @param {Object} widget as the dashboard view receives it
+ * @returns {String|undefined}
+ */
+export function widgetModel(widget) {
+    return registry
+        .category("mystic_dashboard_widget_kinds")
+        .get(widget?._widget_model || "data", {}).model;
+}
+
 export function useWidgetData(widgetId) {
     const component = useComponent();
     // Not `useService`: its calls never answer once the component is gone,
@@ -20,17 +34,10 @@ export function useWidgetData(widgetId) {
     let currentRequestId = 0;
     let prevConfig = null;
 
-    // The kind of widget, "data" or "multi": its entry in the kinds registry
-    // names the model the widget's data is asked of, and with the widget's
-    // id it makes the loader key
+    // The kind of widget, "data" or "multi": with the widget's id it makes
+    // the loader key
     function getKind() {
         return component.props.widget?._widget_model || "data";
-    }
-
-    // Looked up, not imported: the registry's file imports the components
-    // that use this hook
-    function getModel() {
-        return registry.category("mystic_dashboard_widget_kinds").get(getKind(), {}).model;
     }
 
     function getLoaderKey() {
@@ -58,7 +65,7 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            const model = getModel();
+            const model = widgetModel(component.props.widget);
             const data = model
                 ? await orm.call(model, "dashboard_data", [[widgetId]], {
                       period: periodParams(config),

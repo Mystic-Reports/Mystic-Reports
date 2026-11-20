@@ -3,7 +3,7 @@
 import logging
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import is_html_empty
 
 _logger = logging.getLogger(__name__)
@@ -116,23 +116,55 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # Whatever goes wrong is answered as ``{"error": message}``, which the
     # view shows in the widget's place.
 
-    def dashboard_data(self, period=None):
-        """The widget's data, as the dashboard view draws it.
+    def _dashboard_answer(self, period, answer, failure):
+        """What ``answer`` gives for the widget, read for a dashboard period.
 
         :param period: the dashboard period, as `_dashboard_period_context`
             takes it; None without one
+        :param answer: called with the widget, its context carrying the period
+        :param failure: what the error says failed
         """
         widget = self.exists()
         if not widget:
             return {"error": "Widget not found"}
         try:
             widget.ensure_one()
-            return widget.with_context(
-                **self._dashboard_period_context_for(period)
-            ).get_widget_data()
+            return answer(
+                widget.with_context(**self._dashboard_period_context_for(period))
+            )
+        except AccessError as e:
+            # Refusing is an answer, not a failure to log
+            return {"error": str(e)}
         except Exception as e:
-            _logger.error("Failed to load widget data", exc_info=True)
-            return {"error": f"Failed to load widget data: {str(e)}"}
+            _logger.error(failure, exc_info=True)
+            return {"error": f"{failure}: {str(e)}"}
+
+    def dashboard_data(self, period=None):
+        """The widget's data, as the dashboard view draws it."""
+        return self._dashboard_answer(
+            period,
+            lambda widget: widget.get_widget_data(),
+            "Failed to load widget data",
+        )
+
+    def dashboard_drilldown(self, target, period=None):
+        """The action opening the records behind what was clicked on the
+        widget, for the period it is shown for.
+
+        :param target: dict, what was clicked, as the widget's kind names it
+            (`_dashboard_drilldown_action`)
+        """
+        return self._dashboard_answer(
+            period,
+            lambda widget: widget._dashboard_drilldown_action(target),
+            "Drill-down failed",
+        )
+
+    def _dashboard_drilldown_action(self, target):
+        """The drill-down of this kind of widget: an ir.actions.act_window
+        as a dict, or ``{"error": message}``. It refuses a user who may not
+        read the records' model."""
+        return {"error": "This widget has no records to open"}
 
     @api.model
     def dashboard_preview(self, config, period=None):

@@ -51,10 +51,12 @@ def drilldown_action(env, model, domain, name, view_type=None, view_context=None
         context = {
             k: v for k, v in context.items() if not k.startswith("search_default_")
         }
-        # Without an id the client keeps this domain on reload, instead of
-        # loading the model's action afresh
+        # Without an id or a path the client keeps this domain on reload and
+        # on coming back to the page, instead of loading the model's action
+        # afresh: it puts either in the page's address, and reads it back
         action.pop("id", None)
         action.pop("xml_id", None)
+        action.pop("path", None)
     else:
         defined = set(
             env["ir.ui.view"]

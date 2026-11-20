@@ -2,33 +2,25 @@
 
 import {_t} from "@web/core/l10n/translation";
 import {periodParams} from "../dashboard/periods";
-import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 
 /**
- * Composable for drill-down functionality.
+ * Opening the records behind a widget: what was clicked on it, or all it is
+ * drawn from. The widget's model answers with the action, for the dashboard
+ * period the widget is shown for.
  *
- * Provides reusable drill-down logic that works across pivot tables, charts,
- * and any future visualizations. Handles dashboard period config injection,
- * RPC calls, and action execution.
- *
- * @param {Number} widgetId - Widget ID
+ * @param {String} model - The widget's model
+ * @param {Number} widgetId - Widget ID; none for an unsaved widget's preview
  * @param {Object} dashboardConfig - Dashboard config (period, customStart, etc.)
- * @returns {Object} - { drilldown } function
+ * @returns {Object} - { drilldown, openDataset }
  */
-export function useDrilldown(widgetId, dashboardConfig) {
+export function useDrilldown(model, widgetId, dashboardConfig) {
     const action = useService("action");
     const notification = useService("notification");
+    const orm = useService("orm");
 
-    /**
-     * Perform drill-down for any visualization type.
-     *
-     * @param {String} endpoint - RPC endpoint (/mystic_dashboard/cell_drilldown or chart_drilldown)
-     * @param {Object} params - Endpoint-specific params (row_values, x_value, etc.)
-     */
-    async function drilldown(endpoint, params) {
-        // Without a saved widget id there is nothing to drill into (e.g. the
-        // dashboard builder preview renders an unsaved widget config).
+    async function open(method, args) {
+        // An unsaved widget has nothing to ask
         if (!widgetId) {
             notification.add(_t("Save the widget to enable drill-down."), {
                 type: "info",
@@ -36,22 +28,16 @@ export function useDrilldown(widgetId, dashboardConfig) {
             return;
         }
 
-        // Build RPC params with widget_id
-        // The drill-down counts what the widget showed: same period
-        const rpcParams = {
-            widget_id: widgetId,
-            ...params,
-            period: periodParams(dashboardConfig),
-        };
-
-        // Show loading notification
         const closeNotification = notification.add(_t("Loading data..."), {
             type: "info",
             sticky: false,
         });
 
         try {
-            const actionResult = await rpc(endpoint, rpcParams);
+            // The records counted are those the widget showed: same period
+            const actionResult = await orm.call(model, method, [[widgetId], ...args], {
+                period: periodParams(dashboardConfig),
+            });
 
             if (actionResult.error) {
                 notification.add(_t("Unable to load data: %s", actionResult.error), {
@@ -70,5 +56,11 @@ export function useDrilldown(widgetId, dashboardConfig) {
         }
     }
 
-    return {drilldown};
+    return {
+        // What was clicked, as the widget's kind names it
+        // (`_dashboard_drilldown_action`)
+        drilldown: (target) => open("dashboard_drilldown", [target]),
+        // Every record the widget is drawn from: a data widget's alone
+        openDataset: () => open("dashboard_dataset", []),
+    };
 }

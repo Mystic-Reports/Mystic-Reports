@@ -396,6 +396,30 @@ class MysticDashboardWidget(models.Model):
             "palette": self._chart_palette(dashboard._palette()),
         }
 
+    def _dashboard_drilldown_action(self, target):
+        """A pivot table's cell (``row_values``, ``col_value``,
+        ``measure_idx``), or a chart's point (``x_value``, ``series_value``)."""
+        self.env[self.model_name].check_access("read")
+        if self.widget_type == "table":
+            return self.get_cell_drilldown_action(
+                target["row_values"],
+                target.get("col_value"),
+                target.get("measure_idx", 0),
+            )
+        return self.get_chart_drilldown_action(
+            target["x_value"], target.get("series_value")
+        )
+
+    def dashboard_dataset(self, period=None):
+        """The action opening every record the widget is drawn from, for the
+        dashboard period it is shown for; ``{"error": message}`` otherwise."""
+
+        def dataset(widget):
+            widget.env[widget.model_name].check_access("read")
+            return widget.get_dataset_action()
+
+        return self._dashboard_answer(period, dataset, "Opening the dataset failed")
+
     def _dashboard_type_label(self):
         if self.widget_type == "chart":
             return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")

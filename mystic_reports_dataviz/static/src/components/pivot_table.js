@@ -16,6 +16,7 @@ export class PivotTable extends Component {
 
     setup() {
         this.drilldownService = useDrilldown(
+            "mystic.dashboard.widget",
             this.props.widgetId,
             this.props.dashboardConfig
         );
@@ -166,7 +167,7 @@ export class PivotTable extends Component {
         const measureIdx = colIndex % numMeasures;
 
         // Perform drill-down using reusable composable
-        await this.drilldownService.drilldown("/mystic_dashboard/cell_drilldown", {
+        await this.drilldownService.drilldown({
             row_values: rowValues,
             col_value: colValue,
             measure_idx: measureIdx,
