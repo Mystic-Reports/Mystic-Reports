@@ -41,7 +41,7 @@ widgetKinds
     .add("data", {
         view: DataWidgetView,
         buttons: DataWidgetButtons,
-        // A table has a height of its own; a chart or a card scales to its box
+        // A table has a height of its own; a chart scales to its box
         canFitContent: (widget) => widget.widget_type === "table",
         model: "mystic.dashboard.widget",
         preview: dataWidgetPreview,

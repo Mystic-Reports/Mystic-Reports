@@ -106,11 +106,10 @@ test("only tables and texts can grow with their content", () => {
     const widgets = [
         widget(1, "data", {widget_type: "chart"}),
         widget(1, "data", {widget_type: "table"}),
-        widget(1, "data", {widget_type: "stat_card"}),
         widget(2, "multi"),
         widget(3, "text"),
         widget(4, "page_break"),
     ];
 
-    expect(widgets.map(canFitContent)).toEqual([false, true, false, false, true, false]);
+    expect(widgets.map(canFitContent)).toEqual([false, true, false, true, false]);
 });

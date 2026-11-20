@@ -10,9 +10,6 @@
                 widget="props.widget"
                 data="props.data"
                 dashboardConfig="props.dashboardConfig"/>
-        <StatCardWidget t-elif="props.widget.widget_type === 'stat_card'"
-                widget="props.widget"
-                data="props.data"/>
     </t>
 
     <t t-name="mystic_reports_dashboard.DataWidgetButtons">
