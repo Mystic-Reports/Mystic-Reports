@@ -864,14 +864,12 @@ class TestDashboardWidgets(TransactionCase):
             date_field_id=self.field_create_date.id,
         ).with_context(tz="Europe/Kyiv")
 
-        domain = widget._build_period_domain(
-            {
-                "period": "custom",
-                "custom_start": datetime(2026, 8, 18, 21, 0),
-                "custom_end": datetime(2026, 8, 19, 20, 59, 59),
-                "filter_type": "date",
-            }
-        )
+        domain = widget.with_context(
+            dashboard_period="custom",
+            dashboard_custom_start=datetime(2026, 8, 18, 21, 0),
+            dashboard_custom_end=datetime(2026, 8, 19, 20, 59, 59),
+            dashboard_filter_type="date",
+        )._build_period_domain()
 
         self.assertEqual(
             domain,
@@ -886,14 +884,12 @@ class TestDashboardWidgets(TransactionCase):
             date_field_id=self.field_create_date.id,
         ).with_context(tz="Europe/Kyiv")
 
-        domain = widget._build_period_domain(
-            {
-                "period": "custom",
-                "custom_start": datetime(2026, 8, 19, 7, 30),
-                "custom_end": datetime(2026, 8, 19, 8, 45),
-                "filter_type": "datetime",
-            }
-        )
+        domain = widget.with_context(
+            dashboard_period="custom",
+            dashboard_custom_start=datetime(2026, 8, 19, 7, 30),
+            dashboard_custom_end=datetime(2026, 8, 19, 8, 45),
+            dashboard_filter_type="datetime",
+        )._build_period_domain()
 
         self.assertEqual(
             domain,
@@ -985,7 +981,7 @@ class TestDashboardWidgets(TransactionCase):
             dashboard_filter_type="date",
         )._source_chart(source)
 
-        domain = chart._build_period_domain(chart._dashboard_period_config())
+        domain = chart._build_period_domain()
 
         self.assertEqual(
             domain,
@@ -1144,7 +1140,7 @@ class TestDashboardWidgets(TransactionCase):
             dashboard_filter_type="datetime",
         )._source_chart(source)
 
-        domain = chart._build_period_domain(chart._dashboard_period_config())
+        domain = chart._build_period_domain()
 
         self.assertEqual(
             domain,
@@ -1162,14 +1158,16 @@ class TestDashboardWidgets(TransactionCase):
     def test_a_deleted_predefined_period_filters_nothing(self):
         widget = self._create_chart_widget(date_field_id=self.field_create_date.id)
 
-        domain = widget._build_period_domain(
-            {"period": "mystic_period", "period_id": 999999, "filter_type": "datetime"}
-        )
+        domain = widget.with_context(
+            dashboard_period="mystic_period",
+            dashboard_period_id=999999,
+            dashboard_filter_type="datetime",
+        )._build_period_domain()
 
         self.assertEqual(domain, [])
 
     def test_period_context_carries_the_predefined_period(self):
-        context = self.Dashboard._period_context(
+        context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
             {"period": "mystic_period", "period_id": "7"}
         )
 

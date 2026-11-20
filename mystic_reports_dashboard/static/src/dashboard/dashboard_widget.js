@@ -238,7 +238,7 @@ export class DashboardWidget extends Component {
 
     setup() {
         this.state = useState({
-            hasMismatch: false,
+            exportingExcel: false,
         });
         this.notification = useService("notification")
         this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
@@ -264,10 +264,6 @@ export class DashboardWidget extends Component {
 
     get isTableWidget() {
         return this.props.widget.widget_type === "table";
-    }
-
-    onMismatchChange(hasMismatch) {
-        this.state.hasMismatch = hasMismatch;
     }
 
     async onExcelClick() {

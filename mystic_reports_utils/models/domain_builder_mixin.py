@@ -87,12 +87,6 @@ class DomainBuilderMixin(models.AbstractModel):
         readonly=True,
         store=True,
     )
-    has_period_type_mismatch = fields.Boolean(
-        compute="_compute_period_type_mismatch",
-        string="Period Type Mismatch",
-        help="Indicates if dashboard filter type doesn't match widget's date field type",
-    )
-
     # Helper sets of ``ir.model.fields`` usable as group-by / aggregate targets
     # for the selected model. Used as the domain source for field selectors so
     # the UI only offers fields that ``read_group()`` can actually handle
@@ -125,25 +119,6 @@ class DomainBuilderMixin(models.AbstractModel):
                         name=record.display_name,
                     )
                 )
-
-    @api.depends("date_field_id", "date_field_id.ttype")
-    def _compute_period_type_mismatch(self):
-        """Compute if dashboard filter type doesn't match widget's date field type."""
-        dashboard_filter_type = self.env.context.get(
-            "dashboard_filter_type", "datetime"
-        )
-
-        for record in self:
-            if not record.sudo().date_field_id or record.override_dashboard_period:
-                record.has_period_type_mismatch = False
-                continue
-
-            widget_field_type = record.sudo().date_field_id.ttype
-
-            # Mismatch when types don't align
-            record.has_period_type_mismatch = (
-                dashboard_filter_type == "datetime" and widget_field_type == "date"
-            ) or (dashboard_filter_type == "date" and widget_field_type == "datetime")
 
     # Field types that can be aggregated as numeric measures.
     _AGGREGATABLE_TTYPES = ("integer", "float", "monetary")
@@ -227,15 +202,9 @@ class DomainBuilderMixin(models.AbstractModel):
         allowed_model_names = self.env["ir.model.access"]._get_allowed_models("read")
         return [("transient", "=", False), ("model", "in", list(allowed_model_names))]
 
-    def _build_period_domain(self, dashboard_period_config=None):
-        """Build domain for period filtering with graceful date/datetime mismatch handling.
-
-        Args:
-            dashboard_period_config: Dict with keys: period, custom_start, custom_end,
-                                    filter_type ('date' or 'datetime').
-                                    Used as the period unless the widget overrides it;
-                                    a Mystic period of the widget's own is still
-                                    anchored on it.
+    def _build_period_domain(self):
+        """The domain keeping the records of the period in force
+        (`_period_config`) on the date field, a date or a datetime one.
 
         Returns:
             List: Domain for date filtering
@@ -245,7 +214,7 @@ class DomainBuilderMixin(models.AbstractModel):
             return []
 
         field_type = self.sudo().date_field_id.ttype
-        config = self._period_config(dashboard_period_config)
+        config = self._period_config()
         if config["period"] == "custom" and config["filter_type"] == "datetime":
             # Moments are compared as picked, not through local time
             dates = self._get_normalized_period_bounds(
@@ -256,7 +225,7 @@ class DomainBuilderMixin(models.AbstractModel):
                 field_type,
             )
         else:
-            bounds = self._period_bounds(dashboard_period_config)
+            bounds = self._period_bounds()
             dates = self._field_bounds(bounds, field_type) if bounds else None
 
         if dates:
@@ -290,13 +259,9 @@ class DomainBuilderMixin(models.AbstractModel):
         return expression.AND([domain, filters._domain()])
 
     def _build_domain(self):
-        """Build complete domain from period filtering AND custom domain.
-
-        The dashboard period is read from the context. A widget overriding it
-        still gets it: a Mystic period is anchored on it.
-        """
+        """Build complete domain from period filtering AND custom domain."""
         self.ensure_one()
-        period_domain = self._build_period_domain(self._dashboard_period_config())
+        period_domain = self._build_period_domain()
         custom_domain = self._build_custom_domain()
         return expression.AND([period_domain, custom_domain])
 

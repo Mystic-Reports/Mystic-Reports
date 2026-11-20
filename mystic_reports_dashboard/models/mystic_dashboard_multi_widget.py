@@ -136,9 +136,20 @@ class MysticDashboardMultiWidget(models.Model):
             "palette": self._chart_palette(palette),
         }
 
-    def _dashboard_preview_data(self, dashboard, config):
+    def _dashboard_placeholder_values(self, dashboard, now=None):
+        """The period of its figures: its own, when it has one."""
+        # Without, the period fields hold defaults that filter nothing
+        if not self.override_dashboard_period:
+            return super()._dashboard_placeholder_values(dashboard, now)
+        return dashboard._placeholder_values(
+            self._period_bounds(),
+            self._period_name(self._period_config()),
+            now,
+        )
+
+    def _dashboard_preview_data(self, dashboard):
         return {
-            **super()._dashboard_preview_data(dashboard, config),
+            **super()._dashboard_preview_data(dashboard),
             "palette": self._chart_palette(dashboard._palette()),
         }
 

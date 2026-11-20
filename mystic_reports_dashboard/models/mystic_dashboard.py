@@ -343,7 +343,9 @@ class MysticDashboard(models.Model):
         :return: dict keyed by the widgets' loader keys
         """
         self.ensure_one()
-        context = self._period_context(period or {})
+        context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
+            period or {}
+        )
         snapshot = {}
         for item in self.item_ids:
             widget = item.item_ref
@@ -358,29 +360,6 @@ class MysticDashboard(models.Model):
                 )
         return snapshot
 
-    @api.model
-    def _period_context(self, period):
-        """Context keys the widgets read their period from.
-
-        :param period: dict with ``period`` and optionally ``filter_type``,
-            ``custom_start``, ``custom_end``
-        """
-        context = {}
-        if period.get("period"):
-            context["dashboard_period"] = period["period"]
-            context["dashboard_filter_type"] = period.get("filter_type") or "datetime"
-            if period.get("period_id"):
-                context["dashboard_period_id"] = int(period["period_id"])
-            if period.get("custom_start"):
-                context["dashboard_custom_start"] = fields.Datetime.from_string(
-                    period["custom_start"]
-                )
-            if period.get("custom_end"):
-                context["dashboard_custom_end"] = fields.Datetime.from_string(
-                    period["custom_end"]
-                )
-        return context
-
     def _placeholders(self):
         """What the placeholders of its text widgets, titles and notes read,
         for the dashboard period the context carries: the dashboard's values,
@@ -391,11 +370,11 @@ class MysticDashboard(models.Model):
             such values by "<kind>_<id>", the key the widget's data go by
         """
         self.ensure_one()
-        Widget = self.env["mystic.dashboard.widget"]
-        config = Widget._dashboard_period_config()
-        now = Widget._utc_to_user_datetime(fields.Datetime.now())
+        now = self.env["mystic.dashboard.period.mixin"]._utc_to_user_datetime(
+            fields.Datetime.now()
+        )
         values = {
-            "dashboard": self._period_placeholder_values(config, now),
+            "dashboard": self._period_placeholder_values(now),
             "widgets": {},
         }
         for item in self.item_ids:
@@ -409,21 +388,17 @@ class MysticDashboard(models.Model):
                 # A widget this user cannot read shows nothing either
                 continue
             key = f"{widget._dashboard_kind()}_{widget.id}"
-            values["widgets"][key] = widget._dashboard_placeholder_values(
-                self, config, now
-            )
+            values["widgets"][key] = widget._dashboard_placeholder_values(self, now)
         return values
 
     @api.model
-    def _period_placeholder_values(self, config, now=None):
-        """The placeholders' text for the dashboard period itself.
-
-        :param config: the dashboard period, as `_dashboard_period_config`
-            returns it
-        """
-        Widget = self.env["mystic.dashboard.widget"]
+    def _period_placeholder_values(self, now=None):
+        """The placeholders' text for the dashboard period itself, which the
+        context carries."""
+        Period = self.env["mystic.dashboard.period.mixin"]
+        config = Period._dashboard_period_config()
         return self._placeholder_values(
-            Widget._dashboard_period_bounds(config), Widget._period_name(config), now
+            Period._dashboard_period_bounds(config), Period._period_name(config), now
         )
 
     @api.model
@@ -438,7 +413,7 @@ class MysticDashboard(models.Model):
         :return: dict of text by placeholder name
         """
         if now is None:
-            now = self.env["mystic.dashboard.widget"]._utc_to_user_datetime(
+            now = self.env["mystic.dashboard.period.mixin"]._utc_to_user_datetime(
                 fields.Datetime.now()
             )
         lang = get_lang(self.env)

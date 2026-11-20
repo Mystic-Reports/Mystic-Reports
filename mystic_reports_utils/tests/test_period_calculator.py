@@ -44,13 +44,8 @@ class TestPeriodCalculator(TransactionCase):
         bounds = (
             self.env["mystic.domain.builder.mixin"]
             .with_context(tz="UTC")
-            ._dashboard_period_bounds(
-                {
-                    "period": "custom",
-                    "filter_type": "date",
-                    "custom_start": datetime(2026, 10, 1),
-                    "custom_end": datetime(2026, 10, 10),
-                }
+            ._period_local_bounds(
+                "custom", datetime(2026, 10, 1), datetime(2026, 10, 10), "date"
             )
         )
         self.assertEqual(bounds, (datetime(2026, 10, 1), datetime(2026, 10, 11)))
@@ -64,14 +59,7 @@ class TestPeriodCalculator(TransactionCase):
         start, end = datetime(2025, 10, 1), datetime(2025, 10, 10)
         week = self.env["mystic.period"].create({"kind": "before_end", "span": 7})
 
-        anchor = widget._dashboard_period_bounds(
-            {
-                "period": "custom",
-                "filter_type": "datetime",
-                "custom_start": start,
-                "custom_end": end,
-            }
-        )
+        anchor = widget._period_local_bounds("custom", start, end, "datetime")
         self.assertEqual(
             week.get_bounds(anchor), (datetime(2025, 10, 3), datetime(2025, 10, 10))
         )

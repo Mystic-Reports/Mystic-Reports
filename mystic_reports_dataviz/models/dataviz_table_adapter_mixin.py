@@ -209,7 +209,6 @@ class PivotToListAdapter(models.AbstractModel):
             "col_headers": col_headers,
             "rows": rows,
             "header_orientation": self.table_header_orientation,
-            "has_period_type_mismatch": self.has_period_type_mismatch,
         }
 
     def _extract_multidim_config(self):
@@ -501,7 +500,7 @@ class PivotToListAdapter(models.AbstractModel):
         bounds = None
         # Without a date field, its period filters nothing
         if self.sudo().date_field_id:
-            bounds = self._period_bounds(self._dashboard_period_config())
+            bounds = self._period_bounds()
         if bounds:
             now = self._utc_to_user_datetime(fields.Datetime.now())
             start = bounds[0]
@@ -1143,7 +1142,6 @@ class PivotToListAdapter(models.AbstractModel):
             "show_col_totals": show_col_totals,
             "header_orientation": self.table_header_orientation,
             "row_label_width": self.table_row_label_width,
-            "has_period_type_mismatch": self.has_period_type_mismatch,
             # Drill-down metadata
             "model_name": self.model_name,
             "col_keys": list(col_keys) if col_keys else [],

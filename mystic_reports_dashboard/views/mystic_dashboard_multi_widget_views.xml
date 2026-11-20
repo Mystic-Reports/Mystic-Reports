@@ -89,6 +89,28 @@
                                         </form>
                                     </field>
                                 </page>
+                                <!-- Its own period, as a data widget's: every source is
+                                     filtered by it on its date field -->
+                                <page string="Period" name="period">
+                                    <group name="period">
+                                        <field name="override_dashboard_period"
+                                               help="When enabled, this widget uses its own period settings instead of the dashboard's period configuration."/>
+                                        <field name="period_type"
+                                               invisible="override_dashboard_period == False"/>
+                                        <field name="mystic_period_id"
+                                               invisible="period_type != 'mystic_period' or override_dashboard_period == False"
+                                               required="period_type == 'mystic_period' and override_dashboard_period == True"/>
+                                        <field name="fixed_start_date"
+                                               invisible="period_type != 'fixed_start' or override_dashboard_period == False"
+                                               required="period_type == 'fixed_start' and override_dashboard_period == True"/>
+                                        <field name="custom_start_date"
+                                               invisible="period_type != 'custom' or override_dashboard_period == False"
+                                               required="period_type == 'custom' and override_dashboard_period == True"/>
+                                        <field name="custom_end_date"
+                                               invisible="period_type != 'custom' or override_dashboard_period == False"
+                                               required="period_type == 'custom' and override_dashboard_period == True"/>
+                                    </group>
+                                </page>
                                 <page string="Display" name="display">
                                     <group>
                                         <group>

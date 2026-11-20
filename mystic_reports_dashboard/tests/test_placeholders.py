@@ -56,7 +56,9 @@ class TestPlaceholderValues(TransactionCase):
         cls.dashboard = cls.env["mystic.dashboard"].create({"name": "Placeholders"})
 
     def placeholders(self, tz="UTC", **period):
-        context = self.dashboard._period_context(period)
+        context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
+            period
+        )
         return self.dashboard.with_context(tz=tz, **context)._placeholders()
 
     def test_a_single_day_reads_as_one_date_and_a_longer_period_as_two(self):
