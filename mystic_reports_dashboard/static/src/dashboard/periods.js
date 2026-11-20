@@ -7,30 +7,28 @@ import {serializeDateTime} from "@web/core/l10n/dates";
 export const PREDEFINED_PERIOD = "mystic_period";
 
 /**
- * The dashboard period as the server's routes take it.
+ * The dashboard period as the server takes it: the ``period`` of the
+ * dashboard's routes, and the print page's query.
  *
  * @param {Object|null} config the dashboard config
- * @param {String} [prefix] put before each key, as the widget routes expect
  * @returns {Object}
  */
-export function periodParams(config, prefix = "dashboard_") {
+export function periodParams(config) {
     if (!config) {
         return {};
     }
     const params = {
-        [`${prefix}period`]: config.period,
-        [`${prefix}filter_type`]: config.filterType || "datetime",
+        period: config.period,
+        filter_type: config.filterType || "datetime",
     };
     if (config.period === "custom") {
-        params[`${prefix}custom_start`] = config.customStart
+        params.custom_start = config.customStart
             ? serializeDateTime(config.customStart)
             : null;
-        params[`${prefix}custom_end`] = config.customEnd
-            ? serializeDateTime(config.customEnd)
-            : null;
+        params.custom_end = config.customEnd ? serializeDateTime(config.customEnd) : null;
     }
     if (config.period === PREDEFINED_PERIOD) {
-        params[`${prefix}period_id`] = config.periodId || null;
+        params.period_id = config.periodId || null;
     }
     return params;
 }

@@ -174,6 +174,31 @@ class TestMultiSource(TransactionCase):
             [dataset["data"] for dataset in data["datasets"]], [[0, 0, 0], [0, 0, 0]]
         )
 
+    @freeze_time("2026-10-15 10:00:00")
+    def test_a_source_leaving_out_empty_dates_has_no_value_for_them(self):
+        """The partners have no figure for March and April, which the period
+        and the rates put on the chart; the rates still count zero."""
+        self.partner_source.empty_dates = "gap"
+        widget = self.widget.with_context(
+            dashboard_period="custom",
+            # Kyiv dates, 01.01 to 30.04
+            dashboard_custom_start=datetime(2025, 12, 31, 22, 0),
+            dashboard_custom_end=datetime(2026, 4, 29, 21, 0),
+            dashboard_filter_type="date",
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            data["labels"],
+            ["January 2026", "February 2026", "March 2026", "April 2026"],
+        )
+        rates, partners = data["datasets"]
+        self.assertEqual(rates["data"], [0, 2, 0, 1])
+        self.assertEqual(partners["data"], [1, 1, None, None])
+        self.assertTrue(partners["spanGaps"])
+        self.assertFalse(rates["spanGaps"])
+
     @freeze_time("2026-03-10 10:00:00")
     def test_a_period_of_its_own_bounds_every_source(self):
         """Last month is February: its two rates and the partner made on its

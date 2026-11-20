@@ -41,7 +41,7 @@ export function useDrilldown(widgetId, dashboardConfig) {
         const rpcParams = {
             widget_id: widgetId,
             ...params,
-            ...periodParams(dashboardConfig),
+            period: periodParams(dashboardConfig),
         };
 
         // Show loading notification

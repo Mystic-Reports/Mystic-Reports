@@ -344,7 +344,7 @@ class MysticDashboard(models.Model):
         """
         self.ensure_one()
         context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
-            period or {}
+            period
         )
         snapshot = {}
         for item in self.item_ids:

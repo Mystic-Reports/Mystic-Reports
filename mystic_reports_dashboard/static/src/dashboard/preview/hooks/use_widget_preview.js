@@ -2,6 +2,7 @@
 
 import {onWillUnmount, useEffect, useState} from "@odoo/owl";
 import {loadBundle} from "@web/core/assets";
+import {periodParams} from "../../periods";
 import {rpc} from "@web/core/network/rpc";
 import {widgetKinds} from "../../widget_kinds";
 
@@ -65,7 +66,7 @@ export function useWidgetPreview(kind, getConfig, getPeriod = () => "", options 
                 rpc('/mystic_dashboard/widget_preview', {
                     widget_config: config,
                     widget_kind: kind,
-                    period: period || null,
+                    period: period ? periodParams({period}) : null,
                 }),
                 // A form opened on a table has no Chart.js until it is turned
                 // into a chart

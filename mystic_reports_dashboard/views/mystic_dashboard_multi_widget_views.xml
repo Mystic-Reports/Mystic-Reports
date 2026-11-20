@@ -77,6 +77,7 @@
                                                            invisible="aggregation == 'count'"
                                                            required="aggregation != 'count'"/>
                                                     <field name="chart_type"/>
+                                                    <field name="empty_dates"/>
                                                 </group>
                                             </group>
                                             <group invisible="not model_id">
