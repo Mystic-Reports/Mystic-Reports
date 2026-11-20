@@ -24,7 +24,7 @@ class MysticDashboardMultiWidget(models.Model):
     ]
     _description = "Multi-Source Dashboard Widget"
     _order = "sequence, id"
-    _dashboard_data_key = "multi"
+    _dashboard_kind = "multi"
     _dashboard_view_fields = [
         "name",
         "title",

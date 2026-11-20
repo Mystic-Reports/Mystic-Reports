@@ -320,7 +320,7 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify first widget (text)
         text_widget_data = widgets[0]
-        self.assertEqual(text_widget_data["_kind"], "text")
+        self.assertEqual(text_widget_data["_kind"], "static")
         self.assertEqual(text_widget_data["widget_type"], "text_line")
         self.assertEqual(text_widget_data["size"], "4")
 
@@ -343,7 +343,7 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify fourth widget (page break)
         page_break_data = widgets[3]
-        self.assertEqual(page_break_data["_kind"], "page_break")
+        self.assertEqual(page_break_data["_kind"], "static")
         self.assertEqual(page_break_data["widget_type"], "page_break")
         self.assertEqual(page_break_data["size"], "4")
 

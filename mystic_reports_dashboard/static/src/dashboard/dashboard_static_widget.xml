@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <t t-name="mystic_reports_dashboard.DashboardTextWidget">
-        <div t-if="props.widget.show_background" class="mystic-card">
+    <t t-name="mystic_reports_dashboard.DashboardStaticWidget">
+        <div t-if="isPageBreak" class="o_page_break_widget">
+            <hr class="o_page_break_line"/>
+        </div>
+        <div t-elif="props.widget.show_background" class="mystic-card">
             <div t-tag="tag" t-att-class="textClass" t-out="textContent"/>
         </div>
         <div t-else="" t-tag="tag" t-att-class="textClass" t-out="textContent"/>

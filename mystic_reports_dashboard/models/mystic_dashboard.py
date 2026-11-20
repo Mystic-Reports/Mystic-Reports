@@ -384,10 +384,10 @@ class MysticDashboard(models.Model):
         snapshot = {}
         for item in self.item_ids:
             widget = item.item_ref
-            if not widget or not widget._dashboard_data_key:
+            if not widget or not widget._dashboard_has_data:
                 continue
             try:
-                key = f"{widget._dashboard_data_key}_{widget.id}"
+                key = f"{widget._dashboard_kind}_{widget.id}"
                 snapshot[key] = widget.with_context(**context).get_widget_data()
             except Exception:
                 _logger.warning(
@@ -422,7 +422,7 @@ class MysticDashboard(models.Model):
             except AccessError:
                 # A widget this user cannot read shows nothing either
                 continue
-            key = f"{widget._dashboard_kind()}_{widget.id}"
+            key = f"{widget._dashboard_kind}_{widget.id}"
             values["widgets"][key] = widget._dashboard_placeholder_values(self, now)
         return values
 

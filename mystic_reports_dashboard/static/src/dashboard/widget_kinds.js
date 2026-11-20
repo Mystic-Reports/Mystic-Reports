@@ -2,8 +2,7 @@
 
 import {DataWidgetButtons, DataWidgetView} from "./data_widget";
 import {ChartWidget} from "./components/chart_widget";
-import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
-import {DashboardTextWidget} from "./dashboard_text_widget";
+import {DashboardStaticWidget} from "./dashboard_static_widget";
 import {DashboardWidget} from "./dashboard_widget";
 import {_t} from "@web/core/l10n/translation";
 import {dataWidgetPreview} from "./preview/data_widget_preview";
@@ -52,20 +51,17 @@ widgetKinds
         model: "mystic.dashboard.multi.widget",
         preview: multiWidgetPreview,
     })
-    .add("text", {
-        component: DashboardTextWidget,
-        canFitContent: () => true,
-    })
-    .add("page_break", {
-        component: DashboardPageBreakWidget,
+    .add("static", {
+        component: DashboardStaticWidget,
+        // A text has a height of its own; a page break is a line
+        canFitContent: (widget) => widget.widget_type !== "page_break",
     });
 
 /**
  * The buttons of the layout editor that add a widget to the dashboard: the
  * `model` of the widget each makes, its `label` and its `icon`, in the
  * registry's sequence. The key names the button on the page
- * (`o_dashboard_action_add_<key>`). Not one per kind: one button adds both
- * texts and page breaks.
+ * (`o_dashboard_action_add_<key>`).
  */
 export const addActions = registry.category("mystic_dashboard_add_actions");
 

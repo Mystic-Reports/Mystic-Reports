@@ -45,7 +45,7 @@ class MysticDashboardWidget(models.Model):
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
     _dashboard_item_size = "2"
-    _dashboard_data_key = "data"
+    _dashboard_kind = "data"
     _dashboard_view_fields = [
         "name",
         "title",
