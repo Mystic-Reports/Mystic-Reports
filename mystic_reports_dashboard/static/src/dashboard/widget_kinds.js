@@ -4,6 +4,7 @@ import {DashboardMultiWidget} from "./dashboard_multi_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
+import {_t} from "@web/core/l10n/translation";
 import {dataWidgetPreview} from "./preview/data_widget_preview";
 import {multiWidgetPreview} from "./preview/multi_widget_preview";
 import {registry} from "@web/core/registry";
@@ -50,6 +51,32 @@ widgetKinds
         loadsData: false,
         canFitContent: () => false,
     });
+
+/**
+ * The buttons of the layout editor that add a widget to the dashboard, by
+ * the method of `mystic.dashboard` each calls (`action_add_*`, which answers
+ * with the action opening the new widget's form): its `label` and `icon`,
+ * in the registry's sequence. Not one per kind: one button adds both texts
+ * and page breaks.
+ */
+export const addActions = registry.category("mystic_dashboard_add_actions");
+
+addActions
+    .add(
+        "action_add_widget",
+        {label: _t("Add widget"), icon: "fa-plus"},
+        {sequence: 10}
+    )
+    .add(
+        "action_add_static_widget",
+        {label: _t("Add static widget"), icon: "fa-code"},
+        {sequence: 20}
+    )
+    .add(
+        "action_add_multi_widget",
+        {label: _t("Add multi-source widget"), icon: "fa-random"},
+        {sequence: 30}
+    );
 
 /**
  * The kind of a widget as the dashboard view receives it. One of a kind no

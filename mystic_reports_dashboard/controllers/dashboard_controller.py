@@ -3,8 +3,6 @@ import logging
 from odoo import Command, http, models
 from odoo.http import request
 
-from ..models.mystic_dashboard_item import ITEM_MODELS
-
 _logger = logging.getLogger(__name__)
 
 
@@ -33,20 +31,6 @@ class MysticDashboardController(http.Controller):
         ]._dashboard_period_context(period)
         return dashboard.with_context(**context)._placeholders()
 
-    @staticmethod
-    def _widget_model(kind):
-        """The model of the widgets of a kind, among those a dashboard item
-        holds, by the key their data go by; None for any other kind.
-
-        :param kind: a widget model's ``_dashboard_data_key``, which the
-            dashboard view sends as the widget's ``_widget_model``
-        """
-        for model_name, _label in ITEM_MODELS:
-            model = request.env[model_name]
-            if model._dashboard_data_key and model._dashboard_data_key == kind:
-                return model
-        return None
-
     @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
     def widget_data(self, widget_id, widget_kind="data", period=None):
         """Fetch data for specific widget with optional dashboard period config.
@@ -54,11 +38,11 @@ class MysticDashboardController(http.Controller):
         Args:
             widget_id: ID of the widget to fetch data for
             widget_kind: the kind of the widget, "data" or "multi" (see
-                `_widget_model`)
+                `mystic.dashboard.item._widget_model_of_kind`)
             period: the dashboard period, as `_dashboard_period_context`
                 takes it; None without one
         """
-        model = self._widget_model(widget_kind)
+        model = request.env["mystic.dashboard.item"]._widget_model_of_kind(widget_kind)
         if model is None:
             return {"error": "Unknown widget kind"}
         widget = model.browse(widget_id)
@@ -82,9 +66,9 @@ class MysticDashboardController(http.Controller):
         :param period: a dashboard period to draw for, as the dashboard
             would pass it; None for the widget's own
         :param widget_kind: the kind of the widget previewed (see
-            `_widget_model`)
+            `mystic.dashboard.item._widget_model_of_kind`)
         """
-        model = self._widget_model(widget_kind)
+        model = request.env["mystic.dashboard.item"]._widget_model_of_kind(widget_kind)
         if model is None:
             return {"error": "Unknown widget kind"}
         try:

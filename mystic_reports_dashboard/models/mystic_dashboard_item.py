@@ -8,13 +8,6 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
-# The models of the widgets an item can hold
-ITEM_MODELS = [
-    ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
-    ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
-    ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
-]
-
 
 class MysticDashboardItem(models.Model):
     """Polymorphic wrapper for dashboard widgets.
@@ -59,8 +52,14 @@ class MysticDashboardItem(models.Model):
         help="Inactive items are hidden from dashboard view",
     )
 
+    # The models of the widgets an item can hold. A module adds its own with
+    # `selection_add`: everything else that lists them reads them from here
     item_model = fields.Selection(
-        ITEM_MODELS,
+        [
+            ("mystic.dashboard.widget", "Data Widget (Chart/Table)"),
+            ("mystic.dashboard.multi.widget", "Multi-Source Widget"),
+            ("mystic.dashboard.static.widget", "Static Widget (Text/Page Break)"),
+        ],
         string="Item Type",
         required=True,
         help="Type of widget this item references",
@@ -75,7 +74,7 @@ class MysticDashboardItem(models.Model):
 
     item_ref = fields.Reference(
         string="Widget Reference",
-        selection=ITEM_MODELS,
+        selection="_selection_item_ref",
         compute="_compute_item_ref",
         store=False,
         help="Computed reference field for easy access",
@@ -167,6 +166,24 @@ class MysticDashboardItem(models.Model):
             "default_h": self._default_layout_height(),
             "placed_in": sorted(set(self.placement_ids.layout_id.mapped("kind"))),
         }
+
+    @api.model
+    def _selection_item_ref(self):
+        return self._fields["item_model"]._description_selection(self.env)
+
+    @api.model
+    def _widget_model_of_kind(self, kind):
+        """The model of the widgets of a kind, among those an item holds, by
+        the key their data go by; None for any other kind.
+
+        :param kind: a widget model's ``_dashboard_data_key``, which the
+            dashboard view sends as the widget's ``_widget_model``
+        """
+        for model_name in self._fields["item_model"].get_values(self.env):
+            model = self.env[model_name]
+            if model._dashboard_data_key and model._dashboard_data_key == kind:
+                return model
+        return None
 
     def _layout_widget(self):
         """The widget, as the layout sizes and draws it; one that is gone is
