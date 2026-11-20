@@ -88,9 +88,8 @@ function serveDashboard(answerWidget) {
         return dashboardData();
     });
     onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
-    onRpc("/mystic_dashboard/widget_data", async (request) => {
-        const {params} = await request.json();
-        expect.step(`load table for ${params.period.period}`);
+    onRpc("dashboard_data", ({kwargs}) => {
+        expect.step(`load table for ${kwargs.period.period}`);
         return answerWidget();
     });
     onRpc("mystic.period", "search_read", () => []);
@@ -146,7 +145,7 @@ function serveTwoLayouts(held = {}) {
         return twoLayoutsData(kind);
     });
     onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
-    onRpc("/mystic_dashboard/widget_data", () => TABLE);
+    onRpc("dashboard_data", () => TABLE);
     onRpc("mystic.period", "search_read", () => []);
 }
 
@@ -239,7 +238,7 @@ test("a refresh that fails leaves the auto refresh running", async () => {
         return dashboardData();
     });
     onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
-    onRpc("/mystic_dashboard/widget_data", () => {
+    onRpc("dashboard_data", () => {
         expect.step("load table");
         return TABLE;
     });

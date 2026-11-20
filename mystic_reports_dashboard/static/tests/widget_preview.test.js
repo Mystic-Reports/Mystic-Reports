@@ -27,9 +27,8 @@ class ChartForm extends Component {
 }
 
 test("a widget is previewed as its kind, once its form says enough", async () => {
-    onRpc("/mystic_dashboard/widget_preview", async (request) => {
-        const {params} = await request.json();
-        expect.step(`${params.widget_kind} on ${params.widget_config.x_axis_field_id}`);
+    onRpc("dashboard_preview", ({model, args}) => {
+        expect.step(`${model} on ${args[0].x_axis_field_id}`);
         return {
             labels: ["Ann"],
             datasets: [{label: "Count", data: [1]}],
@@ -49,7 +48,7 @@ test("a widget is previewed as its kind, once its form says enough", async () =>
     await advanceTime(500);
     await animationFrame();
 
-    expect.verifySteps(["data on 12"]);
+    expect.verifySteps(["mystic.dashboard.widget on 12"]);
     expect(".o_widget_preview .o_dashboard_widget_chart canvas").toHaveCount(1);
 });
 
@@ -67,9 +66,8 @@ class SourcesForm extends Component {
 }
 
 test("a multi-source widget is previewed once one of its sources can be drawn", async () => {
-    onRpc("/mystic_dashboard/widget_preview", async (request) => {
-        const {params} = await request.json();
-        expect.step(`${params.widget_kind} of ${params.widget_config.data_source_ids.length}`);
+    onRpc("dashboard_preview", ({model, args}) => {
+        expect.step(`${model} of ${args[0].data_source_ids.length}`);
         return {
             labels: ["May 2026"],
             datasets: [{label: "Partners", type: "bar", data: [1]}],
@@ -94,6 +92,6 @@ test("a multi-source widget is previewed once one of its sources can be drawn", 
     expect.verifySteps([]);
 
     await show([{...source, date_field_id: 9}, {label: "Rates"}]);
-    expect.verifySteps(["multi of 2"]);
+    expect.verifySteps(["mystic.dashboard.multi.widget of 2"]);
     expect(".o_widget_preview .o_dashboard_widget_chart canvas").toHaveCount(1);
 });

@@ -63,9 +63,8 @@ function layoutOf(itemIds) {
 }
 
 test("a dashboard draws each kind of widget as its own", async () => {
-    onRpc("/mystic_dashboard/widget_data", async (request) => {
-        const {params} = await request.json();
-        return params.widget_kind === "multi"
+    onRpc("dashboard_data", ({model}) => {
+        return model === "mystic.dashboard.multi.widget"
             ? {labels: ["May 2026"], datasets: [{label: "Partners", type: "bar", data: [1]}]}
             : {type: "simple_table", col_headers: ["Name"], rows: [{id: 1, cells: ["Ann"]}]};
     });

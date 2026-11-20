@@ -8,7 +8,6 @@ import {TableWidgetView} from "./components/table_widget_view";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
 import {periodParams} from "./periods";
-import {rpc} from "@web/core/network/rpc";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
 import {widgetPlaceholders} from "./placeholders";
@@ -241,6 +240,7 @@ export class DashboardWidget extends Component {
             exportingExcel: false,
         });
         this.notification = useService("notification")
+        this.orm = useService("orm");
         this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
     }
 
@@ -273,11 +273,12 @@ export class DashboardWidget extends Component {
 
         this.state.exportingExcel = true;
         try {
-            const params = {
-                widget_id: this.props.widget.id,
-                period: periodParams(this.props.dashboardConfig),
-            };
-            const tableData = await rpc("/mystic_dashboard/widget_data", params);
+            const tableData = await this.orm.call(
+                "mystic.dashboard.widget",
+                "dashboard_data",
+                [[this.props.widget.id]],
+                {period: periodParams(this.props.dashboardConfig)}
+            );
             if (tableData?.error) {
                 this.notification.add(tableData.error, {type: "danger"});
                 return;

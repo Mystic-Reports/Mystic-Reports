@@ -80,16 +80,21 @@ class TestChartPalette(HttpCase):
 
     def _preview_palette(self, widget, **config):
         return self.make_jsonrpc_request(
-            "/mystic_dashboard/widget_preview",
+            "/web/dataset/call_kw/dashboard_preview",
             {
-                "widget_config": {
-                    "widget_id": widget.id,
-                    "widget_type": "chart",
-                    "chart_type": "bar",
-                    "model_id": widget.model_id.id,
-                    "x_axis_field_id": widget.x_axis_field_id.id,
-                    **config,
-                }
+                "model": widget._name,
+                "method": "dashboard_preview",
+                "args": [
+                    {
+                        "widget_id": widget.id,
+                        "widget_type": "chart",
+                        "chart_type": "bar",
+                        "model_id": widget.model_id.id,
+                        "x_axis_field_id": widget.x_axis_field_id.id,
+                        **config,
+                    }
+                ],
+                "kwargs": {},
             },
         )["palette"]
 

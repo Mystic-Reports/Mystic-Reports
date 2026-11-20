@@ -5,6 +5,32 @@ import json
 from odoo import Command
 from odoo.tests import HttpCase, tagged
 
+WIDGET = "mystic.dashboard.widget"
+# The path names the call in the server's log only: its parameters say what
+# is called
+DATA_URL = "/web/dataset/call_kw/dashboard_data"
+PREVIEW_URL = "/web/dataset/call_kw/dashboard_preview"
+
+
+def data_params(widget_id, model=WIDGET, **kwargs):
+    """A widget's data, asked as the dashboard view asks for it."""
+    return {
+        "model": model,
+        "method": "dashboard_data",
+        "args": [[widget_id]],
+        "kwargs": kwargs,
+    }
+
+
+def preview_params(config, model=WIDGET, **kwargs):
+    """An unsaved widget's preview, asked as its form asks for it."""
+    return {
+        "model": model,
+        "method": "dashboard_preview",
+        "args": [config],
+        "kwargs": kwargs,
+    }
+
 
 @tagged("post_install", "-at_install")
 class TestDashboardController(HttpCase):
@@ -204,12 +230,12 @@ class TestDashboardController(HttpCase):
         }
 
         response = self.url_open(
-            "/mystic_dashboard/widget_preview",
+            PREVIEW_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_config": config},
+                    "params": preview_params(config),
                     "id": 1,
                 }
             ),
@@ -365,7 +391,7 @@ class TestDashboardController(HttpCase):
         self.assertEqual(len(data["widgets"]), 0)
 
     # =========================================================================
-    # /mystic_dashboard/widget_data endpoint tests
+    # A widget's data: dashboard_data
     # =========================================================================
 
     def test_widget_data_success(self):
@@ -373,12 +399,12 @@ class TestDashboardController(HttpCase):
         self.authenticate("admin", "admin")
 
         response = self.url_open(
-            "/mystic_dashboard/widget_data",
+            DATA_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_id": self.chart_widget.id},
+                    "params": data_params(self.chart_widget.id),
                     "id": 1,
                 }
             ),
@@ -418,6 +444,11 @@ class TestDashboardController(HttpCase):
                 {"widget_id": widget.id, "period": period, **params},
             )
 
+        def data(period):
+            return self.make_jsonrpc_request(
+                DATA_URL, data_params(widget.id, period=period)
+            )
+
         def shown(action):
             return self.env["res.partner"].search(action["domain"])
 
@@ -433,7 +464,7 @@ class TestDashboardController(HttpCase):
             (in_2024, self.test_partners.browse()),
         ):
             self.assertEqual(
-                sorted(call("widget_data", period)["labels"]),
+                sorted(data(period)["labels"]),
                 sorted(partners.mapped("name")),
             )
             self.assertEqual(shown(call("widget_dataset", period)), partners)
@@ -447,12 +478,12 @@ class TestDashboardController(HttpCase):
         self.authenticate("admin", "admin")
 
         response = self.url_open(
-            "/mystic_dashboard/widget_data",
+            DATA_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_id": 99999},
+                    "params": data_params(99999),
                     "id": 1,
                 }
             ),
@@ -466,10 +497,7 @@ class TestDashboardController(HttpCase):
         self.assertIn("error", data)
         self.assertEqual(data["error"], "Widget not found")
 
-    def test_widget_data_reads_the_widget_of_the_kind_sent(self):
-        """A multi-source widget's data come through the same route, by its
-        kind; a kind no dashboard widget reads data for is refused, so the
-        route never reads a model named by the client."""
+    def test_a_multi_source_widget_answers_for_its_data_as_a_data_widget_does(self):
         self.authenticate("admin", "admin")
         multi = self.env["mystic.dashboard.multi.widget"].create(
             {
@@ -488,62 +516,48 @@ class TestDashboardController(HttpCase):
             }
         )
 
-        def data(kind, widget_id):
-            return self.make_jsonrpc_request(
-                "/mystic_dashboard/widget_data",
-                {"widget_id": widget_id, "widget_kind": kind},
-            )
+        data = self.make_jsonrpc_request(
+            DATA_URL, data_params(multi.id, model=multi._name)
+        )
 
         self.assertEqual(
-            [dataset.get("label") for dataset in data("multi", multi.id)["datasets"]],
-            ["Partners"],
+            [dataset.get("label") for dataset in data["datasets"]], ["Partners"]
         )
-        for kind in ("text", "res.partner"):
-            self.assertEqual(
-                data(kind, self.test_partners[0].id),
-                {"error": "Unknown widget kind"},
-                kind,
-            )
 
     # =========================================================================
-    # /mystic_dashboard/widget_preview endpoint tests
+    # An unsaved widget's preview: dashboard_preview
     # =========================================================================
 
-    def test_widget_preview_draws_the_widget_of_the_kind_sent(self):
-        """An unsaved multi-source widget previews through the same route:
-        its sources, its palette, and the placeholders the dashboard's period
-        gives every widget without a period of its own. A kind no dashboard
-        widget is, is refused."""
+    def test_an_unsaved_multi_source_widget_is_previewed(self):
+        """Its sources, its palette, and the placeholders the dashboard's
+        period gives every widget without a period of its own."""
         self.authenticate("admin", "admin")
         create_date = self.env["ir.model.fields"]._get("res.partner", "create_date")
         palette = self.env["mystic.dashboard.palette"].create(
             {"name": "Own", "color_ids": [Command.create({"color": "#444444"})]}
         )
 
-        def preview(kind):
-            return self.make_jsonrpc_request(
-                "/mystic_dashboard/widget_preview",
+        drawn = self.make_jsonrpc_request(
+            PREVIEW_URL,
+            preview_params(
                 {
-                    "widget_kind": kind,
-                    "period": {"period": "this_month"},
-                    "widget_config": {
-                        "name": "Partners over time",
-                        "x_axis_interval": "month",
-                        "palette_id": palette.id,
-                        "data_source_ids": [
-                            {
-                                "label": "Partners",
-                                "model_id": self.partner_model.id,
-                                "date_field_id": create_date.id,
-                                "aggregation": "count",
-                                "chart_type": "bar",
-                            }
-                        ],
-                    },
+                    "name": "Partners over time",
+                    "x_axis_interval": "month",
+                    "palette_id": palette.id,
+                    "data_source_ids": [
+                        {
+                            "label": "Partners",
+                            "model_id": self.partner_model.id,
+                            "date_field_id": create_date.id,
+                            "aggregation": "count",
+                            "chart_type": "bar",
+                        }
+                    ],
                 },
-            )
-
-        drawn = preview("multi")
+                model="mystic.dashboard.multi.widget",
+                period={"period": "this_month"},
+            ),
+        )
         self.assertEqual(
             [dataset.get("label") for dataset in drawn.get("datasets", [])],
             ["Partners"],
@@ -560,7 +574,6 @@ class TestDashboardController(HttpCase):
         for name in ("period", "period_label", "start_date", "end_date"):
             self.assertEqual(drawn["placeholders"][name], dashboard_values[name], name)
         self.assertTrue(drawn["placeholders"]["period"])
-        self.assertEqual(preview("text"), {"error": "Unknown widget kind"})
 
     def test_widget_preview_chart_success(self):
         """Test preview generation for chart widget."""
@@ -578,12 +591,12 @@ class TestDashboardController(HttpCase):
         }
 
         response = self.url_open(
-            "/mystic_dashboard/widget_preview",
+            PREVIEW_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_config": widget_config},
+                    "params": preview_params(widget_config),
                     "id": 1,
                 }
             ),
@@ -624,15 +637,14 @@ class TestDashboardController(HttpCase):
 
         def preview(config, period=None):
             response = self.url_open(
-                "/mystic_dashboard/widget_preview",
+                PREVIEW_URL,
                 data=json.dumps(
                     {
                         "jsonrpc": "2.0",
                         "method": "call",
-                        "params": {
-                            "widget_config": config,
-                            "period": period and {"period": period},
-                        },
+                        "params": preview_params(
+                            config, period=period and {"period": period}
+                        ),
                         "id": 1,
                     }
                 ),
@@ -660,8 +672,8 @@ class TestDashboardController(HttpCase):
 
     def _preview(self, config):
         return self.make_jsonrpc_request(
-            "/mystic_dashboard/widget_preview",
-            {"widget_config": {"model_id": self.partner_model.id, **config}},
+            PREVIEW_URL,
+            preview_params({"model_id": self.partner_model.id, **config}),
         )
 
     def test_widget_preview_table_success(self):
@@ -716,7 +728,7 @@ class TestDashboardController(HttpCase):
             "model_id": self.partner_model.id,
             "pivot_dimension_ids": [
                 {
-                    "field_id": [self.field_name.id, "Name"],
+                    "field_id": self.field_name.id,
                     "sequence": 10,
                 },
             ],
@@ -729,12 +741,12 @@ class TestDashboardController(HttpCase):
         }
 
         response = self.url_open(
-            "/mystic_dashboard/widget_preview",
+            PREVIEW_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_config": widget_config},
+                    "params": preview_params(widget_config),
                     "id": 1,
                 }
             ),
@@ -762,12 +774,12 @@ class TestDashboardController(HttpCase):
         }
 
         response = self.url_open(
-            "/mystic_dashboard/widget_preview",
+            PREVIEW_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_config": widget_config},
+                    "params": preview_params(widget_config),
                     "id": 1,
                 }
             ),
@@ -780,41 +792,6 @@ class TestDashboardController(HttpCase):
         # Should return error
         self.assertIn("error", data)
         self.assertIn("Model is required", data["error"])
-
-    def test_widget_preview_m2o_field_formats(self):
-        """Test preview handles various M2O field formats from frontend."""
-        self.authenticate("admin", "admin")
-
-        # Test with [id, name] format (typical Odoo M2O format)
-        widget_config = {
-            "name": "Preview with M2O array",
-            "widget_type": "chart",
-            "chart_type": "pie",
-            "model_id": [self.partner_model.id, "res.partner"],
-            "x_axis_field_id": [self.field_name.id, "Name"],
-        }
-
-        response = self.url_open(
-            "/mystic_dashboard/widget_preview",
-            data=json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "method": "call",
-                    "params": {"widget_config": widget_config},
-                    "id": 1,
-                }
-            ),
-            headers={"Content-Type": "application/json"},
-        )
-
-        result = response.json()
-        data = result["result"]
-
-        # Should handle [id, name] format correctly
-        self.assertNotIn("error", data)
-        # Chart data has labels/datasets structure
-        self.assertIn("labels", data)
-        self.assertIn("datasets", data)
 
     def test_widget_preview_limits_records(self):
         """Test preview limits records to maximum of 5."""
@@ -838,12 +815,12 @@ class TestDashboardController(HttpCase):
         }
 
         response = self.url_open(
-            "/mystic_dashboard/widget_preview",
+            PREVIEW_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"widget_config": widget_config},
+                    "params": preview_params(widget_config),
                     "id": 1,
                 }
             ),
@@ -891,12 +868,12 @@ class TestDashboardController(HttpCase):
                 widget_id = widget["id"]
 
                 data_response = self.url_open(
-                    "/mystic_dashboard/widget_data",
+                    DATA_URL,
                     data=json.dumps(
                         {
                             "jsonrpc": "2.0",
                             "method": "call",
-                            "params": {"widget_id": widget_id},
+                            "params": data_params(widget_id),
                             "id": 1,
                         }
                     ),

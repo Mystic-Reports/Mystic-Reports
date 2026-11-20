@@ -1,9 +1,7 @@
 import logging
 
-from odoo import Command, http, models
+from odoo import http
 from odoo.http import request
-
-from ..models.mystic_dashboard_item import ITEM_MODELS
 
 _logger = logging.getLogger(__name__)
 
@@ -23,7 +21,7 @@ class MysticDashboardController(http.Controller):
     @http.route("/mystic_dashboard/placeholders", type="json", auth="user")
     def placeholders(self, dashboard_id, period=None):
         """What the placeholders of a dashboard's text widgets and notes read
-        for the dashboard period sent, as the widget routes take it."""
+        for the dashboard period sent, as the widgets take it."""
         dashboard = request.env["mystic.dashboard"].browse(dashboard_id).exists()
         if not dashboard:
             return {"error": "Dashboard not found"}
@@ -32,125 +30,6 @@ class MysticDashboardController(http.Controller):
             "mystic.dashboard.period.mixin"
         ]._dashboard_period_context(period)
         return dashboard.with_context(**context)._placeholders()
-
-    @staticmethod
-    def _widget_model(kind):
-        """The model of the widgets of a kind, among those a dashboard item
-        holds, by the key their data go by; None for any other kind.
-
-        :param kind: a widget model's ``_dashboard_data_key``, which the
-            dashboard view sends as the widget's ``_widget_model``
-        """
-        for model_name, _label in ITEM_MODELS:
-            model = request.env[model_name]
-            if model._dashboard_data_key and model._dashboard_data_key == kind:
-                return model
-        return None
-
-    @http.route("/mystic_dashboard/widget_data", type="json", auth="user")
-    def widget_data(self, widget_id, widget_kind="data", period=None):
-        """Fetch data for specific widget with optional dashboard period config.
-
-        Args:
-            widget_id: ID of the widget to fetch data for
-            widget_kind: the kind of the widget, "data" or "multi" (see
-                `_widget_model`)
-            period: the dashboard period, as `_dashboard_period_context`
-                takes it; None without one
-        """
-        model = self._widget_model(widget_kind)
-        if model is None:
-            return {"error": "Unknown widget kind"}
-        widget = model.browse(widget_id)
-
-        if not widget.exists():
-            return {"error": "Widget not found"}
-
-        try:
-            # Build context with dashboard period configuration
-            context = widget._dashboard_period_context(period)
-
-            return widget.with_context(**context).get_widget_data()
-        except Exception as e:
-            _logger.error("Failed to load widget data", exc_info=True)
-            return {"error": f"Failed to load widget data: {str(e)}"}
-
-    @http.route("/mystic_dashboard/widget_preview", type="json", auth="user")
-    def widget_preview(self, widget_config, period=None, widget_kind="data"):
-        """Generate preview data from unsaved widget configuration
-
-        :param period: a dashboard period to draw for, as the dashboard
-            would pass it; None for the widget's own
-        :param widget_kind: the kind of the widget previewed (see
-            `_widget_model`)
-        """
-        model = self._widget_model(widget_kind)
-        if model is None:
-            return {"error": "Unknown widget kind"}
-        try:
-            Widget = model.with_context(**model._dashboard_period_context(period))
-            # An in-memory record, drawn as on the dashboard it is on
-            preview_widget = Widget.new(self._record_vals(Widget, widget_config))
-            dashboard = self._preview_dashboard(
-                model._name, widget_config.get("widget_id")
-            )
-            return preview_widget._dashboard_preview_data(dashboard)
-
-        except Exception as e:
-            _logger.error("Failed to generate preview", exc_info=True)
-            return {"error": f"Preview failed: {str(e)}"}
-
-    @staticmethod
-    def _preview_dashboard(model_name, widget_id):
-        """The dashboard whose palette a saved widget's preview takes: the
-        one the widget is on, when it is on exactly one."""
-        dashboards = (
-            request.env["mystic.dashboard.item"]
-            .search(
-                [
-                    ("item_model", "=", model_name),
-                    ("item_id", "=", widget_id or 0),
-                ]
-            )
-            .dashboard_id
-        )
-        return dashboards if len(dashboards) == 1 else dashboards.browse()
-
-    @classmethod
-    def _record_vals(cls, model, values):
-        """Values for ``model`` from a form's values: the fields a user sets,
-        many2ones by id (or ``[id, name]``), lines by their own values."""
-        vals = {}
-        for name, value in values.items():
-            field = model._fields.get(name)
-            if (
-                not field
-                or name in models.MAGIC_COLUMNS
-                or field.related
-                or (field.compute and not field.inverse)
-            ):
-                continue
-            if field.type == "many2one":
-                vals[name] = value[0] if isinstance(value, list) else value or False
-            elif field.type == "one2many":
-                comodel = model.env[field.comodel_name]
-                vals[name] = [
-                    Command.create(
-                        {
-                            key: line_value
-                            for key, line_value in cls._record_vals(
-                                comodel, line
-                            ).items()
-                            if key != field.inverse_name
-                        }
-                    )
-                    for line in value or []
-                ]
-            elif field.type == "many2many":
-                vals[name] = [Command.set(value or [])]
-            else:
-                vals[name] = value
-        return vals
 
     @http.route("/mystic_dashboard/cell_drilldown", type="json", auth="user")
     def cell_drilldown(
@@ -163,7 +42,7 @@ class MysticDashboardController(http.Controller):
     ):
         """Get drill-down action for pivot table cell.
 
-        CRITICAL: Passes same context as widget_data to respect period filters.
+        CRITICAL: Passes the same context as the widget's data, to respect period filters.
 
         Args:
             widget_id: ID of the widget
@@ -189,7 +68,7 @@ class MysticDashboardController(http.Controller):
             return {"error": "Invalid model configuration"}
 
         try:
-            # Build same context as widget_data (respects period filters!)
+            # The same context as the widget's data (respects period filters!)
             context = widget._dashboard_period_context(period)
 
             action = widget.with_context(**context).get_cell_drilldown_action(
@@ -238,7 +117,7 @@ class MysticDashboardController(http.Controller):
     def chart_drilldown(self, widget_id, x_value, series_value=None, period=None):
         """Get drill-down action for chart data point.
 
-        CRITICAL: Passes same context as widget_data to respect period filters.
+        CRITICAL: Passes the same context as the widget's data, to respect period filters.
 
         Args:
             widget_id: ID of the widget
@@ -263,7 +142,7 @@ class MysticDashboardController(http.Controller):
             return {"error": "Invalid model configuration"}
 
         try:
-            # Build same context as widget_data (respects period filters!)
+            # The same context as the widget's data (respects period filters!)
             context = widget._dashboard_period_context(period)
 
             action = widget.with_context(**context).get_chart_drilldown_action(
@@ -298,7 +177,7 @@ class MysticDashboardController(http.Controller):
     ):
         """Get drill-down action for multi-widget data source.
 
-        CRITICAL: Passes same context as widget_data to respect period filters.
+        CRITICAL: Passes the same context as the widget's data, to respect period filters.
 
         Args:
             widget_id: ID of the multi-widget
@@ -330,7 +209,7 @@ class MysticDashboardController(http.Controller):
             return {"error": "Invalid source configuration"}
 
         try:
-            # Build same context as widget_data (respects period filters!)
+            # The same context as the widget's data (respects period filters!)
             context = widget._dashboard_period_context(period)
 
             action = widget.with_context(**context).get_source_drilldown_action(
