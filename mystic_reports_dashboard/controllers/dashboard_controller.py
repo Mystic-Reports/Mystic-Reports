@@ -139,11 +139,7 @@ class MysticDashboardController(http.Controller):
         if model is None:
             return {"error": "Unknown widget kind"}
         try:
-            Widget = model.with_context(
-                **request.env[
-                    "mystic.dashboard.period.mixin"
-                ]._dashboard_period_context({"period": period})
-            )
+            Widget = model.with_context(**self._build_dashboard_context(period))
             # An in-memory record, drawn as on the dashboard it is on
             preview_widget = Widget.new(self._record_vals(Widget, widget_config))
             dashboard = self._preview_dashboard(

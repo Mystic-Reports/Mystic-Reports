@@ -84,8 +84,8 @@ class MysticPeriodMixin(models.AbstractModel):
         }
 
     def _period_values(self):
-        """This record's own period, as values another record takes it with
-        (a multi-source widget's sources)."""
+        """This record's own period, as values another record takes the same
+        period with."""
         self.ensure_one()
         return {
             "period_type": self.period_type,
