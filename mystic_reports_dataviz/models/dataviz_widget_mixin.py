@@ -814,6 +814,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
+    @api.private
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()

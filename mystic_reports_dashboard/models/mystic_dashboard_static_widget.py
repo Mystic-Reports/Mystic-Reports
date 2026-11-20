@@ -36,6 +36,16 @@ class MysticDashboardStaticWidget(models.Model):
     _order = "name,id"
     _dashboard_kind = "static"
     _dashboard_has_data = False
+    # Its content is all there is to draw; archived, it is drawn as gone
+    _dashboard_view_fields = [
+        "name",
+        "active",
+        "static_type",
+        "text_content",
+        "text_style",
+        "text_align",
+        "show_background",
+    ]
     _dashboard_text_fields = ["text_content"]
 
     # -------------------------------------------------------------------------
@@ -129,10 +139,6 @@ class MysticDashboardStaticWidget(models.Model):
         )
         return action
 
-    def _dashboard_view_values(self):
-        # Its content is all there is to draw
-        return self.get_widget_data()
-
     def _dashboard_type_label(self):
         if self.static_type == "text":
             return TEXT_STYLE_DISPLAY.get(self.text_style, "Heading")
@@ -150,50 +156,3 @@ class MysticDashboardStaticWidget(models.Model):
 
     def _dashboard_default_height(self, size):
         return 1 if self.static_type == "page_break" else 2
-
-    # -------------------------------------------------------------------------
-    # HELPER METHODS
-    # -------------------------------------------------------------------------
-
-    def get_widget_data(self):
-        """Return widget data for frontend rendering.
-
-        Overrides parent to return placeholder data for archived widgets.
-        Returns different structure based on static_type field.
-
-        :return: Widget configuration and data
-        :rtype: dict
-        """
-        self.ensure_one()
-
-        # Return placeholder for archived widgets
-        if not self.active:
-            return {
-                "id": self.id,
-                "is_deleted": True,
-                "widget_type": "deleted",
-                "name": self.name,
-            }
-
-        if self.static_type == "text":
-            return {
-                "id": self.id,
-                "widget_type": "text_line",
-                "name": self.name,
-                "text_content": self.text_content,
-                "text_style": self.text_style,
-                "text_align": self.text_align,
-                "show_background": self.show_background,
-            }
-        elif self.static_type == "page_break":
-            return {
-                "id": self.id,
-                "widget_type": "page_break",
-                "name": self.name,
-            }
-        else:
-            return {
-                "id": self.id,
-                "widget_type": "unknown",
-                "name": self.name,
-            }

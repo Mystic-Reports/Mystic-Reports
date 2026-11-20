@@ -1,12 +1,5 @@
 /** @odoo-module **/
 
-import {DataWidgetButtons, DataWidgetView} from "./data_widget";
-import {ChartWidget} from "./components/chart_widget";
-import {DashboardStaticWidget} from "./dashboard_static_widget";
-import {DashboardWidget} from "./dashboard_widget";
-import {_t} from "@web/core/l10n/translation";
-import {dataWidgetPreview} from "./preview/data_widget_preview";
-import {multiWidgetPreview} from "./preview/multi_widget_preview";
 import {registry} from "@web/core/registry";
 
 /**
@@ -36,27 +29,6 @@ import {registry} from "@web/core/registry";
  */
 export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
-widgetKinds
-    .add("data", {
-        view: DataWidgetView,
-        buttons: DataWidgetButtons,
-        // A table has a height of its own; a chart scales to its box
-        canFitContent: (widget) => widget.widget_type === "table",
-        model: "mystic.dashboard.widget",
-        preview: dataWidgetPreview,
-    })
-    .add("multi", {
-        view: ChartWidget,
-        untitled: _t("Untitled Multi-Widget"),
-        model: "mystic.dashboard.multi.widget",
-        preview: multiWidgetPreview,
-    })
-    .add("static", {
-        component: DashboardStaticWidget,
-        // A text has a height of its own; a page break is a line
-        canFitContent: (widget) => widget.widget_type !== "page_break",
-    });
-
 /**
  * The buttons of the layout editor that add a widget to the dashboard: the
  * `model` of the widget each makes, its `label` and its `icon`, in the
@@ -64,31 +36,6 @@ widgetKinds
  * (`o_dashboard_action_add_<key>`).
  */
 export const addActions = registry.category("mystic_dashboard_add_actions");
-
-addActions
-    .add(
-        "widget",
-        {model: "mystic.dashboard.widget", label: _t("Add widget"), icon: "fa-plus"},
-        {sequence: 10}
-    )
-    .add(
-        "static_widget",
-        {
-            model: "mystic.dashboard.static.widget",
-            label: _t("Add static widget"),
-            icon: "fa-code",
-        },
-        {sequence: 20}
-    )
-    .add(
-        "multi_widget",
-        {
-            model: "mystic.dashboard.multi.widget",
-            label: _t("Add multi-source widget"),
-            icon: "fa-random",
-        },
-        {sequence: 30}
-    );
 
 /**
  * The kind of a widget as the dashboard view receives it. One of a kind no
@@ -110,14 +57,6 @@ export function widgetKind(widget) {
  */
 export function canFitContent(widget) {
     return Boolean(widgetKind(widget).canFitContent?.(widget));
-}
-
-/**
- * @param {Object} widget as the dashboard view receives it
- * @returns {Function} the component drawing it in its cell
- */
-export function widgetComponent(widget) {
-    return widgetKind(widget).component || DashboardWidget;
 }
 
 /**

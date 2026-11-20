@@ -82,11 +82,11 @@ test("a dashboard draws each kind of widget as its own", async () => {
                 widget(1, "data", {widget_type: "table"}),
                 widget(2, "multi", {chart_type: "bar"}),
                 widget(3, "static", {
-                    widget_type: "text_line",
+                    static_type: "text",
                     text_style: "paragraph",
                     text_content: "<b>Read me</b>",
                 }),
-                widget(4, "static", {widget_type: "page_break"}),
+                widget(4, "static", {static_type: "page_break"}),
             ],
             dashboardConfig: {period: "this_month", refreshKey: 0},
             layout: layoutOf([1, 2, 3, 4]),
@@ -106,8 +106,8 @@ test("only tables and texts can grow with their content", () => {
         widget(1, "data", {widget_type: "chart"}),
         widget(1, "data", {widget_type: "table"}),
         widget(2, "multi"),
-        widget(3, "static", {widget_type: "text_line"}),
-        widget(4, "static", {widget_type: "page_break"}),
+        widget(3, "static", {static_type: "text"}),
+        widget(4, "static", {static_type: "page_break"}),
     ];
 
     expect(widgets.map(canFitContent)).toEqual([false, true, false, true, false]);

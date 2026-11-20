@@ -4,8 +4,8 @@ import {Component} from "@odoo/owl";
 import {DashboardWidgetFrame} from "./dashboard_widget_frame";
 import {DataStateWrapper} from "./components/data_state_wrapper";
 import {_t} from "@web/core/l10n/translation";
-import {registry} from "@web/core/registry";
 import {useWidgetData} from "./hooks/use_widget_data";
+import {widgetKind} from "./widget_kinds";
 
 /**
  * A widget with data on a dashboard, of any kind that gives its `view` (see
@@ -24,12 +24,8 @@ export class DashboardWidget extends Component {
         this.state = useWidgetData(this.props.widget.id);
     }
 
-    // Looked up, not imported: the registry's file imports this component.
-    // A kind no module registered is drawn as a data widget, in which the
-    // data hook's answer says the kind is unknown
     get kind() {
-        const kinds = registry.category("mystic_dashboard_widget_kinds");
-        return kinds.get(this.props.widget._kind, kinds.get("data"));
+        return widgetKind(this.props.widget);
     }
 
     get untitled() {

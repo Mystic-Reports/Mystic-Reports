@@ -15,7 +15,7 @@ export class DashboardStaticWidget extends Component {
     };
 
     get isPageBreak() {
-        return this.props.widget.widget_type === "page_break";
+        return this.props.widget.static_type === "page_break";
     }
 
     // The element the text style is written as

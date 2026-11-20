@@ -85,7 +85,8 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     context carries, or ``{"error": message}``. The dashboard view reads it
     (`dashboard_data`), and so do a print and a preview. It is not declared
     here: declared, it would stand in front of the one a model takes from
-    another mixin.
+    another mixin. It is marked ``@api.private``: called from outside, it
+    would answer without `widget_query`'s checks.
     """
 
     _name = "mystic.dashboard.widget.mixin"
@@ -165,14 +166,10 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         """
         self.ensure_one()
         return {
-            **self._dashboard_view_values(),
+            **self.read(self._dashboard_view_fields)[0],
             "_kind": self._dashboard_kind,
             "_model": self._name,
         }
-
-    def _dashboard_view_values(self):
-        """The widget's own values in what the dashboard view draws it from."""
-        return self.read(self._dashboard_view_fields)[0]
 
     def _dashboard_placeholder_values(self, dashboard, now=None):
         """The placeholders' text for the widget's title and note: by

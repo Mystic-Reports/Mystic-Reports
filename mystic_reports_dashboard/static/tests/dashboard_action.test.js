@@ -204,7 +204,7 @@ test("a dashboard of text alone counts down from each refresh", async () => {
         data.widgets = [
             {
                 ...data.widgets[0],
-                widget_type: "text_line",
+                static_type: "text",
                 _kind: "static",
                 text_style: "paragraph",
                 text_content: "<b>Read me</b>",

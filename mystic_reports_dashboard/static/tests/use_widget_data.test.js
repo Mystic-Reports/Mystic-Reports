@@ -1,5 +1,5 @@
 // The kinds, whose models the hook asks: it looks them up in their registry
-import "@mystic_reports_dashboard/dashboard/widget_kinds";
+import "@mystic_reports_dashboard/dashboard/builtin_widget_kinds";
 import {Component, useState, xml} from "@odoo/owl";
 import {Deferred, animationFrame} from "@odoo/hoot-mock";
 import {expect, test} from "@odoo/hoot";

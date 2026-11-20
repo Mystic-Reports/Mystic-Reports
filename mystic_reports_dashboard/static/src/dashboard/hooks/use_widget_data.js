@@ -3,18 +3,7 @@
 import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
 import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
 import {periodParams} from "../periods";
-import {registry} from "@web/core/registry";
-
-/**
- * The model a widget's data and drill-downs are asked of: its own, which the
- * server sends with it (`_dashboard_view_data`).
- *
- * @param {Object} widget as the dashboard view receives it
- * @returns {String|undefined} none for a widget not saved yet, in a preview
- */
-export function widgetModel(widget) {
-    return widget?._model;
-}
+import {widgetKinds} from "../widget_kinds";
 
 export function useWidgetData(widgetId) {
     const component = useComponent();
@@ -63,14 +52,10 @@ export function useWidgetData(widgetId) {
 
         try {
             // A kind no module registered is drawn as a data widget, which
-            // another kind's data would break. Looked up, not imported: the
-            // registry's file imports the components that use this hook
-            const known = registry
-                .category("mystic_dashboard_widget_kinds")
-                .contains(getKind());
-            const data = known
+            // another kind's data would break
+            const data = widgetKinds.contains(getKind())
                 ? await orm.call(
-                      widgetModel(component.props.widget),
+                      component.props.widget._model,
                       "dashboard_data",
                       [[widgetId]],
                       {period: periodParams(config)}

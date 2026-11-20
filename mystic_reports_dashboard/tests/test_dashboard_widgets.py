@@ -659,13 +659,6 @@ class TestDashboardWidgets(TransactionCase):
             ],
         )
 
-        # Call get_widget_data and verify structure
-        data = text_widget.get_widget_data()
-        self.assertEqual(data["widget_type"], "text_line")
-        self.assertEqual(data["text_style"], "heading_1")
-        self.assertEqual(data["text_align"], "center")
-        self.assertTrue(data["show_background"])
-
     def test_static_widget_page_break(self):
         """Test page break widget."""
         # Create page break widget
@@ -686,10 +679,6 @@ class TestDashboardWidgets(TransactionCase):
                 }
             ],
         )
-
-        # Call get_widget_data and verify structure
-        data = page_break.get_widget_data()
-        self.assertEqual(data["widget_type"], "page_break")
 
     def test_dashboard_copy_with_all_widgets(self):
         """Test dashboard.copy() creates complete deep copy with all widget types."""

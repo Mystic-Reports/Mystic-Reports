@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import "../builtin_widget_kinds";
 import {Component, markup} from "@odoo/owl";
 import {fillPlaceholders, fillText} from "../placeholders";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
