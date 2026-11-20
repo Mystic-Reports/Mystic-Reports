@@ -121,6 +121,19 @@ class TestWidgetDataset(TransactionCase):
             action["view_mode"].split(","),
         )
 
+    def test_the_action_is_not_addressed_as_the_model_s_own(self):
+        """The dashboards' action has an id and a path: carrying either, the
+        page's address would name that action, and a reload would open it
+        without the records' domain."""
+        own = self.env.ref("mystic_reports_dashboard.mystic_dashboard_action")
+        self.assertTrue(own.path)
+
+        action = drilldown_action(self.env, "mystic.dashboard", [], "Dashboards")
+
+        self.assertEqual(action["display_name"], own.display_name)
+        for key in ("id", "xml_id", "path"):
+            self.assertFalse(action.get(key), key)
+
     def test_a_view_the_action_has_is_moved_in_front_not_doubled(self):
         action = drilldown_action(
             self.env, "mystic.dashboard", [], "Dashboards", view_type="kanban"

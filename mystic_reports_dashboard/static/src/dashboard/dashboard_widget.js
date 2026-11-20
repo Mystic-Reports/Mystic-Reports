@@ -241,12 +241,16 @@ export class DashboardWidget extends Component {
         });
         this.notification = useService("notification")
         this.orm = useService("orm");
-        this.drilldownService = useDrilldown(this.props.widget.id, this.props.dashboardConfig);
+        this.drilldownService = useDrilldown(
+            "mystic.dashboard.widget",
+            this.props.widget.id,
+            this.props.dashboardConfig
+        );
     }
 
     /** Open every record the widget is drawn from, in the view closest to it. */
     async onDatasetClick() {
-        await this.drilldownService.drilldown("/mystic_dashboard/widget_dataset", {});
+        await this.drilldownService.openDataset();
     }
 
     get untitled() {

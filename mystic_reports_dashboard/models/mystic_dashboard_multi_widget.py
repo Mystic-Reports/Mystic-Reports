@@ -153,6 +153,18 @@ class MysticDashboardMultiWidget(models.Model):
             "palette": self._chart_palette(dashboard._palette()),
         }
 
+    def _dashboard_drilldown_action(self, target):
+        """A source's point: ``source_id``, ``x_value`` (the period's key)
+        and ``x_label``."""
+        source = self.data_source_ids.filtered(
+            lambda source: source.id == target["source_id"]
+        )
+        if source:
+            self.env[source.model_name].check_access("read")
+        return self.get_source_drilldown_action(
+            target["source_id"], target["x_value"], target.get("x_label")
+        )
+
     def _dashboard_type_label(self):
         return MULTI_CHART_TYPE_DISPLAY.get(self.chart_type, "Multi-Source Chart")
 

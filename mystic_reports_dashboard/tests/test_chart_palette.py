@@ -74,7 +74,13 @@ class TestChartPalette(HttpCase):
 
     def _palettes_on(self, dashboard):
         result = self.make_jsonrpc_request(
-            "/mystic_dashboard/load", {"dashboard_id": dashboard.id}
+            "/web/dataset/call_kw/get_view_data",
+            {
+                "model": "mystic.dashboard",
+                "method": "get_view_data",
+                "args": [dashboard.ids],
+                "kwargs": {},
+            },
         )
         return {widget["name"]: widget["palette"] for widget in result["widgets"]}
 

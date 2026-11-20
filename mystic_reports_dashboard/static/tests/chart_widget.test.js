@@ -1,10 +1,10 @@
 import {Component, xml} from "@odoo/owl";
+import {click, queryOne} from "@odoo/hoot-dom";
 import {expect, test} from "@odoo/hoot";
-import {mountWithCleanup, preloadBundle} from "@web/../tests/web_test_helpers";
+import {mountWithCleanup, onRpc, preloadBundle} from "@web/../tests/web_test_helpers";
 import {ChartWidget} from "@mystic_reports_dashboard/dashboard/components/chart_widget";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
-import {queryOne} from "@odoo/hoot-dom";
 
 defineMailModels();
 preloadBundle("web.chartjs_lib");
@@ -81,5 +81,50 @@ test("a chart mixing bars and lines lists its sources in their order", async () 
         "Partners",
         "Rates",
         "Messages",
+    ]);
+});
+
+test("a click on a point of a multi-source chart drills into its source's records", async () => {
+    const raw = ["2026-08-01", "2026-09-01", "2026-10-01"];
+    // The second source has no figure for September, and the first none to
+    // click in October; no line point lies on the middle of a bar, where
+    // the bar is clicked
+    const data = {
+        labels: ["August 2026", "September 2026", "October 2026"],
+        datasets: [
+            {label: "Flights", type: "bar", order: 110, data: [8, 16, 0], source_id: 1, raw_x_values: raw},
+            {label: "Losses", type: "line", order: 20, spanGaps: true, data: [7, null, 9], source_id: 2, raw_x_values: raw},
+        ],
+        stacked: false,
+    };
+    onRpc("dashboard_drilldown", ({model, args}) => {
+        expect.step(`${model} ${args[0]}: source ${args[1].source_id}, ${args[1].x_value}`);
+        return {error: "Nothing opened in a test"};
+    });
+    await mountWithCleanup(Box, {
+        props: {widget: {...MIXED_WIDGET, _widget_model: "multi"}, data},
+    });
+    await animationFrame();
+    const canvas = queryOne(".o_dashboard_widget_chart canvas");
+    // eslint-disable-next-line no-undef
+    const chart = Chart.getChart(canvas);
+
+    for (const [datasetIndex, dataset] of data.datasets.entries()) {
+        for (const [index, value] of dataset.data.entries()) {
+            if (value) {
+                const {x, y} = chart.getDatasetMeta(datasetIndex).data[index].getCenterPoint();
+                await click(canvas, {position: {x, y}, relative: true});
+                await animationFrame();
+            }
+        }
+    }
+
+    const asked = (source, month) =>
+        `mystic.dashboard.multi.widget 1: source ${source}, ${month}`;
+    expect.verifySteps([
+        asked(1, "2026-08-01"),
+        asked(1, "2026-09-01"),
+        asked(2, "2026-08-01"),
+        asked(2, "2026-10-01"),
     ]);
 });

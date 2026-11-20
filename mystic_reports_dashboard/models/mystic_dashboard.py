@@ -208,6 +208,41 @@ class MysticDashboard(models.Model):
         no dashboard at all takes the default one."""
         return self.palette_id or self.env["mystic.dashboard.palette"]._get_default()
 
+    # -------------------------------------------------------------------------
+    # CALLED BY THE DASHBOARD VIEW
+    # -------------------------------------------------------------------------
+
+    @api.readonly
+    def get_view_data(self, layout_kind="screen"):
+        """What the dashboard view draws (`_view_data`), or
+        ``{"error": message}`` for a dashboard that is gone.
+
+        :param layout_kind: which layout to send, "screen" or "print"
+        """
+        dashboard = self.exists()
+        if not dashboard:
+            return {"error": "Dashboard not found"}
+        return dashboard._view_data(layout_kind)
+
+    @api.readonly
+    def get_placeholders(self, period=None):
+        """What the placeholders of the dashboard's text widgets, titles and
+        notes read (`_placeholders`) for a dashboard period.
+
+        :param period: the dashboard period, as `_dashboard_period_context`
+            takes it; None without one
+        """
+        dashboard = self.exists()
+        if not dashboard:
+            return {"error": "Dashboard not found"}
+        # The values come from the period alone: nothing else would refuse
+        # them to a user who may not see the dashboard
+        dashboard.check_access("read")
+        context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
+            period
+        )
+        return dashboard.with_context(**context)._placeholders()
+
     def _view_data(self, layout_kind="screen"):
         """What the dashboard view draws: the dashboard, its widgets in order
         with their palettes and layout hints, and its layout of this kind —

@@ -171,3 +171,53 @@ class TestDataAccess(TransactionCase):
         self.assertIn("error", data)
         self.assertNotIn("datasets", data)
         self.assertNotIn("labels", data)
+
+    def test_a_model_the_viewer_cannot_read_is_not_drilled_into(self):
+        """The actions name the model and a domain: they are refused to a
+        viewer of the widget who may not read the records."""
+        crons = self.crons.with_user(self.viewer)
+
+        for refused in (
+            crons.dashboard_drilldown({"x_value": "days"}),
+            crons.dashboard_dataset(),
+        ):
+            self.assertIn("error", refused)
+            self.assertNotIn("domain", refused)
+        self.assertIn("domain", self.crons.dashboard_drilldown({"x_value": "days"}))
+
+    def test_each_kind_of_widget_drills_into_what_was_clicked_on_it(self):
+        """A chart's point, a pivot table's cell and a multi-source chart's
+        point are named differently: each widget reads its own."""
+        ua = self.env.ref("base.ua")
+        fields = self.env["ir.model.fields"]
+        pivot = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "By country",
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "model_id": self.chart.model_id.id,
+                "domain": self.chart.domain,
+                "pivot_dimension_ids": [
+                    Command.create(
+                        {"field_id": fields._get("res.partner", "country_id").id}
+                    )
+                ],
+                "pivot_measure_ids": [Command.create({"aggregation": "count"})],
+            }
+        )
+        year = self.multi.get_widget_data()["datasets"][0]["raw_x_values"][0]
+
+        def shown(widget, target):
+            action = widget.dashboard_drilldown(target)
+            return self.env["res.partner"].search(action["domain"])
+
+        ukrainians = self.partners[:3]
+        self.assertEqual(shown(self.chart, {"x_value": ua.id}), ukrainians)
+        self.assertEqual(shown(pivot, {"row_values": [ua.id]}), ukrainians)
+        self.assertEqual(
+            shown(
+                self.multi,
+                {"source_id": self.multi.data_source_ids.id, "x_value": year},
+            ),
+            self.partners,
+        )

@@ -4,8 +4,12 @@ import logging
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
+from odoo.tools import LazyTranslate
+
+from .mystic_dashboard_widget_mixin import widget_query
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 CHART_TYPE_DISPLAY = {
     "bar": "Bar Chart",
@@ -395,6 +399,29 @@ class MysticDashboardWidget(models.Model):
             **super()._dashboard_preview_data(dashboard),
             "palette": self._chart_palette(dashboard._palette()),
         }
+
+    def _dashboard_drilldown_action(self, target):
+        """A pivot table's cell (``row_values``, ``col_value``,
+        ``measure_idx``), or a chart's point (``x_value``, ``series_value``)."""
+        self.env[self.model_name].check_access("read")
+        if self.widget_type == "table":
+            return self.get_cell_drilldown_action(
+                target["row_values"],
+                target.get("col_value"),
+                target.get("measure_idx", 0),
+            )
+        return self.get_chart_drilldown_action(
+            target["x_value"], target.get("series_value")
+        )
+
+    # No environment to translate with where a method is declared
+    # pylint: disable-next=prefer-env-translation
+    @widget_query(on_error=_lt("Opening the dataset failed"))
+    def dashboard_dataset(self):
+        """The action opening every record the widget is drawn from, for the
+        dashboard period it is shown for."""
+        self.env[self.model_name].check_access("read")
+        return self.get_dataset_action()
 
     def _dashboard_type_label(self):
         if self.widget_type == "chart":

@@ -11,6 +11,7 @@ import {loadBundle} from "@web/core/assets";
 import {paperFontFamily} from "../paper_fonts";
 import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
+import {widgetModel} from "../hooks/use_widget_data";
 
 /**
  * Draw a chart's legend and axes in one font family: Chart.js takes a family
@@ -39,6 +40,7 @@ export class ChartWidget extends Component {
         this.canvasRef = useRef("canvas");
         this.chart = null;
         this.drilldownService = useDrilldown(
+            widgetModel(this.props.widget),
             this.props.widget.id,
             this.props.dashboardConfig
         );
@@ -355,42 +357,19 @@ export class ChartWidget extends Component {
         const chartData = this.chartData || this.props.data;
         const dataset = chartData.datasets[datasetIndex];
 
-        // Check if this is a multi-widget (datasets have source_id)
-        if (dataset && dataset.source_id) {
-            // Multi-widget drill-down
-            const rawXValues = dataset.raw_x_values || [];
-            const xValue = rawXValues[dataIndex];
-
-            if (xValue === undefined) {
-                console.warn('No raw x value for drill-down');
-                return;
-            }
-
-            await this.drilldownService.drilldown("/mystic_dashboard/multi_source_drilldown", {
-                source_id: dataset.source_id,
-                x_value: xValue,
-                x_label: chartData.labels?.[dataIndex],
-            });
-        } else {
-            // Single-widget drill-down
-            const rawXValues = chartData.raw_x_values || [];
-            const xValue = rawXValues[dataIndex];
-
-            if (xValue === undefined) {
-                console.warn('No raw x value for drill-down');
-                return;
-            }
-
-            // Get raw series value if present
-            let seriesValue = null;
-            if (dataset) {
-                seriesValue = dataset.raw_series_value;
-            }
-
-            await this.drilldownService.drilldown("/mystic_dashboard/chart_drilldown", {
-                x_value: xValue,
-                series_value: seriesValue,
-            });
+        // The point's raw value: each dataset's own on a multi-source chart
+        const xValue = (dataset?.raw_x_values || chartData.raw_x_values || [])[dataIndex];
+        if (xValue === undefined) {
+            console.warn('No raw x value for drill-down');
+            return;
         }
+
+        // All that names the point: each kind of widget reads what it needs
+        await this.drilldownService.drilldown({
+            x_value: xValue,
+            x_label: chartData.labels?.[dataIndex],
+            series_value: dataset?.raw_series_value ?? null,
+            source_id: dataset?.source_id ?? null,
+        });
     }
 }

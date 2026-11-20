@@ -23,7 +23,7 @@ const TABLE = {
 };
 
 /**
- * What /mystic_dashboard/load answers: one table, last week by default.
+ * What the dashboard's `get_view_data` answers: one table, last week by default.
  *
  * @returns {Object}
  */
@@ -78,16 +78,16 @@ function dashboardData() {
 }
 
 /**
- * Serve the dashboard's routes, each step logged.
+ * Answer what the dashboard asks of the server, each step logged.
  *
  * @param {Function} answerWidget gives the table's data, or a promise of it
  */
 function serveDashboard(answerWidget) {
-    onRpc("/mystic_dashboard/load", () => {
+    onRpc("get_view_data", () => {
         expect.step("load dashboard");
         return dashboardData();
     });
-    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
     onRpc("dashboard_data", ({kwargs}) => {
         expect.step(`load table for ${kwargs.period.period}`);
         return answerWidget();
@@ -107,7 +107,7 @@ function placement(itemId, x) {
 }
 
 /**
- * What /mystic_dashboard/load answers for a dashboard with both layouts: the
+ * What the dashboard's `get_view_data` answers for a dashboard with both layouts: the
  * Partners table on both, the Countries table on paper only.
  *
  * @param {String} kind the layout asked for
@@ -137,14 +137,13 @@ function twoLayoutsData(kind) {
  * @param {Object} [held] by layout kind, a promise its loads wait for
  */
 function serveTwoLayouts(held = {}) {
-    onRpc("/mystic_dashboard/load", async (request) => {
-        const {params} = await request.json();
-        const kind = params.layout_kind || "default";
+    onRpc("get_view_data", async ({kwargs}) => {
+        const kind = kwargs.layout_kind || "default";
         expect.step(`load ${kind} layout`);
         await held[kind];
         return twoLayoutsData(kind);
     });
-    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
     onRpc("dashboard_data", () => TABLE);
     onRpc("mystic.period", "search_read", () => []);
 }
@@ -198,7 +197,7 @@ test("auto refresh counts down from the moment every widget has its figures", as
 
 test("a dashboard of text alone counts down from each refresh", async () => {
     // Text has no figures to wait for: each refresh starts the next countdown
-    onRpc("/mystic_dashboard/load", () => {
+    onRpc("get_view_data", () => {
         expect.step("load dashboard");
         const data = dashboardData();
         data.widgets = [
@@ -212,7 +211,7 @@ test("a dashboard of text alone counts down from each refresh", async () => {
         ];
         return data;
     });
-    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
     onRpc("mystic.period", "search_read", () => []);
     await openDashboard();
     expect.verifySteps(["load dashboard"]);
@@ -227,7 +226,7 @@ test("a dashboard of text alone counts down from each refresh", async () => {
 
 test("a refresh that fails leaves the auto refresh running", async () => {
     let loads = 0;
-    onRpc("/mystic_dashboard/load", () => {
+    onRpc("get_view_data", () => {
         loads++;
         // The first refresh after the dashboard opened fails
         if (loads === 2) {
@@ -237,7 +236,7 @@ test("a refresh that fails leaves the auto refresh running", async () => {
         expect.step("load dashboard");
         return dashboardData();
     });
-    onRpc("/mystic_dashboard/placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
     onRpc("dashboard_data", () => {
         expect.step("load table");
         return TABLE;
@@ -352,7 +351,7 @@ test("in the page's fullscreen, a widget's fullscreen button enlarges its widget
 
 test("in the page's fullscreen, the header writes the period and shows its controls on demand", async () => {
     serveDashboard(() => TABLE);
-    onRpc("/mystic_dashboard/placeholders", () => ({
+    onRpc("get_placeholders", () => ({
         dashboard: {period_label: "Last Week", period: "11/09/2026 – 11/15/2026"},
         widgets: {},
     }));
