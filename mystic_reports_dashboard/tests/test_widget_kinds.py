@@ -1,4 +1,5 @@
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
 
@@ -148,6 +149,21 @@ class TestWidgetKinds(TransactionCase):
                 "page_break": ((12, 1), (12, 1), "text"),
             },
         )
+
+    def test_the_layout_editor_adds_a_widget_by_its_kind(self):
+        """The editor names a kind; the form opened is its model's, with the
+        dashboard to put the new widget on."""
+        dashboard = self.env["mystic.dashboard"].create({"name": "Adding"})
+        for kind, model in (
+            ("data", "mystic.dashboard.widget"),
+            ("multi", "mystic.dashboard.multi.widget"),
+            ("static", "mystic.dashboard.static.widget"),
+        ):
+            action = dashboard.action_add_item(kind)
+            self.assertEqual(action["res_model"], model, kind)
+            self.assertEqual(action["context"]["default_dashboard_id"], dashboard.id)
+        with self.assertRaises(UserError):
+            dashboard.action_add_item("res.partner")
 
     def test_the_item_list_names_each_kind(self):
         self.assertEqual(

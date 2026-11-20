@@ -552,13 +552,13 @@ export class MysticDashboardAction extends Component {
      * Add a widget to the dashboard from the layout editor; it then waits in
      * the palette.
      *
-     * @param {String} model the model of the widget to make
+     * @param {String} kind the kind of widget to make
      */
-    async addItem(model) {
+    async addItem(kind) {
         await this.actionService.doActionButton({
             type: "object",
             name: "action_add_item",
-            args: JSON.stringify([model]),
+            args: JSON.stringify([kind]),
             resModel: "mystic.dashboard",
             resId: this.dashboardId,
             onClose: () => this._reloadWidgets(),

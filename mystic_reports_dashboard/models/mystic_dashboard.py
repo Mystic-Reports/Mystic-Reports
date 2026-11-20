@@ -581,17 +581,19 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         return self.last_item_sequence + 10
 
-    def action_add_item(self, model):
-        """Open the form of a new widget of a kind, which the layout editor
-        asks for by its model.
+    def action_add_item(self, kind):
+        """Open the form of a new widget of a kind, as the layout editor
+        asks.
 
-        :param model: the name of one of the models an item holds
+        :param kind: the `_dashboard_kind` of one of the models an item holds
         """
         self.ensure_one()
         Item = self.env["mystic.dashboard.item"]
-        if model not in Item._fields["item_model"].get_values(self.env):
-            raise UserError(self.env._("No widget of this kind can be added."))
-        return self.env[model]._dashboard_new_widget_action(self)
+        for model_name in Item._fields["item_model"].get_values(self.env):
+            Widget = self.env[model_name]
+            if Widget._dashboard_kind == kind:
+                return Widget._dashboard_new_widget_action(self)
+        raise UserError(self.env._("No widget of this kind can be added."))
 
     @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):

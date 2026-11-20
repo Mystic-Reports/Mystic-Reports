@@ -24,18 +24,28 @@ import {registry} from "@web/core/registry";
  * A kind without data draws its whole cell itself: it gives `component`
  * instead (from the `widget` and the `dashboardConfig`).
  *
- * Either may give `canFitContent(widget)`: whether its box can grow with
- * its content; it does not by default.
+ * Either may give:
+ * - `canFitContent(widget)`: whether its box can grow with its content; it
+ *   does not by default;
+ * - `add`: its button in the layout editor, which opens the form of a new
+ *   widget of the kind: a `label`, an `icon` and a `sequence` among the
+ *   buttons. Without it the editor adds no widget of the kind. The button is
+ *   `o_dashboard_action_add_<kind>` on the page.
  */
 export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
 /**
- * The buttons of the layout editor that add a widget to the dashboard: the
- * `model` of the widget each makes, its `label` and its `icon`, in the
- * registry's sequence. The key names the button on the page
- * (`o_dashboard_action_add_<key>`).
+ * The layout editor's buttons adding a widget, in their order.
+ *
+ * @returns {Object[]} each a kind's `add`, with its `kind`
  */
-export const addActions = registry.category("mystic_dashboard_add_actions");
+export function addButtons() {
+    return widgetKinds
+        .getEntries()
+        .filter(([, entry]) => entry.add)
+        .map(([kind, entry]) => ({kind, ...entry.add}))
+        .sort((a, b) => a.sequence - b.sequence);
+}
 
 /**
  * The kind of a widget as the dashboard view receives it. One of a kind no
