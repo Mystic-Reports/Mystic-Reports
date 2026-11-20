@@ -84,6 +84,20 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         help="How to render this data source",
     )
 
+    empty_dates = fields.Selection(
+        [
+            ("zero", "Shown as zero"),
+            ("gap", "Left out"),
+        ],
+        string="Dates Without Records",
+        default="zero",
+        required=True,
+        help="What the source shows on a date of the chart it has no records "
+        "for. Shown as zero: nothing happened then. Left out: the source has "
+        "no figure for that date, as a weekly report on a chart by day; its "
+        "line runs from one figure to the next.",
+    )
+
     @api.depends("multi_widget_id.name", "label")
     def _compute_display_name(self):
         # Named where it is listed apart from its widget: as a filter's user

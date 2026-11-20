@@ -62,7 +62,10 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
             datasets = []
             for source in self.data_source_ids.sorted("sequence"):
                 data = source_data.get(source.id, {})
-                aligned_data = [data.get(period, 0) for period in sorted_periods]
+                # A date the source has nothing for: zero, or no value
+                gaps = source.empty_dates == "gap"
+                missing = None if gaps else 0
+                aligned_data = [data.get(period, missing) for period in sorted_periods]
 
                 # Calculate order: bars rendered behind (100+), lines on top (sequence)
                 # Among same type, earlier sequence = more important (lower order)
@@ -80,6 +83,8 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                         "backgroundColor": None,  # Will be set by frontend
                         "borderColor": None,
                         "borderWidth": 2,
+                        # A line runs over the dates without a value
+                        "spanGaps": gaps,
                         # Drill-down metadata
                         "source_id": source.id,
                         "raw_x_values": sorted_periods,  # Store raw period values
@@ -175,8 +180,12 @@ class MysticDashboardMultiWidgetMixin(models.AbstractModel):
                     "date_field_id": period and config.date_field_id.id,
                     # and the dates are filled from the first to the last of
                     # all the sources (`_labels_between`): one filling its own
-                    # would be filled where they are too far apart to be
-                    "show_empty_dates": self.show_empty_dates and period,
+                    # would be filled where they are too far apart to be.
+                    # Never for a source leaving such dates out: the zeros
+                    # would come back as its figures
+                    "show_empty_dates": self.show_empty_dates
+                    and period
+                    and source.empty_dates == "zero",
                     # The widget's own period, which a Mystic period anchors
                     # on the dashboard's
                     **self._period_values(),
