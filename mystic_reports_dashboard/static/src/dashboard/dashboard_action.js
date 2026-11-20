@@ -720,10 +720,12 @@ export class MysticDashboardAction extends Component {
      */
     async _readPlaceholders(config) {
         try {
-            const placeholders = await rpc("/mystic_dashboard/placeholders", {
-                dashboard_id: this.dashboardId,
-                period: periodParams(config),
-            });
+            const placeholders = await this.orm.call(
+                "mystic.dashboard",
+                "get_placeholders",
+                [[this.dashboardId]],
+                {period: periodParams(config)}
+            );
             return placeholders.error ? null : placeholders;
         } catch (error) {
             console.warn("Failed to load the placeholders:", error);
@@ -738,7 +740,7 @@ export class MysticDashboardAction extends Component {
      *
      * @param {String} [kind] the kind of layout to fetch; without one the
      *   server's default, for a reload that keeps only the widgets
-     * @returns {Promise<Object>} what `/mystic_dashboard/load` returns, with
+     * @returns {Promise<Object>} the dashboard's `get_view_data`, with
      *   the `placeholders` to put in, unless they could not be read or a
      *   period chosen meanwhile brought its own
      */
@@ -760,14 +762,15 @@ export class MysticDashboardAction extends Component {
      *
      * @param {Number} dashboardId
      * @param {String} [kind] "screen" or "print"
-     * @returns {Promise<Object>} what `/mystic_dashboard/load` returns
+     * @returns {Promise<Object>} the dashboard's `get_view_data`
      */
     _requestDashboard(dashboardId, kind) {
-        const params = {dashboard_id: dashboardId};
-        if (kind) {
-            params.layout_kind = kind;
-        }
-        return rpc("/mystic_dashboard/load", params);
+        return this.orm.call(
+            "mystic.dashboard",
+            "get_view_data",
+            [[dashboardId]],
+            kind ? {layout_kind: kind} : {}
+        );
     }
 
     /**

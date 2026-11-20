@@ -1,4 +1,5 @@
-"""Test dashboard controller HTTP endpoints used by frontend."""
+"""What the dashboard view asks of the server, asked as it asks: the
+dashboard's and its widgets' methods, over HTTP."""
 
 import json
 
@@ -10,6 +11,19 @@ WIDGET = "mystic.dashboard.widget"
 # is called
 DATA_URL = "/web/dataset/call_kw/dashboard_data"
 PREVIEW_URL = "/web/dataset/call_kw/dashboard_preview"
+
+
+LOAD_URL = "/web/dataset/call_kw/get_view_data"
+
+
+def load_params(dashboard_id, **kwargs):
+    """A dashboard, asked as the dashboard view asks for it."""
+    return {
+        "model": "mystic.dashboard",
+        "method": "get_view_data",
+        "args": [[dashboard_id]],
+        "kwargs": kwargs,
+    }
 
 
 def data_params(widget_id, model=WIDGET, **kwargs):
@@ -33,12 +47,12 @@ def preview_params(config, model=WIDGET, **kwargs):
 
 
 @tagged("post_install", "-at_install")
-class TestDashboardController(HttpCase):
-    """Test dashboard controller JSON-RPC endpoints."""
+class TestDashboardViewCalls(HttpCase):
+    """The answers the dashboard view draws from, as JSON."""
 
     @classmethod
     def setUpClass(cls):
-        """Set up test data for controller tests."""
+        """Set up test data for the tests."""
         super().setUpClass()
 
         # Model references
@@ -165,7 +179,7 @@ class TestDashboardController(HttpCase):
         )
 
     # =========================================================================
-    # /mystic_dashboard/load endpoint tests
+    # The dashboard as its view asks for it: get_view_data
     # =========================================================================
 
     def test_a_widget_s_note_reaches_the_page_sanitised(self):
@@ -189,12 +203,12 @@ class TestDashboardController(HttpCase):
         self.authenticate("admin", "admin")
 
         response = self.url_open(
-            "/mystic_dashboard/load",
+            LOAD_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"dashboard_id": self.test_dashboard.id},
+                    "params": load_params(self.test_dashboard.id),
                     "id": 1,
                 }
             ),
@@ -272,12 +286,12 @@ class TestDashboardController(HttpCase):
 
         # Make JSON-RPC request to load endpoint
         response = self.url_open(
-            "/mystic_dashboard/load",
+            LOAD_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"dashboard_id": self.test_dashboard.id},
+                    "params": load_params(self.test_dashboard.id),
                     "id": 1,
                 }
             ),
@@ -338,12 +352,12 @@ class TestDashboardController(HttpCase):
         self.authenticate("admin", "admin")
 
         response = self.url_open(
-            "/mystic_dashboard/load",
+            LOAD_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"dashboard_id": 99999},
+                    "params": load_params(99999),
                     "id": 1,
                 }
             ),
@@ -369,12 +383,12 @@ class TestDashboardController(HttpCase):
         self.authenticate("admin", "admin")
 
         response = self.url_open(
-            "/mystic_dashboard/load",
+            LOAD_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"dashboard_id": empty_dashboard.id},
+                    "params": load_params(empty_dashboard.id),
                     "id": 1,
                 }
             ),
@@ -570,10 +584,12 @@ class TestDashboardController(HttpCase):
         )
         self.assertEqual(drawn["palette"]["colors"], ["#444444"])
         dashboard_values = self.make_jsonrpc_request(
-            "/mystic_dashboard/placeholders",
+            "/web/dataset/call_kw/get_placeholders",
             {
-                "dashboard_id": self.test_dashboard.id,
-                "period": {"period": "this_month"},
+                "model": "mystic.dashboard",
+                "method": "get_placeholders",
+                "args": [self.test_dashboard.ids],
+                "kwargs": {"period": {"period": "this_month"}},
             },
         )["dashboard"]
         for name in ("period", "period_label", "start_date", "end_date"):
@@ -852,12 +868,12 @@ class TestDashboardController(HttpCase):
 
         # Step 1: Load dashboard
         load_response = self.url_open(
-            "/mystic_dashboard/load",
+            LOAD_URL,
             data=json.dumps(
                 {
                     "jsonrpc": "2.0",
                     "method": "call",
-                    "params": {"dashboard_id": self.test_dashboard.id},
+                    "params": load_params(self.test_dashboard.id),
                     "id": 1,
                 }
             ),

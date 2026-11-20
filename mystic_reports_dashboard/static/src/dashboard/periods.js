@@ -7,8 +7,8 @@ import {serializeDateTime} from "@web/core/l10n/dates";
 export const PREDEFINED_PERIOD = "mystic_period";
 
 /**
- * The dashboard period as the server takes it: the ``period`` of the
- * dashboard's routes, and the print page's query.
+ * The dashboard period as the server takes it: the ``period`` the
+ * dashboard's and its widgets' methods take, and the print page's query.
  *
  * @param {Object|null} config the dashboard config
  * @returns {Object}
