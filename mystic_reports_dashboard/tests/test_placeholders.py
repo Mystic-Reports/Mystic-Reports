@@ -267,7 +267,7 @@ class TestExcelSheetName(HttpCase):
             "/odoo",
             """
             const {buildExcelExportPayload} = odoo.loader.modules.get(
-                "@mystic_reports_dashboard/dashboard/dashboard_widget"
+                "@mystic_reports_dashboard/dashboard/data_widget"
             );
             const payload = buildExcelExportPayload(
                 {type: "simple_table", col_headers: ["Name"], rows: [{cells: ["A"]}]},

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="mystic_reports_dashboard.DataWidgetView">
+        <ChartWidget t-if="props.widget.widget_type === 'chart'"
+                widget="props.widget"
+                data="props.data"
+                dashboardConfig="props.dashboardConfig"/>
+        <TableWidget t-elif="props.widget.widget_type === 'table'"
+                widget="props.widget"
+                data="props.data"
+                dashboardConfig="props.dashboardConfig"/>
+        <StatCardWidget t-elif="props.widget.widget_type === 'stat_card'"
+                widget="props.widget"
+                data="props.data"/>
+    </t>
+
+    <t t-name="mystic_reports_dashboard.DataWidgetButtons">
+        <button class="o_widget_action_btn o_widget_dataset_btn"
+                t-on-click="onDatasetClick"
+                title="View dataset">
+            <i class="fa fa-database"/>
+        </button>
+        <button t-if="isTableWidget"
+                class="o_widget_action_btn o_widget_excel_btn"
+                t-on-click="onExcelClick"
+                t-att-disabled="state.exportingExcel"
+                title="Export to Excel">
+            <i class="fa fa-file-excel-o"/>
+        </button>
+    </t>
+
+</templates>

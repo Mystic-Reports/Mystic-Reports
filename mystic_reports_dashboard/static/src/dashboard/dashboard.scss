@@ -832,7 +832,6 @@
   .o_dashboard_placement.o_fit_content {
     > *:not(.o_dashboard_placement_controls):not(.o_dashboard_resize),
     .o_dashboard_widget,
-    .o_table_widget_view,
     .o_dashboard_widget_table {
       // Over .h-100, which is !important
       height: auto !important;

@@ -1,5 +1,5 @@
 import {beforeEach, expect, test} from "@odoo/hoot";
-import {buildExcelExportPayload} from "@mystic_reports_dashboard/dashboard/dashboard_widget";
+import {buildExcelExportPayload} from "@mystic_reports_dashboard/dashboard/data_widget";
 import {patchTranslations} from "@web/../tests/web_test_helpers";
 
 // The totals are named in the user's language

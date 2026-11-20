@@ -21,7 +21,6 @@
                                 title="Copy to another dashboard">
                             <i class="fa fa-clone"/>
                         </button>
-                        <t t-slot="afterCopy"/>
                         <ToggleFullscreenButton
                                 variant="'compact'"
                                 targetRef="widgetRef"

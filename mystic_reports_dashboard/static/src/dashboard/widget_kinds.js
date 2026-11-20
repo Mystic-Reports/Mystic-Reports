@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
+import {DataWidgetButtons, DataWidgetView} from "./data_widget";
 import {ChartWidget} from "./components/chart_widget";
-import {DashboardDataWidget} from "./dashboard_data_widget";
 import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
 import {DashboardTextWidget} from "./dashboard_text_widget";
 import {DashboardWidget} from "./dashboard_widget";
@@ -21,16 +21,16 @@ import {registry} from "@web/core/registry";
  *   widget form's preview draws the same view;
  * - `untitled`, optional: what a widget with neither a title nor a name is
  *   called;
+ * - `buttons`, optional: a component of the kind's own buttons in the frame,
+ *   from the `widget` and the `dashboardConfig`;
  * - `model` and `preview`, for a kind whose form previews it: the model the
  *   form edits, by which the form finds its kind, and `dataType(config)` (the
  *   kind of data a configuration asks for, "chart" loading Chart.js),
  *   `status(config)` ("empty", "partial" or "complete": whether the
- *   configuration is enough to draw) and, to draw the preview with another
- *   component than the view, `component`.
+ *   configuration is enough to draw).
  *
- * A kind drawing its whole cell itself gives `component` instead of `view`
- * (from the `widget` and the `dashboardConfig`), and `loadsData` when it
- * fetches figures of its own once drawn, which the auto refresh waits for.
+ * A kind without data draws its whole cell itself: it gives `component`
+ * instead (from the `widget` and the `dashboardConfig`).
  *
  * Either may give `canFitContent(widget)`: whether its box can grow with
  * its content; it does not by default.
@@ -39,8 +39,8 @@ export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
 widgetKinds
     .add("data", {
-        component: DashboardWidget,
-        loadsData: true,
+        view: DataWidgetView,
+        buttons: DataWidgetButtons,
         // A table has a height of its own; a chart or a card scales to its box
         canFitContent: (widget) => widget.widget_type === "table",
         model: "mystic.dashboard.widget",
@@ -121,7 +121,7 @@ export function canFitContent(widget) {
  * @returns {Function} the component drawing it in its cell
  */
 export function widgetComponent(widget) {
-    return widgetKind(widget).component || DashboardDataWidget;
+    return widgetKind(widget).component || DashboardWidget;
 }
 
 /**
@@ -131,8 +131,7 @@ export function widgetComponent(widget) {
  * @returns {Boolean}
  */
 export function loadsData(widget) {
-    const kind = widgetKind(widget);
-    return Boolean(kind.view || kind.loadsData);
+    return Boolean(widgetKind(widget).view);
 }
 
 /**
