@@ -1,14 +1,14 @@
-"""Common test utilities for mystic_reports_dataviz tests."""
+"""What the tests of a data widget's figures share."""
 
 from odoo.tests import TransactionCase
 
 
 class DatavizTestCase(TransactionCase):
-    """Base test class for dataviz tests with common setup."""
+    """A test of the data widget's charts, tables and pivots: the models
+    and fields of partners and users they are made of."""
 
     @classmethod
     def setUpClass(cls):
-        """Set up shared test data for all dataviz test classes."""
         super().setUpClass()
         cls.maxDiff = None
 
