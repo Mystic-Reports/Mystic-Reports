@@ -1,10 +1,10 @@
 import {Component, xml} from "@odoo/owl";
+import {click, queryAll, queryOne} from "@odoo/hoot-dom";
 import {expect, test} from "@odoo/hoot";
+import {mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
 import {TableWidget} from "@mystic_reports_dashboard/dashboard/components/table_widget";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
-import {mountWithCleanup} from "@web/../tests/web_test_helpers";
-import {queryOne} from "@odoo/hoot-dom";
 
 defineMailModels();
 
@@ -13,7 +13,7 @@ class Box extends Component {
     static components = {TableWidget};
     static template = xml`
         <div style="width: 300px; height: 200px;">
-            <TableWidget widget="{}" data="props.data"/>
+            <TableWidget widget="props.widget || {}" data="props.data"/>
         </div>`;
     static props = ["*"];
 }
@@ -34,4 +34,45 @@ test("a table wider and longer than its box scrolls both ways in the box", async
     expect(scroller.clientHeight).toBeLessThan(201);
     expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+});
+
+test("a click on a pivot's figure asks its widget for the records behind it", async () => {
+    const data = {
+        type: "pivot_table",
+        row_headers: ["Country"],
+        col_headers: [["May"], ["June"]],
+        col_raw_values: ["2026-05-01", "2026-06-01"],
+        measure_count: 1,
+        measure_labels: ["Count"],
+        measure_configs: [{aggregation: "count"}],
+        rows: [
+            {id: 1, row_labels: ["Ukraine"], raw_values: [7], cells: [3, 4]},
+            {
+                id: 2,
+                row_labels: ["All"],
+                raw_values: [],
+                cells: [3, 4],
+                hierarchy_meta: {is_subtotal: true},
+            },
+        ],
+    };
+    onRpc("dashboard_drilldown", ({model, args}) => {
+        expect.step(`${model} ${args[0]}: ${JSON.stringify(args[1])}`);
+        return {error: "Nothing opened in a test"};
+    });
+    await mountWithCleanup(Box, {
+        props: {data, widget: {id: 5, _kind: "data", _model: "mystic.dashboard.widget"}},
+    });
+    await animationFrame();
+
+    const cells = queryAll(".mystic-table-value-cell");
+    // June's figure for Ukraine, then a subtotal's, which is no cell's records
+    await click(cells[1]);
+    await animationFrame();
+    await click(cells[3]);
+    await animationFrame();
+
+    expect.verifySteps([
+        'mystic.dashboard.widget 5: {"row_values":[7],"col_value":"2026-06-01","measure_idx":0}',
+    ]);
 });
