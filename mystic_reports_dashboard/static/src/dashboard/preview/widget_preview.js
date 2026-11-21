@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import "../builtin_widget_kinds";
 import {Component, markup} from "@odoo/owl";
 import {fillPlaceholders, fillText} from "../placeholders";
 import {useWidgetPreview} from "./hooks/use_widget_preview";
@@ -30,7 +31,7 @@ export class WidgetPreview extends Component {
 
     // What draws the widget, by its kind
     get previewComponent() {
-        return widgetKinds.get(this.props.kind).preview.component;
+        return widgetKinds.get(this.props.kind).view;
     }
 
     // The widget reads its palette off itself, as on a dashboard

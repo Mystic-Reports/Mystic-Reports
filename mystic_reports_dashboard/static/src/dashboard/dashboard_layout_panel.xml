@@ -57,11 +57,11 @@
                     Add all
                 </button>
                 <t t-if="props.editContent">
-                    <button t-foreach="addActions" t-as="action" t-key="action.method"
-                            t-attf-class="o_dashboard_panel_entry o_dashboard_{{action.method}}"
-                            t-on-click="() => this.props.onAddItem(action.method)">
-                        <i class="fa fa-fw" t-att-class="action.icon"/>
-                        <t t-esc="action.label"/>
+                    <button t-foreach="addButtons" t-as="button" t-key="button.kind"
+                            t-attf-class="o_dashboard_panel_entry o_dashboard_action_add_{{button.kind}}"
+                            t-on-click="() => this.props.onAddItem(button.kind)">
+                        <i class="fa fa-fw" t-att-class="button.icon"/>
+                        <t t-esc="button.label"/>
                     </button>
                 </t>
             </section>

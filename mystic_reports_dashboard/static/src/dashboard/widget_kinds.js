@@ -1,84 +1,51 @@
 /** @odoo-module **/
 
-import {DashboardMultiWidget} from "./dashboard_multi_widget";
-import {DashboardPageBreakWidget} from "./dashboard_page_break_widget";
-import {DashboardTextWidget} from "./dashboard_text_widget";
-import {DashboardWidget} from "./dashboard_widget";
-import {_t} from "@web/core/l10n/translation";
-import {dataWidgetPreview} from "./preview/data_widget_preview";
-import {multiWidgetPreview} from "./preview/multi_widget_preview";
 import {registry} from "@web/core/registry";
 
 /**
- * The kinds of widget a dashboard draws, by the `_widget_model` the server
- * sends with each widget (`_dashboard_view_data`). An entry gives:
- * - `component`: what draws the widget in its cell, from its `widget` and
- *   the `dashboardConfig`;
- * - `loadsData`: whether the widget fetches figures of its own once drawn,
- *   which the auto refresh waits for;
- * - `canFitContent(widget)`: whether its box can grow with its content;
- * - `model`, for a kind that loads data or whose form previews it: the
- *   widget's model, which both are asked of;
- * - `preview`, for a kind whose form previews it: `component` (draws the
- *   preview from `widget` and
- *   `data`), `dataType(config)` (the kind of data a configuration asks for,
- *   "chart" loading Chart.js) and `status(config)` ("empty", "partial" or
- *   "complete": whether the configuration is enough to draw).
+ * The kinds of widget a dashboard draws, by the `_kind` the server
+ * sends with each widget (`_dashboard_view_data`).
+ *
+ * A kind with data of its own gives:
+ * - `view`: the component drawing the widget's content, from its `widget`,
+ *   its `data` (the model's `get_widget_data`) and the `dashboardConfig`.
+ *   The dashboard reads the data and puts the view in the common frame; the
+ *   widget form's preview draws the same view;
+ * - `untitled`, optional: what a widget with neither a title nor a name is
+ *   called;
+ * - `buttons`, optional: a component of the kind's own buttons in the frame,
+ *   from the `widget` and the `dashboardConfig`;
+ * - `model` and `preview`, for a kind whose form previews it: the model the
+ *   form edits, by which the form finds its kind, and `dataType(config)` (the
+ *   kind of data a configuration asks for, "chart" loading Chart.js),
+ *   `status(config)` ("empty", "partial" or "complete": whether the
+ *   configuration is enough to draw).
+ *
+ * A kind without data draws its whole cell itself: it gives `component`
+ * instead (from the `widget` and the `dashboardConfig`).
+ *
+ * Either may give:
+ * - `canFitContent(widget)`: whether its box can grow with its content; it
+ *   does not by default;
+ * - `add`: its button in the layout editor, which opens the form of a new
+ *   widget of the kind: a `label`, an `icon` and a `sequence` among the
+ *   buttons. Without it the editor adds no widget of the kind. The button is
+ *   `o_dashboard_action_add_<kind>` on the page.
  */
 export const widgetKinds = registry.category("mystic_dashboard_widget_kinds");
 
-widgetKinds
-    .add("data", {
-        component: DashboardWidget,
-        loadsData: true,
-        // A table has a height of its own; a chart or a card scales to its box
-        canFitContent: (widget) => widget.widget_type === "table",
-        model: "mystic.dashboard.widget",
-        preview: dataWidgetPreview,
-    })
-    .add("multi", {
-        component: DashboardMultiWidget,
-        loadsData: true,
-        canFitContent: () => false,
-        model: "mystic.dashboard.multi.widget",
-        preview: multiWidgetPreview,
-    })
-    .add("text", {
-        component: DashboardTextWidget,
-        loadsData: false,
-        canFitContent: () => true,
-    })
-    .add("page_break", {
-        component: DashboardPageBreakWidget,
-        loadsData: false,
-        canFitContent: () => false,
-    });
-
 /**
- * The buttons of the layout editor that add a widget to the dashboard, by
- * the method of `mystic.dashboard` each calls (`action_add_*`, which answers
- * with the action opening the new widget's form): its `label` and `icon`,
- * in the registry's sequence. Not one per kind: one button adds both texts
- * and page breaks.
+ * The layout editor's buttons adding a widget, in their order.
+ *
+ * @returns {Object[]} each a kind's `add`, with its `kind`
  */
-export const addActions = registry.category("mystic_dashboard_add_actions");
-
-addActions
-    .add(
-        "action_add_widget",
-        {label: _t("Add widget"), icon: "fa-plus"},
-        {sequence: 10}
-    )
-    .add(
-        "action_add_static_widget",
-        {label: _t("Add static widget"), icon: "fa-code"},
-        {sequence: 20}
-    )
-    .add(
-        "action_add_multi_widget",
-        {label: _t("Add multi-source widget"), icon: "fa-random"},
-        {sequence: 30}
-    );
+export function addButtons() {
+    return widgetKinds
+        .getEntries()
+        .filter(([, entry]) => entry.add)
+        .map(([kind, entry]) => ({kind, ...entry.add}))
+        .sort((a, b) => a.sequence - b.sequence);
+}
 
 /**
  * The kind of a widget as the dashboard view receives it. One of a kind no
@@ -89,7 +56,7 @@ addActions
  * @returns {Object} its entry in `widgetKinds`
  */
 export function widgetKind(widget) {
-    return widgetKinds.get(widget._widget_model, widgetKinds.get("data"));
+    return widgetKinds.get(widget._kind, widgetKinds.get("data"));
 }
 
 /**
@@ -99,7 +66,17 @@ export function widgetKind(widget) {
  * @returns {Boolean}
  */
 export function canFitContent(widget) {
-    return widgetKind(widget).canFitContent(widget);
+    return Boolean(widgetKind(widget).canFitContent?.(widget));
+}
+
+/**
+ * Whether a widget fetches figures of its own once drawn.
+ *
+ * @param {Object} widget as the dashboard view receives it
+ * @returns {Boolean}
+ */
+export function loadsData(widget) {
+    return Boolean(widgetKind(widget).view);
 }
 
 /**

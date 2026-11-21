@@ -11,17 +11,6 @@ from .mystic_dashboard_widget_mixin import widget_query
 _logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
 
-CHART_TYPE_DISPLAY = {
-    "bar": "Bar Chart",
-    "line": "Line Chart",
-    "pie": "Pie Chart",
-}
-
-TABLE_MODE_DISPLAY = {
-    "simple": "Table",
-    "pivot": "Pivot Table",
-}
-
 
 class MysticDashboardWidget(models.Model):
     """Dashboard widget model for data visualizations (charts and tables).
@@ -45,7 +34,7 @@ class MysticDashboardWidget(models.Model):
     _description = "Dashboard Visualization Widget"
     _order = "name,id"
     _dashboard_item_size = "2"
-    _dashboard_data_key = "data"
+    _dashboard_kind = "data"
     _dashboard_view_fields = [
         "name",
         "title",
@@ -78,15 +67,6 @@ class MysticDashboardWidget(models.Model):
         string="Pivot Dimensions",
         copy=True,
         help="Row dimensions for hierarchical grouping in pivot tables",
-    )
-
-    title = fields.Char(
-        help="Shown above the widget, its placeholders filled; empty, the "
-        "name is shown. The name is what the widget is listed by.",
-    )
-    note = fields.Html(
-        help="Shown under the widget, on screen and on paper: what the data "
-        "includes, where it comes from, how to read it.",
     )
 
     pivot_measure_ids = fields.One2many(
@@ -422,13 +402,6 @@ class MysticDashboardWidget(models.Model):
         dashboard period it is shown for."""
         self.env[self.model_name].check_access("read")
         return self.get_dataset_action()
-
-    def _dashboard_type_label(self):
-        if self.widget_type == "chart":
-            return CHART_TYPE_DISPLAY.get(self.chart_type, "Chart")
-        if self.widget_type == "table":
-            return TABLE_MODE_DISPLAY.get(self.table_mode, "Table")
-        return super()._dashboard_type_label()
 
     def _dashboard_sketch_kind(self):
         if self.widget_type == "table":

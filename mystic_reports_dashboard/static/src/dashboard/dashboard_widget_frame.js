@@ -23,8 +23,7 @@ export function widgetTitle(widget, placeholders, untitled) {
  * What a widget with figures is drawn in on a dashboard: its title, the
  * buttons to edit, copy and enlarge it, and its note under the content.
  *
- * The content is the default slot; `afterEdit` and `afterCopy` take a kind's
- * own buttons, at their place in the row.
+ * The content is the default slot; `afterEdit` takes a kind's own buttons.
  */
 export class DashboardWidgetFrame extends Component {
     static template = "mystic_reports_dashboard.DashboardWidgetFrame";

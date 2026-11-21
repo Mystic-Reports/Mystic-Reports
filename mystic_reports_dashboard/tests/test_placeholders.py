@@ -160,7 +160,7 @@ class TestPlaceholderValues(TransactionCase):
 
         self.assertEqual(
             sorted(placeholders["widgets"]),
-            sorted([f"text_{text.id}", f"multi_{sources.id}"]),
+            sorted([f"static_{text.id}", f"multi_{sources.id}"]),
         )
         for values in placeholders["widgets"].values():
             self.assertEqual(values["period"], "10/14/2026")
@@ -267,7 +267,7 @@ class TestExcelSheetName(HttpCase):
             "/odoo",
             """
             const {buildExcelExportPayload} = odoo.loader.modules.get(
-                "@mystic_reports_dashboard/dashboard/dashboard_widget"
+                "@mystic_reports_dashboard/dashboard/data_widget"
             );
             const payload = buildExcelExportPayload(
                 {type: "simple_table", col_headers: ["Name"], rows: [{cells: ["A"]}]},

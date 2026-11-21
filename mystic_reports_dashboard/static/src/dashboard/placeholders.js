@@ -51,5 +51,5 @@ export function fillPlaceholders(html, values) {
  * @returns {Object|undefined} text by placeholder name
  */
 export function widgetPlaceholders(widget, dashboardConfig) {
-    return dashboardConfig?.placeholders?.widgets?.[`${widget._widget_model}_${widget.id}`];
+    return dashboardConfig?.placeholders?.widgets?.[`${widget._kind}_${widget.id}`];
 }

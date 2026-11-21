@@ -8,14 +8,6 @@ from .mystic_dashboard_layout import LAYOUT_COLUMNS
 
 _logger = logging.getLogger(__name__)
 
-TEXT_STYLE_DISPLAY = {
-    "heading_1": "Heading 1",
-    "heading_2": "Heading 2",
-    "heading_3": "Heading 3",
-    "paragraph": "Paragraph",
-    "small": "Small Text",
-}
-
 
 class MysticDashboardStaticWidget(models.Model):
     """Dashboard static widget model for non-data dashboard elements.
@@ -34,17 +26,25 @@ class MysticDashboardStaticWidget(models.Model):
     _inherit = ["mystic.dashboard.widget.mixin"]
     _description = "Dashboard Static Widget (Text/Page Break)"
     _order = "name,id"
+    _dashboard_kind = "static"
+    _dashboard_has_data = False
+    # Its content is all there is to draw; archived, it is drawn as gone
+    _dashboard_view_fields = [
+        "name",
+        "active",
+        "static_type",
+        "text_content",
+        "text_style",
+        "text_align",
+        "show_background",
+    ]
     _dashboard_text_fields = ["text_content"]
 
     # -------------------------------------------------------------------------
     # FIELDS
     # -------------------------------------------------------------------------
 
-    name = fields.Char(
-        required=True,
-        index=True,
-        help="Internal name for this widget",
-    )
+    name = fields.Char(help="Internal name for this widget")
 
     sequence = fields.Integer(
         default=10,
@@ -122,20 +122,14 @@ class MysticDashboardStaticWidget(models.Model):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
-    def _dashboard_view_data(self, palette):
-        # Its content is all there is to draw
-        return {**self.get_widget_data(), "_widget_model": self._dashboard_kind()}
-
-    def _dashboard_kind(self):
-        # Drawn as its type
-        return self.static_type
-
-    def _dashboard_type_label(self):
-        if self.static_type == "text":
-            return TEXT_STYLE_DISPLAY.get(self.text_style, "Heading")
-        if self.static_type == "page_break":
-            return "Page Break"
-        return super()._dashboard_type_label()
+    @api.model
+    def _dashboard_new_widget_action(self, dashboard):
+        action = super()._dashboard_new_widget_action(dashboard)
+        action["name"] = self.env._("Add Static Widget")
+        action["context"].update(
+            default_static_type="text", default_text_content="<p>Heading Text</p>"
+        )
+        return action
 
     def _dashboard_sketch_kind(self):
         return "text"
@@ -147,50 +141,3 @@ class MysticDashboardStaticWidget(models.Model):
 
     def _dashboard_default_height(self, size):
         return 1 if self.static_type == "page_break" else 2
-
-    # -------------------------------------------------------------------------
-    # HELPER METHODS
-    # -------------------------------------------------------------------------
-
-    def get_widget_data(self):
-        """Return widget data for frontend rendering.
-
-        Overrides parent to return placeholder data for archived widgets.
-        Returns different structure based on static_type field.
-
-        :return: Widget configuration and data
-        :rtype: dict
-        """
-        self.ensure_one()
-
-        # Return placeholder for archived widgets
-        if not self.active:
-            return {
-                "id": self.id,
-                "is_deleted": True,
-                "widget_type": "deleted",
-                "name": self.name,
-            }
-
-        if self.static_type == "text":
-            return {
-                "id": self.id,
-                "widget_type": "text_line",
-                "name": self.name,
-                "text_content": self.text_content,
-                "text_style": self.text_style,
-                "text_align": self.text_align,
-                "show_background": self.show_background,
-            }
-        elif self.static_type == "page_break":
-            return {
-                "id": self.id,
-                "widget_type": "page_break",
-                "name": self.name,
-            }
-        else:
-            return {
-                "id": self.id,
-                "widget_type": "unknown",
-                "name": self.name,
-            }

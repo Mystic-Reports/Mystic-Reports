@@ -1,38 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
-
     <t t-name="mystic_reports_dashboard.DashboardWidget">
         <DashboardWidgetFrame widget="props.widget"
                               dashboardConfig="props.dashboardConfig"
-                              untitled="untitled">
+                              untitled="untitled"
+                              className="className">
             <t t-set-slot="afterEdit">
-                <button class="o_widget_action_btn o_widget_dataset_btn"
-                        t-on-click="onDatasetClick"
-                        title="View dataset">
-                    <i class="fa fa-database"/>
-                </button>
+                <t t-if="kind.buttons"
+                   t-component="kind.buttons"
+                   widget="props.widget"
+                   dashboardConfig="props.dashboardConfig"/>
             </t>
-            <t t-set-slot="afterCopy">
-                <button t-if="isTableWidget"
-                        class="o_widget_action_btn o_widget_excel_btn"
-                        t-on-click="onExcelClick"
-                        t-att-disabled="state.exportingExcel"
-                        title="Export to Excel">
-                    <i class="fa fa-file-excel-o"/>
-                </button>
-            </t>
-            <t t-if="props.widget.widget_type === 'chart'">
-                <ChartWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
-            </t>
-
-            <t t-elif="props.widget.widget_type === 'stat_card'">
-                <StatCardWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
-            </t>
-
-            <t t-elif="props.widget.widget_type === 'table'">
-                <TableWidgetView widget="props.widget" dashboardConfig="props.dashboardConfig"/>
-            </t>
+            <DataStateWrapper state="state">
+                <t t-set-slot="default">
+                    <t t-component="kind.view"
+                       widget="props.widget"
+                       data="state.data"
+                       dashboardConfig="props.dashboardConfig"/>
+                </t>
+            </DataStateWrapper>
         </DashboardWidgetFrame>
     </t>
-
 </templates>

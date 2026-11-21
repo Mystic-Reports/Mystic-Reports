@@ -3,12 +3,20 @@
 import {Component, markup} from "@odoo/owl";
 import {fillPlaceholders, widgetPlaceholders} from "./placeholders";
 
-export class DashboardTextWidget extends Component {
-    static template = "mystic_reports_dashboard.DashboardTextWidget";
+/**
+ * A widget that comes with its content: a text, or the line of a page break,
+ * as its type says.
+ */
+export class DashboardStaticWidget extends Component {
+    static template = "mystic_reports_dashboard.DashboardStaticWidget";
     static props = {
         widget: Object,
         dashboardConfig: {type: Object, optional: true},
     };
+
+    get isPageBreak() {
+        return this.props.widget.static_type === "page_break";
+    }
 
     // The element the text style is written as
     get tag() {

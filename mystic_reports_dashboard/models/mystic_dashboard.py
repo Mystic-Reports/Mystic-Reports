@@ -384,10 +384,10 @@ class MysticDashboard(models.Model):
         snapshot = {}
         for item in self.item_ids:
             widget = item.item_ref
-            if not widget or not widget._dashboard_data_key:
+            if not widget or not widget._dashboard_has_data:
                 continue
             try:
-                key = f"{widget._dashboard_data_key}_{widget.id}"
+                key = f"{widget._dashboard_kind}_{widget.id}"
                 snapshot[key] = widget.with_context(**context).get_widget_data()
             except Exception:
                 _logger.warning(
@@ -422,7 +422,7 @@ class MysticDashboard(models.Model):
             except AccessError:
                 # A widget this user cannot read shows nothing either
                 continue
-            key = f"{widget._dashboard_kind()}_{widget.id}"
+            key = f"{widget._dashboard_kind}_{widget.id}"
             values["widgets"][key] = widget._dashboard_placeholder_values(self, now)
         return values
 
@@ -581,62 +581,19 @@ class MysticDashboard(models.Model):
         self.ensure_one()
         return self.last_item_sequence + 10
 
-    def action_add_widget(self):
-        """Open the form of a new data widget (chart or table).
+    def action_add_item(self, kind):
+        """Open the form of a new widget of a kind, as the layout editor
+        asks.
 
-        Its item is created with it, from the context.
+        :param kind: the `_dashboard_kind` of one of the models an item holds
         """
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Widget"),
-            "res_model": "mystic.dashboard.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
-            },
-        }
-
-    def action_add_multi_widget(self):
-        """Open modal form to create a new multi-source widget"""
-        self.ensure_one()
-
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Multi-Source Widget"),
-            "res_model": "mystic.dashboard.multi.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Multi-Source Widget",
-            },
-        }
-
-    def action_add_static_widget(self):
-        """Open the form of a new static widget (text or page break).
-
-        Its item is created with it, from the context.
-        """
-        self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Add Static Widget"),
-            "res_model": "mystic.dashboard.static.widget",
-            "view_mode": "form",
-            "target": "new",
-            "context": {
-                "default_dashboard_id": self.id,
-                "default_sequence": self._get_next_sequence(),
-                "default_name": "New Widget",
-                "default_static_type": "text",
-                "default_text_content": "<p>Heading Text</p>",
-            },
-        }
+        Item = self.env["mystic.dashboard.item"]
+        for model_name in Item._fields["item_model"].get_values(self.env):
+            Widget = self.env[model_name]
+            if Widget._dashboard_kind == kind:
+                return Widget._dashboard_new_widget_action(self)
+        raise UserError(self.env._("No widget of this kind can be added."))
 
     @api.depends("create_uid", "system", "editor_user_ids", "editor_group_ids")
     def _compute_can_edit(self):

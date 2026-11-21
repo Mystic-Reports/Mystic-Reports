@@ -1,4 +1,3 @@
-from . import dataviz_chart_adapter_mixin
 from . import dataviz_data_formatter_mixin
 from . import dataviz_table_adapter_mixin
 from . import dataviz_widget_mixin

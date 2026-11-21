@@ -7,7 +7,6 @@ from . import mystic_dashboard_widget
 from . import mystic_dashboard_widget_table_field
 from . import mystic_dashboard_widget_pivot_dimension
 from . import mystic_dashboard_widget_pivot_measure
-from . import mystic_dashboard_multi_widget_mixin
 from . import mystic_dashboard_multi_widget
 from . import mystic_dashboard_multi_widget_data_source
 from . import mystic_dashboard_static_widget

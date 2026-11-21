@@ -37,7 +37,6 @@ class DatavizWidgetMixin(models.AbstractModel):
         "mystic.field.helper.mixin",
         "dataviz.widget.data.formatter.mixin",
         "dataviz.widget.table.adapter.mixin",
-        "dataviz.widget.chart.adapter.mixin",
     ]
 
     name = fields.Char(required=True, index=True)
@@ -814,6 +813,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
+    @api.private
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()

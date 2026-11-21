@@ -2,7 +2,7 @@
 
 import {Component, onWillUnmount, useState} from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
-import {addActions} from "./widget_kinds";
+import {addButtons} from "./widget_kinds";
 
 // The panel's width is the editor's setting, not the dashboard's: one key
 // for every dashboard, in this browser
@@ -43,9 +43,7 @@ export class DashboardLayoutPanel extends Component {
 
     setup() {
         this.layoutKinds = LAYOUT_KINDS;
-        this.addActions = addActions
-            .getEntries()
-            .map(([method, action]) => ({method, ...action}));
+        this.addButtons = addButtons();
         this.state = useState({width: this._storedWidth()});
         this.resizing = null;
         this._onResizeMove = this._onResizeMove.bind(this);

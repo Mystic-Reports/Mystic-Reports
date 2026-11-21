@@ -11,7 +11,6 @@ import {loadBundle} from "@web/core/assets";
 import {paperFontFamily} from "../paper_fonts";
 import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
-import {widgetModel} from "../hooks/use_widget_data";
 
 /**
  * Draw a chart's legend and axes in one font family: Chart.js takes a family
@@ -40,7 +39,7 @@ export class ChartWidget extends Component {
         this.canvasRef = useRef("canvas");
         this.chart = null;
         this.drilldownService = useDrilldown(
-            widgetModel(this.props.widget),
+            this.props.widget._model,
             this.props.widget.id,
             this.props.dashboardConfig
         );

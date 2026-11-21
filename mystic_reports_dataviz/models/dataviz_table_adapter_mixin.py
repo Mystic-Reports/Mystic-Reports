@@ -2,7 +2,7 @@ import logging
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 from odoo.osv import expression
 
@@ -1454,6 +1454,7 @@ class PivotToListAdapter(models.AbstractModel):
         self.ensure_one()
         return drilldown_action(self.env, self.model_name, domain, name or self.name)
 
+    @api.private
     def get_dataset_action(self):
         """Every record the widget is drawn from, in the view closest to the
         widget: a chart as a graph grouped as the chart is, a pivot table as
@@ -1530,6 +1531,7 @@ class PivotToListAdapter(models.AbstractModel):
             }
         return "list", {}
 
+    @api.private
     def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
         """
         Build domain for pivot table cell drill-down and return action.
@@ -1587,6 +1589,7 @@ class PivotToListAdapter(models.AbstractModel):
 
         return self._make_drilldown_action(final_domain)
 
+    @api.private
     def get_chart_drilldown_action(self, x_value, series_value=None):
         """
         Build domain for chart drill-down and return action.

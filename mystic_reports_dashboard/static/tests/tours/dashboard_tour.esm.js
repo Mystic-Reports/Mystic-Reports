@@ -280,7 +280,7 @@ registry.category("web_tour.tours").add("dashboard_empty_tour", {
         },
         {
             content: "The editor says where widgets come from, and the panel has the button",
-            trigger: ".o_dashboard_layout_editing:has(.o_dashboard_action_add_widget) .o_dashboard_empty:contains('Manage')",
+            trigger: ".o_dashboard_layout_editing:has(.o_dashboard_action_add_data) .o_dashboard_empty:contains('Manage')",
         },
         {
             content: "Leave the editor",

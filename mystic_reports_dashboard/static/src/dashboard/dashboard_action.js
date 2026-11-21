@@ -17,11 +17,11 @@ import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
+import {loadsData} from "./widget_kinds";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
 import {user} from "@web/core/user";
-import {widgetKind} from "./widget_kinds";
 
 /** Auto-refresh interval options (seconds) */
 const AUTO_REFRESH_INTERVALS = [
@@ -350,7 +350,7 @@ export class MysticDashboardAction extends Component {
         // without one that loads, nothing would start the next countdown
         const placed = new Set(data.layout.placements.map((p) => p.item_id));
         const hasDataWidgets = (data.widgets || []).some(
-            (w) => widgetKind(w).loadsData && placed.has(w.item_id)
+            (w) => loadsData(w) && placed.has(w.item_id)
         );
         if (!hasDataWidgets) {
             this._markUpdated();
@@ -552,12 +552,13 @@ export class MysticDashboardAction extends Component {
      * Add a widget to the dashboard from the layout editor; it then waits in
      * the palette.
      *
-     * @param {String} method one of the dashboard's ``action_add_*`` methods
+     * @param {String} kind the kind of widget to make
      */
-    async addItem(method) {
+    async addItem(kind) {
         await this.actionService.doActionButton({
             type: "object",
-            name: method,
+            name: "action_add_item",
+            args: JSON.stringify([kind]),
             resModel: "mystic.dashboard",
             resId: this.dashboardId,
             onClose: () => this._reloadWidgets(),

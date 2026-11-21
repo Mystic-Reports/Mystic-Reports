@@ -75,10 +75,18 @@ def drop_blank_note(vals):
 
 
 class MysticDashboardWidgetMixin(models.AbstractModel):
-    """Mixin providing common functionality for dashboard widgets.
+    """What every kind of widget on a dashboard is: its name, title and note,
+    how it is listed, placed, copied and guarded, and what the dashboard
+    view asks of it.
 
-    Provides shared fields and methods for both data widgets (charts/tables)
-    and static widgets (text/page breaks).
+    Each model is one kind of widget and names it (`_dashboard_kind`). A
+    kind with data of its own gives ``get_widget_data()``: the widget's data
+    as its component draws them, a dict, for the dashboard period the
+    context carries, or ``{"error": message}``. The dashboard view reads it
+    (`dashboard_data`), and so do a print and a preview. It is not declared
+    here: declared, it would stand in front of the one a model takes from
+    another mixin. It is marked ``@api.private``: called from outside, it
+    would answer without `widget_query`'s checks.
     """
 
     _name = "mystic.dashboard.widget.mixin"
@@ -86,19 +94,31 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     # The width of the item a widget gets when created from a dashboard
     _dashboard_item_size = "4"
-    # The key a widget's data goes by when the dashboard view reads it apart
-    # from the widget, also the kind it is drawn as (`_widget_model`): the
-    # data hook's loader key and a print snapshot's are "<key>_<id>". None:
-    # the widget comes with its content.
-    _dashboard_data_key = None
+    # The kind the dashboard view draws the widget as (`_kind`), by which its
+    # component is found. With the widget's id it is the key its data, its
+    # print snapshot's and its placeholders' text go by ("<kind>_<id>")
+    _dashboard_kind = None
+    # Whether the dashboard view reads the widget's data apart from the
+    # widget (`get_widget_data`); otherwise it comes with its content
+    _dashboard_has_data = True
     # The fields the dashboard view draws a widget's box from
-    _dashboard_view_fields = ["name"]
+    _dashboard_view_fields = ["name", "title", "note"]
     # The fields whose text may hold placeholders, filled on the dashboard
     _dashboard_text_fields = ["title", "note"]
 
     # -------------------------------------------------------------------------
     # FIELDS
     # -------------------------------------------------------------------------
+
+    name = fields.Char(required=True, index=True)
+    title = fields.Char(
+        help="Shown above the widget, its placeholders filled; empty, the "
+        "name is shown. The name is what the widget is listed by.",
+    )
+    note = fields.Html(
+        help="Shown under the widget, on screen and on paper: what the data "
+        "includes, where it comes from, how to read it.",
+    )
 
     active = fields.Boolean(
         default=True,
@@ -117,23 +137,39 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
+    @api.model
+    def _dashboard_new_widget_action(self, dashboard):
+        """The action opening the form of a new widget of this kind on a
+        dashboard; its item is made with it, from the context.
+
+        :param dashboard: the mystic.dashboard record
+        """
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Add Widget"),
+            "res_model": self._name,
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_dashboard_id": dashboard.id,
+                "default_sequence": dashboard._get_next_sequence(),
+                "default_name": "New Widget",
+            },
+        }
+
     def _dashboard_view_data(self, palette):
-        """What the dashboard view draws the widget from, `_widget_model`
-        naming the kind it is drawn as.
+        """What the dashboard view draws the widget from: its values, the
+        kind it is drawn as (``_kind``) and its model (``_model``), which
+        its data and drill-downs are asked of.
 
         :param palette: the palette of the dashboard's charts
         """
         self.ensure_one()
         return {
             **self.read(self._dashboard_view_fields)[0],
-            "_widget_model": self._dashboard_kind(),
+            "_kind": self._dashboard_kind,
+            "_model": self._name,
         }
-
-    def _dashboard_kind(self):
-        """The kind the dashboard view draws the widget as, its
-        `_widget_model`; with its id, the key its data and its placeholders'
-        text go by ("<kind>_<id>")."""
-        return self._dashboard_data_key
 
     def _dashboard_placeholder_values(self, dashboard, now=None):
         """The placeholders' text for the widget's title and note: by
@@ -217,10 +253,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         return dashboards if len(dashboards) == 1 else dashboards.browse()
 
     # Asked of an empty record too, for an item whose widget is gone
-
-    def _dashboard_type_label(self):
-        """What the dashboard's item list calls this kind of widget."""
-        return "Widget"
 
     def _dashboard_sketch_kind(self):
         """What a sketch of the dashboard draws the widget as: "bar", "line",

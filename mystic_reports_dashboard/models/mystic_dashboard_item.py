@@ -82,16 +82,9 @@ class MysticDashboardItem(models.Model):
 
     item_name = fields.Char(
         string="Name",
-        compute="_compute_item_details",
+        compute="_compute_item_name",
         store=False,
         help="Name from the referenced widget",
-    )
-
-    item_type_display = fields.Char(
-        string="Type",
-        compute="_compute_item_details",
-        store=False,
-        help="Display type (Chart, Table, Heading, etc.)",
     )
 
     size = fields.Selection(
@@ -210,34 +203,27 @@ class MysticDashboardItem(models.Model):
                 item.item_ref = False
 
     @api.depends("item_model", "item_id")
-    def _compute_item_details(self):
-        """Fetch name and type display from referenced widget.
-
-        Handles missing/deleted widgets gracefully with fallback values;
-        the type is named by the widget, for its kind.
-        """
+    def _compute_item_name(self):
+        """The referenced widget's name; one that is gone or cannot be read
+        is named as such."""
         for item in self:
             if not item.item_model or not item.item_id:
                 item.item_name = False
-                item.item_type_display = False
                 continue
 
             try:
                 widget = self.env[item.item_model].browse(item.item_id)
                 if not widget.exists():
                     item.item_name = self.env._("Deleted Widget")
-                    item.item_type_display = "N/A"
                     continue
 
                 item.item_name = widget.name
-                item.item_type_display = widget._dashboard_type_label()
 
             except Exception as e:
                 _logger.warning(
                     "Failed to load widget details for item %s: %s", item.id, e
                 )
                 item.item_name = self.env._("Error Loading Widget")
-                item.item_type_display = "Error"
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES

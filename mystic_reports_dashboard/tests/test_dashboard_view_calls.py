@@ -5,6 +5,8 @@ import json
 
 from odoo import Command
 from odoo.tests import HttpCase, tagged
+from odoo.tests.common import JsonRpcException
+from odoo.tools import mute_logger
 
 WIDGET = "mystic.dashboard.widget"
 # The path names the call in the server's log only: its parameters say what
@@ -320,13 +322,13 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify first widget (text)
         text_widget_data = widgets[0]
-        self.assertEqual(text_widget_data["_widget_model"], "text")
-        self.assertEqual(text_widget_data["widget_type"], "text_line")
+        self.assertEqual(text_widget_data["_kind"], "static")
+        self.assertEqual(text_widget_data["static_type"], "text")
         self.assertEqual(text_widget_data["size"], "4")
 
         # Verify second widget (chart)
         chart_widget_data = widgets[1]
-        self.assertEqual(chart_widget_data["_widget_model"], "data")
+        self.assertEqual(chart_widget_data["_kind"], "data")
         self.assertEqual(chart_widget_data["name"], "Test Chart")
         self.assertEqual(chart_widget_data["widget_type"], "chart")
         self.assertEqual(chart_widget_data["chart_type"], "bar")
@@ -336,15 +338,15 @@ class TestDashboardViewCalls(HttpCase):
 
         # Verify third widget (table)
         table_widget_data = widgets[2]
-        self.assertEqual(table_widget_data["_widget_model"], "data")
+        self.assertEqual(table_widget_data["_kind"], "data")
         self.assertEqual(table_widget_data["name"], "Test Table")
         self.assertEqual(table_widget_data["widget_type"], "table")
         self.assertEqual(table_widget_data["size"], "2")
 
         # Verify fourth widget (page break)
         page_break_data = widgets[3]
-        self.assertEqual(page_break_data["_widget_model"], "page_break")
-        self.assertEqual(page_break_data["widget_type"], "page_break")
+        self.assertEqual(page_break_data["_kind"], "static")
+        self.assertEqual(page_break_data["static_type"], "page_break")
         self.assertEqual(page_break_data["size"], "4")
 
     def test_load_dashboard_not_found(self):
@@ -491,6 +493,33 @@ class TestDashboardViewCalls(HttpCase):
                 shown(call("dashboard_drilldown", period, {"x_value": alpha.name})),
                 partners & alpha,
             )
+
+    def test_a_widget_s_own_data_methods_are_not_called_from_outside(self):
+        """Asked directly, they would answer without what `widget_query`
+        checks first: the server refuses the call, of a multi-source widget
+        as of a data widget."""
+        self.authenticate("admin", "admin")
+        multi = self.env["mystic.dashboard.multi.widget"].create({"name": "Sources"})
+        for widget, method, args in (
+            (self.chart_widget, "get_widget_data", []),
+            (self.chart_widget, "get_dataset_action", []),
+            (self.chart_widget, "get_chart_drilldown_action", ["Alpha Corp"]),
+            (self.table_widget, "get_cell_drilldown_action", [[]]),
+            (multi, "get_widget_data", []),
+            (multi, "get_source_drilldown_action", [0, "2026-01-01"]),
+        ):
+            with self.assertRaises(JsonRpcException, msg=method), mute_logger(
+                "odoo.http"
+            ):
+                self.make_jsonrpc_request(
+                    f"/web/dataset/call_kw/{method}",
+                    {
+                        "model": widget._name,
+                        "method": method,
+                        "args": [widget.ids, *args],
+                        "kwargs": {},
+                    },
+                )
 
     def test_widget_data_not_found(self):
         """Test fetching data for non-existent widget."""
@@ -885,7 +914,7 @@ class TestDashboardViewCalls(HttpCase):
 
         # Step 2: Fetch data for each data widget
         for widget in widgets:
-            if widget.get("_widget_model") == "data":
+            if widget.get("_kind") == "data":
                 widget_id = widget["id"]
 
                 data_response = self.url_open(

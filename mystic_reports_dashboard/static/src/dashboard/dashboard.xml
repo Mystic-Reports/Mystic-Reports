@@ -134,7 +134,7 @@
 
     <!-- The widget itself, in its cell -->
     <t t-name="mystic_reports_dashboard.DashboardWidgetBody">
-        <t t-if="widget.widget_type === 'deleted'">
+        <t t-if="widget.active === false">
             <div class="o_dashboard_widget_deleted">
                 <div class="deleted-icon">
                     <i class="fa fa-archive fa-3x"/>

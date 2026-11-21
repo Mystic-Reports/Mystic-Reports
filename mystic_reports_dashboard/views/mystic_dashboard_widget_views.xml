@@ -586,10 +586,4 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
         </field>
     </record>
 
-    <record id="action_mystic_dashboard_widget" model="ir.actions.act_window">
-        <field name="name">Dashboard Widgets</field>
-        <field name="res_model">mystic.dashboard.widget</field>
-        <field name="view_mode">list,form</field>
-    </record>
-
 </odoo>

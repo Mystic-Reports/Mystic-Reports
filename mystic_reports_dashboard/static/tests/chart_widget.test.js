@@ -102,7 +102,14 @@ test("a click on a point of a multi-source chart drills into its source's record
         return {error: "Nothing opened in a test"};
     });
     await mountWithCleanup(Box, {
-        props: {widget: {...MIXED_WIDGET, _widget_model: "multi"}, data},
+        props: {
+            widget: {
+                ...MIXED_WIDGET,
+                _kind: "multi",
+                _model: "mystic.dashboard.multi.widget",
+            },
+            data,
+        },
     });
     await animationFrame();
     const canvas = queryOne(".o_dashboard_widget_chart canvas");

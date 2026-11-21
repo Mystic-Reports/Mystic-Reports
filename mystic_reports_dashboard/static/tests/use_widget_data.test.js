@@ -1,5 +1,5 @@
 // The kinds, whose models the hook asks: it looks them up in their registry
-import "@mystic_reports_dashboard/dashboard/widget_kinds";
+import "@mystic_reports_dashboard/dashboard/builtin_widget_kinds";
 import {Component, useState, xml} from "@odoo/owl";
 import {Deferred, animationFrame} from "@odoo/hoot-mock";
 import {expect, test} from "@odoo/hoot";
@@ -26,7 +26,7 @@ class Board extends Component {
     static props = ["*"];
 
     setup() {
-        this.widget = {_widget_model: "data"};
+        this.widget = {_kind: "data", _model: "mystic.dashboard.widget"};
         this.state = useState({config: {period: "this_month"}});
     }
 }
@@ -50,13 +50,16 @@ test("a widget shows the period last asked for when an earlier answer comes afte
     expect(".o_figures").toHaveText("last_month");
 });
 
-test("a widget asks the model of its kind for its data", async () => {
+test("a widget asks its own model for its data", async () => {
     onRpc("dashboard_data", ({model, args}) => {
         expect.step(`${model} ${args[0]}`);
         return {period: "this_month"};
     });
     await mountWithCleanup(Figures, {
-        props: {widget: {_widget_model: "multi"}, dashboardConfig: {period: "this_month"}},
+        props: {
+            widget: {_kind: "multi", _model: "mystic.dashboard.multi.widget"},
+            dashboardConfig: {period: "this_month"},
+        },
     });
     await animationFrame();
 
