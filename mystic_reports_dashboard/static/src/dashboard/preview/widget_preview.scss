@@ -65,6 +65,13 @@
 .o_dashboard_widget_table {
   flex: 1;
   max-height: 100%;
+
+  // The widget's box scrolls both ways. Left to scroll sideways itself, the
+  // table's own wrapper, as tall as all its rows, would show its scrollbar
+  // under the last of them: out of sight in a box that scrolls down
+  > .table-responsive {
+    overflow: visible;
+  }
 }
 
 // Make widget form modal nearly full width
