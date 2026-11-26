@@ -373,13 +373,6 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
-msgid ""
-"If enabled, widget uses its own period configuration instead of the "
-"dashboard's period."
-msgstr ""
-
-#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
 msgid ""
 "If set every modification done to this field is tracked. Value is used to "
@@ -394,12 +387,6 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__index
 msgid "Indexed"
-msgstr ""
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
-msgid ""
-"Indicates if dashboard filter type doesn't match widget's date field type"
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -515,18 +502,8 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
-msgid "Override Dashboard Period"
-msgstr ""
-
-#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__period_type
 msgid "Period Type"
-msgstr ""
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
-msgid "Period Type Mismatch"
 msgstr ""
 
 #. module: mystic_reports_export_gs

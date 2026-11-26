@@ -38,13 +38,13 @@ msgstr "Створено (ким)"
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__create_date
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__create_date
 msgid "Created on"
-msgstr "Дата створення"
+msgstr "Створено (коли)"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document__display_name
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__display_name
 msgid "Display Name"
-msgstr "Назва для відображення"
+msgstr "Назва відображення"
 
 #. module: mystic_gs
 #: model:ir.model.fields,field_description:mystic_gs.field_mystic_gs_document_page__document_id
