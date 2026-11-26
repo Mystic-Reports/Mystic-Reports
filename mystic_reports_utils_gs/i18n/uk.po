@@ -19,12 +19,6 @@ msgstr ""
 #. module: mystic_reports_utils_gs
 #. odoo-python
 #: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
-msgid "API request failed: unable to connect to Google Sheets"
-msgstr "Запит API не вдався: неможливо підключитися до Google Таблиць"
-
-#. module: mystic_reports_utils_gs
-#. odoo-python
-#: code:addons/mystic_reports_utils_gs/renderer/google_sheet_renderer.py:0
 msgid "Export to Google Sheets"
 msgstr "Експорт до Google Таблиць"
 

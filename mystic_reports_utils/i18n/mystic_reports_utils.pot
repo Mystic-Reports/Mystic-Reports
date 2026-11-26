@@ -51,6 +51,7 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_period_mixin__mystic_period_id
 msgid "A period relative to the dashboard period, or to today"
 msgstr ""
 
@@ -81,7 +82,7 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #. odoo-python
-#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+#: code:addons/mystic_reports_utils/models/period_mixin.py:0
 msgid "Choose the Mystic period to show."
 msgstr ""
 
@@ -106,24 +107,30 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_mixin__domain
 msgid "Custom Domain"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__custom_end_date
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period_mixin__custom_end_date
 msgid "Custom End Date"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__custom
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__custom
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__custom
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__custom
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__custom
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__custom
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__custom
 msgid "Custom Period"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__custom_start_date
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period_mixin__custom_start_date
 msgid "Custom Start Date"
 msgstr ""
 
@@ -176,14 +183,19 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__filter_ids
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_mixin__filter_ids
 msgid "Filters"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__fixed_start_date
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period_mixin__fixed_start_date
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__fixed_start
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__fixed_start
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__fixed_start
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__fixed_start
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__fixed_start
 msgid "Fixed Start Date"
 msgstr ""
@@ -213,21 +225,8 @@ msgid "ID"
 msgstr ""
 
 #. module: mystic_reports_utils
-#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
-msgid ""
-"If enabled, widget uses its own period configuration instead of the "
-"dashboard's period."
-msgstr ""
-
-#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period__include_anchor
 msgid "Include the last day"
-msgstr ""
-
-#. module: mystic_reports_utils
-#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
-msgid ""
-"Indicates if dashboard filter type doesn't match widget's date field type"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -243,40 +242,55 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_14_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_14_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_14_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_14_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_14_days
 msgid "Last 14 Days"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_2_weeks
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_2_weeks
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_2_weeks
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_2_weeks
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_2_weeks
 msgid "Last 2 Weeks"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_7_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_7_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_7_days
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_7_days
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_7_days
 msgid "Last 7 Days"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_month
 msgid "Last Month"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_quarter
 msgid "Last Quarter"
 msgstr ""
@@ -295,20 +309,25 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__last_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__last_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__last_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__last_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__last_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__last_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__last_week
 msgid "Last Week"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__model_id
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_mixin__model_id
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_filter__model_id
 msgid "Model"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__model_name
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_mixin__model_name
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_filter__model_name
 msgid "Model Technical Name"
 msgstr ""
@@ -324,6 +343,11 @@ msgid "Mystic Domain Builder Mixin"
 msgstr ""
 
 #. module: mystic_reports_utils
+#: model:ir.model,name:mystic_reports_utils.model_mystic_domain_mixin
+msgid "Mystic Domain Mixin"
+msgstr ""
+
+#. module: mystic_reports_utils
 #: model:ir.model,name:mystic_reports_utils.model_mystic_field_helper_mixin
 msgid "Mystic Field Helper Mixin"
 msgstr ""
@@ -336,11 +360,20 @@ msgstr ""
 #. module: mystic_reports_utils
 #: model:ir.model,name:mystic_reports_utils.model_mystic_period
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__mystic_period_id
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period_mixin__mystic_period_id
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__mystic_period
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__mystic_period
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__mystic_period
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__mystic_period
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__mystic_period
 msgid "Mystic Period"
+msgstr ""
+
+#. module: mystic_reports_utils
+#: model:ir.model,name:mystic_reports_utils.model_mystic_period_mixin
+msgid "Mystic Period Mixin"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -351,6 +384,7 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__domain
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_mixin__domain
 msgid ""
 "Optional domain filter as Python expression. Available variables: time, "
 "datetime, uid (the current user). Example: [('state', '=', 'done'), "
@@ -358,18 +392,9 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_utils
-#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__override_dashboard_period
-msgid "Override Dashboard Period"
-msgstr ""
-
-#. module: mystic_reports_utils
 #: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__period_type
+#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_period_mixin__period_type
 msgid "Period Type"
-msgstr ""
-
-#. module: mystic_reports_utils
-#: model:ir.model.fields,field_description:mystic_reports_utils.field_mystic_domain_builder_mixin__has_period_type_mismatch
-msgid "Period Type Mismatch"
 msgstr ""
 
 #. module: mystic_reports_utils
@@ -381,6 +406,7 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_builder_mixin__filter_ids
+#: model:ir.model.fields,help:mystic_reports_utils.field_mystic_domain_mixin__filter_ids
 msgid "Shared filters: records must match the domain and all of them."
 msgstr ""
 
@@ -397,7 +423,7 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #. odoo-python
-#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+#: code:addons/mystic_reports_utils/models/domain_mixin.py:0
 msgid "The domain cannot be evaluated: %(error)s"
 msgstr ""
 
@@ -423,38 +449,50 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #. odoo-python
-#: code:addons/mystic_reports_utils/models/domain_builder_mixin.py:0
+#: code:addons/mystic_reports_utils/models/domain_mixin.py:0
 msgid "The filters %(filters)s are not for the model of %(name)s."
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__this_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__this_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__this_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__this_month
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__this_month
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__this_month
 msgid "This Month"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__this_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__this_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__this_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__this_quarter
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__this_quarter
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__this_quarter
 msgid "This Quarter"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__this_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__this_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__this_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__this_week
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__this_week
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__this_week
 msgid "This Week"
 msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__this_year
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__this_year
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__this_year
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__this_year
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__this_year
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__this_year
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__this_year
 msgid "This Year"
 msgstr ""
@@ -468,8 +506,11 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__today
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__today
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__today
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__today
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__today
 msgid "Today"
 msgstr ""
@@ -509,8 +550,11 @@ msgstr ""
 
 #. module: mystic_reports_utils
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__dataviz_widget_mixin__period_type__yesterday
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_multi_widget__period_type__yesterday
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_period_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_dashboard_widget__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_domain_builder_mixin__period_type__yesterday
+#: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_period_mixin__period_type__yesterday
 #: model:ir.model.fields.selection,name:mystic_reports_utils.selection__mystic_report_field_export_gs__period_type__yesterday
 msgid "Yesterday"
 msgstr ""

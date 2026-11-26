@@ -111,7 +111,7 @@ msgstr "Обчислення"
 #. module: mystic_reports_export_gs
 #: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
 msgid "Configuration"
-msgstr "Конфігурація"
+msgstr "Налаштування"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__copied
@@ -128,7 +128,7 @@ msgstr "Створено (ким)"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__create_date
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__create_date
 msgid "Created on"
-msgstr "Дата створення"
+msgstr "Створено (коли)"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__currency_field
@@ -196,7 +196,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__display_name
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__display_name
 msgid "Display Name"
-msgstr "Назва для відображення"
+msgstr "Назва відображення"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
@@ -396,15 +396,6 @@ msgstr ""
 "небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
 
 #. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
-msgid ""
-"If enabled, widget uses its own period configuration instead of the "
-"dashboard's period."
-msgstr ""
-"Якщо увімкнено, віджет використовує власне налаштування періоду замість "
-"налаштування дашборду."
-
-#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
 msgid ""
 "If set every modification done to this field is tracked. Value is used to "
@@ -422,13 +413,6 @@ msgstr "У застосунках"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__index
 msgid "Indexed"
 msgstr "Індексований"
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
-msgid ""
-"Indicates if dashboard filter type doesn't match widget's date field type"
-msgstr ""
-"Вказує, чи тип фільтра дашборду не збігається з типом поля дати віджета"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
@@ -527,7 +511,7 @@ msgid ""
 "domain."
 msgstr ""
 "Кількість записів які відповідають параметрам полів експорту модель, період,"
-" дата і дрмена."
+" дата і домен."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__on_delete
@@ -551,19 +535,9 @@ msgstr ""
 "('user_id', '=', uid)]"
 
 #. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__override_dashboard_period
-msgid "Override Dashboard Period"
-msgstr "Перевизначити період дашборду"
-
-#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__period_type
 msgid "Period Type"
 msgstr "Тип періоду"
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__has_period_type_mismatch
-msgid "Period Type Mismatch"
-msgstr "Невідповідність типу періоду"
 
 #. module: mystic_reports_export_gs
 #. odoo-python
@@ -786,7 +760,7 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__model
 msgid "The technical name of the model this field belongs to"
-msgstr "Технічна назва моделі, до якої належить це поле"
+msgstr "Технічна назва моделі, якій належить це поле"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
