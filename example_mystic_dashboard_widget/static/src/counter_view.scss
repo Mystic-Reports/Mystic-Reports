@@ -12,6 +12,17 @@
         margin-bottom: 0;
     }
 
+    // Over the title when shown, instead of beside it: in a cell two columns
+    // wide the room kept for the buttons is most of the title's
+    .o_widget_actions_panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        margin-left: 0;
+        background-color: var(--bs-body-bg, #fff);
+    }
+
     .o_example_counter_value {
         order: -1;
         margin-right: 0.5rem;
@@ -20,4 +31,15 @@
     .o_dashboard_widget_note {
         flex-basis: 100%;
     }
+}
+
+// On paper the figure is a figure: nothing to click, so not a link's colour.
+// The print page has no buttons to show either.
+.o_mystic_paper .o_example_counter_value {
+    color: inherit;
+    pointer-events: none;
+}
+
+.o_mystic_print_page .o_dashboard_example_counter_widget .o_widget_actions_panel {
+    display: none;
 }
