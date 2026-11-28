@@ -181,9 +181,9 @@ class MysticDashboardItem(models.Model):
         return self._layout_widget()._dashboard_min_size()
 
     def _default_layout_width(self):
-        """Cells a freshly placed widget takes, from its flow width."""
-        self.ensure_one()
-        return max(int(self.size or "2") * 3, self._min_layout_size()[0])
+        """Cells a freshly placed widget takes, guessed from its type."""
+        width = self._layout_widget()._dashboard_default_width(int(self.size or "2"))
+        return max(width, self._min_layout_size()[0])
 
     def _default_layout_height(self):
         """Cells a freshly placed widget takes vertically, guessed from its type."""

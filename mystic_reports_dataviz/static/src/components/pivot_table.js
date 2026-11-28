@@ -4,23 +4,19 @@ import {Component} from "@odoo/owl";
 import {formatFloatTime} from "@web/views/fields/formatters";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
-import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
+/**
+ * A pivot table, drawn from its data alone. Whoever shows it says what a
+ * click on a figure does: `onCellClick` is told the cell, as the widget's
+ * drill-down names it (`row_values`, `col_value`, `measure_idx`). Without
+ * it the figures are not clickable.
+ */
 export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";
     static props = {
         tableData: Object,
-        widgetId: {type: Number, optional: true},
-        dashboardConfig: {type: Object, optional: true},
+        onCellClick: {type: Function, optional: true},
     };
-
-    setup() {
-        this.drilldownService = useDrilldown(
-            "mystic.dashboard.widget",
-            this.props.widgetId,
-            this.props.dashboardConfig
-        );
-    }
 
     // Turns one-column headers only; merged headers already have the width.
     // Turned labels sit at the bottom of the band, so they all start on the
@@ -143,11 +139,20 @@ export class PivotTable extends Component {
         return this._formatValue(value, measureIdx);
     }
 
-    async onCellClick(rowIndex, colIndex) {
-        const row = this.props.tableData.rows[rowIndex];
+    /**
+     * Whether a click on a row's figures does anything: a subtotal's are
+     * not one cell's records.
+     *
+     * @param {Object} row
+     * @returns {Boolean}
+     */
+    isClickable(row) {
+        return Boolean(this.props.onCellClick) && !row.hierarchy_meta?.is_subtotal;
+    }
 
-        // Skip subtotal rows for now (future: aggregate drill-down)
-        if (row.hierarchy_meta?.is_subtotal) {
+    onCellClick(rowIndex, colIndex) {
+        const row = this.props.tableData.rows[rowIndex];
+        if (!this.isClickable(row)) {
             return;
         }
 
@@ -166,8 +171,7 @@ export class PivotTable extends Component {
 
         const measureIdx = colIndex % numMeasures;
 
-        // Perform drill-down using reusable composable
-        await this.drilldownService.drilldown({
+        this.props.onCellClick({
             row_values: rowValues,
             col_value: colValue,
             measure_idx: measureIdx,

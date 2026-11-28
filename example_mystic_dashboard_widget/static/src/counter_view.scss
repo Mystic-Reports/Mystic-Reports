@@ -1,0 +1,45 @@
+// A counter is one line, its figure and then its title: a cell one row high
+// has no room for the frame's title above its content
+.o_dashboard_widget.o_dashboard_example_counter_widget {
+    .o_dashboard_widget_content {
+        flex-flow: row wrap;
+        align-items: center;
+    }
+
+    .o_dashboard_widget_header {
+        flex: 1 1 0;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    // Over the title when shown, instead of beside it: in a cell two columns
+    // wide the room kept for the buttons is most of the title's
+    .o_widget_actions_panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        margin-left: 0;
+        background-color: var(--bs-body-bg, #fff);
+    }
+
+    .o_example_counter_value {
+        order: -1;
+        margin-right: 0.5rem;
+    }
+
+    .o_dashboard_widget_note {
+        flex-basis: 100%;
+    }
+}
+
+// On paper the figure is a figure: nothing to click, so not a link's colour.
+// The print page has no buttons to show either.
+.o_mystic_paper .o_example_counter_value {
+    color: inherit;
+    pointer-events: none;
+}
+
+.o_mystic_print_page .o_dashboard_example_counter_widget .o_widget_actions_panel {
+    display: none;
+}

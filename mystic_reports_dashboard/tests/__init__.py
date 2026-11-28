@@ -24,3 +24,13 @@ from . import test_placeholders
 from . import test_widget_kinds
 from . import test_mystic_filter
 from . import test_js
+from . import test_field_selection
+from . import test_chart_date_series
+from . import test_percentage_mode
+from . import test_listed_groups
+from . import test_chart_listed_groups
+from . import test_widget_copy
+from . import test_widget_domain
+from . import test_simple_table
+from . import test_slot_order
+from . import test_empty_dates

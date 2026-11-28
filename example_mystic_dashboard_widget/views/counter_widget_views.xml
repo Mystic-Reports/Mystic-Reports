@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_example_counter_widget_form" model="ir.ui.view">
+        <field name="name">example.counter.widget.form</field>
+        <field name="model">example.counter.widget</field>
+        <field name="arch" type="xml">
+            <!-- Laid out as the dashboard's own widget forms: the settings in a
+                 notebook on the left, the preview in its panel on the right -->
+            <form class="o_mystic_widget_form">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <!-- The model the domain editor offers the fields of -->
+                    <field name="model_name" invisible="1"/>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="oe_title">
+                                <h1><field name="name" placeholder="Widget name"/></h1>
+                                <h2><field name="title"
+                                           placeholder="Title shown above it: the name when empty, placeholders such as {period} allowed"/></h2>
+                                <div class="text-muted small mb-3">
+                                    Placeholders in the title and the note, filled with the period of the figure:
+                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}.
+                                </div>
+                            </div>
+                            <group>
+                                <field name="model_id" options="{'no_create': True}"
+                                       placeholder="The model whose records are counted"/>
+                            </group>
+                            <notebook>
+                                <!-- What mystic.domain.builder.mixin and
+                                     mystic.dashboard.period.mixin filter the records by -->
+                                <page string="Filter" name="filter">
+                                    <group name="filter">
+                                        <field name="date_field_id"
+                                               options="{'no_create': True}"
+                                               context="{'hide_model': True}"/>
+                                        <field name="override_dashboard_period"
+                                               invisible="not date_field_id"/>
+                                        <field name="period_type"
+                                               invisible="not date_field_id or not override_dashboard_period"/>
+                                        <field name="mystic_period_id"
+                                               invisible="period_type != 'mystic_period' or not override_dashboard_period"
+                                               required="period_type == 'mystic_period' and override_dashboard_period"/>
+                                        <field name="fixed_start_date"
+                                               invisible="period_type != 'fixed_start' or not override_dashboard_period"
+                                               required="period_type == 'fixed_start' and override_dashboard_period"/>
+                                        <field name="custom_start_date"
+                                               invisible="period_type != 'custom' or not override_dashboard_period"
+                                               required="period_type == 'custom' and override_dashboard_period"/>
+                                        <field name="custom_end_date"
+                                               invisible="period_type != 'custom' or not override_dashboard_period"
+                                               required="period_type == 'custom' and override_dashboard_period"/>
+                                        <field name="filter_ids" widget="many2many_tags"
+                                               invisible="not model_id"
+                                               options="{'no_quick_create': True}"
+                                               context="{'default_model_id': model_id}"/>
+                                        <label for="domain" colspan="2"/>
+                                        <field name="domain" widget="domain"
+                                               nolabel="1"
+                                               colspan="2"
+                                               options="{'model': 'model_name'}"/>
+                                    </group>
+                                </page>
+                                <page string="Note" name="note">
+                                    <group name="note">
+                                        <field name="note" nolabel="1" colspan="2"
+                                               placeholder="Shown under the widget: what the data includes, where it comes from..."/>
+                                    </group>
+                                </page>
+                            </notebook>
+                        </div>
+                        <div class="col-lg-6">
+                            <!-- Draws the widget as the form holds it, unsaved: the
+                                 kind's `preview` in counter_view.js -->
+                            <div class="o_form_preview_panel border rounded p-3 bg-view overflow-auto"
+                                 style="position: sticky; top: 10px; max-height: calc(100vh - 100px);">
+                                <field name="id" widget="widget_preview" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
