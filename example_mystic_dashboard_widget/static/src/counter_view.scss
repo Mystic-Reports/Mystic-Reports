@@ -1,0 +1,23 @@
+// A counter is one line, its figure and then its title: a cell one row high
+// has no room for the frame's title above its content
+.o_dashboard_widget.o_dashboard_example_counter_widget {
+    .o_dashboard_widget_content {
+        flex-flow: row wrap;
+        align-items: center;
+    }
+
+    .o_dashboard_widget_header {
+        flex: 1 1 0;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    .o_example_counter_value {
+        order: -1;
+        margin-right: 0.5rem;
+    }
+
+    .o_dashboard_widget_note {
+        flex-basis: 100%;
+    }
+}

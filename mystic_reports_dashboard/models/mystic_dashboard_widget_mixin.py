@@ -264,6 +264,13 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         readable: a chart needs the room to draw."""
         return (4, 4)
 
+    def _dashboard_default_width(self, size):
+        """Cells a freshly placed widget takes horizontally.
+
+        :param int size: its width in the flow, in quarters of the grid
+        """
+        return size * 3
+
     def _dashboard_default_height(self, size):
         """Cells a freshly placed widget takes vertically.
 

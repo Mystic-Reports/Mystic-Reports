@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="example_mystic_dashboard_widget.CounterView">
+        <button class="o_example_counter_value btn btn-link p-0 fs-2 fw-bold lh-1"
+                t-on-click="() => this.drilldown.drilldown({})"
+                t-esc="props.data.count"/>
+    </t>
+</templates>
