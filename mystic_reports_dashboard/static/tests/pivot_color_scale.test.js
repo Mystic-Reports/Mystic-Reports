@@ -85,6 +85,34 @@ test("without a scale, or without a colour, nothing is shaded", () => {
     expect(pivotCellStyles(table, [])).toBe(null);
 });
 
+test("zero is a number on the scale, and a flat scale takes its first colour", () => {
+    const styles = pivotCellStyles(
+        {
+            color_scale: "row",
+            measure_count: 1,
+            rows: [
+                {cells: [0, 5, 10]},
+                {cells: [-10, 0, 10]},
+                {cells: [0, 0]},
+                {cells: [null, 0]},
+            ],
+        },
+        STOPS
+    );
+
+    // 0 is the small end between 0 and 10, and the middle between -10 and 10
+    expect(styles[0][0]).toBe(low);
+    expect(styles[0][2]).toBe(high);
+    expect(styles[0][1] === low || styles[0][1] === high).toBe(false);
+    expect(styles[1][0]).toBe(low);
+    expect(styles[1][2]).toBe(high);
+    expect(styles[1][1] === low || styles[1][1] === high).toBe(false);
+    // A row of zeros is the low end. Nothing there is larger than the rest
+    expect(styles[2]).toEqual([low, low]);
+    // A blank is not a zero, and it does not move the zero off the low end
+    expect(styles[3]).toEqual([null, low]);
+});
+
 test("a categorical palette is a scale from its first colour to its last", () => {
     const styles = pivotCellStyles(
         {color_scale: "dataset", measure_count: 1, rows: [{cells: [0, 10]}]},

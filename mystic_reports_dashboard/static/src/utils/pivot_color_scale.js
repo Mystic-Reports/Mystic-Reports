@@ -14,7 +14,10 @@ import {scaleColor} from "@mystic_reports_dashboard/utils/chart_colors";
  * one gradient. Measures never share a scale, because a count and an amount
  * are not one range. Totals, subtotals and blanks stay unshaded: a total is
  * usually the extreme and would flatten every other figure, and a blank is
- * not a value.
+ * not a value. A zero is a value: it takes its place between the smallest
+ * and the largest. A group with no spread takes the first colour, the low
+ * end; nothing in it is larger than the rest. Blank when zero is what
+ * drops a zero before it reaches the scale.
  */
 
 // The stored name of the dataset-wide scale
@@ -87,7 +90,8 @@ export function pivotCellFills(tableData, stops, sequential = true) {
             return;
         }
         (row.cells || []).forEach((value, colIndex) => {
-            if (typeof value !== "number" || Number.isNaN(value)) {
+            // Zero is finite, so it counts. A blank is null, not 0.
+            if (!Number.isFinite(value)) {
                 return;
             }
             const measure = colIndex % measureCount;
@@ -108,8 +112,10 @@ export function pivotCellFills(tableData, stops, sequential = true) {
     const fills = rows.map((row) => (row.cells || []).map(() => null));
     for (const group of groups.values()) {
         for (const cell of group.cells) {
+            // No spread: nothing is the large end of the scale, so the
+            // first colour. A column of zeros is the low end, not the high.
             const ratio =
-                group.max === group.min ? 1 : (cell.value - group.min) / (group.max - group.min);
+                group.max === group.min ? 0 : (cell.value - group.min) / (group.max - group.min);
             const bg = scaleColor(scaleStops, ratio);
             fills[cell.rowIndex][cell.colIndex] = {bg, ink: inkOn(bg)};
         }

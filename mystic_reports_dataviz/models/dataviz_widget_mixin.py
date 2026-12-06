@@ -394,8 +394,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         "last, by where its value sits between the smallest and the largest: "
         "of its row, of its column, or of every figure in the dataset. Each "
         "measure is scaled on its own. Totals, subtotals and blank cells stay "
-        "plain. A sequential palette is a scale; empty uses the dashboard's "
-        "palette.",
+        "plain. A sequential palette is a scale; empty uses Blues.",
     )
 
     pivot_measure_headers = fields.Selection(

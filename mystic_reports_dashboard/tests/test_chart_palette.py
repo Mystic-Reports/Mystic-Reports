@@ -113,6 +113,57 @@ class TestChartPalette(HttpCase):
         self.assertEqual(palettes["No palette"]["colors"], ["#333333"])
         self.assertEqual(palettes["Sources"]["colors"], ["#333333"])
 
+    def test_a_colour_scale_without_a_palette_uses_blues(self):
+        """A scale is a gradient, so an empty one takes Blues rather than
+        the dashboard's chart palette."""
+        self.authenticate("admin", "admin")
+        partner_model = self.env["ir.model"]._get("res.partner")
+        name_field = self.env["ir.model.fields"]._get("res.partner", "name")
+        pivot = self.env["mystic.dashboard.widget"].create(
+            {
+                "name": "Scale",
+                "widget_type": "table",
+                "table_mode": "pivot",
+                "model_id": partner_model.id,
+                "pivot_color_scale": "row",
+                "pivot_dimension_ids": [(0, 0, {"field_id": name_field.id})],
+                "pivot_measure_ids": [(0, 0, {"aggregation": "count"})],
+            }
+        )
+        self._place(self.dashboard, pivot)
+        blues = self.env.ref("mystic_reports_dashboard.palette_blues")
+
+        def colors():
+            return self._palettes_on(self.dashboard)["Scale"]["colors"]
+
+        self.assertEqual(colors(), blues.color_ids.mapped("color"))
+        self.assertTrue(self._palettes_on(self.dashboard)["Scale"]["sequential"])
+        preview = self.make_jsonrpc_request(
+            "/web/dataset/call_kw/dashboard_preview",
+            {
+                "model": pivot._name,
+                "method": "dashboard_preview",
+                "args": [
+                    {
+                        "widget_id": pivot.id,
+                        "widget_type": "table",
+                        "table_mode": "pivot",
+                        "model_id": partner_model.id,
+                        "pivot_color_scale": "row",
+                    }
+                ],
+                "kwargs": {},
+            },
+        )
+        self.assertEqual(preview["palette"]["colors"], blues.color_ids.mapped("color"))
+
+        pivot.pivot_color_scale = "none"
+        self.assertEqual(colors(), ["#333333"])
+
+        pivot.pivot_color_scale = "table"
+        pivot.palette_id = self.own
+        self.assertEqual(colors(), ["#444444", "#555555", "#666666"])
+
     def test_a_dashboard_without_palette_draws_with_the_default_one(self):
         self.authenticate("admin", "admin")
         self.dashboard.palette_id = False

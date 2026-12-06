@@ -1,8 +1,10 @@
 """The pivot's Excel file, with a colour scale's fills on its figures.
 
-The layout is Odoo's ``/web/pivot/export_xlsx``. A figure may also name
-``bg_color`` and ``font_color`` (``#rrggbb``); those become the cell's fill
-and text. Anything else is written as Odoo writes it.
+Dashboards post the table to ``/mystic_dashboard/pivot/export_xlsx``. The
+layout matches what Odoo writes for ``/web/pivot/export_xlsx``, and that
+route is left alone. A figure may also name ``bg_color`` and ``font_color``
+(``#rrggbb``); those become the cell's fill and text. Anything else is
+written as Odoo writes it.
 """
 
 import io
@@ -12,11 +14,10 @@ from collections import deque
 
 from werkzeug.datastructures import FileStorage
 
-from odoo.http import content_disposition, request, route
+from odoo import http
+from odoo.http import content_disposition, request
 from odoo.tools import osutil
 from odoo.tools.misc import xlsxwriter
-
-from odoo.addons.web.controllers.pivot import TableExporter
 
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}\Z")
 
@@ -148,10 +149,22 @@ def pivot_workbook(jdata):
     return output.getvalue()
 
 
-class MysticTableExporter(TableExporter):
-    """Odoo's pivot export, plus the fills a colour scale names."""
+class MysticTableExporter(http.Controller):
+    """The dashboard's pivot export, on its own address.
 
-    @route()
+    A colour fill must not change the file a standard pivot downloads, so
+    this does not extend Odoo's exporter. The gates are the ones on
+    ``/web/pivot/export_xlsx``: a logged-in user, the CSRF token an ``http``
+    route checks, and a read-only cursor. The body is the table the browser
+    already holds; Odoo does not look the figures up again either.
+    """
+
+    @http.route(
+        "/mystic_dashboard/pivot/export_xlsx",
+        type="http",
+        auth="user",
+        readonly=True,
+    )
     def export_xlsx(self, data, **kw):
         jdata = json.load(data) if isinstance(data, FileStorage) else json.loads(data)
         xlsx_data = pivot_workbook(jdata)

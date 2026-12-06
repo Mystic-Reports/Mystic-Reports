@@ -6,7 +6,7 @@ import {patchTranslations} from "@web/../tests/web_test_helpers";
 beforeEach(() => patchTranslations());
 
 /**
- * The sheet /web/pivot/export_xlsx writes from a payload, row by row from
+ * The sheet the pivot export writes from a payload, row by row from
  * column A, bold cells starred: header rows first, each header as wide as it
  * says, then a row title and its values.
  *
