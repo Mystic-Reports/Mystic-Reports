@@ -41,7 +41,6 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     name = fields.Char(required=True, index=True)
     sequence = fields.Integer(default=10, index=True)
-    active = fields.Boolean(default=True, index=True)
 
     widget_type = fields.Selection(
         [

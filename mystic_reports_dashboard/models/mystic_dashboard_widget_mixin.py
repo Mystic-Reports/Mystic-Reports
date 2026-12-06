@@ -120,12 +120,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         "includes, where it comes from, how to read it.",
     )
 
-    active = fields.Boolean(
-        default=True,
-        index=True,
-        help="Inactive widgets are archived and show placeholder in dashboard view",
-    )
-
     system = fields.Boolean(
         default=False,
         index=True,
@@ -328,6 +322,26 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         if not self.env.su and any(self.mapped("system")):
             raise UserError(self.env._("System widgets cannot be deleted."))
+
+    def unlink(self):
+        """Delete the widgets with the items holding them, on every
+        dashboard: an item without its widget would stay on its dashboard,
+        skipped at each load.
+
+        The items as superuser: who may delete a widget may edit one of its
+        dashboards (_unlink_except_system), and on the others it is gone
+        either way.
+        """
+        items = (
+            self.env["mystic.dashboard.item"]
+            .sudo()
+            .search([("item_model", "=", self._name), ("item_id", "in", self.ids)])
+        )
+        result = super().unlink()
+        # After the widgets: deleting items deletes the widgets no item holds,
+        # and these are gone by then
+        items.unlink()
+        return result
 
     def copy_data(self, default=None):
         """A copy is named "<name> copy"; copied with its dashboard, a widget

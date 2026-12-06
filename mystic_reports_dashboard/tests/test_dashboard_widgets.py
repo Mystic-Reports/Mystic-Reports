@@ -375,27 +375,34 @@ class TestDashboardWidgets(TransactionCase):
                 "x_axis_field_id": self.field_country.id,
             }
         )
-        archived, shared = self._text("Archived"), self._text("Shared")
+        shared = self._text("Shared")
         self._item(dashboard, chart)
-        self._item(dashboard, archived, active=False)
         self._item(dashboard, shared)
         self._item(other, shared)
 
         dashboard.unlink()
 
         self.assertFalse(chart.exists())
-        self.assertFalse(archived.exists())
         self.assertTrue(shared.exists())
 
     def test_a_deleted_item_keeps_a_widget_another_item_holds(self):
         dashboard, other = self.Dashboard.create([{"name": "One"}, {"name": "Two"}])
         shared = self._text("Shared")
         item = self._item(dashboard, shared)
-        self._item(other, shared, active=False)
+        self._item(other, shared)
 
         item.unlink()
 
         self.assertTrue(shared.exists())
+
+    def test_a_deleted_widget_takes_its_items_on_every_dashboard(self):
+        dashboard, other = self.Dashboard.create([{"name": "One"}, {"name": "Two"}])
+        shared = self._text("Shared")
+        items = self._item(dashboard, shared) | self._item(other, shared)
+
+        shared.unlink()
+
+        self.assertFalse(items.exists())
 
     def test_widget_clone_via_copy(self):
         """Test widget.copy() method for cloning."""
@@ -423,46 +430,6 @@ class TestDashboardWidgets(TransactionCase):
         self.assertEqual(cloned.x_axis_field_id, widget.x_axis_field_id)
         self.assertFalse(cloned.system)
         self.assertNotEqual(cloned.id, widget.id)
-
-    def test_widget_archive_behavior(self):
-        """Test widget archiving (active=False)."""
-        # Create widget and item
-        widget = self.Widget.create(
-            {
-                "name": "Archive Test Widget",
-                "widget_type": "chart",
-                "chart_type": "bar",
-                "model_id": self.partner_model.id,
-                "x_axis_field_id": self.field_name.id,
-            }
-        )
-
-        dashboard = self.Dashboard.create(
-            {
-                "name": "Archive Test Dashboard",
-                "visibility": "private",
-            }
-        )
-
-        item = self.DashboardItem.create(
-            {
-                "dashboard_id": dashboard.id,
-                "item_model": "mystic.dashboard.widget",
-                "item_id": widget.id,
-                "sequence": 10,
-            }
-        )
-
-        # Archive widget
-        widget.active = False
-
-        # Verify item still exists
-        self.assertTrue(item.exists())
-
-        # Verify get_widget_data returns placeholder
-        data = widget.get_widget_data()
-        # Should return deleted/placeholder state
-        self.assertTrue(data.get("is_deleted") or data.get("widget_type") == "deleted")
 
     def test_item_computed_fields(self):
         """Test all computed fields on dashboard items."""
@@ -593,7 +560,6 @@ class TestDashboardWidgets(TransactionCase):
                     "name": "Test Pivot Table",
                     "widget_type": "table",
                     "table_mode": "pivot",
-                    "active": True,
                     "system": False,
                 }
             ],

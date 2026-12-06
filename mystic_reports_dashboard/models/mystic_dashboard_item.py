@@ -46,12 +46,6 @@ class MysticDashboardItem(models.Model):
         help="Order in which items appear on the dashboard",
     )
 
-    active = fields.Boolean(
-        default=True,
-        index=True,
-        help="Inactive items are hidden from dashboard view",
-    )
-
     # The models of the widgets an item can hold. A module adds its own with
     # `selection_add`: everything else that lists them reads them from here
     item_model = fields.Selection(
@@ -310,8 +304,7 @@ class MysticDashboardItem(models.Model):
 
     @api.model
     def _unlink_unheld_widgets(self, widget_ids):
-        """Delete those of these widgets no item, archived ones included,
-        holds any more.
+        """Delete those of these widgets no item holds any more.
 
         As superuser: the item could be taken off its dashboard
         (_unlink_except_system), and a widget on no dashboard would answer
@@ -319,7 +312,7 @@ class MysticDashboardItem(models.Model):
 
         :param widget_ids: dict of sets of widget ids by model
         """
-        items = self.sudo().with_context(active_test=False)
+        items = self.sudo()
         for model, ids in widget_ids.items():
             held = items.search(
                 [("item_model", "=", model), ("item_id", "in", list(ids))]

@@ -517,43 +517,6 @@
 }
 
 // =============================================================================
-// DELETED WIDGET PLACEHOLDER
-// =============================================================================
-
-.o_dashboard_widget_deleted {
-  background-color: $neutral-100;
-  border: 2px dashed $border-color;
-  border-radius: $border-radius-lg;
-  padding: $spacing-lg;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
-
-  .deleted-icon {
-    color: $text-secondary;
-    margin-bottom: $spacing-lg;
-    opacity: 0.6;
-  }
-
-  h5 {
-    font-family: $headings-font-family;
-    font-size: $font-size-lg;
-    font-weight: $font-weight-semibold;
-    color: $text-primary;
-    margin-bottom: $spacing-sm;
-  }
-
-  p {
-    font-size: $font-size-base;
-    color: $text-secondary;
-    margin-bottom: 0;
-  }
-}
-
-// =============================================================================
 // PRINT STYLES: the dashboard printed from the browser's own dialog
 // =============================================================================
 //
@@ -567,9 +530,8 @@
 @media print {
   // Not on the print page, which prints exactly what it shows on screen
   body:not(.o_mystic_print_body) {
-    // Skeletons and deleted-widget placeholders are not printed
-    .o_dashboard_widget_loading,
-    .o_dashboard_widget_deleted {
+    // Skeletons are not printed
+    .o_dashboard_widget_loading {
       display: none;
     }
 
@@ -797,8 +759,7 @@
     .o_dashboard_widget,
     .o_dashboard_widget_content,
     .o_dashboard_widget_chart,
-    .o_dashboard_widget_loading,
-    .o_dashboard_widget_deleted {
+    .o_dashboard_widget_loading {
       min-height: 0;
     }
   }

@@ -28,10 +28,9 @@ class MysticDashboardStaticWidget(models.Model):
     _order = "name,id"
     _dashboard_kind = "static"
     _dashboard_has_data = False
-    # Its content is all there is to draw; archived, it is drawn as gone
+    # Its content is all there is to draw
     _dashboard_view_fields = [
         "name",
-        "active",
         "static_type",
         "text_content",
         "text_style",

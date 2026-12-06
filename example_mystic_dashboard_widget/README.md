@@ -22,8 +22,8 @@ Changed on purpose only, with this addon changed in the same commit.
 ### On the server
 
 A model inheriting `mystic.dashboard.widget.mixin`, which gives it `name`,
-`title`, `note`, `active` and `system`, makes its item when it is created from
-a dashboard, and guards who edits it.
+`title`, `note` and `system`, makes its item when it is created from
+a dashboard, deletes its items when it is deleted, and guards who edits it.
 
 The model says:
 
