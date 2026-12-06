@@ -12,7 +12,6 @@ from collections import deque
 
 from werkzeug.datastructures import FileStorage
 
-from odoo import _
 from odoo.http import content_disposition, request, route
 from odoo.tools import osutil
 from odoo.tools.misc import xlsxwriter
@@ -157,7 +156,7 @@ class MysticTableExporter(TableExporter):
         jdata = json.load(data) if isinstance(data, FileStorage) else json.loads(data)
         xlsx_data = pivot_workbook(jdata)
         filename = osutil.clean_filename(
-            _(
+            request.env._(
                 "Pivot %(title)s (%(model_name)s)",
                 title=jdata["title"],
                 model_name=jdata["model"],
