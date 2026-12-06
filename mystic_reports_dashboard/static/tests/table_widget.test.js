@@ -76,3 +76,48 @@ test("a click on a pivot's figure asks its widget for the records behind it", as
         'mystic.dashboard.widget 5: {"row_values":[7],"col_value":"2026-06-01","measure_idx":0}',
     ]);
 });
+
+test("a pivot shades a figure from the palette between the row's ends", async () => {
+    const data = {
+        type: "pivot_table",
+        color_scale: "row",
+        row_headers: ["Country"],
+        col_headers: [["May"], ["June"]],
+        measure_count: 1,
+        measure_labels: ["Count"],
+        rows: [
+            {id: 1, row_labels: ["Ukraine"], cells: [1, 9]},
+            {
+                id: 2,
+                row_labels: ["All"],
+                cells: [1, 9],
+                hierarchy_meta: {is_subtotal: true},
+            },
+        ],
+    };
+    await mountWithCleanup(Box, {
+        props: {
+            data,
+            widget: {
+                palette: {
+                    sequential: true,
+                    colors: ["#a4c2f4", "#1c4587"],
+                    dark_colors: ["#a4c2f4", "#1c4587"],
+                    keys: [1, 2],
+                },
+            },
+        },
+    });
+    await animationFrame();
+
+    const cells = queryAll(".mystic-table-value-cell");
+    expect(cells[0].style.backgroundColor).toBe("rgb(164, 194, 244)");
+    expect(cells[0].style.color).toBe("rgb(31, 31, 31)");
+    expect(cells[0].style.cursor).toBe("pointer");
+    expect(cells[1].style.backgroundColor).toBe("rgb(28, 69, 135)");
+    expect(cells[1].style.color).toBe("rgb(255, 255, 255)");
+    // The subtotal keeps the pointer off and the shade off
+    expect(cells[2].style.backgroundColor).toBe("");
+    expect(cells[2].style.cursor).toBe("");
+    expect(cells[3].style.backgroundColor).toBe("");
+});

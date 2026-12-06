@@ -9,13 +9,15 @@ import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
  * A pivot table, drawn from its data alone. Whoever shows it says what a
  * click on a figure does: `onCellClick` is told the cell, as the widget's
  * drill-down names it (`row_values`, `col_value`, `measure_idx`). Without
- * it the figures are not clickable.
+ * it the figures are not clickable. `cellStyles` shades figures, one style
+ * per cell, aligned with the rows; whoever shows the table decides the scale.
  */
 export class PivotTable extends Component {
     static template = "mystic_reports_dataviz.PivotTable";
     static props = {
         tableData: Object,
         onCellClick: {type: Function, optional: true},
+        cellStyles: {type: Array, optional: true},
     };
 
     // Turns one-column headers only; merged headers already have the width.
@@ -148,6 +150,26 @@ export class PivotTable extends Component {
      */
     isClickable(row) {
         return Boolean(this.props.onCellClick) && !row.hierarchy_meta?.is_subtotal;
+    }
+
+    /**
+     * A figure's style: the pointer when it opens its records, and the
+     * colour scale's background when the table shades it.
+     *
+     * @param {Number} rowIndex
+     * @param {Number} colIndex
+     * @returns {String}
+     */
+    cellStyle(rowIndex, colIndex) {
+        const parts = [];
+        if (this.isClickable(this.props.tableData.rows[rowIndex])) {
+            parts.push("cursor: pointer");
+        }
+        const shade = this.props.cellStyles?.[rowIndex]?.[colIndex];
+        if (shade) {
+            parts.push(shade);
+        }
+        return parts.join("; ");
     }
 
     onCellClick(rowIndex, colIndex) {

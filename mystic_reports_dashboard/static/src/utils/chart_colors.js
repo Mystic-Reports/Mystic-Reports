@@ -215,6 +215,39 @@ function fromOklab([L, a, b]) {
 }
 
 /**
+ * The colour at ``ratio`` (0 to 1) on a gradient through ``stops``, blended
+ * in OKLab. 0 is the first stop, 1 the last; a single stop is that colour
+ * everywhere.
+ *
+ * @param {String[]} stops `#rrggbb`
+ * @param {Number} ratio
+ * @returns {String}
+ */
+export function scaleColor(stops, ratio) {
+    if (!stops.length) {
+        return "";
+    }
+    if (stops.length === 1) {
+        return stops[0];
+    }
+    const at = Math.min(1, Math.max(0, ratio)) * (stops.length - 1);
+    const index = Math.min(Math.floor(at), stops.length - 2);
+    const fraction = at - index;
+    // The ends of a span are the palette's own colours, not a round trip
+    // through the blend
+    if (fraction === 0) {
+        return stops[index];
+    }
+    if (fraction === 1) {
+        return stops[index + 1];
+    }
+    const [from, to] = [toOklab(stops[index]), toOklab(stops[index + 1])];
+    return fromOklab(
+        from.map((value, channel) => value + (to[channel] - value) * fraction)
+    );
+}
+
+/**
  * The colour of the item at ``position`` of ``count`` on a gradient through
  * at least two ``stops``: the first item takes the first stop, the last the
  * last, a lone item the last.
@@ -225,10 +258,7 @@ function fromOklab([L, a, b]) {
  * @returns {String}
  */
 function sequenceColor(stops, position, count) {
-    const at = (count > 1 ? position / (count - 1) : 1) * (stops.length - 1);
-    const index = Math.min(Math.floor(at), stops.length - 2);
-    const [from, to] = [toOklab(stops[index]), toOklab(stops[index + 1])];
-    return fromOklab(from.map((value, channel) => value + (to[channel] - value) * (at - index)));
+    return scaleColor(stops, count > 1 ? position / (count - 1) : 1);
 }
 
 /**

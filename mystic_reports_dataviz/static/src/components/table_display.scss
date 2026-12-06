@@ -98,3 +98,13 @@
         }
     }
 }
+
+// A colour scale fills the figure, and the row's grey hover must not cover
+// it: a spreadsheet keeps the fill while the pointer is on the cell
+.mystic-table td.mystic-cell-scale {
+    --bs-table-accent-bg: transparent;
+    --bs-table-hover-bg: transparent;
+    --bs-table-hover-color: var(--mystic-scale-ink);
+    background-color: var(--mystic-scale-bg);
+    color: var(--mystic-scale-ink);
+}

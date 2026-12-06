@@ -558,6 +558,11 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                         <group invisible="table_mode != 'pivot'">
                                             <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                             <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                                            <field name="pivot_color_scale"/>
+                                            <field name="palette_id"
+                                                   invisible="pivot_color_scale == 'none'"
+                                                   placeholder="The dashboard's palette"
+                                                   options="{'no_create': True, 'no_quick_create': True}"/>
                                             <field name="pivot_fills_dates" invisible="1"/>
                                             <field name="show_empty_dates"
                                                    widget="boolean_toggle"

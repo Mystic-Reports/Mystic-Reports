@@ -89,9 +89,9 @@
                             t-esc="label"
                             t-att-title="label"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
-                            t-att-class="'text-end font-monospace mystic-table-value-cell table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (this.isClickable(row) ? ' pivot-cell-clickable' : '')"
+                            t-att-class="'text-end font-monospace mystic-table-value-cell table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (this.isClickable(row) ? ' pivot-cell-clickable' : '') + (this.props.cellStyles?.[row_index]?.[cell_index] ? ' mystic-cell-scale' : '')"
                             t-on-click="() => this.onCellClick(row_index, cell_index)"
-                            t-att-style="this.isClickable(row) ? 'cursor: pointer;' : ''"
+                            t-att-style="this.cellStyle(row_index, cell_index)"
                             t-esc="this.formatCellValue(cell, cell_index)"
                             t-att-title="this.formatCellTitle(row, cell_index)"/>
                         <t t-if="props.tableData.show_row_totals">

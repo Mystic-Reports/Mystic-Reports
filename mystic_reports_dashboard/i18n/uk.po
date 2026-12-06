@@ -3413,9 +3413,12 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_palette_mixin__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
-msgid "The colours of this chart. Empty: those of the dashboard it is on."
+msgid ""
+"The colours of this chart, or of a pivot table's colour scale. Empty: those "
+"of the dashboard it is on."
 msgstr ""
-"Кольори цього графіка. Порожньо: кольори дашборду, на якому він розміщений."
+"Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: кольори "
+"дашборду, на якому він розміщений."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript

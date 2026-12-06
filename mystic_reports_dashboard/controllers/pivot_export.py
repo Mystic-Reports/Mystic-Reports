@@ -1,0 +1,165 @@
+"""The pivot's Excel file, with a colour scale's fills on its figures.
+
+The layout is Odoo's ``/web/pivot/export_xlsx``. A figure may also name
+``bg_color`` and ``font_color`` (``#rrggbb``); those become the cell's fill
+and text. Anything else is written as Odoo writes it.
+"""
+
+import io
+import json
+import re
+from collections import deque
+
+from werkzeug.datastructures import FileStorage
+
+from odoo import _
+from odoo.http import content_disposition, request, route
+from odoo.tools import osutil
+from odoo.tools.misc import xlsxwriter
+
+from odoo.addons.web.controllers.pivot import TableExporter
+
+COLOR = re.compile(r"#[0-9A-Fa-f]{6}\Z")
+
+
+def _colour(value):
+    """A ``#rrggbb`` colour, or nothing."""
+    return value if isinstance(value, str) and COLOR.fullmatch(value) else ""
+
+
+def _cell_format(workbook, cache, cell):
+    """The format of one figure: bold, and the scale's fill when it has one.
+
+    Formats are reused: a sheet may repeat one colour on many cells, and
+    Excel keeps only so many distinct formats.
+    """
+    bg = _colour(cell.get("bg_color"))
+    font = _colour(cell.get("font_color"))
+    bold = bool(cell.get("is_bold"))
+    if not bg and not font and not bold:
+        return None
+    key = (bg, font, bold)
+    if key not in cache:
+        fmt = {}
+        if bold:
+            fmt["bold"] = True
+        if bg:
+            fmt["bg_color"] = bg
+            fmt["pattern"] = 1
+        if font:
+            fmt["font_color"] = font
+        cache[key] = workbook.add_format(fmt)
+    return cache[key]
+
+
+def pivot_workbook(jdata):
+    """The xlsx bytes of one pivot export payload."""
+    output = io.BytesIO()
+    workbook = xlsxwriter.Workbook(output, {"in_memory": True})
+    worksheet = workbook.add_worksheet(jdata["title"])
+
+    header_bold = workbook.add_format({"bold": True, "pattern": 1, "bg_color": "#AAAAAA"})
+    header_plain = workbook.add_format({"pattern": 1, "bg_color": "#AAAAAA"})
+    formats = {}
+
+    measure_count = jdata["measure_count"]
+    origin_count = jdata["origin_count"]
+
+    # Step 1: writing col group headers
+    col_group_headers = jdata["col_group_headers"]
+
+    # x,y: current coordinates
+    # carry: queue containing cell information when a cell has a >= 2 height
+    #      and the drawing code needs to add empty cells below
+    x, y, carry = 1, 0, deque()
+    for header_row in col_group_headers:
+        worksheet.write(i, 0, "", header_plain)
+        for header in header_row:
+            while carry and carry[0]["x"] == x:
+                cell = carry.popleft()
+                for j in range(measure_count * (2 * origin_count - 1)):
+                    worksheet.write(y, x + j, "", header_plain)
+                if cell["height"] > 1:
+                    carry.append({"x": x, "height": cell["height"] - 1})
+                x = x + measure_count * (2 * origin_count - 1)
+            for j in range(header["width"]):
+                worksheet.write(y, x + j, header["title"] if j == 0 else "", header_plain)
+            if header["height"] > 1:
+                carry.append({"x": x, "height": header["height"] - 1})
+            x = x + header["width"]
+        while carry and carry[0]["x"] == x:
+            cell = carry.popleft()
+            for j in range(measure_count * (2 * origin_count - 1)):
+                worksheet.write(y, x + j, "", header_plain)
+            if cell["height"] > 1:
+                carry.append({"x": x, "height": cell["height"] - 1})
+            x = x + measure_count * (2 * origin_count - 1)
+        x, y = 1, y + 1
+
+    # Step 2: writing measure headers
+    measure_headers = jdata["measure_headers"]
+
+    if measure_headers:
+        worksheet.write(y, 0, "", header_plain)
+        for measure in measure_headers:
+            style = header_bold if measure["is_bold"] else header_plain
+            worksheet.write(y, x, measure["title"], style)
+            for i in range(1, 2 * origin_count - 1):
+                worksheet.write(y, x + i, "", header_plain)
+            x = x + (2 * origin_count - 1)
+        x, y = 1, y + 1
+        # set minimum width of cells to 16 which is around 88px
+        worksheet.set_column(0, len(measure_headers), 16)
+
+    # Step 3: writing origin headers
+    origin_headers = jdata["origin_headers"]
+
+    if origin_headers:
+        worksheet.write(y, 0, "", header_plain)
+        for origin in origin_headers:
+            style = header_bold if origin["is_bold"] else header_plain
+            worksheet.write(y, x, origin["title"], style)
+            x = x + 1
+        y = y + 1
+
+    # Step 4: writing data
+    x = 0
+    for row in jdata["rows"]:
+        worksheet.write(y, x, f"{row['indent'] * '     '}{row['title']}", header_plain)
+        for cell in row["values"]:
+            x = x + 1
+            fmt = _cell_format(workbook, formats, cell)
+            if fmt:
+                worksheet.write(y, x, cell["value"], fmt)
+            else:
+                worksheet.write(y, x, cell["value"])
+        x, y = 0, y + 1
+
+    workbook.close()
+    return output.getvalue()
+
+
+class MysticTableExporter(TableExporter):
+    """Odoo's pivot export, plus the fills a colour scale names."""
+
+    @route()
+    def export_xlsx(self, data, **kw):
+        jdata = json.load(data) if isinstance(data, FileStorage) else json.loads(data)
+        xlsx_data = pivot_workbook(jdata)
+        filename = osutil.clean_filename(
+            _(
+                "Pivot %(title)s (%(model_name)s)",
+                title=jdata["title"],
+                model_name=jdata["model"],
+            )
+        )
+        return request.make_response(
+            xlsx_data,
+            headers=[
+                (
+                    "Content-Type",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ),
+                ("Content-Disposition", content_disposition(filename + ".xlsx")),
+            ],
+        )

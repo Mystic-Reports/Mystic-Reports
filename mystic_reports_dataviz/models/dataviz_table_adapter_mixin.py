@@ -1142,6 +1142,8 @@ class PivotToListAdapter(models.AbstractModel):
             "show_col_totals": show_col_totals,
             "header_orientation": self.table_header_orientation,
             "row_label_width": self.table_row_label_width,
+            # How figures are shaded; the page picks the palette's colours
+            "color_scale": self.pivot_color_scale,
             # Drill-down metadata
             "model_name": self.model_name,
             "col_keys": list(col_keys) if col_keys else [],
