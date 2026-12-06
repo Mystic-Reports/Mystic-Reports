@@ -11,7 +11,9 @@ import {registry} from "@web/core/registry";
  *   its `data` (the model's `get_widget_data`) and its `widgetContext` (see
  *   `WidgetContext`). `WidgetContent` reads the data and draws the view,
  *   wherever the widget is shown: the dashboard and a print in the common
- *   frame, the widget form's preview without one;
+ *   frame, the widget form's preview without one. Loading and errors are
+ *   drawn in its place; any other answer is the view's to draw, data of no
+ *   records included: a message, an empty figure or a zero, as fits the kind;
  * - `untitled`, optional: what a widget with neither a title nor a name is
  *   called;
  * - `buttons`, optional: a component of the kind's own buttons in the frame,

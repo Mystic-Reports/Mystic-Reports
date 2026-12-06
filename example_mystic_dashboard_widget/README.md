@@ -78,8 +78,10 @@ An entry in the registry of kinds, `widgetKinds`
   user may change it), `data` (what `get_widget_data()` answered) and
   `widgetContext`, what it may know of where it is drawn. The view is drawn
   once the data is in: the reading, the loading and the error are not its
-  concern. A dashboard and a print draw it in the common frame; a form's
-  preview draws the form's values as `widget`, with no `id`.
+  concern. Data of no records are: nothing draws them for the view, which
+  shows what fits its kind (a counter's 0 is a figure; an empty table may
+  say it has no rows). A dashboard and a print draw it in the common frame;
+  a form's preview draws the form's values as `widget`, with no `id`.
 - `add`, optional: the kind's button in the layout editor (`label`, `icon`,
   `sequence`).
 - `buttons`, optional: a component of the kind's own buttons in the frame
