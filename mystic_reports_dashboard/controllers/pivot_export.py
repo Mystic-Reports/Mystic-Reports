@@ -88,7 +88,9 @@ def pivot_workbook(jdata):
     workbook = xlsxwriter.Workbook(output, {"in_memory": True})
     worksheet = workbook.add_worksheet(jdata["title"])
 
-    header_bold = workbook.add_format({"bold": True, "pattern": 1, "bg_color": "#AAAAAA"})
+    header_bold = workbook.add_format(
+        {"bold": True, "pattern": 1, "bg_color": "#AAAAAA"}
+    )
     header_plain = workbook.add_format({"pattern": 1, "bg_color": "#AAAAAA"})
     formats = {}
 
