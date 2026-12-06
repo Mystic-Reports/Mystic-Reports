@@ -54,9 +54,9 @@ export class PivotTable extends Component {
     }
 
     _measureConfig(measureIdx) {
-        const measureConfigs = this.props.tableData.measure_configs || [];
-        if (measureIdx >= 0 && measureIdx < measureConfigs.length) {
-            return measureConfigs[measureIdx];
+        const formats = this.props.tableData.measure_formats || [];
+        if (measureIdx >= 0 && measureIdx < formats.length) {
+            return formats[measureIdx];
         }
         return null;
     }

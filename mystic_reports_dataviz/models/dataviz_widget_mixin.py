@@ -623,16 +623,6 @@ class DatavizWidgetMixin(models.AbstractModel):
                 record.series_group_set_id,
             )
 
-    def _series_groupby_key(self):
-        """The series field as ``read_group`` groups by it: a date carries its
-        interval, monthly when none is chosen, as Odoo would group it anyway.
-        """
-        self.ensure_one()
-        field = self.sudo().series_field_id
-        if field.ttype in ("date", "datetime"):
-            return f"{field.name}:{self.series_interval or 'month'}"
-        return field.name
-
     @api.onchange("x_axis_type")
     def _onchange_x_axis_type(self):
         """Clear interval when not a date field"""

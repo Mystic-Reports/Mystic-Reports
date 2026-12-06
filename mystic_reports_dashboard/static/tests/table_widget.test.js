@@ -44,7 +44,7 @@ test("a click on a pivot's figure asks its widget for the records behind it", as
         col_raw_values: ["2026-05-01", "2026-06-01"],
         measure_count: 1,
         measure_labels: ["Count"],
-        measure_configs: [{aggregation: "count"}],
+        measure_formats: [{aggregation: "count"}],
         rows: [
             {id: 1, row_labels: ["Ukraine"], raw_values: [7], cells: [3, 4]},
             {

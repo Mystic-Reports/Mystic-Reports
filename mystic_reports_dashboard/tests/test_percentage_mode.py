@@ -718,8 +718,8 @@ class TestPercentageMode(DatavizTestCase):
         data = widget.get_widget_data()
 
         self.assertEqual(
-            [config.get("decimals") for config in data["measure_configs"]],
-            ["0", False],
+            [measure["decimals"] for measure in data["measure_formats"]],
+            ["0", None],
         )
 
     def test_the_color_scale_mode_reaches_the_table(self):
