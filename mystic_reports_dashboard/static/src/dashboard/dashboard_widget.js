@@ -2,27 +2,23 @@
 
 import {Component} from "@odoo/owl";
 import {DashboardWidgetFrame} from "./dashboard_widget_frame";
-import {DataStateWrapper} from "./components/data_state_wrapper";
+import {WidgetContent} from "./widget_content";
 import {_t} from "@web/core/l10n/translation";
-import {useWidgetData} from "./hooks/use_widget_data";
 import {widgetKind} from "./widget_kinds";
 
 /**
  * A widget with data on a dashboard, of any kind that gives its `view` (see
- * `widgetKinds`): the common frame with the kind's own `buttons`, the data
- * read for the dashboard period, and the view drawing it once it is there.
+ * `widgetKinds`): the dashboard's frame with the kind's own `buttons`,
+ * around the widget's content.
  */
 export class DashboardWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardWidget";
-    static components = {DashboardWidgetFrame, DataStateWrapper};
+    static components = {DashboardWidgetFrame, WidgetContent};
     static props = {
         widget: Object,
-        dashboardConfig: Object,
+        // See `WidgetContext`
+        widgetContext: Object,
     };
-
-    setup() {
-        this.state = useWidgetData(this.props.widget.id);
-    }
 
     get kind() {
         return widgetKind(this.props.widget);

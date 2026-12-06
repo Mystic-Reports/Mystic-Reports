@@ -6,21 +6,17 @@ import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown"
 import {widgetKinds} from "@mystic_reports_dashboard/dashboard/widget_kinds";
 
 /**
- * A counter's content: its figure, opening the records it counts. The
- * dashboard reads the data and draws this in the common frame; the form's
- * preview draws it too, of a widget not saved and on no dashboard.
+ * A counter's content: its figure, opening the records it counts. Drawn once
+ * its data are in, wherever the widget is shown: a dashboard and a print in
+ * the common frame, the form's preview a widget not saved yet.
  */
 export class CounterView extends Component {
     static template = "example_mystic_dashboard_widget.CounterView";
-    static props = {
-        widget: Object,
-        data: Object,
-        dashboardConfig: {type: Object, optional: true},
-    };
+    static props = {widget: Object, data: Object, widgetContext: Object};
 
     setup() {
-        const {_model, id} = this.props.widget;
-        this.drilldown = useDrilldown(_model, id, this.props.dashboardConfig);
+        // Asks the widget's model, for the period of its widget context
+        this.drilldown = useDrilldown();
     }
 }
 
@@ -30,7 +26,6 @@ widgetKinds.add("example_counter", {
     view: CounterView,
     model: "example.counter.widget",
     preview: {
-        dataType: () => "counter",
         // A model is all a counter needs to be drawn
         status: (config) => (config.model_id ? "complete" : "empty"),
     },

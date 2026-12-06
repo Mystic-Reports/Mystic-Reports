@@ -12,12 +12,14 @@ import {
 import {PREDEFINED_PERIOD, periodParams} from "./periods";
 import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
 import {ConfirmationDialog} from "@web/core/confirmation_dialog/confirmation_dialog";
+import {CopyToDashboardDialog} from "./copy_to_dashboard_dialog";
 import {Dashboard} from "./dashboard";
 import {DashboardConfigPanel} from "./dashboard_config_panel";
 import {Layout} from "@web/search/layout";
 import {ToggleFullscreenButton} from "../components/toggle_fullscreen_button/toggle_fullscreen_button";
 import {_t} from "@web/core/l10n/translation";
 import {loadsData} from "./widget_kinds";
+import {makeWidgetContext} from "./widget_context";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
 import {useService} from "@web/core/utils/hooks";
@@ -87,26 +89,28 @@ export class MysticDashboardAction extends Component {
             lastUpdated: null,
         });
 
-        // The period the widgets load for: the server's default, then the
-        // user's stored choice
+        // The period chosen: the server's default, then the user's stored
+        // choice
         this.dashboardConfig = useState({
             period: 'this_month',
             periodId: null,
             customStart: null,
             customEnd: null,
             filterType: 'datetime',
-            refreshKey: 0,
-            // What the placeholders of text widgets, titles and notes read,
-            // put in with the period and the widgets they are read for
-            placeholders: null,
-            // What a widget's copy to another dashboard needs: the one it is
-            // on, and whether the user has dashboards of their own to edit
-            dashboardId: null,
-            canCopyWidgets: false,
+            // The period by its name and its dates, as the header shows it
+            periodValues: null,
         });
-        // Widget load tracking callbacks (not reactive state)
-        this.dashboardConfig.registerWidgetLoad = (loaderKey) => this._registerWidgetLoad(loaderKey);
-        this.dashboardConfig.unregisterWidgetLoad = (loaderKey) => this._unregisterWidgetLoad(loaderKey);
+        // What the widgets are given of the dashboard (see `WidgetContext`).
+        // Its period is set with the period chosen, once its placeholders
+        // are read; copying, once the user is known to have dashboards of
+        // their own to edit
+        this.widgetContext = useState(
+            makeWidgetContext({
+                loadStarted: (loaderKey) => this._registerWidgetLoad(loaderKey),
+                loadEnded: (loaderKey) => this._unregisterWidgetLoad(loaderKey),
+                edit: (widget) => this.editWidget(widget),
+            })
+        );
 
         onWillStart(async () => {
             await this.loadDashboard();
@@ -234,7 +238,7 @@ export class MysticDashboardAction extends Component {
      * it; one without a name, such as a custom range, by its dates alone.
      */
     get periodText() {
-        const values = this.dashboardConfig.placeholders?.dashboard;
+        const values = this.dashboardConfig.periodValues;
         if (!values?.period) {
             return "";
         }
@@ -267,17 +271,19 @@ export class MysticDashboardAction extends Component {
             this.state.canEditLayout = Boolean(data.can_edit_layout);
             this.state.canEditContent = Boolean(data.can_edit);
             this.dashboardId = data.dashboard.id;
-            this.dashboardConfig.dashboardId = data.dashboard.id;
-            this.dashboardConfig.canCopyWidgets = await user.hasGroup(
-                "mystic_reports_dashboard.group_mystic_dashboard_manager"
-            );
+            if (
+                await user.hasGroup(
+                    "mystic_reports_dashboard.group_mystic_dashboard_manager"
+                )
+            ) {
+                this.widgetContext.copy = (widget) => this.copyWidget(widget);
+            }
             this._markUpdated();
             this._loadConfig(data.dashboard.default_config);
             // Before the dashboard is drawn: no text shows its placeholders
             // as typed
-            this.dashboardConfig.placeholders = await this._readPlaceholders(
-                this.dashboardConfig
-            );
+            this._showPlaceholders(await this._readPlaceholders(this.dashboardConfig));
+            this.widgetContext.period = periodParams(this.dashboardConfig);
             if (this.props.action.params?.layout_mode && this.state.canEditLayout) {
                 await this.enterLayoutMode();
             }
@@ -342,10 +348,10 @@ export class MysticDashboardAction extends Component {
         this.state.widgets = data.widgets;
         this.state.layout = data.layout;
         if (data.placeholders) {
-            this.dashboardConfig.placeholders = data.placeholders;
+            this._showPlaceholders(data.placeholders);
         }
         // Bump refreshKey so all widget data hooks reload together
-        this.dashboardConfig.refreshKey += 1;
+        this.widgetContext.refreshKey += 1;
         // Only the widgets the layout places load, and text never does:
         // without one that loads, nothing would start the next countdown
         const placed = new Set(data.layout.placements.map((p) => p.item_id));
@@ -533,8 +539,21 @@ export class MysticDashboardAction extends Component {
     }
 
     /**
-     * Open a widget's form from the layout editor, where the widget's own
-     * buttons cannot be reached.
+     * Copy a widget to another dashboard, asked for with the copy's name.
+     *
+     * @param {Object} widget
+     */
+    copyWidget(widget) {
+        this.dialog.add(CopyToDashboardDialog, {
+            itemId: widget.item_id,
+            name: widget.name || "",
+            dashboardId: this.dashboardId,
+        });
+    }
+
+    /**
+     * Open a widget's form, through its item: whatever model it is of. The
+     * widgets are fetched again once it is closed.
      *
      * @param {Object} widget
      */
@@ -608,10 +627,10 @@ export class MysticDashboardAction extends Component {
         if (!data.error) {
             this.state.widgets = data.widgets;
             if (data.placeholders) {
-                this.dashboardConfig.placeholders = data.placeholders;
+                this._showPlaceholders(data.placeholders);
             }
             if (refresh) {
-                this.dashboardConfig.refreshKey += 1;
+                this.widgetContext.refreshKey += 1;
             }
         }
     }
@@ -709,6 +728,17 @@ export class MysticDashboardAction extends Component {
 
     _markUpdated() {
         this.state.lastUpdated = new Date();
+    }
+
+    /**
+     * Put in what the placeholders read: the period's own text in the
+     * header, each widget's with the widgets.
+     *
+     * @param {Object|null} placeholders as `_readPlaceholders` answers
+     */
+    _showPlaceholders(placeholders) {
+        this.dashboardConfig.periodValues = placeholders?.dashboard || null;
+        this.widgetContext.placeholders = placeholders?.widgets || null;
     }
 
     /**
@@ -1001,7 +1031,9 @@ export class MysticDashboardAction extends Component {
         // A period chosen meanwhile is the one to show
         if (change === this._periodChanges) {
             this._periodChanges++;
-            Object.assign(this.dashboardConfig, period, {placeholders});
+            Object.assign(this.dashboardConfig, period);
+            this._showPlaceholders(placeholders);
+            this.widgetContext.period = periodParams(this.dashboardConfig);
         }
     }
 

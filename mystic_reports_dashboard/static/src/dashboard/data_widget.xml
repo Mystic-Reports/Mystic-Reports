@@ -5,11 +5,11 @@
         <ChartWidget t-if="props.widget.widget_type === 'chart'"
                 widget="props.widget"
                 data="props.data"
-                dashboardConfig="props.dashboardConfig"/>
+                widgetContext="props.widgetContext"/>
         <TableWidget t-elif="props.widget.widget_type === 'table'"
                 widget="props.widget"
                 data="props.data"
-                dashboardConfig="props.dashboardConfig"/>
+                widgetContext="props.widgetContext"/>
     </t>
 
     <t t-name="mystic_reports_dashboard.DataWidgetButtons">

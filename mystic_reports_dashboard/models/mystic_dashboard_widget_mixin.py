@@ -160,13 +160,15 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     def _dashboard_view_data(self, palette):
         """What the dashboard view draws the widget from: its values, the
         kind it is drawn as (``_kind``) and its model (``_model``), which
-        its data and drill-downs are asked of.
+        its data and drill-downs are asked of. With them its last save
+        (``write_date``): the view drops the data it read before it, which
+        may not fit the widget as it is now.
 
         :param palette: the palette of the dashboard's charts
         """
         self.ensure_one()
         return {
-            **self.read(self._dashboard_view_fields)[0],
+            **self.read([*self._dashboard_view_fields, "write_date"])[0],
             "_kind": self._dashboard_kind,
             "_model": self._name,
         }

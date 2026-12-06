@@ -9,15 +9,16 @@
                         <h6 class="mb-0" t-esc="title"/>
                     </div>
                     <div class="o_widget_actions_panel d-flex align-items-center gap-1">
-                        <button class="o_widget_action_btn o_widget_edit_btn"
-                                t-on-click="onEditClick"
+                        <button t-if="props.widgetContext.edit and props.widget.can_edit"
+                                class="o_widget_action_btn o_widget_edit_btn"
+                                t-on-click="() => props.widgetContext.edit(props.widget)"
                                 title="Edit Widget">
                             <i class="fa fa-pencil"/>
                         </button>
                         <t t-slot="afterEdit"/>
-                        <button t-if="props.dashboardConfig.canCopyWidgets"
+                        <button t-if="props.widgetContext.copy"
                                 class="o_widget_action_btn o_widget_copy_btn"
-                                t-on-click="onCopyClick"
+                                t-on-click="() => props.widgetContext.copy(props.widget)"
                                 title="Copy to another dashboard">
                             <i class="fa fa-clone"/>
                         </button>

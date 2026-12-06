@@ -7,8 +7,8 @@
         <div class="o_mystic_print_page o_mystic_paper" t-att-style="sheetStyle">
             <div t-if="payload.error" class="alert alert-danger" t-esc="payload.error"/>
             <Dashboard t-else=""
-                       widgets="payload.widgets"
-                       dashboardConfig="dashboardConfig"
+                       widgets="widgets"
+                       widgetContext="widgetContext"
                        layout="payload.layout"
                        editMode="false"/>
         </div>

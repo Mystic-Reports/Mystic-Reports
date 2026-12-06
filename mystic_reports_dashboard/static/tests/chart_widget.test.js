@@ -49,7 +49,7 @@ class Box extends Component {
     static components = {ChartWidget};
     static template = xml`
         <div style="width: 600px; height: 400px;">
-            <ChartWidget widget="props.widget" data="props.data"/>
+            <ChartWidget widget="props.widget" data="props.data" widgetContext="{period: null}"/>
         </div>`;
     static props = ["*"];
 }

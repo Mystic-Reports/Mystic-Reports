@@ -144,7 +144,7 @@
             </div>
         </t>
         <t t-else="">
-            <t t-component="widgetComponent(widget)" widget="widget" dashboardConfig="props.dashboardConfig"/>
+            <t t-component="widgetComponent(widget)" widget="widget" widgetContext="props.widgetContext"/>
         </t>
     </t>
 

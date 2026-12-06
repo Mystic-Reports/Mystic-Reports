@@ -6,7 +6,7 @@ import {TableWidget} from "./components/table_widget";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
 import {resolveChartPalette} from "../utils/chart_colors";
-import {periodParams} from "./periods";
+import {requestPeriod} from "./widget_context";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
 import {pivotCellFills} from "../utils/pivot_color_scale";
@@ -258,8 +258,8 @@ export class DataWidgetView extends Component {
     static props = {
         widget: Object,
         data: Object,
-        // None in the widget form's preview
-        dashboardConfig: {type: Object, optional: true},
+        // See `WidgetContext`
+        widgetContext: Object,
     };
 }
 
@@ -271,7 +271,8 @@ export class DataWidgetButtons extends Component {
     static template = "mystic_reports_dashboard.DataWidgetButtons";
     static props = {
         widget: Object,
-        dashboardConfig: Object,
+        // See `WidgetContext`
+        widgetContext: Object,
     };
 
     setup() {
@@ -280,11 +281,7 @@ export class DataWidgetButtons extends Component {
         });
         this.notification = useService("notification");
         this.orm = useService("orm");
-        this.drilldownService = useDrilldown(
-            this.props.widget._model,
-            this.props.widget.id,
-            this.props.dashboardConfig
-        );
+        this.drilldownService = useDrilldown();
     }
 
     /** Open every record the widget is drawn from, in the view closest to it. */
@@ -296,7 +293,7 @@ export class DataWidgetButtons extends Component {
     get widgetTitle() {
         return widgetTitle(
             this.props.widget,
-            widgetPlaceholders(this.props.widget, this.props.dashboardConfig),
+            widgetPlaceholders(this.props.widget, this.props.widgetContext),
             _t("Untitled Widget")
         );
     }
@@ -316,7 +313,7 @@ export class DataWidgetButtons extends Component {
                 this.props.widget._model,
                 "dashboard_data",
                 [[this.props.widget.id]],
-                {period: periodParams(this.props.dashboardConfig)}
+                {period: requestPeriod(this.props.widgetContext)}
             );
             if (tableData?.error) {
                 this.notification.add(tableData.error, {type: "danger"});

@@ -13,14 +13,14 @@ export class TableWidget extends Component {
     static props = {
         widget: Object,
         data: Object,
-        dashboardConfig: {type: Object, optional: true},
+        // See `WidgetContext`
+        widgetContext: Object,
     };
 
     setup() {
         // A pivot's figure opens its records; a preview's widget, not saved
         // yet, is told so instead
-        const {_model, id} = this.props.widget;
-        this.drilldownService = useDrilldown(_model, id, this.props.dashboardConfig);
+        this.drilldownService = useDrilldown();
         this.root = useRef("root");
         // Dark mode is a variable on the page, so the scale is read again
         // once the table is in it

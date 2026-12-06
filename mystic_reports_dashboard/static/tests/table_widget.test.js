@@ -13,7 +13,7 @@ class Box extends Component {
     static components = {TableWidget};
     static template = xml`
         <div style="width: 300px; height: 200px;">
-            <TableWidget widget="props.widget || {}" data="props.data"/>
+            <TableWidget widget="props.widget || {}" data="props.data" widgetContext="{period: null}"/>
         </div>`;
     static props = ["*"];
 }

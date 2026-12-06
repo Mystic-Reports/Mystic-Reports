@@ -11,7 +11,8 @@ export class DashboardStaticWidget extends Component {
     static template = "mystic_reports_dashboard.DashboardStaticWidget";
     static props = {
         widget: Object,
-        dashboardConfig: {type: Object, optional: true},
+        // See `WidgetContext`
+        widgetContext: Object,
     };
 
     get isPageBreak() {
@@ -46,7 +47,7 @@ export class DashboardStaticWidget extends Component {
         return markup(
             fillPlaceholders(
                 this.props.widget.text_content,
-                widgetPlaceholders(this.props.widget, this.props.dashboardConfig)
+                widgetPlaceholders(this.props.widget, this.props.widgetContext)
             )
         );
     }

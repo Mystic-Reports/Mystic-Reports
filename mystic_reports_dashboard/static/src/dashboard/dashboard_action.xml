@@ -122,7 +122,7 @@
                         </div>
 
                         <Dashboard widgets="state.widgets"
-                                   dashboardConfig="dashboardConfig"
+                                   widgetContext="widgetContext"
                                    layout="state.layout"
                                    sheet="true"
                                    editMode="state.layoutMode"

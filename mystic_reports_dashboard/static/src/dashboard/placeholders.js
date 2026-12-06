@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import {widgetKey} from "./widget_context";
+
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 /**
@@ -47,9 +49,9 @@ export function fillPlaceholders(html, values) {
  * dashboard: the period of its figures, under the key its data go by.
  *
  * @param {Object} widget as the dashboard view receives it
- * @param {Object} [dashboardConfig] holding the server's `placeholders`
+ * @param {Object} [widgetContext] where the widget is drawn (see `WidgetContext`)
  * @returns {Object|undefined} text by placeholder name
  */
-export function widgetPlaceholders(widget, dashboardConfig) {
-    return dashboardConfig?.placeholders?.widgets?.[`${widget._kind}_${widget.id}`];
+export function widgetPlaceholders(widget, widgetContext) {
+    return widgetContext?.placeholders?.[widgetKey(widget)];
 }

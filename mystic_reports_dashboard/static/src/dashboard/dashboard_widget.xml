@@ -2,23 +2,16 @@
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.DashboardWidget">
         <DashboardWidgetFrame widget="props.widget"
-                              dashboardConfig="props.dashboardConfig"
+                              widgetContext="props.widgetContext"
                               untitled="untitled"
                               className="className">
             <t t-set-slot="afterEdit">
                 <t t-if="kind.buttons"
                    t-component="kind.buttons"
                    widget="props.widget"
-                   dashboardConfig="props.dashboardConfig"/>
+                   widgetContext="props.widgetContext"/>
             </t>
-            <DataStateWrapper state="state">
-                <t t-set-slot="default">
-                    <t t-component="kind.view"
-                       widget="props.widget"
-                       data="state.data"
-                       dashboardConfig="props.dashboardConfig"/>
-                </t>
-            </DataStateWrapper>
+            <WidgetContent widget="props.widget" widgetContext="props.widgetContext"/>
         </DashboardWidgetFrame>
     </t>
 </templates>

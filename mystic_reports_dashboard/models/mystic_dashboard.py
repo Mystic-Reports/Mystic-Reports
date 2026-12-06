@@ -257,7 +257,12 @@ class MysticDashboard(models.Model):
             try:
                 widget_data = widget._dashboard_view_data(palette)
                 widget_data.update(
-                    item._layout_hints(), sequence=item.sequence, size=item.size
+                    item._layout_hints(),
+                    sequence=item.sequence,
+                    size=item.size,
+                    # The dashboard's to say, but for a system widget, locked
+                    # on a dashboard that is not one
+                    can_edit=self.can_edit and not widget.system,
                 )
                 widgets.append(widget_data)
             except Exception as e:

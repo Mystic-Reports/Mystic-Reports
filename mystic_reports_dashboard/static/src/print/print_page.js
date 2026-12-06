@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
-import {Component, onMounted, onWillStart, useState} from "@odoo/owl";
+import {Component, onMounted, onWillStart} from "@odoo/owl";
+import {makeWidgetContext, widgetKey} from "../dashboard/widget_context";
 import {Dashboard} from "../dashboard/dashboard";
-import {deserializeDateTime} from "@web/core/l10n/dates";
 import {fitPaperTables} from "../dashboard/fit_tables";
 import {loadBundle} from "@web/core/assets";
 import {loadPaperFonts} from "../dashboard/paper_fonts";
@@ -24,35 +24,42 @@ export class DashboardPrintPage extends Component {
     setup() {
         this.info = odoo.__mystic_print__ || {};
         this.payload = this.info.payload || {};
-        // The custom range comes as the URL carried it; a widget fetching
-        // its own data serializes it again
-        const custom = (value) => (value ? deserializeDateTime(value) : null);
-        this.dashboardConfig = useState({
-            period: this.info.period || "this_month",
-            periodId: Number(this.info.period_id) || null,
-            customStart: custom(this.info.custom_start),
-            customEnd: custom(this.info.custom_end),
-            filterType: this.info.filter_type || "datetime",
-            refreshKey: 0,
-            snapshot: this.info.snapshot || {},
-            placeholders: this.info.placeholders || {},
-        });
+        const snapshot = this.info.snapshot || {};
+        // Each widget with its data; one the snapshot lacks asks its model
+        this.widgets = (this.payload.widgets || []).map((widget) => ({
+            ...widget,
+            _data: snapshot[widgetKey(widget)],
+        }));
         // The widgets' data hooks report the fetches the snapshot did not
         // spare them; the page is drawn once the last one is back
         this._pendingLoads = new Map();
-        this.dashboardConfig.registerWidgetLoad = (key) =>
-            this._pendingLoads.set(key, (this._pendingLoads.get(key) || 0) + 1);
-        this.dashboardConfig.unregisterWidgetLoad = (key) => {
-            const count = (this._pendingLoads.get(key) || 0) - 1;
-            if (count > 0) {
-                this._pendingLoads.set(key, count);
-            } else {
-                this._pendingLoads.delete(key);
-            }
-            if (!this._pendingLoads.size) {
-                this._announceWhenDrawn();
-            }
-        };
+        // What the widgets are given of the page (see `WidgetContext`):
+        // nothing of it changes once the page is drawn
+        this.widgetContext = makeWidgetContext({
+            // As the URL carried it, which is as the server takes it: a
+            // widget fetching its own data sends it on
+            period: {
+                period: this.info.period || "this_month",
+                filter_type: this.info.filter_type || "datetime",
+                period_id: Number(this.info.period_id) || null,
+                custom_start: this.info.custom_start || null,
+                custom_end: this.info.custom_end || null,
+            },
+            placeholders: this.info.placeholders?.widgets || null,
+            loadStarted: (key) =>
+                this._pendingLoads.set(key, (this._pendingLoads.get(key) || 0) + 1),
+            loadEnded: (key) => {
+                const count = (this._pendingLoads.get(key) || 0) - 1;
+                if (count > 0) {
+                    this._pendingLoads.set(key, count);
+                } else {
+                    this._pendingLoads.delete(key);
+                }
+                if (!this._pendingLoads.size) {
+                    this._announceWhenDrawn();
+                }
+            },
+        });
 
         // A chart drawn once its data is in would load Chart.js then, and
         // keep its skeleton on screen until the bundle is in; the paper's

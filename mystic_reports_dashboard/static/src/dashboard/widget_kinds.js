@@ -8,21 +8,21 @@ import {registry} from "@web/core/registry";
  *
  * A kind with data of its own gives:
  * - `view`: the component drawing the widget's content, from its `widget`,
- *   its `data` (the model's `get_widget_data`) and the `dashboardConfig`.
- *   The dashboard reads the data and puts the view in the common frame; the
- *   widget form's preview draws the same view;
+ *   its `data` (the model's `get_widget_data`) and its `widgetContext` (see
+ *   `WidgetContext`). `WidgetContent` reads the data and draws the view,
+ *   wherever the widget is shown: the dashboard and a print in the common
+ *   frame, the widget form's preview without one;
  * - `untitled`, optional: what a widget with neither a title nor a name is
  *   called;
  * - `buttons`, optional: a component of the kind's own buttons in the frame,
- *   from the `widget` and the `dashboardConfig`;
+ *   from the `widget` and its `widgetContext`;
  * - `model` and `preview`, for a kind whose form previews it: the model the
- *   form edits, by which the form finds its kind, and `dataType(config)` (the
- *   kind of data a configuration asks for, "chart" loading Chart.js),
- *   `status(config)` ("empty", "partial" or "complete": whether the
- *   configuration is enough to draw).
+ *   form edits, by which the form finds its kind, and `status(config)`
+ *   ("empty", "partial" or "complete": whether the configuration is enough
+ *   to draw).
  *
  * A kind without data draws its whole cell itself: it gives `component`
- * instead (from the `widget` and the `dashboardConfig`).
+ * instead (from the `widget` and its `widgetContext`).
  *
  * Either may give:
  * - `canFitContent(widget)`: whether its box can grow with its content; it

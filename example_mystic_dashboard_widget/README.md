@@ -74,30 +74,39 @@ An entry in the registry of kinds, `widgetKinds`
 `_dashboard_kind`:
 
 - `view`: the component drawing the widget's content. Its props: `widget`
-  (the fields above, with `id`, `_kind` and `_model`), `data` (what
-  `get_widget_data()` answered) and `dashboardConfig`. The dashboard reads the
-  data, shows the loading and the error, and draws the view in the common
-  frame; a print draws the same view. A form's preview draws it without
-  `dashboardConfig`, from the form's values as `widget` (no `id`, no
-  `_model`).
+  (the fields above, with `id`, `_kind`, `_model` and `can_edit`, whether the
+  user may change it), `data` (what `get_widget_data()` answered) and
+  `widgetContext`, what it may know of where it is drawn. The view is drawn
+  once the data is in: the reading, the loading and the error are not its
+  concern. A dashboard and a print draw it in the common frame; a form's
+  preview draws the form's values as `widget`, with no `id`.
 - `add`, optional: the kind's button in the layout editor (`label`, `icon`,
   `sequence`).
 - `buttons`, optional: a component of the kind's own buttons in the frame
-  (props `widget` and `dashboardConfig`).
+  (props `widget` and `widgetContext`).
 - `untitled`, optional: what a widget with neither a title nor a name is
   called.
 - `canFitContent(widget)`, optional: whether its box grows with its content.
 - `model` and `preview`, for a kind whose form previews it
   (`<field name="id" widget="widget_preview"/>`): the model the form edits,
-  and `dataType(config)` and `status(config)`. The server builds an unsaved
-  record from the form's values and answers its `get_widget_data()`.
+  and `status(config)`: "empty", "partial" or "complete", whether the form
+  says enough to draw. The server builds an unsaved record from the form's
+  values and answers its `get_widget_data()`.
 
 A form laid out as the dashboard's own widget forms is
 `<form class="o_mystic_widget_form">`, with the preview field inside a
 `.o_form_preview_panel`.
 
-`useDrilldown(model, widgetId, dashboardConfig)`
-(`@mystic_reports_dashboard/composables/use_drilldown`) gives
-`drilldown(target)`, which opens what `_dashboard_drilldown_action` answers.
+The `widgetContext` (`WidgetContext`,
+`@mystic_reports_dashboard/dashboard/widget_context`) is what a view may know
+of where it is drawn. It is not Odoo's context, and is never sent as one. It
+is passed on, to the hook below; of its members a view reads `period`, the
+period it is drawn for as the server takes it (`requestPeriod(widgetContext)`
+to send it), null for the widget's own.
+
+`useDrilldown()` (`@mystic_reports_dashboard/composables/use_drilldown`), in
+a component given `widget` and `widgetContext`, gives `drilldown(target)`,
+which opens what `_dashboard_drilldown_action` answers for the period of its
+widget context.
 
 The frame is `.o_dashboard_widget.o_dashboard_<kind>_widget`.
