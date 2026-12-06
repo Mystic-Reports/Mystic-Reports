@@ -276,7 +276,10 @@ class TestExcelSheetName(HttpCase):
             const body = new FormData();
             body.append("data", JSON.stringify(payload));
             body.append("csrf_token", odoo.csrf_token);
-            fetch("/web/pivot/export_xlsx", {method: "POST", body}).then((response) => {
+            fetch("/mystic_dashboard/pivot/export_xlsx", {
+                method: "POST",
+                body,
+            }).then((response) => {
                 if (!response.ok) {
                     throw new Error(`the export failed: ${response.status}`);
                 }

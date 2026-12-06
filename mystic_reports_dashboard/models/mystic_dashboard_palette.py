@@ -189,7 +189,8 @@ class MysticDashboardPaletteMixin(models.AbstractModel):
         "mystic.dashboard.palette",
         ondelete="set null",
         help="The colours of this chart, or of a pivot table's colour scale. "
-        "Empty: those of the dashboard it is on.",
+        "Empty: a chart takes the dashboard's palette, and a colour scale "
+        "takes Blues.",
     )
 
     def _chart_palette(self, dashboard_palette):

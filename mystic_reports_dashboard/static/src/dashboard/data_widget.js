@@ -14,7 +14,8 @@ import {widgetPlaceholders} from "./placeholders";
 import {widgetTitle} from "./dashboard_widget_frame";
 
 /**
- * Build the /web/pivot/export_xlsx payload for a simple table widget.
+ * The simple table as a pivot-export payload. The shape matches Odoo's
+ * exporter; a dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
@@ -144,7 +145,8 @@ function exportCell(value, isBold, fill) {
 }
 
 /**
- * Build the /web/pivot/export_xlsx payload for a pivot table widget.
+ * The pivot as an export payload. The shape matches Odoo's exporter; a
+ * dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
@@ -154,7 +156,7 @@ function exportCell(value, isBold, fill) {
  */
 function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
     const colHeaders = tableData.col_headers || [];
-    // Standard /web/pivot/export_xlsx always leaves header cell A blank.
+    // Odoo's exporter leaves header cell A blank, and so does ours.
     // Put row-dimension name in column A via a synthetic first data row (table shifts down).
     const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
 
@@ -222,7 +224,7 @@ function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
 }
 
 /**
- * Convert widget table data into the payload expected by /web/pivot/export_xlsx.
+ * Convert widget table data into the dashboard's pivot-export payload.
  *
  * @param {Object} tableData
  * @param {String} title
@@ -330,7 +332,7 @@ export class DataWidgetButtons extends Component {
             }
 
             await download({
-                url: "/web/pivot/export_xlsx",
+                url: "/mystic_dashboard/pivot/export_xlsx",
                 data: {
                     data: new Blob([JSON.stringify(payload)], {type: "application/json"}),
                 },

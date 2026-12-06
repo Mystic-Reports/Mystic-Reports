@@ -437,6 +437,7 @@ msgstr "Порожньо замість нуля"
 
 #. module: mystic_reports_dashboard
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_blues
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Blues"
 msgstr "Сині"
 
@@ -3414,11 +3415,11 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_palette_mixin__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
 msgid ""
-"The colours of this chart, or of a pivot table's colour scale. Empty: those "
-"of the dashboard it is on."
+"The colours of this chart, or of a pivot table's colour scale. Empty: a "
+"chart takes the dashboard's palette, and a colour scale takes Blues."
 msgstr ""
-"Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: кольори "
-"дашборду, на якому він розміщений."
+"Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: графік "
+"бере палітру дашборду, а колірна шкала — Сині."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript

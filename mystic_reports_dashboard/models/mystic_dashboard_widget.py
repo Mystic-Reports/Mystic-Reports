@@ -353,10 +353,27 @@ class MysticDashboardWidget(models.Model):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
+    def _palette_for(self, dashboard_palette):
+        """The palette this widget is drawn with.
+
+        A pivot colour scale with no palette of its own takes Blues. A
+        chart palette keeps categories apart; it is not a gradient from a
+        small figure to a large one.
+        """
+        self.ensure_one()
+        if (
+            self.widget_type == "table"
+            and self.table_mode == "pivot"
+            and self.pivot_color_scale != "none"
+            and not self.palette_id
+        ):
+            return self.env.ref("mystic_reports_dashboard.palette_blues")
+        return dashboard_palette
+
     def _dashboard_view_data(self, palette):
         return {
             **super()._dashboard_view_data(palette),
-            "palette": self._chart_palette(palette),
+            "palette": self._chart_palette(self._palette_for(palette)),
         }
 
     def _dashboard_placeholder_values(self, dashboard, now=None):
@@ -377,7 +394,7 @@ class MysticDashboardWidget(models.Model):
         self.max_records = min(self.max_records or 5, 5)
         return {
             **super()._dashboard_preview_data(dashboard),
-            "palette": self._chart_palette(dashboard._palette()),
+            "palette": self._chart_palette(self._palette_for(dashboard._palette())),
         }
 
     def _dashboard_drilldown_action(self, target):
