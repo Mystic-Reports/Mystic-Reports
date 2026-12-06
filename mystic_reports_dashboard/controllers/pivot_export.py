@@ -52,6 +52,37 @@ def _cell_format(workbook, cache, cell):
     return cache[key]
 
 
+def _drain_carry(worksheet, y, x, carry, span, blank):
+    """Write the cells a taller header still covers, and advance ``x``.
+
+    A header of height 2 or more leaves a blank under itself on the next
+    header row, in the same columns. Odoo's exporter queues those.
+    """
+    while carry and carry[0]["x"] == x:
+        cell = carry.popleft()
+        for offset in range(span):
+            worksheet.write(y, x + offset, "", blank)
+        if cell["height"] > 1:
+            carry.append({"x": x, "height": cell["height"] - 1})
+        x += span
+    return x
+
+
+def _write_figures(worksheet, y, rows, header_plain, workbook, formats):
+    """The body: a row's title, then its figures, one of them possibly filled."""
+    x = 0
+    for row in rows:
+        worksheet.write(y, x, f"{row['indent'] * '     '}{row['title']}", header_plain)
+        for cell in row["values"]:
+            x = x + 1
+            fmt = _cell_format(workbook, formats, cell)
+            if fmt:
+                worksheet.write(y, x, cell["value"], fmt)
+            else:
+                worksheet.write(y, x, cell["value"])
+        x, y = 0, y + 1
+
+
 def pivot_workbook(jdata):
     """The xlsx bytes of one pivot export payload."""
     output = io.BytesIO()
@@ -72,28 +103,18 @@ def pivot_workbook(jdata):
     # carry: queue containing cell information when a cell has a >= 2 height
     #      and the drawing code needs to add empty cells below
     x, y, carry = 1, 0, deque()
+    span = measure_count * (2 * origin_count - 1)
     for header_row in col_group_headers:
-        worksheet.write(i, 0, "", header_plain)
+        worksheet.write(y, 0, "", header_plain)
         for header in header_row:
-            while carry and carry[0]["x"] == x:
-                cell = carry.popleft()
-                for j in range(measure_count * (2 * origin_count - 1)):
-                    worksheet.write(y, x + j, "", header_plain)
-                if cell["height"] > 1:
-                    carry.append({"x": x, "height": cell["height"] - 1})
-                x = x + measure_count * (2 * origin_count - 1)
-            for j in range(header["width"]):
-                worksheet.write(y, x + j, header["title"] if j == 0 else "", header_plain)
+            x = _drain_carry(worksheet, y, x, carry, span, header_plain)
+            for offset in range(header["width"]):
+                title = header["title"] if offset == 0 else ""
+                worksheet.write(y, x + offset, title, header_plain)
             if header["height"] > 1:
                 carry.append({"x": x, "height": header["height"] - 1})
             x = x + header["width"]
-        while carry and carry[0]["x"] == x:
-            cell = carry.popleft()
-            for j in range(measure_count * (2 * origin_count - 1)):
-                worksheet.write(y, x + j, "", header_plain)
-            if cell["height"] > 1:
-                carry.append({"x": x, "height": cell["height"] - 1})
-            x = x + measure_count * (2 * origin_count - 1)
+        x = _drain_carry(worksheet, y, x, carry, span, header_plain)
         x, y = 1, y + 1
 
     # Step 2: writing measure headers
@@ -122,18 +143,7 @@ def pivot_workbook(jdata):
             x = x + 1
         y = y + 1
 
-    # Step 4: writing data
-    x = 0
-    for row in jdata["rows"]:
-        worksheet.write(y, x, f"{row['indent'] * '     '}{row['title']}", header_plain)
-        for cell in row["values"]:
-            x = x + 1
-            fmt = _cell_format(workbook, formats, cell)
-            if fmt:
-                worksheet.write(y, x, cell["value"], fmt)
-            else:
-                worksheet.write(y, x, cell["value"])
-        x, y = 0, y + 1
+    _write_figures(worksheet, y, jdata["rows"], header_plain, workbook, formats)
 
     workbook.close()
     return output.getvalue()
