@@ -394,13 +394,16 @@ class MysticDashboardWidget(models.Model):
 
     def _dashboard_drilldown_action(self, target):
         """The widget's records in the group clicked, each value as the
-        widget's data carry it (`group_domain`): a pivot table's cell
-        (``row_values``, ``col_value``, ``measure_idx``) or a chart's point
-        (``x_value``, ``series_value``)."""
-        if self.widget_type == "table":
+        widget's data carry it (`group_domain`): a chart's point
+        (``x_value``, ``series_value``) or a pivot table's cell
+        (``row_values``, ``col_value``, ``measure_idx``). Any other type,
+        the simple table included, has nothing to open (``super()``)."""
+        if self.widget_type == "chart":
+            clicked = self._chart_drilldown_domain(target)
+        elif self.widget_type == "table" and self.table_mode == "pivot":
             clicked = self._table_pivot_drilldown_domain(target)
         else:
-            clicked = self._chart_drilldown_domain(target)
+            return super()._dashboard_drilldown_action(target)
         return drilldown_action(
             self.env,
             self.model_name,
@@ -444,7 +447,8 @@ class MysticDashboardWidget(models.Model):
         """The action opening every record the widget is drawn from, for the
         dashboard period it is shown for, in the view closest to the widget:
         a chart as a graph grouped as the chart is, a pivot table as a pivot
-        with its rows, column and measures, anything else as a list.
+        with its rows, column and measures, a simple table as a list
+        (`_dataset_view`).
 
         A starting point rather than a copy: Odoo aggregates a field with
         the field's own aggregator, and has no top N, display fields, shares
@@ -482,6 +486,7 @@ class MysticDashboardWidget(models.Model):
         """The view type and the context keys that lay it out like the widget.
 
         :returns: (view type, context)
+        :raise NotImplementedError: for a type no view is chosen for
         """
         if self.widget_type == "chart":
             settings = self._chart_settings()
@@ -501,7 +506,12 @@ class MysticDashboardWidget(models.Model):
                 ),
                 "pivot_measures": [measure.field_name for measure in settings.measures],
             }
-        return "list", {}
+        if self.widget_type == "table" and self.table_mode == "simple":
+            return "list", {}
+        raise NotImplementedError(
+            f"No dataset view for widget type {self.widget_type!r}, "
+            f"table mode {self.table_mode!r}"
+        )
 
     def _dashboard_sketch_kind(self):
         if self.widget_type == "table":

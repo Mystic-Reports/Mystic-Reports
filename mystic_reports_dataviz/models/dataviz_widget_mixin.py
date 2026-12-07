@@ -822,17 +822,27 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     @api.private
     def get_widget_data(self):
-        """The widget's data, as its type computes them."""
+        """The widget's data, as its type computes them.
+
+        :raise NotImplementedError: for a type nothing computes; an addon
+            adding a type computes its own and leaves the others to
+            ``super()``
+        """
         self.ensure_one()
+        if self.widget_type == "chart":
+            return self._chart_data()
         if self.widget_type == "table":
             return self._table_data()
-        return self._chart_data()
+        raise NotImplementedError(f"No data for widget type {self.widget_type!r}")
 
     def _table_data(self):
-        """The table's data, as its mode computes them."""
-        self.ensure_one()
+        """The table's data, as its mode computes them.
 
+        :raise NotImplementedError: for a mode nothing computes
+        """
+        self.ensure_one()
+        if self.table_mode == "simple":
+            return self._table_simple_data()
         if self.table_mode == "pivot":
             return self._table_pivot_data()
-
-        return self._table_simple_data()
+        raise NotImplementedError(f"No data for table mode {self.table_mode!r}")
