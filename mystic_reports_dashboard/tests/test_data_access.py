@@ -109,6 +109,13 @@ class TestDataAccess(TransactionCase):
             }
         )
 
+    def _refusal(self):
+        """What the viewer is told of crons: Odoo's refusal, in their
+        language."""
+        with self.assertRaises(AccessError) as refusal:
+            self.env["ir.cron"].with_user(self.viewer).check_access("read")
+        return {"error": str(refusal.exception)}
+
     def test_a_multi_source_chart_counts_what_the_viewer_may_see(self):
         multi = self.multi.with_user(self.viewer)
 
@@ -136,12 +143,9 @@ class TestDataAccess(TransactionCase):
                 }
             )
         ]
-        with self.assertRaises(AccessError) as refusal:
-            self.env["ir.cron"].with_user(self.viewer).check_access("read")
-
         data = self.multi.with_user(self.viewer).dashboard_data()
 
-        self.assertEqual(data, {"error": str(refusal.exception)})
+        self.assertEqual(data, self._refusal())
 
     def test_a_chart_counts_what_the_viewer_may_see(self):
         data = self.chart.with_user(self.viewer).get_widget_data()
@@ -229,12 +233,28 @@ class TestDataAccess(TransactionCase):
     def test_a_model_the_viewer_cannot_read_gives_an_error_and_no_data(self):
         """The viewer is told why, as Odoo words a refusal in their
         language, not that a query failed."""
-        with self.assertRaises(AccessError) as refusal:
-            self.env["ir.cron"].with_user(self.viewer).check_access("read")
-
         data = self.crons.with_user(self.viewer).dashboard_data()
 
-        self.assertEqual(data, {"error": str(refusal.exception)})
+        self.assertEqual(data, self._refusal())
+
+    def test_a_failure_is_told_without_its_text(self):
+        """A failure the viewer can do nothing about: they are told the
+        widget failed, not what its error says, which may quote the
+        database; the server log has it."""
+
+        def fail(widget):
+            raise ValueError('relation "secret_table" does not exist')
+
+        self.patch(type(self.chart), "_format_read_group_data", fail)
+
+        with self.assertLogs(
+            "odoo.addons.mystic_reports_dashboard.models.mystic_dashboard_widget_mixin",
+            "ERROR",
+        ) as logged:
+            data = self.chart.with_user(self.viewer).dashboard_data()
+
+        self.assertEqual(data, {"error": "Failed to load widget data"})
+        self.assertIn("secret_table", "\n".join(logged.output))
 
     def test_a_model_the_viewer_cannot_read_is_not_drilled_into(self):
         """The actions name the model and a domain: they are refused to a

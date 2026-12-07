@@ -823,14 +823,9 @@ class DatavizWidgetMixin(models.AbstractModel):
     def get_widget_data(self):
         """Fetch and format data for widget visualization"""
         self.ensure_one()
-
-        if self.widget_type == "chart":
-            return self._format_read_group_data()
-
-        elif self.widget_type == "table":
+        if self.widget_type == "table":
             return self._get_table_config()
-
-        return {"error": "Unsupported widget type"}
+        return self._format_read_group_data()
 
     def _get_table_config(self):
         """Return table data based on table_mode"""

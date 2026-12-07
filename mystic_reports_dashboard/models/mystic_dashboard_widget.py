@@ -386,7 +386,7 @@ class MysticDashboardWidget(models.Model):
 
     def _dashboard_preview_data(self, dashboard):
         if not self.model_id:
-            return {"error": "Model is required for preview"}
+            raise exceptions.UserError(self.env._("Model is required for preview"))
         # A table previews its first rows only
         self.max_records = min(self.max_records or 5, 5)
         return {

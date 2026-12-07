@@ -119,17 +119,15 @@ class TestChartPalette(HttpCase):
         self.authenticate("admin", "admin")
         partner_model = self.env["ir.model"]._get("res.partner")
         name_field = self.env["ir.model.fields"]._get("res.partner", "name")
-        pivot = self.env["mystic.dashboard.widget"].create(
-            {
-                "name": "Scale",
-                "widget_type": "table",
-                "table_mode": "pivot",
-                "model_id": partner_model.id,
-                "pivot_color_scale": "row",
-                "pivot_dimension_ids": [(0, 0, {"field_id": name_field.id})],
-                "pivot_measure_ids": [(0, 0, {"aggregation": "count"})],
-            }
-        )
+        values = {
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "model_id": partner_model.id,
+            "pivot_color_scale": "row",
+            "pivot_dimension_ids": [(0, 0, {"field_id": name_field.id})],
+            "pivot_measure_ids": [(0, 0, {"aggregation": "count"})],
+        }
+        pivot = self.env["mystic.dashboard.widget"].create({"name": "Scale", **values})
         self._place(self.dashboard, pivot)
         scale = self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
 
@@ -143,15 +141,7 @@ class TestChartPalette(HttpCase):
             {
                 "model": pivot._name,
                 "method": "dashboard_preview",
-                "args": [
-                    {
-                        "widget_id": pivot.id,
-                        "widget_type": "table",
-                        "table_mode": "pivot",
-                        "model_id": partner_model.id,
-                        "pivot_color_scale": "row",
-                    }
-                ],
+                "args": [{"widget_id": pivot.id, **values}],
                 "kwargs": {},
             },
         )

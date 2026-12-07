@@ -3,6 +3,7 @@
 from datetime import date, datetime, time
 
 from odoo import Command, api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
 
@@ -165,24 +166,17 @@ class MysticDashboardMultiWidget(models.Model):
 
     @api.private
     def get_widget_data(self):
-        """Fetch and format data from all sources into Chart.js format.
+        """The sources' values lined up by period, in time order, as a
+        Chart.js chart of a dataset per source.
 
-        Returns:
-            dict: Chart.js compatible data structure with aligned time-series
+        :raise UserError: for a widget without sources
         """
         self.ensure_one()
-
         if not self.data_source_ids:
-            return {
-                "labels": [],
-                "datasets": [],
-                "error": "No data sources configured",
-            }
+            raise UserError(self.env._("No data sources configured"))
 
-        # Step 1: Collect all time periods across all sources
         period_labels = {}
         source_data = {}
-
         for source in self.data_source_ids:
             values, labels = self._fetch_source_data(source)
             source_data[source.id] = values
@@ -192,53 +186,38 @@ class MysticDashboardMultiWidget(models.Model):
                 **self._labels_between(min(period_labels), max(period_labels)),
                 **period_labels,
             }
-
-        # Step 2: Sort periods chronologically: they are keyed by their
-        # first day, in ISO format
+        # Keyed by their first day, in ISO format: sorted, in time order
         sorted_periods = sorted(period_labels)
 
-        # Step 3: Build datasets aligned to sorted periods
-        # Chart.js renders datasets in order, with lower 'order' values on top
-        # Strategy: bars get higher order (100+), lines get lower order (sequence)
         datasets = []
         for source in self.data_source_ids.sorted("sequence"):
-            data = source_data.get(source.id, {})
+            data = source_data[source.id]
             # A date the source has nothing for: zero, or no value
             gaps = source.empty_dates == "gap"
             missing = None if gaps else 0
-            aligned_data = [data.get(period, missing) for period in sorted_periods]
-
-            # Calculate order: bars rendered behind (100+), lines on top (sequence)
-            # Among same type, earlier sequence = more important (lower order)
-            if source.chart_type == "bar":
-                order = 100 + source.sequence
-            else:  # line
-                order = source.sequence
-
             datasets.append(
                 {
                     "label": source.label,
-                    "data": aligned_data,
+                    "data": [data.get(period, missing) for period in sorted_periods],
                     "type": source.chart_type,
-                    "order": order,
-                    "backgroundColor": None,  # Will be set by frontend
-                    "borderColor": None,
-                    "borderWidth": 2,
+                    # Chart.js draws a lower order on top: the bars behind,
+                    # the lines over them, each in the sources' sequence
+                    "order": (
+                        100 + source.sequence
+                        if source.chart_type == "bar"
+                        else source.sequence
+                    ),
                     # A line runs over the dates without a value
                     "spanGaps": gaps,
-                    # Drill-down metadata
+                    # What a drill-down names: the source and the period
                     "source_id": source.id,
-                    "raw_x_values": sorted_periods,  # Store raw period values
+                    "raw_x_values": sorted_periods,
                 }
             )
-
-        result = {
+        return {
             "labels": [period_labels[period] for period in sorted_periods],
             "datasets": datasets,
-            "stacked": False,  # Could be configurable later
         }
-
-        return result
 
     def _fetch_source_data(self, source):
         """The source's values by period, and the periods' labels, as the
@@ -372,12 +351,14 @@ class MysticDashboardMultiWidget(models.Model):
         :param x_value: the period's key, its first day in ISO format
         :param x_label: the period's label, for the title
         :return: dict, an ir.actions.act_window
+        :raise UserError: for a source not of this widget, or without its
+            model or date field yet
         """
         self.ensure_one()
         source = self.data_source_ids.filtered(lambda s: s.id == source_id)
         chart = source and self._source_chart(source)
         if not chart:
-            return {"error": "Data source not found"}
+            raise UserError(self.env._("Data source not found"))
         # The period's bounds as the chart gives them, for the source's field
         groupby = f"{source.sudo().date_field_id.name}:{self.x_axis_interval}"
         start = datetime.combine(date.fromisoformat(x_value), time.min)

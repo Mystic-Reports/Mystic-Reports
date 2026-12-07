@@ -23,6 +23,7 @@ class TestSimpleTable(DatavizTestCase):
                     "type": "invoice",
                     "country_id": ua.id,
                     "category_id": [(6, 0, cls.tags.ids)],
+                    "is_company": True,
                 },
                 {"name": "STT c", "type": "delivery", "country_id": de.id},
                 {"name": "STT a", "type": "contact"},
@@ -30,21 +31,24 @@ class TestSimpleTable(DatavizTestCase):
         )
         cls.Fields = cls.env["ir.model.fields"]
 
-    def _table(self, columns, **values):
+    def _values(self, columns, **values):
         """A simple table of the test's partners, a column per field name."""
+        return {
+            "name": "STT",
+            "widget_type": "table",
+            "table_mode": "simple",
+            "model_id": self.partner_model.id,
+            "domain": f"[('id', 'in', {self.partners.ids})]",
+            "table_field_ids": [
+                (0, 0, {"field_id": self.Fields._get("res.partner", name).id})
+                for name in columns
+            ],
+            **values,
+        }
+
+    def _table(self, columns, **values):
         return self.env["mystic.dashboard.widget"].create(
-            {
-                "name": "STT",
-                "widget_type": "table",
-                "table_mode": "simple",
-                "model_id": self.partner_model.id,
-                "domain": f"[('id', 'in', {self.partners.ids})]",
-                "table_field_ids": [
-                    (0, 0, {"field_id": self.Fields._get("res.partner", name).id})
-                    for name in columns
-                ],
-                **values,
-            }
+            self._values(columns, **values)
         )
 
     @staticmethod
@@ -52,32 +56,14 @@ class TestSimpleTable(DatavizTestCase):
         return [row["cells"] for row in widget.get_widget_data()["rows"]]
 
     def test_a_boolean_cell_reads_yes_or_no(self):
-        partners = self.env["res.partner"].create(
-            [
-                {"name": "STB company", "is_company": True},
-                {"name": "STB person", "is_company": False},
-            ]
+        table = self._table(
+            ["name", "is_company"],
+            simple_sort_field_id=self.field_name.id,
+            simple_sort_order="asc",
         )
-        is_company = self.env["ir.model.fields"]._get("res.partner", "is_company")
-        widget = self.env["mystic.dashboard.widget"].create(
-            {
-                "name": "STB",
-                "widget_type": "table",
-                "table_mode": "simple",
-                "model_id": self.partner_model.id,
-                "domain": f"[('id', 'in', {partners.ids})]",
-                "simple_sort_field_id": self.field_name.id,
-                "simple_sort_order": "asc",
-                "table_field_ids": [
-                    (0, 0, {"field_id": self.field_name.id, "sequence": 1}),
-                    (0, 0, {"field_id": is_company.id, "sequence": 2}),
-                ],
-            }
-        )
-        rows = widget.get_widget_data()["rows"]
+
         self.assertEqual(
-            [row["cells"] for row in rows],
-            [["STB company", "Yes"], ["STB person", "No"]],
+            self._cells(table), [["STT a", "No"], ["STT b", "Yes"], ["STT c", "No"]]
         )
 
     def test_rows_follow_the_sort_field_or_come_newest_first(self):
@@ -129,22 +115,16 @@ class TestSimpleTable(DatavizTestCase):
         partners = self.partners | self.env["res.partner"].create(
             [{"name": f"STT {letter}"} for letter in "defg"]
         )
-        Widget = self.env["mystic.dashboard.widget"]
 
         def previewed(max_records):
-            rows = Widget.dashboard_preview(
-                {
-                    "name": "STT",
-                    "widget_type": "table",
-                    "table_mode": "simple",
-                    "model_id": self.partner_model.id,
-                    "domain": f"[('id', 'in', {partners.ids})]",
-                    "simple_sort_field_id": self.field_name.id,
-                    "simple_sort_order": "asc",
-                    "table_field_ids": [(0, 0, {"field_id": self.field_name.id})],
-                    "max_records": max_records,
-                }
-            )["rows"]
+            values = self._values(
+                ["name"],
+                domain=f"[('id', 'in', {partners.ids})]",
+                simple_sort_field_id=self.field_name.id,
+                simple_sort_order="asc",
+                max_records=max_records,
+            )
+            rows = self.env["mystic.dashboard.widget"].dashboard_preview(values)["rows"]
             return [row["cells"][0] for row in rows]
 
         first_five = ["STT a", "STT b", "STT c", "STT d", "STT e"]
@@ -152,10 +132,10 @@ class TestSimpleTable(DatavizTestCase):
         self.assertEqual(previewed(100), first_five)
         self.assertEqual(previewed(2), first_five[:2])
 
-    def test_a_table_of_no_records_has_no_rows(self):
+    def test_a_table_of_no_records_has_its_columns_and_no_rows(self):
         table = self._table(["name"], domain="[('id', '=', 0)]")
 
         data = table.get_widget_data()
 
-        self.assertNotIn("error", data)
+        self.assertEqual(data["col_headers"], ["Name"])
         self.assertEqual(data["rows"], [])

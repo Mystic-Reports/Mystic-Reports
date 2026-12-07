@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
@@ -175,13 +175,6 @@ class PivotToListAdapter(models.AbstractModel):
             order=settings.order,
         )
 
-        if not records:
-            return {
-                "type": "simple_table",
-                "col_headers": [],
-                "rows": [],
-            }
-
         rows = []
         for record in records:
             cells = []
@@ -202,7 +195,8 @@ class PivotToListAdapter(models.AbstractModel):
                             self.model_name, column.field_name, serialized
                         )
                     )
-                except Exception:
+                except AccessError:
+                    # A field, or a related record, the user may not read
                     cells.append("")
             rows.append({"id": record.id, "cells": cells})
 
@@ -888,7 +882,7 @@ class PivotToListAdapter(models.AbstractModel):
 
         settings = self._pivot_settings()
         if not settings.rows:
-            return {"error": "At least one row dimension required"}
+            raise UserError(self.env._("At least one row dimension required"))
 
         row_slots, col_slot = settings.rows, settings.column
         measures, slots = settings.measures, settings.slots

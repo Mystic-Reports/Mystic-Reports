@@ -221,7 +221,7 @@ class MysticDashboard(models.Model):
         """
         dashboard = self.exists()
         if not dashboard:
-            return {"error": "Dashboard not found"}
+            return {"error": self.env._("Dashboard not found")}
         return dashboard._view_data(layout_kind)
 
     @api.readonly
@@ -234,7 +234,7 @@ class MysticDashboard(models.Model):
         """
         dashboard = self.exists()
         if not dashboard:
-            return {"error": "Dashboard not found"}
+            return {"error": self.env._("Dashboard not found")}
         # The values come from the period alone: nothing else would refuse
         # them to a user who may not see the dashboard
         dashboard.check_access("read")

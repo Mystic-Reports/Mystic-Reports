@@ -4,7 +4,7 @@ import functools
 import logging
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
 from odoo.tools import LazyTranslate, is_html_empty
 
 _logger = logging.getLogger(__name__)
@@ -18,8 +18,10 @@ def widget_query(on_error):
     `_dashboard_period_context` takes it, None without one. It is called with
     that period in its context, on the widget or, for a method of the model,
     on the model. What goes wrong is answered as ``{"error": message}``
-    instead of raised: a widget that is gone, a user refused, anything else
-    as ``on_error`` and its cause.
+    instead of raised: a widget that is gone; a ``UserError``, a refusal
+    included, as its message, which tells the user why; anything else, a
+    failure they can do nothing about, as ``on_error`` alone, its cause
+    logged: its text is not theirs to read, and may quote the database.
 
     Only for a method that writes nothing: an error answered is a
     transaction committed, and the call may be given a read-only cursor
@@ -45,12 +47,12 @@ def widget_query(on_error):
                     "mystic.dashboard.period.mixin"
                 ]._dashboard_period_context(period)
                 return method(widget.with_context(**context), *args, **kwargs)
-            except AccessError as e:
-                # Refusing is an answer, not a failure to log
+            except UserError as e:
+                # An answer, not a failure to log
                 return {"error": str(e)}
-            except Exception as e:
+            except Exception:
                 _logger.error("%s failed", method.__qualname__, exc_info=True)
-                return {"error": f"{on_error}: {e}"}
+                return {"error": str(on_error)}
 
         return wrapper
 
@@ -82,7 +84,8 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     Each model is one kind of widget and names it (`_dashboard_kind`). A
     kind with data of its own gives ``get_widget_data()``: the widget's data
     as its component draws them, a dict, for the dashboard period the
-    context carries, or ``{"error": message}``. The dashboard view reads it
+    context carries; a widget that cannot be drawn as it is raises a
+    ``UserError`` saying why. The dashboard view reads it
     (`dashboard_data`), and so do a print and a preview. It is not declared
     here: declared, it would stand in front of the one a model takes from
     another mixin. It is marked ``@api.private``: called from outside, it
@@ -217,9 +220,11 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     def _dashboard_drilldown_action(self, target):
         """The drill-down of this kind of widget: an ir.actions.act_window
-        as a dict, or ``{"error": message}``. It refuses a user who may not
-        read the records' model."""
-        return {"error": "This widget has no records to open"}
+        as a dict. It refuses a user who may not read the records' model.
+
+        :raise UserError: when there is nothing to open
+        """
+        raise UserError(self.env._("This widget has no records to open"))
 
     @api.model
     # pylint: disable-next=prefer-env-translation
