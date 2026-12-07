@@ -1,6 +1,6 @@
-"""Listed groups of a pivot slot, a row dimension or the column: the rules
-behind the slot's *Groups Shown* policy and the group set it names, shared
-by the dimension model and the widget."""
+"""Listed groups of a slot (a pivot's row dimension or column, a chart's axis
+or series): the rules behind the slot's *Groups Shown* policy and the group
+set it names, shared by the dimension model and the widget."""
 
 import itertools
 from collections import defaultdict
@@ -63,11 +63,6 @@ def group_value(raw_value):
     """The value a domain compares the field with: a record's id, a
     Selection's stored value."""
     return raw_value[0] if isinstance(raw_value, tuple) else raw_value
-
-
-def listed_values(config):
-    """Every value of the field a slot's listed groups stand for."""
-    return [value for group in config["listed"] for value in group["values"]]
 
 
 def selection_labels(env, model_name, field_name):
@@ -153,11 +148,7 @@ def check_groups_configuration(env, field, policy, group_set):
             )
 
 
-# A slot config, as the pivot adapter and the chart formatter build it, is a
-# dict with ``name`` (the field), ``groupby_field`` (the read_group spec),
-# ``groups_policy``, ``listed`` ({"values", "raw", "key"} per listed group,
-# in order), ``others_label``, and ``fold`` / ``folded``: the key of each
-# folded value → its group's key, and that key → the group's raw value.
+# The functions below take slots as ``tools.settings`` declares them.
 
 
 def listed_groups_domain(slots, as_others=()):
@@ -170,14 +161,14 @@ def listed_groups_domain(slots, as_others=()):
     share of the records, unset values included.
     """
     domain = []
-    for index, config in enumerate(slots):
-        if config["groups_policy"] not in ("listed", "listed_others"):
+    for index, slot in enumerate(slots):
+        if slot.groups_policy not in ("listed", "listed_others"):
             continue
-        values = listed_values(config)
+        values = slot.listed_values
         if index in as_others:
-            domain.extend(excluding(config["name"], values))
+            domain.extend(excluding(slot.field_name, values))
         else:
-            domain.append((config["name"], "in", values))
+            domain.append((slot.field_name, "in", values))
     return domain
 
 
@@ -197,15 +188,15 @@ def others_groups(model, domain, measure_specs, slots):
     """
     others_slots = [
         index
-        for index, config in enumerate(slots)
-        if config["groups_policy"] == "listed_others"
+        for index, slot in enumerate(slots)
+        if slot.groups_policy == "listed_others"
     ]
     groups = []
     for size in range(1, len(others_slots) + 1):
         for as_others in itertools.combinations(others_slots, size):
             groupby = [
-                config["groupby_field"]
-                for index, config in enumerate(slots)
+                slot.groupby
+                for index, slot in enumerate(slots)
                 if index not in as_others
             ]
             found = model.read_group(
@@ -220,15 +211,13 @@ def others_groups(model, domain, measure_specs, slots):
                 if not group.get("__count"):
                     continue
                 for index in as_others:
-                    config = slots[index]
-                    group[config["groupby_field"]] = {
-                        "others_of": listed_values(config)
-                    }
+                    slot = slots[index]
+                    group[slot.groupby] = {"others_of": slot.listed_values}
                 groups.append(group)
     return groups
 
 
-def arrange_keys(key_tuples, raw_data, configs):
+def arrange_keys(key_tuples, raw_data, slots):
     """The keys of nested slots (row dimensions) in display order, listed
     groups included even when the data has none of their records.
 
@@ -240,7 +229,7 @@ def arrange_keys(key_tuples, raw_data, configs):
     """
 
     def arrange(level, prefix, prefix_raw, keys):
-        config = configs[level]
+        slot = slots[level]
         found = []
         children = defaultdict(list)
         for key in keys:
@@ -250,8 +239,8 @@ def arrange_keys(key_tuples, raw_data, configs):
             children[value].append(key)
 
         listed = (
-            {group["key"]: group["raw"] for group in config["listed"]}
-            if config["groups_policy"] != "found"
+            {group.key: group.raw for group in slot.listed}
+            if slot.groups_policy != "found"
             else {}
         )
         ordered = list(listed)
@@ -267,7 +256,7 @@ def arrange_keys(key_tuples, raw_data, configs):
                 raw = listed[value]
             sub_prefix = prefix + (value,)
             sub_raw = prefix_raw + [raw]
-            if level + 1 < len(configs):
+            if level + 1 < len(slots):
                 deeper = arrange(
                     level + 1, sub_prefix, sub_raw, children.get(value, [])
                 )
@@ -281,14 +270,14 @@ def arrange_keys(key_tuples, raw_data, configs):
     return arrange(0, (), [], key_tuples)
 
 
-def arrange_flat_keys(keys, raw_data, config):
+def arrange_flat_keys(keys, raw_data, slot):
     """The keys of one slot (a column, a chart axis or series) in display
     order, through ``arrange_keys``.
 
     :return: (keys, raw_data) with the listed groups the data lacks added
     """
     raw_by_tuple = {(key,): [raw_data[key]] for key in keys}
-    arranged = arrange_keys([(key,) for key in keys], raw_by_tuple, [config])
+    arranged = arrange_keys([(key,) for key in keys], raw_by_tuple, [slot])
     return (
         [key_tuple[0] for key_tuple in arranged],
         {key_tuple[0]: raw_by_tuple[key_tuple][0] for key_tuple in arranged},

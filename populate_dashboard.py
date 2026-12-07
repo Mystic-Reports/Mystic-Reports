@@ -261,10 +261,10 @@ def create_chart_widget(cursor, name, chart_type, model_id, field_id):
         """
         INSERT INTO mystic_dashboard_widget (
             name, widget_type, chart_type, model_id, model_name, x_axis_field_id,
-            y_axis_aggregation, show_legend, show_grid, active, system,
+            y_axis_aggregation, show_legend, show_grid, system,
             create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'chart', %s, %s, 'res.partner', %s, 'count', TRUE, TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'chart', %s, %s, 'res.partner', %s, 'count', TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name, chart_type, model_id, field_id),
@@ -277,10 +277,10 @@ def create_simple_table_widget(cursor, name, model_id, field_ids):
     cursor.execute(
         """
         INSERT INTO mystic_dashboard_widget (
-            name, widget_type, table_mode, model_id, model_name, active, system,
+            name, widget_type, table_mode, model_id, model_name, system,
             create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'table', 'simple', %s, 'res.partner', TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'table', 'simple', %s, 'res.partner', FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name, model_id),
@@ -310,9 +310,9 @@ def create_pivot_widget(cursor, name, model_id, fields):
         INSERT INTO mystic_dashboard_widget (
             name, widget_type, table_mode, model_id, model_name,
             pivot_col_field_id, pivot_col_date_granularity,
-            active, system, create_uid, write_uid, create_date, write_date
+            system, create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'table', 'pivot', %s, 'res.partner', %s, 'month', TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'table', 'pivot', %s, 'res.partner', %s, 'month', FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name, model_id, fields["field_create_date"]),
@@ -353,9 +353,9 @@ def create_static_text_widget(cursor, name, content, text_style="heading_1"):
         """
         INSERT INTO mystic_dashboard_static_widget (
             name, static_type, text_content, text_style, text_align, show_background,
-            active, system, create_uid, write_uid, create_date, write_date
+            system, create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'text', %s, %s, 'left', FALSE, TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'text', %s, %s, 'left', FALSE, FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name, content, text_style),
@@ -368,10 +368,10 @@ def create_page_break_widget(cursor, name="Page Break"):
     cursor.execute(
         """
         INSERT INTO mystic_dashboard_static_widget (
-            name, static_type, active, system,
+            name, static_type, system,
             create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'page_break', TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'page_break', FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name,),
@@ -392,9 +392,9 @@ def create_multi_widget(cursor, name, data_sources):
         """
         INSERT INTO mystic_dashboard_multi_widget (
             name, x_axis_interval, show_legend, show_grid,
-            active, system, create_uid, write_uid, create_date, write_date
+            system, create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, 'month', TRUE, TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
+        VALUES (%s, 'month', TRUE, TRUE, FALSE, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (name,),
@@ -434,10 +434,10 @@ def create_dashboard_item(
     cursor.execute(
         """
         INSERT INTO mystic_dashboard_item (
-            dashboard_id, item_model, item_id, sequence, size, active,
+            dashboard_id, item_model, item_id, sequence, size,
             create_uid, write_uid, create_date, write_date
         )
-        VALUES (%s, %s, %s, %s, %s, TRUE, 1, 1, NOW(), NOW())
+        VALUES (%s, %s, %s, %s, %s, 1, 1, NOW(), NOW())
         RETURNING id
         """,
         (dashboard_id, widget_model, widget_id, sequence, size),

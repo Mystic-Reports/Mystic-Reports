@@ -1,4 +1,5 @@
 from odoo.tests.common import TransactionCase
+from odoo.tools import SQL
 
 
 class TestDashboardLayoutSeed(TransactionCase):
@@ -142,36 +143,23 @@ class TestDashboardLayoutSeed(TransactionCase):
             ["Table"],
         )
 
-    def test_a_copy_keeps_archived_items(self):
-        self.items[1].active = False
-
-        copy = self.dashboard.copy()
-
-        archived = copy.with_context(active_test=False).item_ids.filtered(
-            lambda item: not item.active
-        )
-        self.assertEqual(archived.item_name, self.items[1].item_name)
-        self.assertNotEqual(archived.item_id, self.items[1].item_id)
-
     def test_a_copy_leaves_out_a_placement_whose_widget_is_gone(self):
         """A dangling item is not copied; its placement must not be either."""
         self.dashboard.ensure_layout("screen")
-        self.env[self.items[1].item_model].browse(self.items[1].item_id).unlink()
+        # Deleting a widget deletes its items: only the database leaves one
+        widget = self.env[self.items[1].item_model].browse(self.items[1].item_id)
+        self.env.cr.execute(
+            SQL(
+                "DELETE FROM %s WHERE id = %s", SQL.identifier(widget._table), widget.id
+            )
+        )
+        self.env.invalidate_all()
 
         copy = self.dashboard.copy()
 
         self.assertEqual(len(copy._get_layout("screen").placement_ids), 2)
         self.assertEqual(
             copy._get_layout("screen").placement_ids.item_id.dashboard_id, copy
-        )
-
-    def test_the_sketch_leaves_out_inactive_items(self):
-        self.dashboard.ensure_layout("screen")
-        self.items[1].active = False
-
-        self.assertEqual(
-            [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
-            ["bar", "text"],
         )
 
     def test_the_sketch_draws_the_layout_by_widget_kind(self):

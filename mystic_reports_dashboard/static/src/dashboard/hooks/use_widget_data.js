@@ -1,11 +1,18 @@
 /** @odoo-module **/
 
-import {isSilentAutoRefresh, snapshotDashboardConfig} from "./dashboard_load_utils";
-import {onWillUnmount, useComponent, useEffect, useState} from "@odoo/owl";
-import {periodParams} from "../periods";
+import {onWillUnmount, onWillUpdateProps, useComponent, useEffect, useState} from "@odoo/owl";
+import {requestPeriod, widgetKey} from "../widget_context";
 import {widgetKinds} from "../widget_kinds";
 
-export function useWidgetData(widgetId) {
+/**
+ * A widget's data: those it comes with (its `_data`), else read of its
+ * model for its widget context's period, and again when the widget context
+ * asks (see `WidgetContext`) or the widget is changed. For a component given
+ * the `widget` and its `widgetContext` as props.
+ *
+ * @returns {Object} reactive `{data, loading, error}`
+ */
+export function useWidgetData() {
     const component = useComponent();
     // Not `useService`: its calls never answer once the component is gone,
     // and a load must always be counted as over
@@ -18,30 +25,36 @@ export function useWidgetData(widgetId) {
 
     // Track request cancellation to prevent stale updates
     let currentRequestId = 0;
-    let prevConfig = null;
+    let shown = null;
 
-    // The kind of widget, "data" or "multi": with the widget's id it makes
-    // the loader key
-    function getKind() {
-        return component.props.widget?._kind || "data";
+    function askModel(widget, widgetContext) {
+        // A kind no module registered is drawn as a data widget, which
+        // another kind's data would break
+        if (!widgetKinds.contains(widget._kind)) {
+            return {error: "Unknown widget kind"};
+        }
+        return orm.call(widget._model, "dashboard_data", [[widget.id]], {
+            period: requestPeriod(widgetContext),
+        });
     }
 
-    function getLoaderKey() {
-        return `${getKind()}_${widgetId}`;
+    // An answer, which is the data or why there is none
+    function show(data) {
+        state.error = data.error || null;
+        state.data = data.error ? null : data;
     }
 
     async function loadData({silent = false} = {}) {
-        // The print page embeds every widget's data: nothing to fetch
-        const printed = component.props.dashboardConfig?.snapshot;
-        if (printed && printed[getLoaderKey()] !== undefined) {
-            state.data = printed[getLoaderKey()];
+        const {widget, widgetContext} = component.props;
+        // A widget that comes with its data, as a print's: nothing to ask
+        if (widget._data !== undefined) {
+            show(widget._data);
             state.loading = false;
             return;
         }
         const requestId = ++currentRequestId;
-        const config = component.props.dashboardConfig;
-        const loaderKey = getLoaderKey();
-        config?.registerWidgetLoad?.(loaderKey);
+        const loaderKey = widgetKey(widget);
+        widgetContext.loadStarted?.(loaderKey);
 
         // Show skeleton on initial load and period/filter changes;
         // keep existing data visible during auto-refresh.
@@ -51,29 +64,13 @@ export function useWidgetData(widgetId) {
         state.error = null;
 
         try {
-            // A kind no module registered is drawn as a data widget, which
-            // another kind's data would break
-            const data = widgetKinds.contains(getKind())
-                ? await orm.call(
-                      component.props.widget._model,
-                      "dashboard_data",
-                      [[widgetId]],
-                      {period: periodParams(config)}
-                  )
-                : {error: "Unknown widget kind"};
+            const data = await askModel(widget, widgetContext);
 
             // Only update if this is still the latest request
             if (requestId !== currentRequestId) {
                 return;
             }
-
-            if (data.error) {
-                state.error = data.error;
-                state.data = null;
-            } else {
-                state.data = data;
-                state.error = null;
-            }
+            show(data);
         } catch (error) {
             // Only update if this is still the latest request
             if (requestId !== currentRequestId) {
@@ -86,26 +83,39 @@ export function useWidgetData(widgetId) {
             if (requestId === currentRequestId) {
                 state.loading = false;
             }
-            config?.unregisterWidgetLoad?.(loaderKey);
+            widgetContext.loadEnded?.(loaderKey);
         }
     }
 
-    // Load data on mount AND when dashboard config / refresh key changes
+    // The data on screen were read for the widget as it was last saved. Saved
+    // since (edited here, or elsewhere and read again by a refresh), it may
+    // be drawn by another view, which those data would break: a table's
+    // drawn as a chart. So they go before the widget is drawn again, which
+    // an effect would be too late for.
+    onWillUpdateProps((nextProps) => {
+        if (nextProps.widget.write_date !== component.props.widget.write_date) {
+            state.data = null;
+            state.error = null;
+            state.loading = true;
+        }
+    });
+
+    // Load data on mount, and again when the widget context's period or
+    // refresh key changes, or the widget is saved
     useEffect(
-        () => {
-            const config = component.props.dashboardConfig;
-            const silent = isSilentAutoRefresh(prevConfig, config);
-            prevConfig = snapshotDashboardConfig(config);
+        (period) => {
+            // A refresh of the same period keeps the figures on screen; a
+            // new period shows the skeleton, as does a widget saved since,
+            // whose data are gone
+            const silent = shown !== null && shown === period;
+            shown = period;
             loadData({silent});
         },
         () => [
-            component.props.dashboardConfig?.period,
-            component.props.dashboardConfig?.periodId,
-            component.props.dashboardConfig?.customStart,
-            component.props.dashboardConfig?.customEnd,
-            component.props.dashboardConfig?.filterType,
-            component.props.dashboardConfig?.refreshKey,
-        ],
+            JSON.stringify(component.props.widgetContext.period ?? null),
+            component.props.widgetContext.refreshKey,
+            component.props.widget.write_date,
+        ]
     );
 
     // Cancel in-flight requests when component unmounts:

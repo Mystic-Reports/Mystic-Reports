@@ -31,9 +31,8 @@ function getConfigStatus(config) {
 
 /**
  * What the widget form's preview needs to know of a multi-source widget (see
- * `widgetKinds`): it is always a chart.
+ * `widgetKinds`).
  */
 export const multiWidgetPreview = {
-    dataType: () => "chart",
     status: getConfigStatus,
 };

@@ -10,7 +10,6 @@
                 <field name="name"/>
                 <field name="chart_type"/>
                 <field name="x_axis_interval"/>
-                <field name="active" column_invisible="1"/>
             </list>
         </field>
     </record>
@@ -21,11 +20,8 @@
         <field name="arch" type="xml">
             <form class="o_mystic_widget_form">
                 <sheet>
-                    <field name="active" invisible="1"/>
                     <!-- What its sources make together: the preview's axes -->
                     <field name="chart_type" invisible="1"/>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
-                            invisible="active == True"/>
 
                     <!-- Two-column layout, as the data widget's: Form | Preview -->
                     <div class="row">

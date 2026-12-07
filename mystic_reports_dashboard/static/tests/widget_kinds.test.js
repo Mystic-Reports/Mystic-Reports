@@ -4,6 +4,7 @@ import {Dashboard} from "@mystic_reports_dashboard/dashboard/dashboard";
 import {animationFrame} from "@odoo/hoot-mock";
 import {canFitContent} from "@mystic_reports_dashboard/dashboard/widget_kinds";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
+import {queryOne} from "@odoo/hoot-dom";
 
 defineMailModels();
 preloadBundle("web.chartjs_lib");
@@ -88,7 +89,7 @@ test("a dashboard draws each kind of widget as its own", async () => {
                 }),
                 widget(4, "static", {static_type: "page_break"}),
             ],
-            dashboardConfig: {period: "this_month", refreshKey: 0},
+            widgetContext: {period: {period: "this_month"}, refreshKey: 0},
             layout: layoutOf([1, 2, 3, 4]),
         },
     });
@@ -99,6 +100,29 @@ test("a dashboard draws each kind of widget as its own", async () => {
     expect(`${cell(2)} .o_dashboard_multi_widget canvas`).toHaveCount(1);
     expect(`${cell(3)} p`).toHaveText("Read me");
     expect(`${cell(4)} .o_page_break_widget`).toHaveCount(1);
+});
+
+test("a widget's frame offers what its widget context lets the user do", async () => {
+    onRpc("dashboard_data", () => ({type: "simple_table", col_headers: [], rows: []}));
+    const table = (id, can_edit) => widget(id, "data", {widget_type: "table", can_edit});
+    // A widget context that lets a widget be edited and not copied
+    await mountWithCleanup(Dashboard, {
+        props: {
+            widgets: [table(1, true), table(2, false)],
+            widgetContext: {
+                period: null,
+                edit: (edited) => expect.step(`edit ${edited.name}`),
+            },
+            layout: layoutOf([1, 2]),
+        },
+    });
+    await animationFrame();
+    // The one the user may change has the button. Shown on hover only:
+    // clicked as the page would, not as a user sees it
+    queryOne(".o_widget_edit_btn").click();
+
+    expect.verifySteps(["edit Widget 1"]);
+    expect(".o_widget_copy_btn").toHaveCount(0);
 });
 
 test("only tables and texts can grow with their content", () => {

@@ -72,6 +72,5 @@ function getConfigStatus(config) {
  * `widgetKinds`).
  */
 export const dataWidgetPreview = {
-    dataType: getWidgetType,
     status: getConfigStatus,
 };

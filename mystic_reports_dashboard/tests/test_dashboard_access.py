@@ -214,6 +214,31 @@ class TestDashboardAccess(TransactionCase):
                 with self.assertRaises(UserError):
                     widget.with_user(self.admin).unlink()
 
+    def test_the_view_is_told_which_widgets_the_user_may_change(self):
+        """A widget is changed by whoever may edit its dashboard, unless it
+        is a system one."""
+        dashboard = self._dashboard(visibility="public")
+        self.env["mystic.dashboard.static.widget"].with_context(
+            default_dashboard_id=dashboard.id
+        ).create(
+            [
+                {"name": "Theirs", "static_type": "text", "text_content": "<p>A</p>"},
+                {
+                    "name": "Shipped",
+                    "static_type": "text",
+                    "text_content": "<p>B</p>",
+                    "system": True,
+                },
+            ]
+        )
+
+        def editable(user):
+            widgets = dashboard.with_user(user).get_view_data()["widgets"]
+            return {widget["name"]: widget["can_edit"] for widget in widgets}
+
+        self.assertEqual(editable(self.owner), {"Theirs": True, "Shipped": False})
+        self.assertEqual(editable(self.viewer), {"Theirs": False, "Shipped": False})
+
     def test_only_module_data_marks_or_deletes_system_records(self):
         """A system record is locked against everyone else: only module data,
         loaded as superuser, marks one, and it deletes the ones it drops."""

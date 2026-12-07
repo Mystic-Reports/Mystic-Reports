@@ -142,8 +142,6 @@ class TestMysticFilter(TransactionCase):
 
     def test_a_filter_in_use_cannot_be_deleted(self):
         self.widget.filter_ids = self.kyiv
-        # Restored, an archived widget would show what the filter kept out
-        self.widget.active = False
 
         with self.assertRaisesRegex(UserError, "By country"):
             self.kyiv.unlink()

@@ -3,9 +3,8 @@
 
     <t t-name="mystic_reports_dashboard.WidgetPreview">
         <div class="o_widget_preview h-100">
-            <h6 t-if="preview.data and title" class="o_widget_preview_title px-2 pt-2 mb-0" t-esc="title"/>
             <!-- Empty state -->
-            <t t-if="preview.configStatus === 'empty'">
+            <t t-if="status === 'empty'">
                 <div class="o_preview_placeholder text-center p-4">
                     <i class="fa fa-eye-slash fa-3x text-muted mb-3"/>
                     <p class="text-muted mb-0">
@@ -15,7 +14,7 @@
             </t>
 
             <!-- Partial state -->
-            <t t-elif="preview.configStatus === 'partial'">
+            <t t-elif="status === 'partial'">
                 <div class="o_preview_placeholder text-center p-4">
                     <i class="fa fa-cog fa-3x text-muted mb-3"/>
                     <p class="text-muted mb-0">
@@ -24,29 +23,23 @@
                 </div>
             </t>
 
-            <!-- Loading state -->
-            <t t-elif="preview.loading">
+            <!-- The form has not held still yet -->
+            <t t-elif="!state.version">
                 <div class="o_preview_loading text-center p-4">
                     <i class="fa fa-spinner fa-spin fa-2x"/>
                     <p class="mt-2 text-muted">Generating preview...</p>
                 </div>
             </t>
 
-            <!-- Error state -->
-            <t t-elif="preview.error">
-                <div class="alert alert-warning m-3">
-                    <i class="fa fa-exclamation-triangle me-2"/>
-                    <span t-esc="preview.error"/>
-                </div>
-            </t>
-
-            <!-- The widget, as its kind draws it -->
-            <t t-elif="preview.data">
+            <!-- The widget, as its kind draws it: mounted anew for each form
+                 drawn, each with its own data -->
+            <t t-else="">
+                <h6 t-if="title" class="o_widget_preview_title px-2 pt-2 mb-0" t-esc="title"/>
                 <div class="o_preview_content h-100 p-2">
-                    <t t-component="previewComponent" widget="previewWidget" data="preview.data"/>
+                    <WidgetContent t-key="state.version" widget="drawn.widget" widgetContext="drawn.widgetContext"/>
                 </div>
+                <div t-if="props.widgetConfig.note" class="o_dashboard_widget_note px-2 pb-2" t-out="noteMarkup"/>
             </t>
-            <div t-if="props.widgetConfig.note and preview.data" class="o_dashboard_widget_note px-2 pb-2" t-out="noteMarkup"/>
         </div>
     </t>
 

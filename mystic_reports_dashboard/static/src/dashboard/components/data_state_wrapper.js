@@ -10,14 +10,15 @@ import {Component} from "@odoo/owl";
  */
 
 /**
- * Wrapper component that handles loading/error states for async data.
- * Renders loading spinner while fetching, error alert on failure,
- * or the default slot content when data is available.
+ * What a widget shows while its data are read: the skeleton while loading,
+ * the error in a warning, and otherwise its default slot, which draws the
+ * data (`WidgetContent` puts the kind's view there). Data of no records are
+ * data: the slot draws them, as the kind decides (see `widgetKinds`).
  *
  * @example
  * <DataStateWrapper state="state">
  *     <t t-set-slot="default">
- *         <ChartWidget widget="props.widget" data="state.data"/>
+ *         <t t-component="view" widget="props.widget" data="state.data"/>
  *     </t>
  * </DataStateWrapper>
  */
@@ -36,10 +37,4 @@ export class DataStateWrapper extends Component {
         },
         slots: Object,
     };
-
-    /** @returns {Boolean} */
-    get hasData() {
-        const {loading, error, data} = this.props.state;
-        return !loading && !error && data !== null;
-    }
 }

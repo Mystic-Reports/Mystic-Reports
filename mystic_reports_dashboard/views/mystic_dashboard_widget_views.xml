@@ -13,7 +13,6 @@
                 <field name="model_id" optional="show"/>
                 <field name="x_axis_field_id" optional="hide" context="{'hide_model': True}"/>
                 <field name="y_axis_aggregation" optional="hide"/>
-                <field name="active" column_invisible="1"/>
             </list>
         </field>
     </record>
@@ -26,12 +25,9 @@
                 <sheet>
                     <field name="x_axis_relation_model_id" invisible="1"/>
                     <field name="series_relation_model_id" invisible="1"/>
-                    <field name="active" invisible="1"/>
                     <field name="model_name" invisible="1" force_save="True"/>
                     <field name="groupable_field_ids" invisible="1"/>
                     <field name="aggregatable_field_ids" invisible="1"/>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
-                            invisible="active == True"/>
 
                     <!-- Two-column layout: Form | Preview -->
                     <div class="row">

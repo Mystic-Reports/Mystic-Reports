@@ -5,11 +5,11 @@ import {assignColors, orderedColors, resolveChartPalette} from "@mystic_reports_
 import {formatFloat, formatPercentage} from "@web/views/fields/formatters";
 import {pieLabelsPadding, pieOutlabelsPlugin, reorderPieSegments} from "@mystic_reports_dashboard/utils/pie_outlabels";
 import {_t} from "@web/core/l10n/translation";
+import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
 import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
 import {loadBundle} from "@web/core/assets";
 import {paperFontFamily} from "../paper_fonts";
-import {barDatalabelsPlugin} from "@mystic_reports_dashboard/utils/bar_datalabels";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 /**
@@ -32,17 +32,14 @@ export class ChartWidget extends Component {
     static props = {
         widget: Object,
         data: Object,
-        dashboardConfig: {type: Object, optional: true},
+        // See `WidgetContext`
+        widgetContext: Object,
     };
 
     setup() {
         this.canvasRef = useRef("canvas");
         this.chart = null;
-        this.drilldownService = useDrilldown(
-            this.props.widget._model,
-            this.props.widget.id,
-            this.props.dashboardConfig
-        );
+        this.drilldownService = useDrilldown();
 
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");

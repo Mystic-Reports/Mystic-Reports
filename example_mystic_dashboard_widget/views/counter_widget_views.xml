@@ -8,7 +8,6 @@
                  notebook on the left, the preview in its panel on the right -->
             <form class="o_mystic_widget_form">
                 <sheet>
-                    <field name="active" invisible="1"/>
                     <!-- The model the domain editor offers the fields of -->
                     <field name="model_name" invisible="1"/>
                     <div class="row">

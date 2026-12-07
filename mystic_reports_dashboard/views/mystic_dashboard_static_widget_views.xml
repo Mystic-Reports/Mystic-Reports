@@ -7,10 +7,6 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <field name="active" invisible="1"/>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
-                            invisible="active == True"/>
-
                     <group>
                         <group string="Basic Information">
                             <field name="name" placeholder="e.g., Section Heading, Page Break..."/>

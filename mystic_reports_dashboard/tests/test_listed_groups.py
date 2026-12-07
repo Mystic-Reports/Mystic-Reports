@@ -450,7 +450,6 @@ class TestListedGroups(DatavizTestCase):
         self.assertEqual(data["rows"][0]["cells"], [None, 0.0])
         self.assertEqual(data["rows"][1]["cells"], [6, 250.0])
         self.assertEqual(data["col_totals"], [8, 360.0])
-        self.assertTrue(data["measure_configs"][0]["blank_zero"])
 
     def test_others_has_the_label_it_is_given(self):
         widget = self._pivot([(self.field_country, "listed_others", [self.ua])])

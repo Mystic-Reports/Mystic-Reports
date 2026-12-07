@@ -438,31 +438,6 @@ class MysticDashboardWidget(models.Model):
         return super()._dashboard_default_height(size)
 
     # -------------------------------------------------------------------------
-    # HELPER METHODS
-    # -------------------------------------------------------------------------
-
-    def get_widget_data(self):
-        """Return widget data for frontend rendering.
-
-        Overrides parent to return placeholder data for archived widgets.
-
-        :return: Widget configuration and data
-        :rtype: dict
-        """
-        self.ensure_one()
-
-        # Return placeholder for archived widgets
-        if not self.active:
-            return {
-                "id": self.id,
-                "is_deleted": True,
-                "widget_type": "deleted",
-                "name": self.name,
-            }
-
-        return super().get_widget_data()
-
-    # -------------------------------------------------------------------------
     # ACTIONS
     # -------------------------------------------------------------------------
 

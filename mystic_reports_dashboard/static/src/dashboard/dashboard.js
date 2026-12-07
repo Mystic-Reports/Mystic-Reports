@@ -137,7 +137,8 @@ export class Dashboard extends Component {
     static components = {DashboardLayoutPanel};
     static props = {
         widgets: Array,
-        dashboardConfig: Object,
+        // What the widgets are given of where they are drawn (see `WidgetContext`)
+        widgetContext: Object,
         layout: Object,
         // A print layout on a sheet of its paper, viewed or edited; the
         // print page, which is the paper itself, leaves it out

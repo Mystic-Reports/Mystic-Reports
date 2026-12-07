@@ -257,7 +257,12 @@ class MysticDashboard(models.Model):
             try:
                 widget_data = widget._dashboard_view_data(palette)
                 widget_data.update(
-                    item._layout_hints(), sequence=item.sequence, size=item.size
+                    item._layout_hints(),
+                    sequence=item.sequence,
+                    size=item.size,
+                    # The dashboard's to say, but for a system widget, locked
+                    # on a dashboard that is not one
+                    can_edit=self.can_edit and not widget.system,
                 )
                 widgets.append(widget_data)
             except Exception as e:
@@ -680,7 +685,7 @@ class MysticDashboard(models.Model):
         """Delete the dashboards with the widgets no other dashboard holds:
         the database deletes their items without going through the items'
         unlink."""
-        items = self.with_context(active_test=False).item_ids
+        items = self.item_ids
         widget_ids = items._widget_ids_by_model()
         result = super().unlink()
         self.env["mystic.dashboard.item"]._unlink_unheld_widgets(widget_ids)
@@ -717,7 +722,7 @@ class MysticDashboard(models.Model):
         new_dashboard = super().copy(default)
 
         new_items = {}
-        for item in self.with_context(active_test=False).item_ids:
+        for item in self.item_ids:
             widget = item.item_ref and item.item_ref.exists()
             if not widget:
                 continue

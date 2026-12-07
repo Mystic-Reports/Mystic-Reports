@@ -120,12 +120,6 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         "includes, where it comes from, how to read it.",
     )
 
-    active = fields.Boolean(
-        default=True,
-        index=True,
-        help="Inactive widgets are archived and show placeholder in dashboard view",
-    )
-
     system = fields.Boolean(
         default=False,
         index=True,
@@ -160,13 +154,15 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
     def _dashboard_view_data(self, palette):
         """What the dashboard view draws the widget from: its values, the
         kind it is drawn as (``_kind``) and its model (``_model``), which
-        its data and drill-downs are asked of.
+        its data and drill-downs are asked of. With them its last save
+        (``write_date``): the view drops the data it read before it, which
+        may not fit the widget as it is now.
 
         :param palette: the palette of the dashboard's charts
         """
         self.ensure_one()
         return {
-            **self.read(self._dashboard_view_fields)[0],
+            **self.read([*self._dashboard_view_fields, "write_date"])[0],
             "_kind": self._dashboard_kind,
             "_model": self._name,
         }
@@ -326,6 +322,26 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
         self.env["mystic.dashboard.item"]._check_widgets_editable(self)
         if not self.env.su and any(self.mapped("system")):
             raise UserError(self.env._("System widgets cannot be deleted."))
+
+    def unlink(self):
+        """Delete the widgets with the items holding them, on every
+        dashboard: an item without its widget would stay on its dashboard,
+        skipped at each load.
+
+        The items as superuser: who may delete a widget may edit one of its
+        dashboards (_unlink_except_system), and on the others it is gone
+        either way.
+        """
+        items = (
+            self.env["mystic.dashboard.item"]
+            .sudo()
+            .search([("item_model", "=", self._name), ("item_id", "in", self.ids)])
+        )
+        result = super().unlink()
+        # After the widgets: deleting items deletes the widgets no item holds,
+        # and these are gone by then
+        items.unlink()
+        return result
 
     def copy_data(self, default=None):
         """A copy is named "<name> copy"; copied with its dashboard, a widget
