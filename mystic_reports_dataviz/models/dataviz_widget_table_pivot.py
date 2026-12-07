@@ -1,215 +1,30 @@
 from collections import defaultdict
-from datetime import timedelta
 
-from odoo import fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo import models
+from odoo.exceptions import UserError
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
-from ..tools.date_groups import empty_date_groups
+from ..tools.date_groups import time_order
+from ..tools.drilldown import drill_value
 from ..tools.listed_groups import (
-    OTHERS,
     arrange_flat_keys,
     arrange_keys,
-    group_value,
-    is_folded,
-    is_others,
+    group_key,
     listed_groups_domain,
-    lists_groups,
     others_groups,
+    slot_rank,
 )
-from ..tools.settings import (
-    Column,
-    ListedGroup,
-    Measure,
-    PivotSettings,
-    Slot,
-    TableSettings,
-)
+from ..tools.settings import Measure, PivotSettings
 
 
-class PivotToListAdapter(models.AbstractModel):
-    _name = "dataviz.widget.table.adapter.mixin"
-    _description = "Data Visualization Table Data Adapter"
-    _auto = False
+class DatavizWidgetTablePivot(models.AbstractModel):
+    """A pivot table's figures: its groups, headers, cells, totals and
+    shares, its rows as a hierarchy with subtotals."""
 
-    def _serialize_for_json(self, value):
-        """
-        Convert value for JSON serialization.
-
-        Many2one tuples (id, name) must be converted to lists for JSON transport.
-        All other values pass through unchanged.
-        """
-        return list(value) if isinstance(value, tuple) else value
-
-    def _read_display_values(self, slot, raws):
-        """A slot's display field read at once for every record among some of
-        its grouped values, as the user: ``{record id: value}``. An archived
-        record is read too, since its group is shown as the others are. A
-        record they cannot read is left out and keeps its name."""
-        if not slot.display_field:
-            return {}
-        ids = {
-            raw[0]
-            for raw in raws
-            if isinstance(raw, (list, tuple))
-            and len(raw) == 2
-            and isinstance(raw[0], int)
-        }
-        if not ids:
-            return {}
-        try:
-            rows = (
-                self.env[slot.relation]
-                .with_context(active_test=False)
-                .search_read([("id", "in", list(ids))], [slot.display_field])
-            )
-        except AccessError:
-            return {}
-        return {row["id"]: row[slot.display_field] for row in rows}
-
-    @staticmethod
-    def _custom_display(raw_value, display_values):
-        """A grouped record's display field value, from those read for its
-        slot; ``None`` when it has none."""
-        if isinstance(raw_value, (list, tuple)) and len(raw_value) == 2:
-            value = display_values.get(raw_value[0])
-            if value:
-                return str(value).strip()
-        return None
-
-    def _label_group_value(self, raw_value, label, field_type):
-        """Final label for one grouped value.
-
-        A boolean is never unset — Odoo reads NULL as False — so its False is
-        "No" rather than a missing value. Emptiness elsewhere is tested by
-        identity, not truthiness: a dimension grouped on a number has a
-        legitimate 0, and ``0 == False`` in Python.
-        """
-        if field_type == "boolean":
-            return self.env._("Yes") if raw_value else self.env._("No")
-        if label is False or label is None or label == "":
-            return self.env._("Not set")
-        return label
-
-    def _get_display_value(self, raw_value, slot, display_values, display_cache=None):
-        """
-        Get display value with optional caching.
-
-        Pivot tables often repeat the same values (e.g., same country appears in many
-        rows). Caching avoids redundant conversions for improved performance.
-
-        :param display_values: the slot's display field values, from
-            ``_read_display_values``
-        """
-        if is_others(raw_value):
-            return slot.others_label or self.env._("Others")
-        if is_folded(raw_value):
-            return raw_value["label"]
-
-        # A name the group set gives the group replaces whatever the field
-        # or the display field would say
-        key = self._group_key(raw_value)
-        label = slot.labels.get(key)
-        if label:
-            return label
-
-        # Check cache first
-        if display_cache is not None:
-            cache_key = (key, slot.field_name)
-            if cache_key in display_cache:
-                return display_cache[cache_key]
-
-        custom = self._custom_display(raw_value, display_values)
-        if custom:
-            result = custom
-        else:
-            serialized = self._serialize_value(raw_value)
-            result = self._get_field_label(self.model_name, slot.field_name, serialized)
-
-        field = self.env[self.model_name]._fields.get(slot.field_name)
-        result = self._label_group_value(
-            raw_value, result, field.type if field else None
-        )
-
-        # Store in cache if provided
-        if display_cache is not None:
-            display_cache[cache_key] = result
-
-        return result
-
-    def _table_settings(self):
-        """The simple table's settings, from its fields."""
-        self.ensure_one()
-        self_sudo = self.sudo()
-        sort_field = self_sudo.simple_sort_field_id
-        return TableSettings(
-            # Validation keeps a simple table from having no columns
-            columns=tuple(
-                Column(
-                    field_name=line.field_id.name,
-                    field_type=line.field_id.ttype,
-                    label=line.title or line.field_id.field_description,
-                )
-                for line in self_sudo.table_field_ids.sorted("sequence")
-            ),
-            order=(
-                f"{sort_field.name} {(self.simple_sort_order or 'desc').upper()}"
-                if sort_field
-                else "id DESC"
-            ),
-            limit=self.max_records,
-            header_orientation=self.table_header_orientation,
-        )
-
-    def _simple_to_table_data(self):
-        self.ensure_one()
-        settings = self._table_settings()
-        target_model = self.env[self.model_name]
-
-        records = target_model.search(
-            self._build_domain(),
-            limit=settings.limit or None,
-            order=settings.order,
-        )
-
-        # A selection's labels, in the user's language, by value
-        labels = {
-            column.field_name: dict(
-                target_model._fields[column.field_name]._description_selection(self.env)
-            )
-            for column in settings.columns
-            if column.field_type == "selection"
-        }
-        rows = []
-        for record in records:
-            cells = []
-            for column in settings.columns:
-                try:
-                    value = record[column.field_name]
-                    if column.field_type == "boolean":
-                        cell = self._label_group_value(value, None, "boolean")
-                    else:
-                        # With its field's type, a value object (e.g. a
-                        # coordinate) serializes to its text rather than to
-                        # nothing
-                        cell = self._serialize_value(
-                            value, field_type=column.field_type
-                        )
-                        if column.field_type == "selection":
-                            cell = labels[column.field_name].get(value, cell)
-                    cells.append(cell)
-                except AccessError:
-                    # A field, or a related record, the user may not read
-                    cells.append("")
-            rows.append({"id": record.id, "cells": cells})
-
-        return {
-            "type": "simple_table",
-            "col_headers": [column.label for column in settings.columns],
-            "rows": rows,
-            "header_orientation": settings.header_orientation,
-        }
+    # A file per type of widget (`dataviz.widget.mixin`)
+    # pylint: disable-next=consider-merging-classes-inherited
+    _inherit = "dataviz.widget.mixin"
 
     def _pivot_settings(self):
         """The pivot table's settings, from its fields."""
@@ -276,203 +91,6 @@ class PivotToListAdapter(models.AbstractModel):
             blank_zero=measure.blank_zero,
         )
 
-    def _group_entry(self, raw_value):
-        """One listed group of one value, as ``read_group`` returns it."""
-        return ListedGroup(
-            values=(group_value(raw_value),),
-            raw=raw_value,
-            key=self._group_key(raw_value),
-        )
-
-    def _slot(
-        self,
-        field,
-        policy,
-        group_set,
-        others_label,
-        granularity=None,
-        title=None,
-        display_field=None,
-    ):
-        """The slot grouping by a field, from the settings a widget has for
-        it: the policy as it applies to the field, the listed groups in the
-        set's order, and the names and colours the set gives them. An empty
-        set lists nothing, so the groups are shown as found. A line of
-        several values is one folded group.
-
-        :param field: the ir.model.fields record grouped by, read as
-            superuser
-        :param group_set: the dataviz.group.set listing its groups, read as
-            superuser, or an empty recordset
-        :param granularity: a date's interval, or a false value
-        :param title: the slot's header; without one, the field's name
-        :param display_field: the ir.model.fields record of the related
-            model labelling the groups. One left over from another model is
-            dropped: looked up by id there, it would label wrongly.
-        """
-        listed, colors, labels = [], {}, {}
-        if lists_groups(field, policy) and group_set:
-            for line, raws, _total in group_set.sudo()._line_values():
-                if not raws:
-                    continue
-                if line._is_folded():
-                    raw = {
-                        "group_of": [group_value(r) for r in raws],
-                        "label": line.label or line.name,
-                    }
-                    entry = ListedGroup(
-                        values=tuple(raw["group_of"]),
-                        raw=raw,
-                        key=f"__group__{line.id}",
-                    )
-                else:
-                    entry = self._group_entry(raws[0])
-                listed.append(entry)
-                if line.color:
-                    colors[entry.key] = line.color
-                if line.label:
-                    labels[entry.key] = line.label
-        return Slot(
-            field_name=field.name,
-            granularity=granularity or None,
-            label=title or field.field_description,
-            relation=field.relation or None,
-            display_field=(
-                display_field.name
-                if display_field and display_field.model == field.relation
-                else None
-            ),
-            groups_policy=(
-                policy if lists_groups(field, policy) and listed else "found"
-            ),
-            listed=tuple(listed),
-            others_label=others_label or "",
-            labels=labels,
-            colors=colors,
-        )
-
-    def _group_key(self, raw_value):
-        """The dict key of one grouped value: what it is, not what it reads
-        as, so two records sharing a name stay two groups."""
-        return OTHERS if is_others(raw_value) else group_value(raw_value)
-
-    def _fold_group_value(self, raw_value, slot):
-        """(key, raw value) of one grouped value under a slot: a value a set
-        line folds into a group is keyed and carried as that group."""
-        key = self._group_key(raw_value)
-        group = slot.folding.get(key)
-        if group:
-            return group.key, group.raw
-        return key, raw_value
-
-    def _slot_rank(self, model, domain, slot):
-        """The rank of each key of one slot, as Odoo sorts its groups alone.
-
-        A query grouped by several slots sorts by one before the next, so the
-        values of a later slot come as met: one the first group lacks would
-        land last. A key without a rank (Others) goes last. ``domain`` is the
-        widget's own, before any slot keeps only its listed values: a value
-        found only in another slot's Others group ranks as the rest do.
-        """
-        groupby = slot.groupby
-        rank = {}
-        for group in model.read_group(
-            domain, ["__count"], [groupby], orderby=groupby, lazy=False
-        ):
-            key = self._fold_group_value(group.get(groupby, False), slot)[0]
-            rank.setdefault(key, len(rank))
-        return rank
-
-    def _date_ranges(self, groups, slot):
-        """The intervals of a date slot's groups by label, as ``read_group``
-        bounds them: ``from`` and ``to``, in UTC for a datetime. Empty for
-        another slot."""
-        groupby = slot.groupby
-        return {
-            group[groupby]: group["__range"][groupby]
-            for group in groups
-            if group.get("__range", {}).get(groupby)
-        }
-
-    def _empty_dates_period(self):
-        """The period the dates without records are drawn over, when the
-        widget draws them: its period filter's, or None without one."""
-        # Without a date field, its period filters nothing
-        if self.show_empty_dates and self.sudo().date_field_id:
-            return self._period_bounds()
-        return None
-
-    def _empty_date_groups(self, model, slot, ranges, settings):
-        """The groups of a date slot for the intervals no record falls in,
-        when the settings show them; their intervals are added to
-        ``ranges``.
-
-        They run over the widget's period, up to now, when it filters by one,
-        records or not, and from the first interval found to the last: a date
-        other than the one the period filters may fall outside it, though
-        most follow it (a flight's day, its moment filtered).
-
-        :param ranges: the intervals of the slot's groups found, from
-            ``_date_ranges``
-        :param settings: the widget's, a chart's or a pivot's
-        """
-        field = model._fields.get(slot.field_name)
-        if not (
-            settings.show_empty_dates and field and field.type in ("date", "datetime")
-        ):
-            return []
-        groupby = slot.groupby
-        is_date = field.type == "date"
-        try:
-            if is_date:
-                moments = [fields.Date.to_date(b["from"]) for b in ranges.values()]
-            else:
-                moments = [
-                    self._utc_to_user_datetime(fields.Datetime.to_datetime(b["from"]))
-                    for b in ranges.values()
-                ]
-        except ValueError:
-            # A year before 1000 is bounded without its leading zero
-            # ("202-05-01") and does not read back: a mistyped date, stretching
-            # the range past what is filled anyway
-            return []
-        bounds = settings.period_bounds
-        if bounds:
-            now = self._utc_to_user_datetime(fields.Datetime.now())
-            start = bounds[0]
-            end = min(bounds[1] - timedelta(microseconds=1), now)
-            if is_date:
-                start, end = start.date(), end.date()
-            if start <= end:
-                moments += [start, end]
-        if not moments:
-            return []
-        filled = [
-            group
-            for group in empty_date_groups(model, groupby, min(moments), max(moments))
-            if group[groupby] not in ranges
-        ]
-        ranges.update(self._date_ranges(filled, slot))
-        return filled
-
-    def _drill_value(self, raw_value, ranges):
-        """A grouped value as the client sends it back to drill into it, read
-        back by `group_domain`: a date's group as its interval, since its
-        label cannot be searched.
-
-        :param ranges: the intervals of the slot's date groups
-        """
-        bounds = ranges.get(raw_value) if isinstance(raw_value, str) else None
-        return bounds or self._serialize_for_json(raw_value)
-
-    def _time_order(self, ranges):
-        """A sort key putting a date slot's keys in time, the group of the
-        records without a date last.
-
-        :param ranges: the intervals of the slot's date groups
-        """
-        return lambda key: (key not in ranges, ranges.get(key, {}).get("from", ""))
-
     def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
         """Take the values cells and totals carry as parts; a row keeps the
         two counts behind each share in ``cells_ratio``, for its tooltip.
@@ -528,13 +146,13 @@ class PivotToListAdapter(models.AbstractModel):
         for row_slot in settings.rows:
             # A date's groupby includes its interval (e.g., "date:month")
             raw_val = group.get(row_slot.groupby, False)
-            key, raw_val = self._fold_group_value(raw_val, row_slot)
+            key, raw_val = row_slot.fold(raw_val)
             row_raw_values.append(raw_val)
             row_values.append(key)
         col_key = col_raw = None
         if col_slot:
             col_raw = group.get(col_slot.groupby, False)
-            col_key, col_raw = self._fold_group_value(col_raw, col_slot)
+            col_key, col_raw = col_slot.fold(col_raw)
         return tuple(row_values), row_raw_values, col_key, col_raw
 
     def _parse_pivot_groups(self, groups, settings, filtered_groups=()):
@@ -870,7 +488,6 @@ class PivotToListAdapter(models.AbstractModel):
                     round(value / denominator * 100, 2) if denominator else 0.0
                 )
 
-    # flake8: noqa: C901
     def _pivot_multidim_to_list_data(self):
         """
         Multi-dimensional pivot table with hierarchical rows and multiple measures.
@@ -944,19 +561,22 @@ class PivotToListAdapter(models.AbstractModel):
             # the main query lacks after all the rest
             ranks = [
                 (
-                    self._slot_rank(target_model, base_domain, slot)
+                    slot_rank(target_model, base_domain, slot)
                     if slot.groups_policy in ("found", "listed_found")
                     else {}
                 )
                 for slot in row_slots
             ]
+            # A listed group the data has nothing for stops at its own level:
+            # its key is shorter than the rows' slots
             row_key_tuples.sort(
                 key=lambda keys: [
-                    rank.get(key, len(rank)) for rank, key in zip(ranks, keys)
+                    rank.get(key, len(rank))
+                    for rank, key in zip(ranks, keys, strict=False)
                 ]
             )
-        row_ranges = [self._date_ranges(groups, slot) for slot in row_slots]
-        col_ranges = self._date_ranges(groups, col_slot) if col_slot else {}
+        row_ranges = [slot.date_ranges(groups) for slot in row_slots]
+        col_ranges = col_slot.date_ranges(groups) if col_slot else {}
         # Under another dimension, a date's empty intervals would be repeated
         # under each of its groups
         if len(row_slots) == 1:
@@ -966,25 +586,25 @@ class PivotToListAdapter(models.AbstractModel):
             )
             for group in filled:
                 raw = group[row_slot.groupby]
-                row_key_tuples.append((self._group_key(raw),))
+                row_key_tuples.append((group_key(raw),))
                 row_raw_data[row_key_tuples[-1]] = [raw]
             if filled:
-                in_time = self._time_order(row_ranges[0])
+                in_time = time_order(row_ranges[0])
                 row_key_tuples.sort(key=lambda keys: in_time(keys[0]))
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_slots)
         if col_slot:
             # The query sorts by the rows first
-            rank = self._slot_rank(target_model, base_domain, col_slot)
+            rank = slot_rank(target_model, base_domain, col_slot)
             col_keys.sort(key=lambda key: rank.get(key, len(rank)))
             filled = self._empty_date_groups(
                 target_model, col_slot, col_ranges, settings
             )
             for group in filled:
                 raw = group[col_slot.groupby]
-                col_keys.append(self._group_key(raw))
+                col_keys.append(group_key(raw))
                 col_raw_data[col_keys[-1]] = raw
             if filled:
-                col_keys.sort(key=self._time_order(col_ranges))
+                col_keys.sort(key=time_order(col_ranges))
             col_keys, col_raw_data = arrange_flat_keys(col_keys, col_raw_data, col_slot)
 
         # Each slot's display field, read once for all its records
@@ -1042,7 +662,7 @@ class PivotToListAdapter(models.AbstractModel):
         if col_keys:
             for col_key in col_keys:
                 raw_val = col_raw_data.get(col_key, False)
-                col_raw_values.append(self._drill_value(raw_val, col_ranges))
+                col_raw_values.append(drill_value(raw_val, col_ranges))
 
         return {
             "type": "pivot_table",
@@ -1246,8 +866,8 @@ class PivotToListAdapter(models.AbstractModel):
 
                 # Store raw values for drill-down (preserve tuples as lists for JSON)
                 raw_values_list = [
-                    self._drill_value(raw, ranges)
-                    for raw, ranges in zip(raw_values, row_ranges)
+                    drill_value(raw, ranges)
+                    for raw, ranges in zip(raw_values, row_ranges, strict=False)
                 ]
 
                 hierarchical_rows.append(

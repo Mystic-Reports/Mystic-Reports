@@ -15,19 +15,20 @@ _logger = logging.getLogger(__name__)
 
 
 class DatavizWidgetMixin(models.AbstractModel):
-    """
-    Abstract mixin providing reusable data visualization configuration and logic.
+    """A data widget: a chart, a simple table or a pivot table of a model's
+    records.
 
-    This mixin provides:
-    - Widget type configuration (chart, table)
-    - Chart configuration (axes, aggregation, series)
-    - Table configuration (simple table, pivot table)
-    - Data fetching and formatting logic
-    - Validation logic for widget configurations
+    This file holds its configuration: the fields, their checks and
+    onchanges, and ``get_widget_data``, which hands each type to its own
+    code. That code extends this model, a file per type: the chart
+    (``dataviz_widget_chart``), the simple table
+    (``dataviz_widget_table_simple``), the pivot table
+    (``dataviz_widget_table_pivot``), and what the chart and the pivot share
+    of their slots (``dataviz_widget_slots``).
 
-    Concrete models must:
-    - Define table_field_ids with appropriate relation
-    - Implement any container-specific fields (e.g., dashboard_id, layout_id)
+    The model inheriting it declares the lines its tables are made of,
+    ``table_field_ids``, ``pivot_dimension_ids`` and ``pivot_measure_ids``,
+    on its own models of the line mixins.
     """
 
     _name = "dataviz.widget.mixin"
@@ -35,8 +36,6 @@ class DatavizWidgetMixin(models.AbstractModel):
     _inherit = [
         "mystic.domain.builder.mixin",
         "mystic.field.helper.mixin",
-        "dataviz.widget.data.formatter.mixin",
-        "dataviz.widget.table.adapter.mixin",
     ]
 
     name = fields.Char(required=True, index=True)

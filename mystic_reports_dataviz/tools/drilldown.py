@@ -17,6 +17,21 @@ STANDARD_ORDER = ("list", "kanban", "form", "calendar", "pivot", "graph", "activ
 READ_ONLY = {"create": False, "edit": False, "delete": False}
 
 
+def drill_value(raw_value, ranges):
+    """A grouped value as a widget's data carry it for a drill-down, read
+    back by `group_domain`: a date's group as its interval, since its label
+    cannot be searched, and a record as ``[id, name]``, JSON having no
+    tuples.
+
+    :param ranges: the intervals of the slot's date groups
+        (`Slot.date_ranges`)
+    """
+    bounds = ranges.get(raw_value) if isinstance(raw_value, str) else None
+    if bounds:
+        return bounds
+    return list(raw_value) if isinstance(raw_value, tuple) else raw_value
+
+
 def group_domain(field_name, value):
     """Domain of the records in one group of ``field_name``, the group given
     as a widget's data carry it for a drill-down: the Others group, a group

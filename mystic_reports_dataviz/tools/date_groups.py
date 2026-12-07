@@ -12,6 +12,16 @@ from odoo.tools.misc import get_lang
 MAX_INTERVALS = 1000
 
 
+def time_order(ranges):
+    """A sort key putting a date slot's keys in time, the group of the
+    records without a date last.
+
+    :param ranges: the intervals of the slot's date groups
+        (`Slot.date_ranges`)
+    """
+    return lambda key: (key not in ranges, ranges.get(key, {}).get("from", ""))
+
+
 def empty_date_groups(model, groupby, first, last):
     """One group per interval of ``groupby`` from the one holding ``first``
     to the one holding ``last``, labelled and bounded as ``read_group``
