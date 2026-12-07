@@ -1,18 +1,16 @@
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
 from ..tools.date_groups import empty_date_groups
-from ..tools.drilldown import drilldown_action
 from ..tools.listed_groups import (
     OTHERS,
     arrange_flat_keys,
     arrange_keys,
-    excluding,
     group_value,
     is_folded,
     is_others,
@@ -458,8 +456,9 @@ class PivotToListAdapter(models.AbstractModel):
         return filled
 
     def _drill_value(self, raw_value, ranges):
-        """A grouped value as the client sends it back to drill into it: a
-        date's group as its interval, since its label cannot be searched.
+        """A grouped value as the client sends it back to drill into it, read
+        back by `group_domain`: a date's group as its interval, since its
+        label cannot be searched.
 
         :param ranges: the intervals of the slot's date groups
         """
@@ -1296,260 +1295,3 @@ class PivotToListAdapter(models.AbstractModel):
         )
 
         return hierarchical_rows
-
-    def _build_drilldown_dimension_domain(self, dimension_filters):
-        """
-        Build domain clauses from dimension filters with validation.
-
-        Args:
-            dimension_filters: List of dicts with 'field_name' and 'value' keys
-                Example: [{"field_name": "country_id", "value": [5, "USA"]}, ...]
-
-        Returns:
-            list: Odoo domain clauses
-
-        Note:
-            A date's group comes as its interval, ``from`` and ``to``. Its
-            label (e.g., "April 2025") cannot be searched and is skipped.
-        """
-
-        domain = []
-        target_model = self.env[self.model_name]
-
-        for dim_filter in dimension_filters:
-            field_name = dim_filter["field_name"]
-            raw_val = dim_filter["value"]
-
-            # The Others category of a Top N chart: everything it did not keep
-            if is_others(raw_val):
-                domain.extend(excluding(field_name, raw_val["others_of"]))
-                continue
-            # A group a set line folds several values into
-            if is_folded(raw_val):
-                domain.append((field_name, "in", raw_val["group_of"]))
-                continue
-            # A date's group, sent as its interval
-            if isinstance(raw_val, dict) and "from" in raw_val:
-                domain.extend(
-                    [
-                        (field_name, ">=", raw_val["from"]),
-                        (field_name, "<", raw_val["to"]),
-                    ]
-                )
-                continue
-
-            # Get field type to validate value compatibility
-            field_obj = target_model._fields.get(field_name)
-
-            # Skip date/datetime fields with invalid values (grouped display strings)
-            if field_obj and field_obj.type in ("date", "datetime"):
-                # Check if value is a valid date type or can be parsed
-                if not isinstance(raw_val, (date, datetime)):
-                    # Try to parse if it's a string in ISO format
-                    if isinstance(raw_val, str):
-                        try:
-                            if field_obj.type == "date":
-                                datetime.strptime(raw_val, "%Y-%m-%d")
-                            else:
-                                datetime.fromisoformat(raw_val)
-                        except (ValueError, TypeError):
-                            # Invalid date format - skip this dimension in drill-down
-                            continue
-                    else:
-                        # Not a date and not a parseable string - skip
-                        continue
-
-            # Handle Many2one: [id, name] -> id
-            if isinstance(raw_val, (list, tuple)) and len(raw_val) == 2:
-                domain.append((field_name, "=", raw_val[0]))
-            elif raw_val is False:
-                domain.append((field_name, "=", False))
-            else:
-                domain.append((field_name, "=", raw_val))
-
-        return domain
-
-    def _make_drilldown_action(self, domain, name=None):
-        """
-        Create standard drill-down action dict.
-
-        Args:
-            domain: Odoo domain for filtering records
-            name: Optional action name (defaults to widget name)
-
-        Returns:
-            dict: ir.actions.act_window configuration
-        """
-        self.ensure_one()
-        return drilldown_action(self.env, self.model_name, domain, name or self.name)
-
-    @api.private
-    def get_dataset_action(self):
-        """Every record the widget is drawn from, in the view closest to the
-        widget: a chart as a graph grouped as the chart is, a pivot table as
-        a pivot with its rows, column and measures, anything else as a list.
-
-        A starting point rather than a copy: Odoo aggregates a field with
-        the field's own aggregator, and has no top N, display fields, shares
-        or measure conditions.
-        """
-        self.ensure_one()
-        view_type, view_context = self._dataset_view()
-        # Listed only draws the widget from the listed records alone; the
-        # other policies draw it from every record
-        if view_type == "pivot":
-            slots = self._pivot_settings().slots
-        elif view_type == "graph":
-            slots = self._chart_settings().slots
-        else:
-            slots = []
-        domain = expression.AND(
-            [
-                self._build_domain(),
-                [
-                    (slot.field_name, "in", slot.listed_values)
-                    for slot in slots
-                    if slot.groups_policy == "listed"
-                ],
-            ]
-        )
-        return drilldown_action(
-            self.env,
-            self.model_name,
-            domain,
-            self.name,
-            view_type=view_type,
-            view_context=view_context,
-        )
-
-    def _dataset_view(self):
-        """The view type and the context keys that lay it out like the widget.
-
-        :returns: (view type, context)
-        """
-        if self.widget_type == "chart":
-            settings = self._chart_settings()
-            context = {
-                "graph_mode": settings.chart_type,
-                "graph_groupbys": [slot.groupby for slot in settings.slots],
-            }
-            if settings.measure.aggregation != "count":
-                context["graph_measure"] = settings.measure.field_name
-            return "graph", context
-        if self.widget_type == "table" and self.table_mode == "pivot":
-            settings = self._pivot_settings()
-            return "pivot", {
-                "pivot_row_groupby": [slot.groupby for slot in settings.rows],
-                "pivot_column_groupby": (
-                    [settings.column.groupby] if settings.column else []
-                ),
-                "pivot_measures": [measure.field_name for measure in settings.measures],
-            }
-        return "list", {}
-
-    @api.private
-    def get_cell_drilldown_action(self, row_values, col_value=None, measure_idx=0):
-        """
-        Build domain for pivot table cell drill-down and return action.
-
-        Args:
-            row_values: List of raw dimension values [country_id, salesperson_id, ...]
-            col_value: Raw column dimension value (optional)
-            measure_idx: Measure index (for future multi-measure support)
-
-        Returns:
-            dict: ir.actions.act_window to open list view
-        """
-        self.ensure_one()
-
-        # Get base domain (includes period filters + custom domain from widget config)
-        base_domain = self._build_domain()
-
-        settings = self._pivot_settings()
-        col_slot, measures = settings.column, settings.measures
-
-        # Build dimension filters list
-        dimension_filters = []
-
-        # Add row dimensions
-        for idx, row_slot in enumerate(settings.rows):
-            if idx < len(row_values):
-                dimension_filters.append(
-                    {
-                        "field_name": row_slot.field_name,
-                        "value": row_values[idx],
-                    }
-                )
-
-        # Add column dimension if present
-        if col_slot and col_value is not None:
-            dimension_filters.append(
-                {
-                    "field_name": col_slot.field_name,
-                    "value": col_value,
-                }
-            )
-
-        # Build cell-specific domain using reusable helper
-        cell_domain = self._build_drilldown_dimension_domain(dimension_filters)
-
-        # Combine domains
-        final_domain = expression.AND([base_domain, cell_domain])
-        # A measure with a condition opens the records it matches
-        if 0 <= measure_idx < len(measures):
-            condition = measures[measure_idx].condition
-            if condition:
-                final_domain = expression.AND([final_domain, condition])
-
-        return self._make_drilldown_action(final_domain)
-
-    @api.private
-    def get_chart_drilldown_action(self, x_value, series_value=None):
-        """
-        Build domain for chart drill-down and return action.
-
-        Args:
-            x_value: Value from X-axis field (date, category, etc.)
-            series_value: Value from series field (optional)
-
-        Returns:
-            dict: ir.actions.act_window to open list view
-
-        Note:
-            The values are of the fields of the chart's axis and series, as
-            its settings name them; any chart type.
-        """
-        self.ensure_one()
-
-        # Get base domain (includes period filters + custom domain)
-        base_domain = self._build_domain()
-        settings = self._chart_settings()
-
-        # Build dimension filters list
-        dimension_filters = []
-
-        # Add X-axis filter
-        if x_value is not None:
-            dimension_filters.append(
-                {
-                    "field_name": settings.axis.field_name,
-                    "value": x_value,
-                }
-            )
-
-        # Add series filter if present
-        if settings.series and series_value is not None:
-            dimension_filters.append(
-                {
-                    "field_name": settings.series.field_name,
-                    "value": series_value,
-                }
-            )
-
-        # Build chart-specific domain using reusable helper
-        chart_domain = self._build_drilldown_dimension_domain(dimension_filters)
-
-        # Combine domains
-        final_domain = expression.AND([base_domain, chart_domain])
-
-        return self._make_drilldown_action(final_domain)

@@ -235,18 +235,46 @@ class TestEmptyDates(DatavizTestCase):
 
         def opened(day):
             value = data["raw_x_values"][data["labels"].index(day)]
-            action = chart.get_chart_drilldown_action(value)
+            action = chart.dashboard_drilldown({"x_value": value})
             return self.env["res.partner"].search(action["domain"])
 
         self.assertEqual(data["labels"], days(9, 10, 11, 12, 13))
         self.assertEqual(opened("12 Oct 2026"), partners[0])
         self.assertFalse(opened("11 Oct 2026"))
 
+    def test_a_drill_down_into_the_records_without_a_date_opens_those_only(self):
+        mails = self.env["mail.mail"].create(
+            [
+                {"subject": "Scheduled", "scheduled_date": datetime(2026, 10, 12, 10)},
+                {"subject": "Not scheduled"},
+            ]
+        )
+        chart = self.Widget.create(
+            {
+                "name": "Mails by day",
+                "widget_type": "chart",
+                "chart_type": "bar",
+                "model_id": self.env["ir.model"]._get("mail.mail").id,
+                "domain": f"[('id', 'in', {mails.ids})]",
+                "x_axis_field_id": self.env["ir.model.fields"]
+                ._get("mail.mail", "scheduled_date")
+                .id,
+                "x_axis_interval": "day",
+                "y_axis_aggregation": "count",
+            }
+        )
+        data = chart.get_widget_data()
+        not_set = data["raw_x_values"][data["labels"].index("Not set")]
+
+        action = chart.dashboard_drilldown({"x_value": not_set})
+
+        self.assertEqual(self.env["mail.mail"].search(action["domain"]), mails[1])
+
     def test_a_pivot_drill_down_opens_the_records_of_the_date_clicked(self):
         pivot = self._pivot([{"field_id": self.rate_day.id, "date_granularity": "day"}])
 
         row = pivot.get_widget_data()["rows"][-1]
-        action = pivot.get_cell_drilldown_action(row["raw_values"])
+        action = pivot.dashboard_drilldown({"row_values": row["raw_values"]})
 
         self.assertEqual(
             self.env["res.currency.rate"].search(action["domain"]), self.rates[1]

@@ -89,7 +89,9 @@ class TestChartTopN(TransactionCase):
     def test_a_drill_down_offers_the_views_the_model_has(self):
         """The four default views always; others, such as partners' kanban and
         activity views, when the model defines them; a calendar it does not."""
-        action = self.widget.get_chart_drilldown_action(self.partners[0].country_id.id)
+        action = self.widget.dashboard_drilldown(
+            {"x_value": self.partners[0].country_id.id}
+        )
 
         types = action["view_mode"].split(",")
         self.assertEqual(types[:3], ["list", "kanban", "form"])
@@ -173,7 +175,7 @@ class TestChartTopN(TransactionCase):
     ):
         ua, de = (self.env.ref(f"base.{c}").id for c in ("ua", "de"))
 
-        action = self.widget.get_chart_drilldown_action({"others_of": [ua, de]})
+        action = self.widget.dashboard_drilldown({"x_value": {"others_of": [ua, de]}})
 
         self.assertEqual(
             self.env["res.partner"].search(action["domain"]), self.partners[5]

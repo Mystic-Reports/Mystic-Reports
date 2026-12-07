@@ -210,7 +210,7 @@ class TestWidgetFromView(TransactionCase):
         widget = self._widget("pivot", pivot, env=env, date_field="create_date")
 
         self.assertEqual(widget.with_env(env)._dataset_view(), ("pivot", pivot))
-        action = widget.with_env(env).get_dataset_action()
+        action = widget.with_env(env).dashboard_dataset()
         self.assertEqual(action["views"][0][1], "pivot")
         self.assertEqual(action["context"]["pivot_row_groupby"], ["country_id"])
         self.assertIn(widget.id, self.dashboard.item_ids.mapped("item_id"))

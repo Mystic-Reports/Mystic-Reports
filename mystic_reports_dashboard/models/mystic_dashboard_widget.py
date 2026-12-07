@@ -4,22 +4,20 @@ from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools import LazyTranslate
 
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import (
+    drilldown_action,
+    group_domain,
+)
+
 from .mystic_dashboard_widget_mixin import widget_query
 
 _lt = LazyTranslate(__name__)
 
 
 class MysticDashboardWidget(models.Model):
-    """Dashboard widget model for data visualizations (charts and tables).
-
-    Inherits all visualization logic from dataviz.widget.mixin.
-    This model adds dashboard-specific fields, relationships, and cloning functionality.
-
-    Supports cloning widgets with:
-    - Smart naming with (copy) suffix
-    - Full O2M record duplication (table columns, pivot dimensions/measures)
-    - Archive/restore functionality with frontend placeholder
-    """
+    """A chart or a table on a dashboard: dataviz's widget, which configures
+    it and computes its figures, with what the dashboard asks of it, the
+    records behind its figures included (drill-down, dataset)."""
 
     _name = "mystic.dashboard.widget"
     _inherit = [
@@ -395,16 +393,48 @@ class MysticDashboardWidget(models.Model):
         }
 
     def _dashboard_drilldown_action(self, target):
-        """A pivot table's cell (``row_values``, ``col_value``,
-        ``measure_idx``), or a chart's point (``x_value``, ``series_value``)."""
+        """The widget's records in the group clicked, each value as the
+        widget's data carry it (`group_domain`): a pivot table's cell
+        (``row_values``, ``col_value``, ``measure_idx``) or a chart's point
+        (``x_value``, ``series_value``)."""
         if self.widget_type == "table":
-            return self.get_cell_drilldown_action(
-                target["row_values"],
-                target.get("col_value"),
-                target.get("measure_idx", 0),
-            )
-        return self.get_chart_drilldown_action(
-            target["x_value"], target.get("series_value")
+            clicked = self._cell_domain(target)
+        else:
+            clicked = self._point_domain(target)
+        return drilldown_action(
+            self.env,
+            self.model_name,
+            expression.AND([self._build_domain(), clicked]),
+            self.name,
+        )
+
+    def _cell_domain(self, target):
+        """The records of a pivot table's cell, as its measure counts them."""
+        settings = self._pivot_settings()
+        # A subtotal's row carries the values of its outer dimensions only
+        clicked = list(zip(settings.rows, target["row_values"], strict=False))
+        if settings.column and target.get("col_value") is not None:
+            clicked.append((settings.column, target["col_value"]))
+        domains = [group_domain(slot.field_name, value) for slot, value in clicked]
+        measure_idx = target.get("measure_idx", 0)
+        # A measure with a condition opens the records it matches
+        if 0 <= measure_idx < len(settings.measures):
+            domains.append(settings.measures[measure_idx].condition or [])
+        return expression.AND(domains)
+
+    def _point_domain(self, target):
+        """The records of a chart's point: its group on the axis and, of a
+        chart in series, its series'."""
+        settings = self._chart_settings()
+        clicked = [(settings.axis, target["x_value"])]
+        if settings.series:
+            clicked.append((settings.series, target.get("series_value")))
+        return expression.AND(
+            [
+                group_domain(slot.field_name, value)
+                for slot, value in clicked
+                if value is not None
+            ]
         )
 
     # No environment to translate with where a method is declared
@@ -412,8 +442,66 @@ class MysticDashboardWidget(models.Model):
     @widget_query(on_error=_lt("Opening the dataset failed"))
     def dashboard_dataset(self):
         """The action opening every record the widget is drawn from, for the
-        dashboard period it is shown for."""
-        return self.get_dataset_action()
+        dashboard period it is shown for, in the view closest to the widget:
+        a chart as a graph grouped as the chart is, a pivot table as a pivot
+        with its rows, column and measures, anything else as a list.
+
+        A starting point rather than a copy: Odoo aggregates a field with
+        the field's own aggregator, and has no top N, display fields, shares
+        or measure conditions.
+        """
+        view_type, view_context = self._dataset_view()
+        # Listed only draws the widget from the listed records alone; the
+        # other policies draw it from every record
+        if view_type == "pivot":
+            slots = self._pivot_settings().slots
+        elif view_type == "graph":
+            slots = self._chart_settings().slots
+        else:
+            slots = []
+        domain = expression.AND(
+            [
+                self._build_domain(),
+                [
+                    (slot.field_name, "in", slot.listed_values)
+                    for slot in slots
+                    if slot.groups_policy == "listed"
+                ],
+            ]
+        )
+        return drilldown_action(
+            self.env,
+            self.model_name,
+            domain,
+            self.name,
+            view_type=view_type,
+            view_context=view_context,
+        )
+
+    def _dataset_view(self):
+        """The view type and the context keys that lay it out like the widget.
+
+        :returns: (view type, context)
+        """
+        if self.widget_type == "chart":
+            settings = self._chart_settings()
+            context = {
+                "graph_mode": settings.chart_type,
+                "graph_groupbys": [slot.groupby for slot in settings.slots],
+            }
+            if settings.measure.aggregation != "count":
+                context["graph_measure"] = settings.measure.field_name
+            return "graph", context
+        if self.widget_type == "table" and self.table_mode == "pivot":
+            settings = self._pivot_settings()
+            return "pivot", {
+                "pivot_row_groupby": [slot.groupby for slot in settings.rows],
+                "pivot_column_groupby": (
+                    [settings.column.groupby] if settings.column else []
+                ),
+                "pivot_measures": [measure.field_name for measure in settings.measures],
+            }
+        return "list", {}
 
     def _dashboard_sketch_kind(self):
         if self.widget_type == "table":

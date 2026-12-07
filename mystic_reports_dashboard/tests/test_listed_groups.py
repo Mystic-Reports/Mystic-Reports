@@ -173,7 +173,9 @@ class TestListedGroups(DatavizTestCase):
             data["rows"][1]["raw_values"],
             [{"group_of": ["invoice", "delivery"], "label": "Shipping"}],
         )
-        action = widget.get_cell_drilldown_action(data["rows"][1]["raw_values"])
+        action = widget.dashboard_drilldown(
+            {"row_values": data["rows"][1]["raw_values"]}
+        )
         self.assertIn(("type", "in", ["invoice", "delivery"]), action["domain"])
 
     def test_a_record_with_its_subtree_is_one_group(self):
@@ -367,7 +369,7 @@ class TestListedGroups(DatavizTestCase):
         # Clicking Others opens exactly the records it stands for
         others_raw = data["rows"][1]["raw_values"]
         self.assertEqual(others_raw, [{"others_of": [self.ua.id]}])
-        action = widget.get_cell_drilldown_action(others_raw)
+        action = widget.dashboard_drilldown({"row_values": others_raw})
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(
             opened, self.partners.filtered(lambda p: p.country_id != self.ua)
@@ -398,11 +400,29 @@ class TestListedGroups(DatavizTestCase):
             ],
         )
         # A sub-row of Others drills down to the left-out records of its type
-        action = widget.get_cell_drilldown_action(data["rows"][5]["raw_values"])
+        action = widget.dashboard_drilldown(
+            {"row_values": data["rows"][5]["raw_values"]}
+        )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(
             opened, self.partners.filtered(lambda p: p.country_id == self.pl)
         )
+
+    def test_a_listed_group_without_records_drills_into_none_under_another(self):
+        """Its row stops at its own level, without a value of the next
+        dimension: its zero opens no records, rather than failing."""
+        widget = self._pivot(
+            [
+                (self.field_type, "listed_found", ["other", "contact"]),
+                (self.field_country, "found", []),
+            ]
+        )
+        row = widget.get_widget_data()["rows"][0]
+        self.assertEqual(row["raw_values"], ["other"])
+
+        action = widget.dashboard_drilldown({"row_values": row["raw_values"]})
+
+        self.assertFalse(self.env["res.partner"].search(action["domain"]))
 
     def test_shares_with_others_add_up_to_the_whole(self):
         widget = self._pivot(
@@ -600,8 +620,8 @@ class TestListedGroups(DatavizTestCase):
         ua_row = next(
             row for row in data["rows"] if row["row_labels"] == [self.ua.display_name]
         )
-        action = widget.get_cell_drilldown_action(
-            ua_row["raw_values"], data["col_raw_values"][1]
+        action = widget.dashboard_drilldown(
+            {"row_values": ua_row["raw_values"], "col_value": data["col_raw_values"][1]}
         )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(
@@ -666,10 +686,10 @@ class TestListedGroups(DatavizTestCase):
         folded = self._pivot([(self.field_country, "listed_others", [self.ua])])
 
         listed_records = self.env["res.partner"].search(
-            listed.get_dataset_action()["domain"]
+            listed.dashboard_dataset()["domain"]
         )
         folded_records = self.env["res.partner"].search(
-            folded.get_dataset_action()["domain"]
+            folded.dashboard_dataset()["domain"]
         )
 
         self.assertEqual(

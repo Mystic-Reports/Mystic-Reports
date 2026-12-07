@@ -502,11 +502,7 @@ class TestDashboardViewCalls(HttpCase):
         multi = self.env["mystic.dashboard.multi.widget"].create({"name": "Sources"})
         for widget, method, args in (
             (self.chart_widget, "get_widget_data", []),
-            (self.chart_widget, "get_dataset_action", []),
-            (self.chart_widget, "get_chart_drilldown_action", ["Alpha Corp"]),
-            (self.table_widget, "get_cell_drilldown_action", [[]]),
             (multi, "get_widget_data", []),
-            (multi, "get_source_drilldown_action", [0, "2026-01-01"]),
         ):
             with self.assertRaises(JsonRpcException, msg=method), mute_logger(
                 "odoo.http"

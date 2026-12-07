@@ -4,8 +4,13 @@ from datetime import date, datetime, time
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+from odoo.osv import expression
 
 from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import (
+    drilldown_action,
+    group_domain,
+)
 
 
 class MysticDashboardMultiWidget(models.Model):
@@ -144,10 +149,34 @@ class MysticDashboardMultiWidget(models.Model):
         }
 
     def _dashboard_drilldown_action(self, target):
-        """A source's point: ``source_id``, ``x_value`` (the period's key)
-        and ``x_label``."""
-        return self.get_source_drilldown_action(
-            target["source_id"], target["x_value"], target.get("x_label")
+        """The records behind one source's value for one period, as the
+        source's chart holds them: a source's point, ``source_id``,
+        ``x_value`` (the period's key, its first day in ISO format) and
+        ``x_label`` (the period's label, for the title).
+
+        :raise UserError: for a source not of this widget, or without its
+            model or date field yet
+        """
+        source = self.data_source_ids.filtered(lambda s: s.id == target["source_id"])
+        chart = source and self._source_chart(source)
+        if not chart:
+            raise UserError(self.env._("Data source not found"))
+        axis = chart._chart_settings().axis
+        # The period's bounds as the chart gives them, for the source's field
+        start = datetime.combine(date.fromisoformat(target["x_value"]), time.min)
+        (period,) = empty_date_groups(
+            chart.env[chart.model_name], axis.groupby, start, start
+        )
+        return drilldown_action(
+            self.env,
+            chart.model_name,
+            expression.AND(
+                [
+                    chart._build_domain(),
+                    group_domain(axis.field_name, period["__range"][axis.groupby]),
+                ]
+            ),
+            f"{source.label} - {target.get('x_label') or target['x_value']}",
         )
 
     @api.model
@@ -341,30 +370,3 @@ class MysticDashboardMultiWidget(models.Model):
             ]
             for group in empty_date_groups(model, groupby, first, last)
         }
-
-    @api.private
-    def get_source_drilldown_action(self, source_id, x_value, x_label=None):
-        """The records behind one source's value for one period, as the
-        source's chart drills into them.
-
-        :param source_id: one of this widget's sources
-        :param x_value: the period's key, its first day in ISO format
-        :param x_label: the period's label, for the title
-        :return: dict, an ir.actions.act_window
-        :raise UserError: for a source not of this widget, or without its
-            model or date field yet
-        """
-        self.ensure_one()
-        source = self.data_source_ids.filtered(lambda s: s.id == source_id)
-        chart = source and self._source_chart(source)
-        if not chart:
-            raise UserError(self.env._("Data source not found"))
-        # The period's bounds as the chart gives them, for the source's field
-        groupby = f"{source.sudo().date_field_id.name}:{self.x_axis_interval}"
-        start = datetime.combine(date.fromisoformat(x_value), time.min)
-        (period,) = empty_date_groups(
-            chart.env[chart.model_name], groupby, start, start
-        )
-        action = chart.get_chart_drilldown_action(period["__range"][groupby])
-        action["name"] = f"{source.label} - {x_label or x_value}"
-        return action
