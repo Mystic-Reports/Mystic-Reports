@@ -27,6 +27,7 @@ from . import test_js
 from . import test_field_selection
 from . import test_chart_date_series
 from . import test_percentage_mode
+from . import test_pivot_excel_color
 from . import test_listed_groups
 from . import test_chart_listed_groups
 from . import test_widget_copy

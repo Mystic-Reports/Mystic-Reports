@@ -6,7 +6,7 @@ import {patchTranslations} from "@web/../tests/web_test_helpers";
 beforeEach(() => patchTranslations());
 
 /**
- * The sheet /web/pivot/export_xlsx writes from a payload, row by row from
+ * The sheet the pivot export writes from a payload, row by row from
  * column A, bold cells starred: header rows first, each header as wide as it
  * says, then a row title and its values.
  *
@@ -107,6 +107,51 @@ test("a pivot of one measure exports one header row and a plain Total column", (
         ["1st brigade", "3", "1", "*4*"],
         ["2nd brigade", "0", "2", "*2*"],
     ]);
+});
+
+test("a coloured pivot exports each figure's fill, and nothing else's", () => {
+    const table = {
+        type: "pivot_table",
+        color_scale: "row",
+        row_headers: ["Unit"],
+        col_headers: [["Kyiv"], ["Lviv"]],
+        measure_labels: ["Count"],
+        measure_count: 1,
+        rows: [
+            {row_labels: ["1st brigade"], cells: [1, 9], hierarchy_meta: {level: 0}},
+            {
+                row_labels: ["All"],
+                cells: [1, 9],
+                hierarchy_meta: {level: 0, is_subtotal: true},
+            },
+        ],
+        row_totals: [[10], [10]],
+        show_row_totals: true,
+        show_col_totals: false,
+    };
+    const palette = {series: ["#a4c2f4", "#1c4587"], sequential: true};
+
+    const payload = buildExcelExportPayload(table, "Hits by city", palette);
+    // The first row only names the row dimension
+    const [low, high, total] = payload.rows[1].values;
+    expect(low).toEqual({
+        value: 1,
+        is_bold: false,
+        bg_color: "#a4c2f4",
+        font_color: "#1f1f1f",
+    });
+    expect(high.bg_color).toBe("#1c4587");
+    expect(high.font_color).toBe("#ffffff");
+    // The total and a subtotal are not figures of the scale
+    expect(total.bg_color).toBe(undefined);
+    expect(payload.rows[2].values[0].bg_color).toBe(undefined);
+
+    const plain = buildExcelExportPayload(
+        {...table, color_scale: "none"},
+        "Hits by city",
+        palette
+    );
+    expect(plain.rows[1].values[0].bg_color).toBe(undefined);
 });
 
 test("a simple table exports its header and rows as they are, anything else nothing", () => {

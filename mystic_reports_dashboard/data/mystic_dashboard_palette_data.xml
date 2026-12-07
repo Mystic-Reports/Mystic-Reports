@@ -68,4 +68,48 @@
         </field>
     </record>
 
+    <!-- A pivot colour scale's own: the smallest figure red, the largest
+         green, as a spreadsheet shades them. The ends differ by hue, not by
+         lightness, so dark mode keeps their order and only mutes them; the
+         figures stay printed for a reader who cannot tell red from green -->
+    <record id="palette_red_yellow_green" model="mystic.dashboard.palette">
+        <field name="name">Red-Yellow-Green</field>
+        <field name="kind">sequential</field>
+        <field name="color_ids">
+            <record id="palette_red_yellow_green_1" model="mystic.dashboard.palette.color">
+                <field name="color">#f8696b</field>
+                <field name="dark_color">#9b3a3c</field>
+            </record>
+            <record id="palette_red_yellow_green_2" model="mystic.dashboard.palette.color">
+                <field name="color">#ffeb84</field>
+                <field name="dark_color">#7a6b14</field>
+            </record>
+            <record id="palette_red_yellow_green_3" model="mystic.dashboard.palette.color">
+                <field name="color">#63be7b</field>
+                <field name="dark_color">#2e7d4f</field>
+            </record>
+        </field>
+    </record>
+
+    <!-- The same colours the other way round, for figures where less is
+         better: costs, overdue invoices, open tickets -->
+    <record id="palette_green_yellow_red" model="mystic.dashboard.palette">
+        <field name="name">Green-Yellow-Red</field>
+        <field name="kind">sequential</field>
+        <field name="color_ids">
+            <record id="palette_green_yellow_red_1" model="mystic.dashboard.palette.color">
+                <field name="color">#63be7b</field>
+                <field name="dark_color">#2e7d4f</field>
+            </record>
+            <record id="palette_green_yellow_red_2" model="mystic.dashboard.palette.color">
+                <field name="color">#ffeb84</field>
+                <field name="dark_color">#7a6b14</field>
+            </record>
+            <record id="palette_green_yellow_red_3" model="mystic.dashboard.palette.color">
+                <field name="color">#f8696b</field>
+                <field name="dark_color">#9b3a3c</field>
+            </record>
+        </field>
+    </record>
+
 </odoo>

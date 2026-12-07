@@ -380,6 +380,23 @@ class DatavizWidgetMixin(models.AbstractModel):
         help="Display total row summing values down each column",
     )
 
+    pivot_color_scale = fields.Selection(
+        [
+            ("none", "None"),
+            ("row", "Relative to the row"),
+            ("column", "Relative to the column"),
+            ("table", "Relative to the dataset"),
+        ],
+        string="Color Scale",
+        default="none",
+        required=True,
+        help="Shade each figure from the first colour of the palette to the "
+        "last, by where its value sits between the smallest and the largest: "
+        "of its row, of its column, or of every figure in the dataset. Each "
+        "measure is scaled on its own. Totals, subtotals and blank cells stay "
+        "plain.",
+    )
+
     pivot_measure_headers = fields.Selection(
         [
             ("auto", "When needed"),

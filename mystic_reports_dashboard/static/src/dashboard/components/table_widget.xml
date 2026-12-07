@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.TableWidget">
-        <div class="o_dashboard_widget_table h-100 overflow-auto">
+        <div class="o_dashboard_widget_table h-100 overflow-auto" t-ref="root">
             <SimpleTable t-if="this.tableData?.type === 'simple_table'"
                          tableData="this.tableData"/>
             <PivotTable t-elif="this.tableData?.type === 'pivot_table'"
                         tableData="this.tableData"
+                        cellStyles="this.cellStyles || []"
                         onCellClick.bind="onCellClick"/>
         </div>
     </t>

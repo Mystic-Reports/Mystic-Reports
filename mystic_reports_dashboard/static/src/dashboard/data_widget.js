@@ -5,14 +5,17 @@ import {ChartWidget} from "./components/chart_widget";
 import {TableWidget} from "./components/table_widget";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
+import {resolveChartPalette} from "../utils/chart_colors";
 import {periodParams} from "./periods";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
+import {pivotCellFills} from "../utils/pivot_color_scale";
 import {widgetPlaceholders} from "./placeholders";
 import {widgetTitle} from "./dashboard_widget_frame";
 
 /**
- * Build the /web/pivot/export_xlsx payload for a simple table widget.
+ * The simple table as a pivot-export payload. The shape matches Odoo's
+ * exporter; a dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
@@ -124,15 +127,36 @@ function totalCells(tableData, totals) {
 }
 
 /**
- * Build the /web/pivot/export_xlsx payload for a pivot table widget.
+ * One exported figure: its value, and the colour scale's fill when the
+ * table shades that cell. Totals and blanks carry none.
+ *
+ * @param {*} value
+ * @param {Boolean} isBold
+ * @param {{bg: String, ink: String}|null} fill
+ * @returns {Object}
+ */
+function exportCell(value, isBold, fill) {
+    const cell = {value: value ?? "", is_bold: isBold};
+    if (fill) {
+        cell.bg_color = fill.bg;
+        cell.font_color = fill.ink;
+    }
+    return cell;
+}
+
+/**
+ * The pivot as an export payload. The shape matches Odoo's exporter; a
+ * dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
+ * @param {{series: String[], sequential: Boolean}|null} palette The light
+ *     palette, as a sheet is a light page
  * @returns {Object}
  */
-function buildPivotTableExportPayload(tableData, sheetTitle) {
+function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
     const colHeaders = tableData.col_headers || [];
-    // Standard /web/pivot/export_xlsx always leaves header cell A blank.
+    // Odoo's exporter leaves header cell A blank, and so does ours.
     // Put row-dimension name in column A via a synthetic first data row (table shifts down).
     const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
 
@@ -150,13 +174,14 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
         }
     }
 
+    const fills = pivotCellFills(tableData, palette?.series || [], palette?.sequential);
     const rows = (tableData.rows || []).map((row, rowIndex) => {
         const labels = row.row_labels || [];
         const titleLabel = labels.find((label) => label) || labels[0] || "";
-        const values = (row.cells || []).map((value) => ({
-            value: value ?? "",
-            is_bold: Boolean(row.hierarchy_meta?.is_subtotal),
-        }));
+        const bold = Boolean(row.hierarchy_meta?.is_subtotal);
+        const values = (row.cells || []).map((value, colIndex) =>
+            exportCell(value, bold, fills?.[rowIndex]?.[colIndex])
+        );
         values.push(...totalCells(tableData, tableData.row_totals?.[rowIndex]));
         return {
             title: titleLabel,
@@ -199,13 +224,14 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
 }
 
 /**
- * Convert widget table data into the payload expected by /web/pivot/export_xlsx.
+ * Convert widget table data into the dashboard's pivot-export payload.
  *
  * @param {Object} tableData
  * @param {String} title
+ * @param {{series: String[], sequential: Boolean}|null} [palette]
  * @returns {Object|null}
  */
-export function buildExcelExportPayload(tableData, title) {
+export function buildExcelExportPayload(tableData, title, palette = null) {
     if (!tableData || tableData.error) {
         return null;
     }
@@ -220,7 +246,7 @@ export function buildExcelExportPayload(tableData, title) {
         return buildSimpleTableExportPayload(tableData, sheetTitle);
     }
     if (tableData.type === "pivot_table") {
-        return buildPivotTableExportPayload(tableData, sheetTitle);
+        return buildPivotTableExportPayload(tableData, sheetTitle, palette);
     }
     return null;
 }
@@ -297,14 +323,16 @@ export class DataWidgetButtons extends Component {
                 return;
             }
 
-            const payload = buildExcelExportPayload(tableData, this.widgetTitle);
+            // A sheet is white, so the scale's light colours, not the dark page's
+            const palette = resolveChartPalette(null, this.props.widget.palette);
+            const payload = buildExcelExportPayload(tableData, this.widgetTitle, palette);
             if (!payload || !payload.rows.length) {
                 this.notification.add(_t("No data to export"), {type: "warning"});
                 return;
             }
 
             await download({
-                url: "/web/pivot/export_xlsx",
+                url: "/mystic_dashboard/pivot/export_xlsx",
                 data: {
                     data: new Blob([JSON.stringify(payload)], {type: "application/json"}),
                 },
