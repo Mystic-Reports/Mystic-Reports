@@ -41,7 +41,7 @@ class TestChartTopN(TransactionCase):
         )
 
     def test_top_n_keeps_the_largest_categories_largest_first(self):
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["labels"], ["Ukraine", "Germany"])
         self.assertEqual(data["datasets"][0]["data"], [3, 2])
@@ -49,7 +49,7 @@ class TestChartTopN(TransactionCase):
     def test_top_n_ranks_categories_by_their_total_over_the_series(self):
         self.widget.series_field_id = self.field_type
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["labels"], ["Ukraine", "Germany"])
         self.assertEqual(data["datasets"][0]["data"], [3, 2])
@@ -59,14 +59,14 @@ class TestChartTopN(TransactionCase):
             {"x_axis_field_id": self.field_create_date.id, "x_axis_interval": "year"}
         )
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["datasets"][0]["data"], [6])
 
     def test_zero_shows_every_category(self):
         self.widget.top_n = 0
 
-        self.assertEqual(len(self.widget._format_read_group_data()["labels"]), 3)
+        self.assertEqual(len(self.widget.get_widget_data()["labels"]), 3)
 
     def test_a_table_shows_every_row_at_zero_and_as_many_as_told_otherwise(self):
         table = self.env["mystic.dashboard.widget"].create(
@@ -113,7 +113,7 @@ class TestChartTopN(TransactionCase):
     def test_others_gathers_what_top_n_left_out(self):
         self.widget.top_n_others = True
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["labels"], ["Ukraine", "Germany", "Others"])
         self.assertEqual(data["datasets"][0]["data"], [3, 2, 1])
@@ -123,7 +123,7 @@ class TestChartTopN(TransactionCase):
     def test_others_has_a_part_in_every_series(self):
         self.widget.write({"top_n_others": True, "series_field_id": self.field_type.id})
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["labels"], ["Ukraine", "Germany", "Others"])
         self.assertEqual(data["datasets"][0]["data"], [3, 2, 1])
@@ -143,7 +143,7 @@ class TestChartTopN(TransactionCase):
             }
         )
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         # Poland alone averages 10; the rest, 1+2+3+4+4 over five partners
         self.assertEqual(data["labels"], ["Poland", "Others"])
@@ -158,7 +158,7 @@ class TestChartTopN(TransactionCase):
             }
         )
 
-        data = self.widget._format_read_group_data()
+        data = self.widget.get_widget_data()
 
         self.assertEqual(data["datasets"][0]["data"], [3, 2, 2])
 
@@ -166,7 +166,7 @@ class TestChartTopN(TransactionCase):
         self.widget.write({"top_n": 5, "top_n_others": True})
 
         self.assertEqual(
-            self.widget._format_read_group_data()["labels"],
+            self.widget.get_widget_data()["labels"],
             ["Ukraine", "Germany", "Poland"],
         )
 

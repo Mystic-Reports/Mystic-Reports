@@ -88,7 +88,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.pl, self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Poland and Ukraine as listed, then Germany and the unset country as
         # the data orders them
@@ -110,7 +110,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], [self.ua.display_name, "Решта"])
         self.assertEqual(data["datasets"][0]["data"], [4, 4])
@@ -129,7 +129,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=self._types("contact").id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Categories in their own order, Poland included, which only the
         # folded records have
@@ -176,7 +176,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=self._types("contact").id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Contacts only: 3 Ukrainian against 2 German and 1 without country
         self.assertEqual(data["labels"], [self.ua.display_name, "Others"])
@@ -190,7 +190,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.pl, self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], [self.pl.display_name, self.ua.display_name])
         self.assertEqual(data["datasets"][0]["data"], [0, 0])
@@ -222,7 +222,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["label_colors"], ["#112233", None, None])
         self.assertEqual(
@@ -246,7 +246,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Nothing is left for Others, so there is no such bar
         self.assertEqual(data["labels"], [self.type_labels["contact"], "Shipping"])
@@ -268,7 +268,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], ["Home", self.de.display_name, "Others"])
         self.assertEqual(

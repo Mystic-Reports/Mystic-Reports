@@ -248,7 +248,7 @@ class TestDataAccess(TransactionCase):
         def fail(widget):
             raise ValueError('relation "secret_table" does not exist')
 
-        self.patch(type(self.chart), "_format_read_group_data", fail)
+        self.patch(type(self.chart), "get_widget_data", fail)
 
         with self.assertLogs(
             "odoo.addons.mystic_reports_dashboard.models.mystic_dashboard_widget_mixin",
