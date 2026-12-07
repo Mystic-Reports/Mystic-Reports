@@ -557,6 +557,11 @@ msgid "Color"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+msgid "Color Scale"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__color_ids
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_palette_view_form
 msgid "Colors"
@@ -1439,6 +1444,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
 msgid "Generating preview..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_green_yellow_red
+msgid "Green-Yellow-Red"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2460,6 +2470,12 @@ msgid "Periods"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/controllers/pivot_export.py:0
+msgid "Pivot %(title)s (%(model_name)s)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
 msgid "Pivot Dimensions"
 msgstr ""
@@ -2632,6 +2648,12 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__quarter
 msgid "Quarter"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_red_yellow_green
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Red-Yellow-Green"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2853,6 +2875,15 @@ msgstr ""
 #: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_settings
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_settings
 msgid "Settings"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+msgid ""
+"Shade each figure from the first colour of the palette to the last, by where"
+" its value sits between the smallest and the largest: of its row, of its "
+"column, or of every figure in the dataset. Each measure is scaled on its "
+"own. Totals, subtotals and blank cells stay plain."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3276,7 +3307,10 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_palette_mixin__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
-msgid "The colours of this chart. Empty: those of the dashboard it is on."
+msgid ""
+"The colours of this chart, or of a pivot table's colour scale. Empty: a "
+"chart takes the dashboard's palette, and a colour scale takes Red-Yellow-"
+"Green."
 msgstr ""
 
 #. module: mystic_reports_dashboard

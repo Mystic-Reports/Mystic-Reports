@@ -1312,14 +1312,13 @@ msgid ""
 "Shade each figure from the first colour of the palette to the last, by "
 "where its value sits between the smallest and the largest: of its row, of "
 "its column, or of every figure in the dataset. Each measure is scaled on "
-"its own. Totals, subtotals and blank cells stay plain. A sequential "
-"palette is a scale; empty uses Blues."
+"its own. Totals, subtotals and blank cells stay plain."
 msgstr ""
 "Заливати кожне значення від першого кольору палітри до останнього, залежно "
 "від того, де воно стоїть між найменшим і найбільшим: у своєму рядку, у "
 "своєму стовпці або серед усіх значень набору даних. Кожне вимірювання має "
 "власну шкалу. Підсумки, проміжні підсумки та порожні комірки лишаються без "
-"заливання. Послідовна палітра є шкалою; порожнє поле бере Сині."
+"заливання."
 
 #. module: mystic_reports_dataviz
 #: model:ir.model.fields,help:mystic_reports_dataviz.field_dataviz_widget_mixin__filter_ids

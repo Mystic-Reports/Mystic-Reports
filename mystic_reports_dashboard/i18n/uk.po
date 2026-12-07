@@ -437,7 +437,6 @@ msgstr "Порожньо замість нуля"
 
 #. module: mystic_reports_dashboard
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_blues
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Blues"
 msgstr "Сині"
 
@@ -580,6 +579,11 @@ msgstr "Очистити"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette_color__color
 msgid "Color"
 msgstr "Колір"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+msgid "Color Scale"
+msgstr "Колірна шкала"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__color_ids
@@ -1484,6 +1488,11 @@ msgstr "Повноекранний режим"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
 msgid "Generating preview..."
 msgstr "Генерується попередній перегляд..."
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_green_yellow_red
+msgid "Green-Yellow-Red"
+msgstr "Зелено-жовто-червона"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
@@ -2546,6 +2555,12 @@ msgid "Periods"
 msgstr "Періоди"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/controllers/pivot_export.py:0
+msgid "Pivot %(title)s (%(model_name)s)"
+msgstr "Зведена таблиця %(title)s (%(model_name)s)"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
 msgid "Pivot Dimensions"
 msgstr "Виміри зведених таблиць"
@@ -2733,6 +2748,12 @@ msgstr "Поставити кожен віджет із палітри на пе
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__quarter
 msgid "Quarter"
 msgstr "Квартал"
+
+#. module: mystic_reports_dashboard
+#: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_red_yellow_green
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Red-Yellow-Green"
+msgstr "Червоно-жовто-зелена"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_id
@@ -2957,6 +2978,20 @@ msgstr "Серія/Групування (додатково)"
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_settings
 msgid "Settings"
 msgstr "Налаштування"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+msgid ""
+"Shade each figure from the first colour of the palette to the last, by where"
+" its value sits between the smallest and the largest: of its row, of its "
+"column, or of every figure in the dataset. Each measure is scaled on its "
+"own. Totals, subtotals and blank cells stay plain."
+msgstr ""
+"Заливати кожне значення від першого кольору палітри до останнього, залежно "
+"від того, де воно стоїть між найменшим і найбільшим: у своєму рядку, у "
+"своєму стовпці або серед усіх значень набору даних. Кожне вимірювання має "
+"власну шкалу. Підсумки, проміжні підсумки та порожні комірки лишаються без "
+"заливання."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard__visibility__shared
@@ -3416,10 +3451,11 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
 msgid ""
 "The colours of this chart, or of a pivot table's colour scale. Empty: a "
-"chart takes the dashboard's palette, and a colour scale takes Blues."
+"chart takes the dashboard's palette, and a colour scale takes Red-Yellow-"
+"Green."
 msgstr ""
 "Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: графік "
-"бере палітру дашборду, а колірна шкала — Сині."
+"бере палітру дашборду, а колірна шкала — палітру «Червоно-жовто-зелена»."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript

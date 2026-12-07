@@ -113,9 +113,9 @@ class TestChartPalette(HttpCase):
         self.assertEqual(palettes["No palette"]["colors"], ["#333333"])
         self.assertEqual(palettes["Sources"]["colors"], ["#333333"])
 
-    def test_a_colour_scale_without_a_palette_uses_blues(self):
-        """A scale is a gradient, so an empty one takes Blues rather than
-        the dashboard's chart palette."""
+    def test_a_colour_scale_without_a_palette_uses_red_yellow_green(self):
+        """A scale is a gradient, so an empty one takes Red-Yellow-Green
+        rather than the dashboard's chart palette."""
         self.authenticate("admin", "admin")
         partner_model = self.env["ir.model"]._get("res.partner")
         name_field = self.env["ir.model.fields"]._get("res.partner", "name")
@@ -131,12 +131,12 @@ class TestChartPalette(HttpCase):
             }
         )
         self._place(self.dashboard, pivot)
-        blues = self.env.ref("mystic_reports_dashboard.palette_blues")
+        scale = self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
 
         def colors():
             return self._palettes_on(self.dashboard)["Scale"]["colors"]
 
-        self.assertEqual(colors(), blues.color_ids.mapped("color"))
+        self.assertEqual(colors(), scale.color_ids.mapped("color"))
         self.assertTrue(self._palettes_on(self.dashboard)["Scale"]["sequential"])
         preview = self.make_jsonrpc_request(
             "/web/dataset/call_kw/dashboard_preview",
@@ -155,7 +155,7 @@ class TestChartPalette(HttpCase):
                 "kwargs": {},
             },
         )
-        self.assertEqual(preview["palette"]["colors"], blues.color_ids.mapped("color"))
+        self.assertEqual(preview["palette"]["colors"], scale.color_ids.mapped("color"))
 
         pivot.pivot_color_scale = "none"
         self.assertEqual(colors(), ["#333333"])
@@ -200,7 +200,7 @@ class TestChartPalette(HttpCase):
 
     def test_the_shipped_palettes_pass_the_checks(self):
         shipped = self.Palette.search([]).filtered("is_system")
-        self.assertEqual(len(shipped), 3)
+        self.assertEqual(len(shipped), 5)
         shipped._check_color_ids()
         shipped.color_ids._check_color_codes()
 
