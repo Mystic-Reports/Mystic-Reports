@@ -1,9 +1,8 @@
-import logging
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
@@ -21,9 +20,14 @@ from ..tools.listed_groups import (
     lists_groups,
     others_groups,
 )
-from ..tools.settings import ListedGroup, Measure, PivotSettings, Slot
-
-_logger = logging.getLogger(__name__)
+from ..tools.settings import (
+    Column,
+    ListedGroup,
+    Measure,
+    PivotSettings,
+    Slot,
+    TableSettings,
+)
 
 
 class PivotToListAdapter(models.AbstractModel):
@@ -123,9 +127,7 @@ class PivotToListAdapter(models.AbstractModel):
             result = custom
         else:
             serialized = self._serialize_value(raw_value)
-            result = self._get_field_label(
-                self.sudo().model_id.model, slot.field_name, serialized
-            )
+            result = self._get_field_label(self.model_name, slot.field_name, serialized)
 
         field = self.env[self.model_name]._fields.get(slot.field_name)
         result = self._label_group_value(
@@ -138,73 +140,77 @@ class PivotToListAdapter(models.AbstractModel):
 
         return result
 
+    def _table_settings(self):
+        """The simple table's settings, from its fields."""
+        self.ensure_one()
+        self_sudo = self.sudo()
+        sort_field = self_sudo.simple_sort_field_id
+        return TableSettings(
+            # Validation keeps a simple table from having no columns
+            columns=tuple(
+                Column(
+                    field_name=line.field_id.name,
+                    field_type=line.field_id.ttype,
+                    label=line.title or line.field_id.field_description,
+                )
+                for line in self_sudo.table_field_ids.sorted("sequence")
+            ),
+            order=(
+                f"{sort_field.name} {(self.simple_sort_order or 'desc').upper()}"
+                if sort_field
+                else "id DESC"
+            ),
+            limit=self.max_records,
+            header_orientation=self.table_header_orientation,
+        )
+
     def _simple_to_table_data(self):
         self.ensure_one()
-
-        domain = self._build_domain()
+        settings = self._table_settings()
         target_model = self.env[self.model_name]
 
-        limit = self.max_records or None
+        records = target_model.search(
+            self._build_domain(),
+            limit=settings.limit or None,
+            order=settings.order,
+        )
 
-        if self.sudo().simple_sort_field_id:
-            sort_order = (
-                self.simple_sort_order.upper() if self.simple_sort_order else "DESC"
+        # A selection's labels, in the user's language, by value
+        labels = {
+            column.field_name: dict(
+                target_model._fields[column.field_name]._description_selection(self.env)
             )
-            order = f"{self.sudo().simple_sort_field_id.name} {sort_order}"
-        else:
-            order = "id DESC"
-
-        try:
-            records = target_model.search(domain, limit=limit, order=order)
-        except Exception as e:
-            return {"error": f"search failed: {str(e)}"}
-
-        if not records:
-            return {
-                "type": "simple_table",
-                "col_headers": [],
-                "rows": [],
-            }
-
-        # Validation keeps a simple table from having no columns
-        field_configs = [
-            {
-                "name": f.field_id.name,
-                "label": f.title or f.field_id.field_description,
-                "field": f.field_id,
-            }
-            for f in self.sudo().table_field_ids.sorted("sequence")
-        ]
-
-        col_headers = [fc["label"] for fc in field_configs]
-
+            for column in settings.columns
+            if column.field_type == "selection"
+        }
         rows = []
         for record in records:
             cells = []
-            for field_config in field_configs:
-                fname = field_config["name"]
-                field = field_config["field"]
+            for column in settings.columns:
                 try:
-                    value = record[fname]
-                    if field.ttype == "boolean":
-                        cells.append(self._label_group_value(value, None, "boolean"))
-                        continue
-                    # With its field, a value object (e.g. a coordinate)
-                    # serializes to its text rather than to nothing
-                    serialized = self._serialize_value(value, field=field)
-                    cell_value = self._get_field_label(
-                        self.model_name, fname, serialized
-                    )
-                    cells.append(cell_value)
-                except Exception:
+                    value = record[column.field_name]
+                    if column.field_type == "boolean":
+                        cell = self._label_group_value(value, None, "boolean")
+                    else:
+                        # With its field's type, a value object (e.g. a
+                        # coordinate) serializes to its text rather than to
+                        # nothing
+                        cell = self._serialize_value(
+                            value, field_type=column.field_type
+                        )
+                        if column.field_type == "selection":
+                            cell = labels[column.field_name].get(value, cell)
+                    cells.append(cell)
+                except AccessError:
+                    # A field, or a related record, the user may not read
                     cells.append("")
             rows.append({"id": record.id, "cells": cells})
 
         return {
             "type": "simple_table",
-            "col_headers": col_headers,
+            "col_headers": [column.label for column in settings.columns],
             "rows": rows,
-            "header_orientation": self.table_header_orientation,
+            "header_orientation": settings.header_orientation,
         }
 
     def _pivot_settings(self):
@@ -882,7 +888,7 @@ class PivotToListAdapter(models.AbstractModel):
 
         settings = self._pivot_settings()
         if not settings.rows:
-            return {"error": "At least one row dimension required"}
+            raise UserError(self.env._("At least one row dimension required"))
 
         row_slots, col_slot = settings.rows, settings.column
         measures, slots = settings.measures, settings.slots
@@ -893,42 +899,39 @@ class PivotToListAdapter(models.AbstractModel):
         domain = expression.AND([base_domain, listed_groups_domain(slots)])
         target_model = self.env[self.model_name]
 
-        try:
-            # Order by groupby fields for chronological sorting
-            # For date:month, date:quarter, etc., Odoo sorts by the underlying date
-            orderby = ",".join(groupby)
-            groups = target_model.read_group(
-                domain,
-                fields=measure_specs,
+        # Order by groupby fields for chronological sorting
+        # For date:month, date:quarter, etc., Odoo sorts by the underlying date
+        orderby = ",".join(groupby)
+        groups = target_model.read_group(
+            domain,
+            fields=measure_specs,
+            groupby=groupby,
+            orderby=orderby,
+            lazy=False,
+        )
+        main_count = len(groups)
+        groups += others_groups(target_model, base_domain, measure_specs, slots)
+        # One query per condition, for every measure naming it
+        by_condition = {}
+        for index, measure in enumerate(measures):
+            if measure.filtered:
+                by_condition.setdefault(repr(measure.condition), []).append(index)
+        filtered_groups = []
+        for indexes in by_condition.values():
+            condition = measures[indexes[0]].condition
+            specs = ["__count"]
+            for index in indexes:
+                specs += measures[index].specs(index)
+            found = target_model.read_group(
+                expression.AND([domain, condition]),
+                fields=specs,
                 groupby=groupby,
-                orderby=orderby,
                 lazy=False,
             )
-            main_count = len(groups)
-            groups += others_groups(target_model, base_domain, measure_specs, slots)
-            # One query per condition, for every measure naming it
-            by_condition = {}
-            for index, measure in enumerate(measures):
-                if measure.filtered:
-                    by_condition.setdefault(repr(measure.condition), []).append(index)
-            filtered_groups = []
-            for indexes in by_condition.values():
-                condition = measures[indexes[0]].condition
-                specs = ["__count"]
-                for index in indexes:
-                    specs += measures[index].specs(index)
-                found = target_model.read_group(
-                    expression.AND([domain, condition]),
-                    fields=specs,
-                    groupby=groupby,
-                    lazy=False,
-                )
-                found += others_groups(
-                    target_model, expression.AND([base_domain, condition]), specs, slots
-                )
-                filtered_groups.append((indexes, found))
-        except Exception as e:
-            return {"error": f"read_group failed: {str(e)}"}
+            found += others_groups(
+                target_model, expression.AND([base_domain, condition]), specs, slots
+            )
+            filtered_groups.append((indexes, found))
 
         (
             row_key_tuples,

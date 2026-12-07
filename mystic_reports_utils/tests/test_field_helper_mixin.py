@@ -28,17 +28,10 @@ class TestSerializeValue(TransactionCase):
     def setUp(self):
         super().setUp()
         self.helper = self.env["mystic.field.helper.mixin"]
-        Fields = self.env["ir.model.fields"]
-        self.char_field = Fields.search(
-            [("model", "=", "res.partner"), ("name", "=", "name")], limit=1
-        )
-        self.binary_field = Fields.search(
-            [("model", "=", "res.partner"), ("ttype", "=", "binary")], limit=1
-        )
 
     def test_value_object_with_field_serialized_via_str(self):
         self.assertEqual(
-            self.helper._serialize_value(ValueObject(), field=self.char_field),
+            self.helper._serialize_value(ValueObject(), field_type="char"),
             "36U UA 12345 12345",
         )
 
@@ -50,25 +43,25 @@ class TestSerializeValue(TransactionCase):
     def test_value_object_escaped(self):
         self.assertEqual(
             self.helper._serialize_value(
-                ValueObjectEscape(), with_escape=True, field=self.char_field
+                ValueObjectEscape(), with_escape=True, field_type="char"
             ),
             "'=FORMULA()",
         )
 
     def test_binary_field_stays_empty(self):
         self.assertEqual(
-            self.helper._serialize_value(b"PNG...", field=self.binary_field), ""
+            self.helper._serialize_value(b"PNG...", field_type="binary"), ""
         )
 
     def test_raising_str_stays_empty(self):
         self.assertEqual(
-            self.helper._serialize_value(ValueObjectRaising(), field=self.char_field),
+            self.helper._serialize_value(ValueObjectRaising(), field_type="char"),
             "",
         )
 
     def test_plain_object_stays_empty(self):
         self.assertEqual(
-            self.helper._serialize_value(PlainObject(), field=self.char_field), ""
+            self.helper._serialize_value(PlainObject(), field_type="char"), ""
         )
 
     def test_scalars_unchanged(self):

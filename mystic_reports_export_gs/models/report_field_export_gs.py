@@ -337,7 +337,7 @@ class ReportFieldExportGS(models.Model):
                     self._serialize_value(
                         source[col["field"].name],
                         with_escape=True,
-                        field=col["field"],
+                        field_type=col["field"].ttype,
                     )
                 )
             serialized_data[record_id] = row

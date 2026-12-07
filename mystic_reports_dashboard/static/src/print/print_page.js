@@ -12,9 +12,9 @@ const FIT_SETTLE_ATTEMPTS = 30;
 
 /**
  * The dashboard alone on a page, without the web client: what the PDF is
- * printed from. Its data is embedded in the page, so every widget shows the
- * same moment; a widget the snapshot could not read fetches its own, and the
- * page is not ready until it has.
+ * printed from. Every widget's data are embedded in the page, as
+ * `_print_snapshot` read them: they show the same moment, and a widget that
+ * could not be read shows why.
  */
 export class DashboardPrintPage extends Component {
     static template = "mystic_reports_dashboard.PrintPage";
@@ -25,19 +25,15 @@ export class DashboardPrintPage extends Component {
         this.info = odoo.__mystic_print__ || {};
         this.payload = this.info.payload || {};
         const snapshot = this.info.snapshot || {};
-        // Each widget with its data; one the snapshot lacks asks its model
         this.widgets = (this.payload.widgets || []).map((widget) => ({
             ...widget,
             _data: snapshot[widgetKey(widget)],
         }));
-        // The widgets' data hooks report the fetches the snapshot did not
-        // spare them; the page is drawn once the last one is back
-        this._pendingLoads = new Map();
         // What the widgets are given of the page (see `WidgetContext`):
         // nothing of it changes once the page is drawn
         this.widgetContext = makeWidgetContext({
-            // As the URL carried it, which is as the server takes it: a
-            // widget fetching its own data sends it on
+            // As the URL carried it, which is as the server takes it: the
+            // snapshot's, which a drill-down asks for too
             period: {
                 period: this.info.period || "this_month",
                 filter_type: this.info.filter_type || "datetime",
@@ -46,19 +42,6 @@ export class DashboardPrintPage extends Component {
                 custom_end: this.info.custom_end || null,
             },
             placeholders: this.info.placeholders?.widgets || null,
-            loadStarted: (key) =>
-                this._pendingLoads.set(key, (this._pendingLoads.get(key) || 0) + 1),
-            loadEnded: (key) => {
-                const count = (this._pendingLoads.get(key) || 0) - 1;
-                if (count > 0) {
-                    this._pendingLoads.set(key, count);
-                } else {
-                    this._pendingLoads.delete(key);
-                }
-                if (!this._pendingLoads.size) {
-                    this._announceWhenDrawn();
-                }
-            },
         });
 
         // A chart drawn once its data is in would load Chart.js then, and
@@ -90,10 +73,6 @@ export class DashboardPrintPage extends Component {
     _announceWhenDrawn() {
         requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-                // A fetch may have started since: its return announces again
-                if (this._pendingLoads.size) {
-                    return;
-                }
                 // Data in hand is not data drawn: a widget's new content is
                 // not shown until everything it needs is in
                 if (document.querySelector(".o_dashboard_widget_loading")) {

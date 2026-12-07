@@ -63,7 +63,10 @@ The dashboard view asks a widget through `dashboard_data(period)`,
 `dashboard_drilldown(target, period)` and `dashboard_preview(config, period)`.
 A method of its own that the view should ask the same way is decorated with
 `@widget_query(on_error=...)`: it takes the period, and answers what goes
-wrong as `{"error": message}`. Only for a method that writes nothing.
+wrong as `{"error": message}`: a `UserError` as its message, so a widget
+that cannot be drawn as it is raises one saying why; anything else as
+`on_error` alone, its cause in the server log. Only for a method that writes
+nothing.
 
 The item's `item_model` takes the model through `selection_add`.
 

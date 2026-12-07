@@ -21,7 +21,8 @@ def drilldown_action(env, model, domain, name, view_type=None, view_context=None
     The model's own window action when it has exactly one — its views in
     their order, its search view with its filters — made read-only and
     pointed at the records; otherwise a plain action with every view the
-    model is worth looking at in.
+    model is worth looking at in. Refused to a user who may not read the
+    model: every drill-down and dataset action is built here.
 
     :param env: environment of the user drilling down
     :param str model: the records' model
@@ -31,7 +32,9 @@ def drilldown_action(env, model, domain, name, view_type=None, view_context=None
         has none of that type
     :param dict view_context: context keys the opened view reads, such as
         a pivot's ``pivot_row_groupby`` or a graph's ``graph_mode``
+    :raise AccessError: when the user may not read the model
     """
+    env[model].check_access("read")
     actions = (
         env["ir.actions.act_window"]
         .sudo()
