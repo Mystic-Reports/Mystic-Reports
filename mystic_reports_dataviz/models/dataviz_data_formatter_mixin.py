@@ -97,13 +97,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         domain = expression.AND([base_domain, listed_groups_domain(settings.slots)])
         target_model = self.env[self.model_name]
 
-        try:
-            # As the user: the chart shows what they may see, never more
-            groups = target_model.read_group(
-                domain, fields, groupby, orderby=orderby, lazy=False
-            )
-        except Exception as e:
-            return {"error": f"read_group failed: {str(e)}"}
+        # As the user: the chart shows what they may see, never more
+        groups = target_model.read_group(
+            domain, fields, groupby, orderby=orderby, lazy=False
+        )
 
         # Top N ranks the categories a policy has not already chosen. The
         # kept categories then act as the axis's listed groups, Others
@@ -128,10 +125,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         x_slot, series_slot = settings.axis, settings.series
 
         record_count = len(groups)
-        try:
-            groups += others_groups(target_model, base_domain, fields, settings.slots)
-        except Exception as e:
-            return {"error": f"read_group failed: {str(e)}"}
+        groups += others_groups(target_model, base_domain, fields, settings.slots)
 
         x_ranges = self._date_ranges(groups, x_slot)
         series_ranges = self._date_ranges(groups, series_slot) if series_slot else {}

@@ -1,6 +1,8 @@
 from odoo import Command
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
 
 
 @tagged("post_install", "-at_install")
@@ -119,6 +121,28 @@ class TestDataAccess(TransactionCase):
         # The source's records of the period; the rule keeps the viewer's
         self.assertEqual(self.env["res.partner"].search_count(drilldown["domain"]), 6)
 
+    def test_a_multi_source_chart_with_a_source_the_viewer_may_not_read_says_so(
+        self,
+    ):
+        """Rather than draw that source as zeros beside the others."""
+        self.multi.data_source_ids = [
+            Command.create(
+                {
+                    "label": "Crons",
+                    "model_id": self.env["ir.model"]._get("ir.cron").id,
+                    "date_field_id": self.env["ir.model.fields"]
+                    ._get("ir.cron", "nextcall")
+                    .id,
+                }
+            )
+        ]
+        with self.assertRaises(AccessError) as refusal:
+            self.env["ir.cron"].with_user(self.viewer).check_access("read")
+
+        data = self.multi.with_user(self.viewer).dashboard_data()
+
+        self.assertEqual(data, {"error": str(refusal.exception)})
+
     def test_a_chart_counts_what_the_viewer_may_see(self):
         data = self.chart.with_user(self.viewer).get_widget_data()
 
@@ -129,6 +153,43 @@ class TestDataAccess(TransactionCase):
         rows = self.table.with_user(self.viewer).get_widget_data()["rows"]
 
         self.assertEqual(len(rows), 4)
+
+    def test_a_table_column_the_viewer_may_not_read_is_left_blank(self):
+        """The columns are configured as superuser, the cells read as the
+        viewer: a field restricted to a group they lack shows nothing."""
+        Partner = self.env["res.partner"]
+        self.patch(Partner._fields["ref"], "groups", "base.group_system")
+        self.partners.write({"ref": "classified"})
+        fields = self.env["ir.model.fields"]
+        self.table.write(
+            {
+                "simple_sort_field_id": fields._get("res.partner", "name").id,
+                "simple_sort_order": "asc",
+                "table_field_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "field_id": fields._get("res.partner", "ref").id,
+                            "sequence": 20,
+                        },
+                    )
+                ],
+            }
+        )
+        # As a request of their own would: Odoo checks a field's groups when
+        # it fetches the field, not when the field is in the cache already
+        self.env.invalidate_all()
+
+        rows = self.table.with_user(self.viewer).get_widget_data()["rows"]
+
+        self.assertEqual(
+            [row["cells"] for row in rows],
+            [["P0", ""], ["P1", ""], ["P2", ""], ["P3", ""]],
+        )
+        self.assertEqual(
+            self.table.get_widget_data()["rows"][0]["cells"], ["P0", "classified"]
+        )
 
     def test_the_dataset_and_the_drill_down_open_on_the_viewer_s_records(self):
         chart = self.chart.with_user(self.viewer)
@@ -166,11 +227,14 @@ class TestDataAccess(TransactionCase):
                 self.chart.sudo().domain = domain
 
     def test_a_model_the_viewer_cannot_read_gives_an_error_and_no_data(self):
-        data = self.crons.with_user(self.viewer).get_widget_data()
+        """The viewer is told why, as Odoo words a refusal in their
+        language, not that a query failed."""
+        with self.assertRaises(AccessError) as refusal:
+            self.env["ir.cron"].with_user(self.viewer).check_access("read")
 
-        self.assertIn("error", data)
-        self.assertNotIn("datasets", data)
-        self.assertNotIn("labels", data)
+        data = self.crons.with_user(self.viewer).dashboard_data()
+
+        self.assertEqual(data, {"error": str(refusal.exception)})
 
     def test_a_model_the_viewer_cannot_read_is_not_drilled_into(self):
         """The actions name the model and a domain: they are refused to a
@@ -184,6 +248,12 @@ class TestDataAccess(TransactionCase):
             self.assertIn("error", refused)
             self.assertNotIn("domain", refused)
         self.assertIn("domain", self.crons.dashboard_drilldown({"x_value": "days"}))
+
+    def test_no_action_opens_records_the_user_may_not_read(self):
+        """Every drill-down and dataset action is built in one place, which
+        refuses whoever may not read the records, whatever calls it."""
+        with self.assertRaises(AccessError):
+            drilldown_action(self.env(user=self.viewer), "ir.cron", [], "Crons")
 
     def test_each_kind_of_widget_drills_into_what_was_clicked_on_it(self):
         """A chart's point, a pivot table's cell and a multi-source chart's

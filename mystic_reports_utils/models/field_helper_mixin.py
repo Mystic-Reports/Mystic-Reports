@@ -12,12 +12,16 @@ class FieldHelperMixin(models.AbstractModel):
     _name = "mystic.field.helper.mixin"
     _description = "Mystic Field Helper Mixin"
 
-    def _serialize_value(self, value, _depth=0, with_escape=False, field=None):
-        """Convert Odoo field values to chart-compatible scalars (recursive)"""
+    def _serialize_value(self, value, _depth=0, with_escape=False, field_type=None):
+        """Convert Odoo field values to chart-compatible scalars (recursive)
+
+        :param field_type: the type of the field the value was read from, as
+            ``ir.model.fields`` names it, when the caller knows it
+        """
         if _depth > 10:
             return ""
 
-        if field and field.ttype == "boolean":
+        if field_type == "boolean":
             return "TRUE" if value else "FALSE"
 
         if value is False or value is None:
@@ -59,14 +63,14 @@ class FieldHelperMixin(models.AbstractModel):
             return ", ".join(self._serialize_value(v, _depth + 1) for v in value)
 
         # Value objects of custom field types (e.g. MGRS coordinates)
-        # serialize via their string form.  Only with field context: the
-        # field-less callers serialize read_group scalars, which never
+        # serialize via their string form.  Only with the field's type: the
+        # callers without one serialize read_group scalars, which never
         # contain value objects, and keep the conservative "" fallback.
         # Binary values are excluded (their string form is repr noise and
         # may exceed the spreadsheet cell size limit).
         if (
-            field
-            and field.ttype != "binary"
+            field_type
+            and field_type != "binary"
             and type(value).__str__ is not object.__str__
         ):
             try:

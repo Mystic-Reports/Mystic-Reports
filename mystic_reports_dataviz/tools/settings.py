@@ -1,6 +1,6 @@
 """The settings a widget's figures are computed from: a chart's or a pivot's,
 made of slots (what the records are grouped by) and measures (what is read
-of them).
+of them), and a simple table's, made of columns.
 
 A widget builds them from its fields; the code computing the figures reads
 the configuration through them alone, the hints its answer carries for
@@ -220,3 +220,28 @@ class PivotSettings:
             if not measure.filtered:
                 specs += measure.specs(index)
         return specs
+
+
+@dataclass(frozen=True, kw_only=True)
+class Column:
+    """One column of a simple table: a field of its records."""
+
+    field_name: str
+    # As ``ir.model.fields`` names it: a boolean reads Yes or No, and a value
+    # object of another type its text
+    field_type: str
+    label: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class TableSettings:
+    """A simple table's: its columns, which records are its rows and in what
+    order, and how it is drawn."""
+
+    columns: tuple[Column, ...]
+    # As ``search`` takes it
+    order: str = "id DESC"
+    # The rows kept, in that order; 0 keeps them all
+    limit: int = 0
+    # horizontal, vertical
+    header_orientation: str = "horizontal"

@@ -1,14 +1,11 @@
 """Dashboard widget model with cloning and archiving support."""
 
-import logging
-
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools import LazyTranslate
 
 from .mystic_dashboard_widget_mixin import widget_query
 
-_logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
 
 
@@ -400,7 +397,6 @@ class MysticDashboardWidget(models.Model):
     def _dashboard_drilldown_action(self, target):
         """A pivot table's cell (``row_values``, ``col_value``,
         ``measure_idx``), or a chart's point (``x_value``, ``series_value``)."""
-        self.env[self.model_name].check_access("read")
         if self.widget_type == "table":
             return self.get_cell_drilldown_action(
                 target["row_values"],
@@ -417,7 +413,6 @@ class MysticDashboardWidget(models.Model):
     def dashboard_dataset(self):
         """The action opening every record the widget is drawn from, for the
         dashboard period it is shown for."""
-        self.env[self.model_name].check_access("read")
         return self.get_dataset_action()
 
     def _dashboard_sketch_kind(self):

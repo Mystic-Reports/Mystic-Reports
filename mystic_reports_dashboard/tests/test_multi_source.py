@@ -74,6 +74,29 @@ class TestMultiSource(TransactionCase):
             lambda source: source.label == "Partners"
         )
 
+    def _one_source_widget(self, records, date_field):
+        """A widget of months with one source: the records, by the date
+        field."""
+        model = self.env["ir.model"]._get(records._name)
+        return self.env["mystic.dashboard.multi.widget"].create(
+            {
+                "name": "One source",
+                "x_axis_interval": "month",
+                "data_source_ids": [
+                    Command.create(
+                        {
+                            "label": "Records",
+                            "model_id": model.id,
+                            "date_field_id": self.env["ir.model.fields"]
+                            ._get(records._name, date_field)
+                            .id,
+                            "domain": f"[('id', 'in', {records.ids})]",
+                        }
+                    )
+                ],
+            }
+        )
+
     def test_sources_line_up_by_period_in_time_order(self):
         """A date field and a datetime field read in the user's timezone
         meet in the same months; a month between them without records is
@@ -257,3 +280,61 @@ class TestMultiSource(TransactionCase):
             [values["period_label"], values["start_date"], values["end_date"]],
             ["Month before", "02/01/2026", "02/28/2026"],
         )
+
+    def test_without_the_dates_of_no_records_only_the_months_found_are_shown(self):
+        self.widget.show_empty_dates = False
+
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(
+            data["labels"], ["January 2026", "February 2026", "April 2026"]
+        )
+        self.assertEqual(
+            [dataset["data"] for dataset in data["datasets"]], [[0, 2, 1], [1, 1, 0]]
+        )
+
+    def test_the_months_are_the_user_s_when_the_context_names_no_timezone(self):
+        """As where nothing gives the context a timezone: the user's own. A
+        New York evening that is February in UTC is January's, and the month
+        filled in between is labelled as those found are."""
+        self.env.user.tz = "America/New_York"
+        partners = self.env["res.partner"].create(
+            [{"name": "15 January"}, {"name": "31 January"}, {"name": "15 March"}]
+        )
+        for partner, moment in zip(
+            partners,
+            (
+                datetime(2026, 1, 15, 17, 0),
+                # 20:00 on 31 January in New York
+                datetime(2026, 2, 1, 1, 0),
+                datetime(2026, 3, 15, 16, 0),
+            ),
+            strict=True,
+        ):
+            self.env.cr.execute(
+                "UPDATE res_partner SET create_date = %s WHERE id = %s",
+                (moment, partner.id),
+            )
+        self.env.invalidate_all()
+        widget = self._one_source_widget(partners, "create_date")
+
+        data = widget.with_context(tz=False).get_widget_data()
+
+        self.assertEqual(
+            data["labels"], ["January 2026", "February 2026", "March 2026"]
+        )
+        self.assertEqual(data["datasets"][0]["data"], [2, 0, 1])
+
+    def test_records_without_a_date_are_left_out(self):
+        mails = self.env["mail.mail"].create(
+            [
+                {"subject": "Scheduled", "scheduled_date": datetime(2026, 3, 10, 10)},
+                {"subject": "Not scheduled"},
+            ]
+        )
+        widget = self._one_source_widget(mails, "scheduled_date")
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(data["labels"], ["March 2026"])
+        self.assertEqual(data["datasets"][0]["data"], [1])

@@ -383,21 +383,15 @@ class MysticDashboard(models.Model):
         :return: dict keyed by the widgets' loader keys
         """
         self.ensure_one()
-        context = self.env["mystic.dashboard.period.mixin"]._dashboard_period_context(
-            period
-        )
         snapshot = {}
         for item in self.item_ids:
             widget = item.item_ref
             if not widget or not widget._dashboard_has_data:
                 continue
-            try:
-                key = f"{widget._dashboard_kind}_{widget.id}"
-                snapshot[key] = widget.with_context(**context).get_widget_data()
-            except Exception:
-                _logger.warning(
-                    "Could not read widget %s for printing", item.id, exc_info=True
-                )
+            # As the dashboard view reads it: a widget that fails prints its
+            # error in its place
+            key = f"{widget._dashboard_kind}_{widget.id}"
+            snapshot[key] = widget.dashboard_data(period=period)
         return snapshot
 
     def _placeholders(self):
