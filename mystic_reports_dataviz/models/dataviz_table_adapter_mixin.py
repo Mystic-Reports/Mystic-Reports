@@ -175,6 +175,14 @@ class PivotToListAdapter(models.AbstractModel):
             order=settings.order,
         )
 
+        # A selection's labels, in the user's language, by value
+        labels = {
+            column.field_name: dict(
+                target_model._fields[column.field_name]._description_selection(self.env)
+            )
+            for column in settings.columns
+            if column.field_type == "selection"
+        }
         rows = []
         for record in records:
             cells = []
@@ -187,14 +195,10 @@ class PivotToListAdapter(models.AbstractModel):
                     # With its field's type, a value object (e.g. a
                     # coordinate) serializes to its text rather than to
                     # nothing
-                    serialized = self._serialize_value(
-                        value, field_type=column.field_type
-                    )
-                    cells.append(
-                        self._get_field_label(
-                            self.model_name, column.field_name, serialized
-                        )
-                    )
+                    cell = self._serialize_value(value, field_type=column.field_type)
+                    if column.field_type == "selection":
+                        cell = labels[column.field_name].get(value, cell)
+                    cells.append(cell)
                 except AccessError:
                     # A field, or a related record, the user may not read
                     cells.append("")
