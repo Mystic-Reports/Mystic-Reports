@@ -190,14 +190,16 @@ class PivotToListAdapter(models.AbstractModel):
                 try:
                     value = record[column.field_name]
                     if column.field_type == "boolean":
-                        cells.append(self._label_group_value(value, None, "boolean"))
-                        continue
-                    # With its field's type, a value object (e.g. a
-                    # coordinate) serializes to its text rather than to
-                    # nothing
-                    cell = self._serialize_value(value, field_type=column.field_type)
-                    if column.field_type == "selection":
-                        cell = labels[column.field_name].get(value, cell)
+                        cell = self._label_group_value(value, None, "boolean")
+                    else:
+                        # With its field's type, a value object (e.g. a
+                        # coordinate) serializes to its text rather than to
+                        # nothing
+                        cell = self._serialize_value(
+                            value, field_type=column.field_type
+                        )
+                        if column.field_type == "selection":
+                            cell = labels[column.field_name].get(value, cell)
                     cells.append(cell)
                 except AccessError:
                     # A field, or a related record, the user may not read

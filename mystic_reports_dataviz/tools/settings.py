@@ -227,8 +227,8 @@ class Column:
     """One column of a simple table: a field of its records."""
 
     field_name: str
-    # As ``ir.model.fields`` names it: a boolean reads Yes or No, and a value
-    # object of another type its text
+    # As ``ir.model.fields`` names it: a boolean reads Yes or No, a selection
+    # its label, and a value object of another type its text
     field_type: str
     label: str
 

@@ -1,4 +1,4 @@
-"""Dashboard widget model with cloning and archiving support."""
+"""The dashboard's chart and table widget."""
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
