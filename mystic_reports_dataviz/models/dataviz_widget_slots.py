@@ -73,12 +73,8 @@ class DatavizWidgetSlots(models.AbstractModel):
             return self.env._("Not set")
         return label
 
-    def _get_display_value(self, raw_value, slot, display_values, display_cache=None):
-        """
-        Get display value with optional caching.
-
-        Pivot tables often repeat the same values (e.g., same country appears in many
-        rows). Caching avoids redundant conversions for improved performance.
+    def _get_display_value(self, raw_value, slot, display_values):
+        """The label of one grouped value of a slot.
 
         :param display_values: the slot's display field values, from
             ``_read_display_values``
@@ -95,12 +91,6 @@ class DatavizWidgetSlots(models.AbstractModel):
         if label:
             return label
 
-        # Check cache first
-        if display_cache is not None:
-            cache_key = (key, slot.field_name)
-            if cache_key in display_cache:
-                return display_cache[cache_key]
-
         custom = self._custom_display(raw_value, display_values)
         if custom:
             result = custom
@@ -112,10 +102,6 @@ class DatavizWidgetSlots(models.AbstractModel):
         result = self._label_group_value(
             raw_value, result, field.type if field else None
         )
-
-        # Store in cache if provided
-        if display_cache is not None:
-            display_cache[cache_key] = result
 
         return result
 

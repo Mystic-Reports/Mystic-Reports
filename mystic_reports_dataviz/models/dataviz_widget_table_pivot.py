@@ -273,9 +273,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         share_label = share_labels.get(measure.show_values_as)
         return f"{label} ({share_label})" if share_label else label
 
-    def _table_pivot_build_headers(
-        self, settings, col_keys, col_raw_data, col_display, display_cache
-    ):
+    def _table_pivot_build_headers(self, settings, col_keys, col_raw_data, col_display):
         """
         Build row and column headers for pivot table.
 
@@ -311,7 +309,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
 
             for col_key in col_keys:
                 display_val = self._get_display_value(
-                    col_raw_data[col_key], col_slot, col_display, display_cache
+                    col_raw_data[col_key], col_slot, col_display
                 )
                 if not name_the_measure:
                     col_headers.append([display_val])
@@ -630,12 +628,8 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             else {}
         )
 
-        # Display value cache: reduces redundant conversions for repeated values
-        # (e.g., same country name converted once instead of 50 times)
-        display_cache = {}
-
         row_headers, col_headers, measure_labels = self._table_pivot_build_headers(
-            settings, col_keys, col_raw_data, col_display, display_cache
+            settings, col_keys, col_raw_data, col_display
         )
 
         # Build matrix rows - always use hierarchical mode
@@ -647,7 +641,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             row_display,
             col_keys,
             data_map,
-            display_cache,
         )
 
         # Before the totals below, so a total along a share's own base reads 100%
@@ -777,7 +770,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         row_display,
         col_keys,
         data_map,
-        display_cache,
     ):
         """
         Recursively process tree nodes to build hierarchical rows.
@@ -807,7 +799,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     sample_raw[indent_level],
                     row_slots[indent_level],
                     row_display[indent_level],
-                    display_cache,
                 )
                 row_labels = parent_labels + [display_label]
                 row_labels.extend([""] * (len(row_slots) - len(row_labels)))
@@ -836,7 +827,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     row_display,
                     col_keys,
                     data_map,
-                    display_cache,
                 )
             else:
                 row_key_tuple = node["child_keys"][0]
@@ -854,7 +844,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                             raw_values[idx],
                             row_slots[idx],
                             row_display[idx],
-                            display_cache,
                         )
                         row_labels.append(display_val)
 
@@ -903,7 +892,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         row_display,
         col_keys,
         data_map,
-        display_cache,
     ):
         """Build hierarchical rows with subtotals at each dimension level."""
         hierarchical_rows = []
@@ -920,7 +908,6 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             row_display,
             col_keys,
             data_map,
-            display_cache,
         )
 
         return hierarchical_rows

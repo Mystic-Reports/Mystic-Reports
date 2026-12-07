@@ -1,7 +1,7 @@
 from odoo import models
 from odoo.exceptions import AccessError
 
-from ..tools.settings import Column, TableSettings
+from ..tools.settings import Column, SimpleTableSettings
 
 
 class DatavizWidgetTableSimple(models.AbstractModel):
@@ -17,7 +17,7 @@ class DatavizWidgetTableSimple(models.AbstractModel):
         self.ensure_one()
         self_sudo = self.sudo()
         sort_field = self_sudo.simple_sort_field_id
-        return TableSettings(
+        return SimpleTableSettings(
             # Validation keeps a simple table from having no columns
             columns=tuple(
                 Column(

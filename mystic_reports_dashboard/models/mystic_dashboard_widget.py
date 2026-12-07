@@ -454,15 +454,9 @@ class MysticDashboardWidget(models.Model):
         the field's own aggregator, and has no top N, display fields, shares
         or measure conditions.
         """
-        view_type, view_context = self._dataset_view()
+        view_type, view_context, slots = self._dataset_view()
         # Listed only draws the widget from the listed records alone; the
         # other policies draw it from every record
-        if view_type == "pivot":
-            slots = self._table_pivot_settings().slots
-        elif view_type == "graph":
-            slots = self._chart_settings().slots
-        else:
-            slots = []
         domain = expression.AND(
             [
                 self._build_domain(),
@@ -483,9 +477,10 @@ class MysticDashboardWidget(models.Model):
         )
 
     def _dataset_view(self):
-        """The view type and the context keys that lay it out like the widget.
+        """The view type and the context keys that lay it out like the widget,
+        and the slots the widget groups its records by.
 
-        :returns: (view type, context)
+        :returns: (view type, context, slots)
         :raise NotImplementedError: for a type no view is chosen for
         """
         if self.widget_type == "chart":
@@ -496,18 +491,19 @@ class MysticDashboardWidget(models.Model):
             }
             if settings.measure.aggregation != "count":
                 context["graph_measure"] = settings.measure.field_name
-            return "graph", context
+            return "graph", context, settings.slots
         if self.widget_type == "table" and self.table_mode == "pivot":
             settings = self._table_pivot_settings()
-            return "pivot", {
+            context = {
                 "pivot_row_groupby": [slot.groupby for slot in settings.rows],
                 "pivot_column_groupby": (
                     [settings.column.groupby] if settings.column else []
                 ),
                 "pivot_measures": [measure.field_name for measure in settings.measures],
             }
+            return "pivot", context, settings.slots
         if self.widget_type == "table" and self.table_mode == "simple":
-            return "list", {}
+            return "list", {}, ()
         raise NotImplementedError(
             f"No dataset view for widget type {self.widget_type!r}, "
             f"table mode {self.table_mode!r}"

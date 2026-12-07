@@ -261,7 +261,7 @@ class Column:
 
 
 @dataclass(frozen=True, kw_only=True)
-class TableSettings:
+class SimpleTableSettings:
     """A simple table's: its columns, which records are its rows and in what
     order, and how it is drawn."""
 
