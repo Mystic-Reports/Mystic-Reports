@@ -26,7 +26,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "dataviz.widget.mixin"
 
-    def _pivot_settings(self):
+    def _table_pivot_settings(self):
         """The pivot table's settings, from its fields."""
         self.ensure_one()
         self_sudo = self.sudo()
@@ -58,7 +58,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             ),
             # Without a measure, the records are counted
             measures=tuple(
-                self._measure(measure)
+                self._table_pivot_measure(measure)
                 for measure in self_sudo.pivot_measure_ids.sorted("sequence")
             )
             or (Measure(),),
@@ -72,7 +72,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             period_bounds=self._empty_dates_period(),
         )
 
-    def _measure(self, measure):
+    def _table_pivot_measure(self, measure):
         """The settings of a pivot measure.
 
         :param measure: the measure's record, its field read as superuser
@@ -91,7 +91,9 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             blank_zero=measure.blank_zero,
         )
 
-    def _settle_cells(self, matrix_rows, row_totals, col_totals, grand_total):
+    def _table_pivot_settle_cells(
+        self, matrix_rows, row_totals, col_totals, grand_total
+    ):
         """Take the values cells and totals carry as parts; a row keeps the
         two counts behind each share in ``cells_ratio``, for its tooltip.
 
@@ -117,7 +119,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             settled(grand_total),
         )
 
-    def _blank_zero_cells(self, matrix_rows, measures):
+    def _table_pivot_blank_zero_cells(self, matrix_rows, measures):
         """Empty the zero cells of the *Blank when zero* measures.
 
         Runs after the totals are summed: they stay numbers, a total of
@@ -137,7 +139,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     if blank[index % num_measures] and not value:
                         cells[index] = None
 
-    def _group_cell(self, group, settings):
+    def _table_pivot_group_cell(self, group, settings):
         """Where one ``read_group`` group lands: (row key, row raw values,
         column key, column raw value), folded groups already folded."""
         col_slot = settings.column
@@ -155,7 +157,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             col_key, col_raw = col_slot.fold(col_raw)
         return tuple(row_values), row_raw_values, col_key, col_raw
 
-    def _parse_pivot_groups(self, groups, settings, filtered_groups=()):
+    def _table_pivot_parse_groups(self, groups, settings, filtered_groups=()):
         """
         Parse read_group results into pivot data structures.
 
@@ -175,8 +177,8 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         measures = settings.measures
 
         for group in groups:
-            row_key_tuple, row_raw_values, col_key, col_raw = self._group_cell(
-                group, settings
+            row_key_tuple, row_raw_values, col_key, col_raw = (
+                self._table_pivot_group_cell(group, settings)
             )
 
             # Add to list only if not seen (preserves Odoo's order)
@@ -205,7 +207,9 @@ class DatavizWidgetTablePivot(models.AbstractModel):
 
         for measure_indexes, found in filtered_groups:
             for group in found:
-                row_key_tuple, _, col_key, _ = self._group_cell(group, settings)
+                row_key_tuple, _, col_key, _ = self._table_pivot_group_cell(
+                    group, settings
+                )
                 for measure_idx in measure_indexes:
                     cell = (row_key_tuple, col_key, measure_idx)
                     value = measures[measure_idx].value(measure_idx, group)
@@ -223,7 +227,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             col_raw_data,
         )
 
-    def _measure_header_label(self, measure):
+    def _table_pivot_measure_header_label(self, measure):
         """Column header for one measure: what is aggregated, and how it is shown.
 
         Measures can repeat the same aggregate over the same field, so a share
@@ -269,7 +273,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         share_label = share_labels.get(measure.show_values_as)
         return f"{label} ({share_label})" if share_label else label
 
-    def _build_pivot_headers(
+    def _table_pivot_build_headers(
         self, settings, col_keys, col_raw_data, col_display, display_cache
     ):
         """
@@ -284,7 +288,9 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         col_slot, measures = settings.column, settings.measures
         row_headers = [slot.label for slot in settings.rows]
 
-        measure_labels = [self._measure_header_label(measure) for measure in measures]
+        measure_labels = [
+            self._table_pivot_measure_header_label(measure) for measure in measures
+        ]
 
         col_headers = []
         if col_slot:
@@ -321,7 +327,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
 
         return row_headers, col_headers, measure_labels
 
-    def _measure_total_axes(self, measure):
+    def _table_pivot_measure_total_axes(self, measure):
         """Along which axes a measure can be totalled.
 
         A percentage of a base adds up along that base only, to 100%; along
@@ -340,18 +346,21 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             return False, True
         return True, True
 
-    def _totals_to_show(self, settings):
+    def _table_pivot_totals_to_show(self, settings):
         """Which of the configured totals to show: an axis along which no
         measure has a total would be a column or row of blanks.
 
         :return: (show_row_totals, show_col_totals)
         """
-        axes = [self._measure_total_axes(measure) for measure in settings.measures]
+        axes = [
+            self._table_pivot_measure_total_axes(measure)
+            for measure in settings.measures
+        ]
         show_row = settings.show_row_totals and any(a[0] for a in axes)
         show_col = settings.show_col_totals and any(a[1] for a in axes)
         return show_row, show_col
 
-    def _pivot_totals(self, matrix_rows, num_cols, settings):
+    def _table_pivot_totals(self, matrix_rows, num_cols, settings):
         """The totals of a pivot, each measure on its own: a row's total of
         each measure, each column's total, and the grand total of each
         measure where the two meet.
@@ -368,8 +377,8 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         """
         measures = settings.measures
         num_measures = len(measures)
-        axes = [self._measure_total_axes(measure) for measure in measures]
-        show_row, show_col = self._totals_to_show(settings)
+        axes = [self._table_pivot_measure_total_axes(measure) for measure in measures]
+        show_row, show_col = self._table_pivot_totals_to_show(settings)
         leaf_rows = [
             row for row in matrix_rows if not row["hierarchy_meta"].get("is_subtotal")
         ]
@@ -428,7 +437,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
 
         return row_totals, col_totals, grand_total, show_row, show_col
 
-    def _apply_pivot_percentages(self, matrix_rows, col_keys, measures, data_map):
+    def _table_pivot_apply_percentages(self, matrix_rows, col_keys, measures, data_map):
         """Rewrite the cells of percentage measures as a share of their base.
 
         Denominators are summed from ``data_map``, i.e. over leaf groups only,
@@ -488,7 +497,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     round(value / denominator * 100, 2) if denominator else 0.0
                 )
 
-    def _pivot_multidim_to_list_data(self):
+    def _table_pivot_data(self):
         """
         Multi-dimensional pivot table with hierarchical rows and multiple measures.
 
@@ -502,7 +511,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         """
         self.ensure_one()
 
-        settings = self._pivot_settings()
+        settings = self._table_pivot_settings()
         if not settings.rows:
             raise UserError(self.env._("At least one row dimension required"))
 
@@ -555,7 +564,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             data_map,
             row_raw_data,
             col_raw_data,
-        ) = self._parse_pivot_groups(groups, settings, filtered_groups)
+        ) = self._table_pivot_parse_groups(groups, settings, filtered_groups)
         if len(groups) > main_count:
             # The Others groups, read after the main query, would bring a row
             # the main query lacks after all the rest
@@ -625,12 +634,12 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         # (e.g., same country name converted once instead of 50 times)
         display_cache = {}
 
-        row_headers, col_headers, measure_labels = self._build_pivot_headers(
+        row_headers, col_headers, measure_labels = self._table_pivot_build_headers(
             settings, col_keys, col_raw_data, col_display, display_cache
         )
 
         # Build matrix rows - always use hierarchical mode
-        matrix_rows = self._build_hierarchical_rows(
+        matrix_rows = self._table_pivot_build_hierarchical_rows(
             row_key_tuples,
             row_raw_data,
             settings,
@@ -642,7 +651,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         )
 
         # Before the totals below, so a total along a share's own base reads 100%
-        self._apply_pivot_percentages(matrix_rows, col_keys, measures, data_map)
+        self._table_pivot_apply_percentages(matrix_rows, col_keys, measures, data_map)
 
         (
             row_totals,
@@ -650,12 +659,12 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             grand_total,
             show_row_totals,
             show_col_totals,
-        ) = self._pivot_totals(matrix_rows, len(col_headers), settings)
-        row_totals, col_totals, grand_total = self._settle_cells(
+        ) = self._table_pivot_totals(matrix_rows, len(col_headers), settings)
+        row_totals, col_totals, grand_total = self._table_pivot_settle_cells(
             matrix_rows, row_totals, col_totals, grand_total
         )
 
-        self._blank_zero_cells(matrix_rows, measures)
+        self._table_pivot_blank_zero_cells(matrix_rows, measures)
 
         # Prepare raw column values for drill-down (parallel to col_keys)
         col_raw_values = []
@@ -688,7 +697,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             "measure_labels": measure_labels,
         }
 
-    def _build_hierarchy_tree(self, row_key_tuples):
+    def _table_pivot_build_hierarchy_tree(self, row_key_tuples):
         """
         Build hierarchical tree from flat row keys.
 
@@ -719,7 +728,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     current = current[value]["children"]
         return tree
 
-    def _calculate_subtotal(self, child_keys, col_keys, measures, data_map):
+    def _table_pivot_calculate_subtotal(self, child_keys, col_keys, measures, data_map):
         """Calculate subtotal cells for a group by summing all child rows."""
         subtotal_cells = []
         num_measures = len(measures)
@@ -742,7 +751,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
 
         return subtotal_cells
 
-    def _collect_all_leaf_keys(self, node):
+    def _table_pivot_collect_leaf_keys(self, node):
         """
         Recursively collect all leaf key tuples under this node.
 
@@ -753,10 +762,10 @@ class DatavizWidgetTablePivot(models.AbstractModel):
         if node["child_keys"]:
             leaf_keys.extend(node["child_keys"])
         for child in node["children"].values():
-            leaf_keys.extend(self._collect_all_leaf_keys(child))
+            leaf_keys.extend(self._table_pivot_collect_leaf_keys(child))
         return leaf_keys
 
-    def _process_hierarchy_node(
+    def _table_pivot_process_hierarchy_node(
         self,
         node_dict,
         parent_labels,
@@ -788,8 +797,8 @@ class DatavizWidgetTablePivot(models.AbstractModel):
             node = node_dict[key]
 
             if node["children"]:
-                all_leaf_keys = self._collect_all_leaf_keys(node)
-                subtotal_cells = self._calculate_subtotal(
+                all_leaf_keys = self._table_pivot_collect_leaf_keys(node)
+                subtotal_cells = self._table_pivot_calculate_subtotal(
                     all_leaf_keys, col_keys, measures, data_map
                 )
 
@@ -816,7 +825,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     }
                 )
 
-                self._process_hierarchy_node(
+                self._table_pivot_process_hierarchy_node(
                     node["children"],
                     parent_labels + [display_label],
                     indent_level + 1,
@@ -885,7 +894,7 @@ class DatavizWidgetTablePivot(models.AbstractModel):
                     }
                 )
 
-    def _build_hierarchical_rows(
+    def _table_pivot_build_hierarchical_rows(
         self,
         row_key_tuples,
         row_raw_data,
@@ -898,9 +907,9 @@ class DatavizWidgetTablePivot(models.AbstractModel):
     ):
         """Build hierarchical rows with subtotals at each dimension level."""
         hierarchical_rows = []
-        tree = self._build_hierarchy_tree(row_key_tuples)
+        tree = self._table_pivot_build_hierarchy_tree(row_key_tuples)
 
-        self._process_hierarchy_node(
+        self._table_pivot_process_hierarchy_node(
             tree,
             [],
             0,

@@ -12,7 +12,7 @@ class DatavizWidgetTableSimple(models.AbstractModel):
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "dataviz.widget.mixin"
 
-    def _table_settings(self):
+    def _table_simple_settings(self):
         """The simple table's settings, from its fields."""
         self.ensure_one()
         self_sudo = self.sudo()
@@ -36,9 +36,9 @@ class DatavizWidgetTableSimple(models.AbstractModel):
             header_orientation=self.table_header_orientation,
         )
 
-    def _simple_to_table_data(self):
+    def _table_simple_data(self):
         self.ensure_one()
-        settings = self._table_settings()
+        settings = self._table_simple_settings()
         target_model = self.env[self.model_name]
 
         records = target_model.search(

@@ -74,7 +74,7 @@ class DatavizWidgetChart(models.AbstractModel):
             period_bounds=self._empty_dates_period(),
         )
 
-    def _format_read_group_data(self):
+    def _chart_data(self):
         """The chart's labels and datasets, read and arranged as its
         settings (axis, series, measure) say."""
         self.ensure_one()
@@ -115,7 +115,7 @@ class DatavizWidgetChart(models.AbstractModel):
         # kept categories then act as the axis's listed groups, Others
         # included when asked for.
         if settings.top_n > 0 and settings.axis.groups_policy == "found":
-            groups = self._top_groups(groups, x_key, measure, settings.top_n)
+            groups = self._chart_top_groups(groups, x_key, measure, settings.top_n)
             kept = []
             for group in groups:
                 raw = group.get(x_key)
@@ -170,7 +170,7 @@ class DatavizWidgetChart(models.AbstractModel):
             if series_slot and settings.chart_type == "bar" and not settings.stacked
             else []
         )
-        return self._format_chart_data(
+        return self._chart_labels_and_datasets(
             groups,
             settings,
             record_count,
@@ -182,7 +182,7 @@ class DatavizWidgetChart(models.AbstractModel):
             filled_series,
         )
 
-    def _top_groups(self, groups, x_key, measure, n):
+    def _chart_top_groups(self, groups, x_key, measure, n):
         """The groups of the n categories with the largest values, largest
         first; with series, a category's value is taken over all of them."""
         totals = {}
@@ -194,7 +194,7 @@ class DatavizWidgetChart(models.AbstractModel):
         kept = [g for g in groups if group_key(g.get(x_key)) in rank]
         return sorted(kept, key=lambda g: rank[group_key(g.get(x_key))])
 
-    def _format_chart_data(
+    def _chart_labels_and_datasets(
         self,
         groups,
         settings,
@@ -300,11 +300,11 @@ class DatavizWidgetChart(models.AbstractModel):
             }
         )
         if settings.stacked and settings.stacked_100:
-            self._normalize_datasets_to_percent(datasets, len(x_order))
+            self._chart_datasets_to_percent(datasets, len(x_order))
             result["value_format"] = "percent"
         return result
 
-    def _normalize_datasets_to_percent(self, datasets, label_count):
+    def _chart_datasets_to_percent(self, datasets, label_count):
         """Rewrite dataset values as a share of their own x-axis category.
 
         Absolute values move to ``data_absolute``, which the tooltip shows

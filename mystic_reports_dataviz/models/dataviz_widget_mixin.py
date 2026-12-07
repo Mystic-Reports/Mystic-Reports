@@ -24,7 +24,9 @@ class DatavizWidgetMixin(models.AbstractModel):
     (``dataviz_widget_chart``), the simple table
     (``dataviz_widget_table_simple``), the pivot table
     (``dataviz_widget_table_pivot``), and what the chart and the pivot share
-    of their slots (``dataviz_widget_slots``).
+    of their slots (``dataviz_widget_slots``). A method of one type is
+    prefixed with it: ``_chart_``, ``_table_`` for both tables,
+    ``_table_simple_``, ``_table_pivot_``; a shared one has no prefix.
 
     The model inheriting it declares the lines its tables are made of,
     ``table_field_ids``, ``pivot_dimension_ids`` and ``pivot_measure_ids``,
@@ -530,8 +532,8 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.x_axis_field_id = False
         self.y_axis_measure_id = False
         self.series_field_id = False
-        self._reset_x_axis_groups()
-        self._reset_series_groups()
+        self._chart_reset_x_axis_groups()
+        self._chart_reset_series_groups()
         self.table_field_ids = [Command.clear()]
         self.simple_sort_field_id = False
         # Rows and measures name the old model's fields; without measures a
@@ -541,7 +543,7 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_field_id = False
         self.pivot_col_display_field_id = False
         self.pivot_col_date_granularity = False
-        self._reset_pivot_col_groups()
+        self._table_pivot_reset_col_groups()
 
     # Switching widget type or table mode keeps the other configuration: the
     # form hides it, validation only checks the active one, and a switch is
@@ -560,9 +562,9 @@ class DatavizWidgetMixin(models.AbstractModel):
         self.pivot_col_display_field_id = False
         if not self.pivot_col_is_date_field:
             self.pivot_col_date_granularity = False
-        self._reset_pivot_col_groups()
+        self._table_pivot_reset_col_groups()
 
-    def _reset_pivot_col_groups(self):
+    def _table_pivot_reset_col_groups(self):
         """Another column field means other values: the group set belongs to
         the previous one."""
         self.pivot_col_groups_policy = "found"
@@ -583,22 +585,22 @@ class DatavizWidgetMixin(models.AbstractModel):
     @api.onchange("x_axis_field_id")
     def _onchange_x_axis_field_id(self):
         self.x_axis_display_field_id = False
-        self._reset_x_axis_groups()
+        self._chart_reset_x_axis_groups()
 
     @api.onchange("series_field_id")
     def _onchange_series_field_id(self):
         self.series_display_field_id = False
         if self.series_field_type not in ("date", "datetime"):
             self.series_interval = False
-        self._reset_series_groups()
+        self._chart_reset_series_groups()
 
     # Another field means other values: the group set belongs to the
     # previous one
-    def _reset_x_axis_groups(self):
+    def _chart_reset_x_axis_groups(self):
         self.x_axis_groups_policy = "found"
         self.x_axis_group_set_id = False
 
-    def _reset_series_groups(self):
+    def _chart_reset_series_groups(self):
         self.series_groups_policy = "found"
         self.series_group_set_id = False
 
@@ -679,7 +681,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
-    def _validate_chart_config(self):
+    def _chart_validate_config(self):
         """Refuse a chart configuration the chart cannot be drawn from."""
         self.ensure_one()
 
@@ -711,7 +713,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                 self.env._("Pie charts do not support Series/Group fields.")
             )
 
-    def _validate_table_config(self):
+    def _table_validate_config(self):
         """Refuse a table configuration the table cannot be built from."""
         self.ensure_one()
 
@@ -754,13 +756,13 @@ class DatavizWidgetMixin(models.AbstractModel):
                 )
 
             # Validate dimension configurations
-            self._validate_pivot_dimensions()
+            self._table_pivot_validate_dimensions()
 
             # Validate measure configurations
             if self.sudo().pivot_measure_ids:
-                self._validate_pivot_measures()
+                self._table_pivot_validate_measures()
 
-    def _validate_pivot_dimensions(self):
+    def _table_pivot_validate_dimensions(self):
         """Validate pivot dimension configurations"""
         self.ensure_one()
 
@@ -779,7 +781,7 @@ class DatavizWidgetMixin(models.AbstractModel):
                     )
                 )
 
-    def _validate_pivot_measures(self):
+    def _table_pivot_validate_measures(self):
         """Validate pivot measure configurations"""
         self.ensure_one()
 
@@ -820,17 +822,17 @@ class DatavizWidgetMixin(models.AbstractModel):
 
     @api.private
     def get_widget_data(self):
-        """Fetch and format data for widget visualization"""
+        """The widget's data, as its type computes them."""
         self.ensure_one()
         if self.widget_type == "table":
-            return self._get_table_config()
-        return self._format_read_group_data()
+            return self._table_data()
+        return self._chart_data()
 
-    def _get_table_config(self):
-        """Return table data based on table_mode"""
+    def _table_data(self):
+        """The table's data, as its mode computes them."""
         self.ensure_one()
 
         if self.table_mode == "pivot":
-            return self._pivot_multidim_to_list_data()
+            return self._table_pivot_data()
 
-        return self._simple_to_table_data()
+        return self._table_simple_data()

@@ -138,7 +138,7 @@ class MysticDashboardWidget(models.Model):
         if view_type == "graph":
             vals.update(self._chart_vals_from_view(model, view_context))
         elif view_type == "pivot":
-            vals.update(self._pivot_vals_from_view(model, view_context))
+            vals.update(self._table_pivot_vals_from_view(model, view_context))
         else:
             raise exceptions.UserError(
                 self.env._("A %s view cannot be put on a dashboard.", view_type)
@@ -232,7 +232,7 @@ class MysticDashboardWidget(models.Model):
         return vals
 
     @api.model
-    def _pivot_vals_from_view(self, model, context):
+    def _table_pivot_vals_from_view(self, model, context):
         rows = context.get("pivot_row_groupby") or []
         cols = context.get("pivot_column_groupby") or []
         if not rows:
@@ -316,7 +316,7 @@ class MysticDashboardWidget(models.Model):
     )
     def _check_chart_config(self):
         for record in self:
-            record._validate_chart_config()
+            record._chart_validate_config()
 
     @api.constrains(
         "model_id",
@@ -328,7 +328,7 @@ class MysticDashboardWidget(models.Model):
     )
     def _check_table_config(self):
         for record in self:
-            record._validate_table_config()
+            record._table_validate_config()
 
     def copy_data(self, default=None):
         """A legacy period type is copied as the period that replaced it."""
@@ -398,9 +398,9 @@ class MysticDashboardWidget(models.Model):
         (``row_values``, ``col_value``, ``measure_idx``) or a chart's point
         (``x_value``, ``series_value``)."""
         if self.widget_type == "table":
-            clicked = self._cell_domain(target)
+            clicked = self._table_pivot_drilldown_domain(target)
         else:
-            clicked = self._point_domain(target)
+            clicked = self._chart_drilldown_domain(target)
         return drilldown_action(
             self.env,
             self.model_name,
@@ -408,9 +408,9 @@ class MysticDashboardWidget(models.Model):
             self.name,
         )
 
-    def _cell_domain(self, target):
+    def _table_pivot_drilldown_domain(self, target):
         """The records of a pivot table's cell, as its measure counts them."""
-        settings = self._pivot_settings()
+        settings = self._table_pivot_settings()
         # A subtotal's row carries the values of its outer dimensions only
         clicked = list(zip(settings.rows, target["row_values"], strict=False))
         if settings.column and target.get("col_value") is not None:
@@ -422,7 +422,7 @@ class MysticDashboardWidget(models.Model):
             domains.append(settings.measures[measure_idx].condition or [])
         return expression.AND(domains)
 
-    def _point_domain(self, target):
+    def _chart_drilldown_domain(self, target):
         """The records of a chart's point: its group on the axis and, of a
         chart in series, its series'."""
         settings = self._chart_settings()
@@ -454,7 +454,7 @@ class MysticDashboardWidget(models.Model):
         # Listed only draws the widget from the listed records alone; the
         # other policies draw it from every record
         if view_type == "pivot":
-            slots = self._pivot_settings().slots
+            slots = self._table_pivot_settings().slots
         elif view_type == "graph":
             slots = self._chart_settings().slots
         else:
@@ -493,7 +493,7 @@ class MysticDashboardWidget(models.Model):
                 context["graph_measure"] = settings.measure.field_name
             return "graph", context
         if self.widget_type == "table" and self.table_mode == "pivot":
-            settings = self._pivot_settings()
+            settings = self._table_pivot_settings()
             return "pivot", {
                 "pivot_row_groupby": [slot.groupby for slot in settings.rows],
                 "pivot_column_groupby": (
