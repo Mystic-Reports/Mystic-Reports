@@ -17,9 +17,10 @@ class MysticDashboardWidget(models.Model):
     This file holds what every type shares: the widget's type, the checks
     of a field the types group by or aggregate, and what the dashboard asks
     of a widget (its data, the records behind its figures, its dataset),
-    handed to each type's own code. A type's code extends this model in a
-    file of its own, which holds its configuration (fields, onchanges, checks), its
-    figures, and its part of what the dashboard asks: the chart
+    with no type's answer. A type's code extends this model in a file of its
+    own, which holds its configuration (fields, onchanges, checks), its
+    figures, and its answers to what the dashboard asks: each answers for
+    its own type and leaves any other to ``super()``. The files: the chart
     (``mystic_dashboard_widget_chart``), what both tables share
     (``mystic_dashboard_widget_table``), the simple table
     (``mystic_dashboard_widget_table_simple``), the pivot table
@@ -130,15 +131,9 @@ class MysticDashboardWidget(models.Model):
     def get_widget_data(self):
         """The widget's data, as its type computes them.
 
-        :raise NotImplementedError: for a type nothing computes; an addon
-            adding a type computes its own and leaves the others to
-            ``super()``
+        :raise NotImplementedError: for a type nothing computes
         """
         self.ensure_one()
-        if self.widget_type == "chart":
-            return self._chart_data()
-        if self.widget_type == "table":
-            return self._table_data()
         raise NotImplementedError(f"No data for widget type {self.widget_type!r}")
 
     # -------------------------------------------------------------------------
@@ -321,23 +316,21 @@ class MysticDashboardWidget(models.Model):
             "palette": self._chart_palette(self._palette_for(dashboard._palette())),
         }
 
-    def _dashboard_drilldown_action(self, target):
-        """The widget's records in the group clicked, each value as the
-        widget's data carry it (`group_domain`): a chart's point
-        (``x_value``, ``series_value``) or a pivot table's cell
-        (``row_values``, ``col_value``, ``measure_idx``). Any other type,
-        the simple table included, has nothing to open (``super()``)."""
-        if self.widget_type == "chart":
-            clicked = self._chart_drilldown_domain(target)
-        elif self.widget_type == "table" and self.table_mode == "pivot":
-            clicked = self._table_pivot_drilldown_domain(target)
-        else:
-            return super()._dashboard_drilldown_action(target)
+    def _records_action(self, domain, view_type=None, view_context=None):
+        """The action opening the widget's records that ``domain`` matches,
+        for the period it is shown for: a type's drill-down, and the
+        dataset.
+
+        :param view_type: the view to open first (`drilldown_action`)
+        :param view_context: the context keys the view reads
+        """
         return drilldown_action(
             self.env,
             self.model_name,
-            expression.AND([self._build_domain(), clicked]),
+            expression.AND([self._build_domain(), domain]),
             self.name,
+            view_type=view_type,
+            view_context=view_context,
         )
 
     # No environment to translate with where a method is declared
@@ -345,10 +338,8 @@ class MysticDashboardWidget(models.Model):
     @widget_query(on_error=_lt("Opening the dataset failed"))
     def dashboard_dataset(self):
         """The action opening every record the widget is drawn from, for the
-        dashboard period it is shown for, in the view closest to the widget:
-        a chart as a graph grouped as the chart is, a pivot table as a pivot
-        with its rows, column and measures, a simple table as a list
-        (`_dataset_view`).
+        dashboard period it is shown for, in the view closest to the widget,
+        as its type chooses it (`_dataset_view`).
 
         A starting point rather than a copy: Odoo aggregates a field with
         the field's own aggregator, and has no top N, display fields, shares
@@ -357,21 +348,12 @@ class MysticDashboardWidget(models.Model):
         view_type, view_context, slots = self._dataset_view()
         # Listed only draws the widget from the listed records alone; the
         # other policies draw it from every record
-        domain = expression.AND(
+        return self._records_action(
             [
-                self._build_domain(),
-                [
-                    (slot.field_name, "in", slot.listed_values)
-                    for slot in slots
-                    if slot.groups_policy == "listed"
-                ],
-            ]
-        )
-        return drilldown_action(
-            self.env,
-            self.model_name,
-            domain,
-            self.name,
+                (slot.field_name, "in", slot.listed_values)
+                for slot in slots
+                if slot.groups_policy == "listed"
+            ],
             view_type=view_type,
             view_context=view_context,
         )
@@ -384,10 +366,6 @@ class MysticDashboardWidget(models.Model):
         :returns: (view type, context, slots)
         :raise NotImplementedError: for a type no view is chosen for
         """
-        if self.widget_type == "chart":
-            return self._chart_dataset_view()
-        if self.widget_type == "table":
-            return self._table_dataset_view()
         raise NotImplementedError(
             f"No dataset view for widget type {self.widget_type!r}"
         )

@@ -60,10 +60,7 @@ class MysticDashboardWidgetTableSimple(models.Model):
     def _check_table_simple_config(self):
         """Refuse a simple table without columns, or with a column of another
         model than the widget's."""
-        for record in self.filtered(
-            lambda widget: widget.widget_type == "table"
-            and widget.table_mode == "simple"
-        ):
+        for record in self.filtered(lambda widget: widget._table_is("simple")):
             columns = record.sudo().table_field_ids
             if not columns:
                 raise exceptions.ValidationError(
@@ -115,6 +112,11 @@ class MysticDashboardWidgetTableSimple(models.Model):
             limit=self.max_records,
             header_orientation=self.table_header_orientation,
         )
+
+    def get_widget_data(self):
+        if self._table_is("simple"):
+            return self._table_simple_data()
+        return super().get_widget_data()
 
     def _table_simple_data(self):
         self.ensure_one()
@@ -171,10 +173,12 @@ class MysticDashboardWidgetTableSimple(models.Model):
 
     def _dashboard_preview_data(self, dashboard):
         # A table previews its first rows only
-        if self.widget_type == "table" and self.table_mode == "simple":
+        if self._table_is("simple"):
             self.max_records = min(self.max_records or 5, 5)
         return super()._dashboard_preview_data(dashboard)
 
-    def _table_simple_dataset_view(self):
-        """A list (`_dataset_view`)."""
-        return "list", {}, ()
+    def _dataset_view(self):
+        """A simple table opens as a list."""
+        if self._table_is("simple"):
+            return "list", {}, ()
+        return super()._dataset_view()

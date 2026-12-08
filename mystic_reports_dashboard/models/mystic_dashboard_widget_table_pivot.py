@@ -256,10 +256,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
     def _check_table_pivot_config(self):
         """Refuse a pivot table without a row dimension, or with a row it
         cannot group by or a measure it cannot aggregate."""
-        for record in self.filtered(
-            lambda widget: widget.widget_type == "table"
-            and widget.table_mode == "pivot"
-        ):
+        for record in self.filtered(lambda widget: widget._table_is("pivot")):
             record_sudo = record.sudo()
             if not record_sudo.pivot_dimension_ids:
                 raise exceptions.ValidationError(
@@ -754,6 +751,11 @@ class MysticDashboardWidgetTablePivot(models.Model):
                     round(value / denominator * 100, 2) if denominator else 0.0
                 )
 
+    def get_widget_data(self):
+        if self._table_is("pivot"):
+            return self._table_pivot_data()
+        return super().get_widget_data()
+
     def _table_pivot_data(self):
         """
         Multi-dimensional pivot table with hierarchical rows and multiple measures.
@@ -1237,16 +1239,19 @@ class MysticDashboardWidgetTablePivot(models.Model):
         # dashboard's palette keeps categories apart, it is not a gradient
         # from a small figure to a large one
         if (
-            self.widget_type == "table"
-            and self.table_mode == "pivot"
+            self._table_is("pivot")
             and self.pivot_color_scale != "none"
             and not self.palette_id
         ):
             return self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
         return super()._palette_for(dashboard_palette)
 
-    def _table_pivot_drilldown_domain(self, target):
-        """The records of a pivot table's cell, as its measure counts them."""
+    def _dashboard_drilldown_action(self, target):
+        """The records of a pivot table's cell, as its measure counts them,
+        each group as the table's data carry it (``row_values``,
+        ``col_value``, ``measure_idx``)."""
+        if not self._table_is("pivot"):
+            return super()._dashboard_drilldown_action(target)
         settings = self._table_pivot_settings()
         # A subtotal's row carries the values of its outer dimensions only
         clicked = list(zip(settings.rows, target["row_values"], strict=False))
@@ -1257,11 +1262,12 @@ class MysticDashboardWidgetTablePivot(models.Model):
         # A measure with a condition opens the records it matches
         if 0 <= measure_idx < len(settings.measures):
             domains.append(settings.measures[measure_idx].condition or [])
-        return expression.AND(domains)
+        return self._records_action(expression.AND(domains))
 
-    def _table_pivot_dataset_view(self):
-        """A pivot with the table's rows, column and measures
-        (`_dataset_view`)."""
+    def _dataset_view(self):
+        """A pivot with the table's rows, column and measures."""
+        if not self._table_is("pivot"):
+            return super()._dataset_view()
         settings = self._table_pivot_settings()
         context = {
             "pivot_row_groupby": [slot.groupby for slot in settings.rows],

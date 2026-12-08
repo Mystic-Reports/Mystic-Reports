@@ -3,8 +3,8 @@ from odoo import api, exceptions, fields, models
 
 class MysticDashboardWidgetTable(models.Model):
     """What both tables share: the mode that chooses between the simple table
-    and the pivot table, how their headers are drawn, and the hand-off to
-    each mode's code."""
+    and the pivot table, how their headers are drawn, and their place on a
+    dashboard."""
 
     # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
@@ -38,6 +38,12 @@ class MysticDashboardWidgetTable(models.Model):
     # CHECKS
     # -------------------------------------------------------------------------
 
+    def _table_is(self, mode):
+        """Whether the widget is a table of this mode. A chart keeps the mode
+        it had as a table, or the default one, so the mode alone does not
+        say."""
+        return self.widget_type == "table" and self.table_mode == mode
+
     @api.constrains("widget_type", "table_mode")
     def _check_table_config(self):
         """Refuse a table without a mode."""
@@ -46,22 +52,6 @@ class MysticDashboardWidgetTable(models.Model):
                 raise exceptions.ValidationError(
                     self.env._("Table Mode is required for tables.")
                 )
-
-    # -------------------------------------------------------------------------
-    # DATA
-    # -------------------------------------------------------------------------
-
-    def _table_data(self):
-        """The table's data, as its mode computes them.
-
-        :raise NotImplementedError: for a mode nothing computes
-        """
-        self.ensure_one()
-        if self.table_mode == "simple":
-            return self._table_simple_data()
-        if self.table_mode == "pivot":
-            return self._table_pivot_data()
-        raise NotImplementedError(f"No data for table mode {self.table_mode!r}")
 
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
@@ -83,14 +73,3 @@ class MysticDashboardWidgetTable(models.Model):
         if self.widget_type == "table":
             return 6
         return super()._dashboard_default_height(size)
-
-    def _table_dataset_view(self):
-        """The dataset view of the table's mode (`_dataset_view`).
-
-        :raise NotImplementedError: for a mode no view is chosen for
-        """
-        if self.table_mode == "simple":
-            return self._table_simple_dataset_view()
-        if self.table_mode == "pivot":
-            return self._table_pivot_dataset_view()
-        raise NotImplementedError(f"No dataset view for table mode {self.table_mode!r}")

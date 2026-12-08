@@ -462,6 +462,11 @@ class MysticDashboardWidgetChart(models.Model):
             period_bounds=self._empty_dates_period(),
         )
 
+    def get_widget_data(self):
+        if self.widget_type == "chart":
+            return self._chart_data()
+        return super().get_widget_data()
+
     def _chart_data(self):
         """The chart's labels and datasets, read and arranged as its
         settings (axis, series, measure) say."""
@@ -749,23 +754,30 @@ class MysticDashboardWidgetChart(models.Model):
             return "line" if self.chart_type == "line" else "bar"
         return super()._dashboard_sketch_kind()
 
-    def _chart_drilldown_domain(self, target):
+    def _dashboard_drilldown_action(self, target):
         """The records of a chart's point: its group on the axis and, of a
-        chart in series, its series'."""
+        chart in series, its series', each as the chart's data carry it
+        (``x_value``, ``series_value``)."""
+        if self.widget_type != "chart":
+            return super()._dashboard_drilldown_action(target)
         settings = self._chart_settings()
         clicked = [(settings.axis, target["x_value"])]
         if settings.series:
             clicked.append((settings.series, target.get("series_value")))
-        return expression.AND(
-            [
-                group_domain(slot.field_name, value)
-                for slot, value in clicked
-                if value is not None
-            ]
+        return self._records_action(
+            expression.AND(
+                [
+                    group_domain(slot.field_name, value)
+                    for slot, value in clicked
+                    if value is not None
+                ]
+            )
         )
 
-    def _chart_dataset_view(self):
-        """A graph grouped and measured as the chart is (`_dataset_view`)."""
+    def _dataset_view(self):
+        """A graph grouped and measured as the chart is."""
+        if self.widget_type != "chart":
+            return super()._dataset_view()
         settings = self._chart_settings()
         context = {
             "graph_mode": settings.chart_type,
