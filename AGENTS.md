@@ -147,6 +147,14 @@ it serves; if there is none, leave it out and propose it instead.
 - **No speculative generality**: no options, hooks or abstractions for a user
   that does not exist yet.
 
+### Tests first, at least for a fix
+
+Test-driven development is preferred, and for a fix above all: first a test
+that reproduces the defect, run and seen failing for the reason reported;
+then the fix, which makes it pass. A test written after the fix and never
+seen failing may not exercise the defect at all. A defect in the browser is
+reproduced by a hoot spec or a tour.
+
 ### Documents follow the code
 
 `mystic_reports_dashboard/ARCHITECTURE.md` and the example addon's README
