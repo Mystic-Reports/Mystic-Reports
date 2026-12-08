@@ -1,16 +1,94 @@
-from odoo import models
-from odoo.exceptions import AccessError
+from odoo import Command, api, exceptions, fields, models
 
 from ..tools.settings import Column, SimpleTableSettings
 
 
 class MysticDashboardWidgetTableSimple(models.Model):
-    """A simple table's rows: the records, in the order and the number its
-    settings say, a cell per column."""
+    """A simple table's configuration and rows: its columns, their order and
+    number; the records, a cell per column."""
 
     # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "mystic.dashboard.widget"
+
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
+
+    table_field_ids = fields.One2many(
+        "mystic.dashboard.widget.table.field",
+        "widget_id",
+        string="Table Columns",
+        copy=True,
+        help="Column configuration for simple table widgets",
+    )
+
+    simple_sort_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Sort By",
+        domain="[('id', 'in', groupable_field_ids)]",
+        help="Field to sort records by",
+        ondelete="cascade",
+    )
+
+    simple_sort_order = fields.Selection(
+        [
+            ("asc", "Ascending (smallest/oldest first)"),
+            ("desc", "Descending (largest/newest first)"),
+        ],
+        string="Sort Order",
+        default="desc",
+        help="Sort direction for the selected field",
+    )
+
+    max_records = fields.Integer(
+        default=10,
+        help="Rows a table shows; 0 shows every row its filters select",
+    )
+
+    # -------------------------------------------------------------------------
+    # ONCHANGES AND CHECKS
+    # -------------------------------------------------------------------------
+
+    @api.onchange("model_id")
+    def _table_simple_reset_model_fields(self):
+        """A new model: the columns and the sort name the old one's fields."""
+        self.table_field_ids = [Command.clear()]
+        self.simple_sort_field_id = False
+
+    @api.constrains("model_id", "widget_type", "table_mode", "table_field_ids")
+    def _check_table_simple_config(self):
+        """Refuse a simple table without columns, or with a column of another
+        model than the widget's."""
+        for record in self.filtered(
+            lambda widget: widget.widget_type == "table"
+            and widget.table_mode == "simple"
+        ):
+            columns = record.sudo().table_field_ids
+            if not columns:
+                raise exceptions.ValidationError(
+                    self.env._("At least one column is required for simple tables.")
+                )
+            foreign = columns.field_id.filtered_domain(
+                [("model_id", "!=", record.sudo().model_id.id)]
+            )
+            if foreign:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Column '%s' is not a field of the widget's model.",
+                        foreign[0].field_description,
+                    )
+                )
+
+    @api.constrains("model_id", "simple_sort_field_id")
+    def _check_table_simple_selectable_fields(self):
+        """Refuse a sort field the table cannot sort by
+        (`_validate_groupable_fields`)."""
+        self._validate_groupable_fields([("simple_sort_field_id", self.env._("Sort"))])
+
+    # -------------------------------------------------------------------------
+    # DATA
+    # -------------------------------------------------------------------------
 
     def _table_simple_settings(self):
         """The simple table's settings, from its fields."""
@@ -73,7 +151,7 @@ class MysticDashboardWidgetTableSimple(models.Model):
                         if column.field_type == "selection":
                             cell = labels[column.field_name].get(value, cell)
                     cells.append(cell)
-                except AccessError:
+                except exceptions.AccessError:
                     # A field, or a related record, the user may not read
                     cells.append("")
             rows.append({"id": record.id, "cells": cells})
@@ -84,3 +162,11 @@ class MysticDashboardWidgetTableSimple(models.Model):
             "rows": rows,
             "header_orientation": settings.header_orientation,
         }
+
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+
+    def _table_simple_dataset_view(self):
+        """A list (`_dataset_view`)."""
+        return "list", {}, ()

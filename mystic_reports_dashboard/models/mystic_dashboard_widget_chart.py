@@ -1,13 +1,18 @@
 from dataclasses import replace
 
-from odoo import models
+from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
 from ..tools.aggregates import settle
 from ..tools.date_groups import time_order
-from ..tools.drilldown import drill_value
+from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
+    GROUP_SET_HELP,
+    GROUPS_POLICIES,
+    GROUPS_POLICY_HELP,
+    OTHERS_LABEL_HELP,
     arrange_flat_keys,
+    check_groups_configuration,
     group_key,
     listed_groups_domain,
     others_groups,
@@ -17,12 +22,421 @@ from ..tools.settings import ChartSettings, ListedGroup, Measure
 
 
 class MysticDashboardWidgetChart(models.Model):
-    """A chart's figures: its groups read with ``read_group``, the top N and
-    the Others, the dates without records, and the datasets Chart.js draws."""
+    """A chart's configuration and figures: its axes, series and display
+    options; its groups read with ``read_group``, the top N and the Others,
+    the dates without records, and the datasets Chart.js draws."""
 
     # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "mystic.dashboard.widget"
+
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
+
+    chart_type = fields.Selection(
+        [
+            ("bar", "Bar Chart"),
+            ("line", "Line Chart"),
+            ("pie", "Pie Chart"),
+        ],
+        default="bar",
+    )
+
+    # Chart X-Axis Configuration
+    x_axis_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="X-Axis Field",
+        domain="[('id', 'in', groupable_field_ids)]",
+        help="Primary grouping dimension (categories, dates, or numeric values)",
+        ondelete="cascade",
+    )
+
+    x_axis_relation_model_id = fields.Many2one(
+        "ir.model",
+        compute="_compute_relation_models",
+        store=True,
+        help="The model the X-axis field refers to, when it is relational",
+    )
+
+    x_axis_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="X-Axis Display Field",
+        domain="[('model_id', '=', x_axis_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field of the related record to label the categories with, "
+        "instead of its display name",
+        ondelete="set null",
+    )
+
+    x_axis_field_type = fields.Selection(
+        related="x_axis_field_id.ttype",
+        string="X-Axis Field Type",
+        readonly=True,
+    )
+
+    x_axis_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="X-Axis Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    x_axis_others_label = fields.Char(
+        string="X-Axis Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+
+    x_axis_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="X-Axis Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
+
+    x_axis_type = fields.Selection(
+        [
+            ("category", "Category"),
+            ("date", "Date/Time"),
+            ("numeric", "Numeric"),
+        ],
+        string="X-Axis Type",
+        compute="_compute_x_axis_type",
+        store=True,
+        help="Automatically determined from field type",
+    )
+
+    x_axis_interval = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Date Interval",
+        help="Grouping interval for date fields (X-axis)",
+    )
+
+    top_n = fields.Integer(
+        default=0,
+        help="Keep only the N categories with the highest values on a chart, "
+        "highest first; 0 shows every category. Time axes are never cut.",
+    )
+
+    top_n_others = fields.Boolean(
+        string="Group the rest as Others",
+        help="Show the categories Top N leaves out as one last category, so "
+        "the chart still describes the whole. Records with the field unset "
+        "count among them.",
+    )
+
+    # Chart Y-Axis Configuration
+    y_axis_measure_id = fields.Many2one(
+        "ir.model.fields",
+        string="Measure Field",
+        domain="[('id', 'in', aggregatable_field_ids)]",
+        help="Field to aggregate for Y-axis values (leave empty to count records)",
+        ondelete="cascade",
+    )
+
+    y_axis_aggregation = fields.Selection(
+        [
+            ("count", "Count"),
+            ("sum", "Sum"),
+            ("avg", "Average"),
+            ("max", "Maximum"),
+            ("min", "Minimum"),
+        ],
+        string="Aggregation Function",
+        default="count",
+        help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
+    )
+
+    y_axis_decimals = fields.Selection(
+        [
+            ("0", "0"),
+            ("1", "1"),
+            ("2", "2"),
+            ("3", "3"),
+        ],
+        string="Decimals",
+        help="Digits after the decimal point of the values. Leave empty to "
+        "print whole numbers as such and anything else with two.",
+    )
+
+    # Series/Grouping Configuration
+    series_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Series/Group Field",
+        domain="[('id', 'in', groupable_field_ids)]",
+        help="Optional: Creates multiple series (lines) or stacks (bars)",
+        ondelete="cascade",
+    )
+
+    series_relation_model_id = fields.Many2one(
+        "ir.model",
+        compute="_compute_relation_models",
+        store=True,
+        help="The model the series field refers to, when it is relational",
+    )
+
+    series_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        domain="[('model_id', '=', series_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field of the related record to name the series with, instead "
+        "of its display name",
+        ondelete="set null",
+    )
+
+    series_field_type = fields.Selection(
+        related="series_field_id.ttype",
+        string="Series Field Type",
+        readonly=True,
+    )
+
+    series_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    series_others_label = fields.Char(
+        help=OTHERS_LABEL_HELP,
+    )
+
+    series_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
+
+    series_interval = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Series Date Interval",
+        help="Grouping interval for a date series: one series per day, week, "
+        "month, quarter or year",
+    )
+
+    # Display options
+    show_legend = fields.Boolean(default=True)
+
+    legend_position = fields.Selection(
+        [
+            ("top", "Top"),
+            ("bottom", "Bottom"),
+            ("left", "Left"),
+            ("right", "Right"),
+        ],
+        default="top",
+    )
+
+    show_grid = fields.Boolean(default=True)
+
+    show_stacked = fields.Boolean(
+        string="Stack Series",
+        default=False,
+        help="Stack series values on top of each other (requires Series field)",
+    )
+
+    show_stacked_100 = fields.Boolean(
+        string="100% Stacked",
+        default=False,
+        help="Show each series as a share of its category, so every bar fills "
+        "the full height (requires Stack Series)",
+    )
+
+    show_value_labels = fields.Boolean(
+        string="Value Labels",
+        default=False,
+        help="Print each bar's value inside it. A bar too small to hold its "
+        "label is left blank rather than drawn over its neighbours.",
+    )
+
+    x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
+
+    y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
+
+    # -------------------------------------------------------------------------
+    # COMPUTES, ONCHANGES AND CHECKS
+    # -------------------------------------------------------------------------
+
+    @api.depends("x_axis_field_id", "x_axis_field_id.ttype")
+    def _compute_x_axis_type(self):
+        """Auto-detect axis type from field type"""
+        for record in self:
+            if not record.sudo().x_axis_field_id:
+                record.x_axis_type = False
+                continue
+
+            field_type = record.sudo().x_axis_field_id.ttype
+
+            if field_type in ("date", "datetime"):
+                record.x_axis_type = "date"
+            elif field_type in ("integer", "float", "monetary"):
+                record.x_axis_type = "numeric"
+            else:
+                record.x_axis_type = "category"
+
+    @api.depends("x_axis_field_id", "series_field_id")
+    def _compute_relation_models(self):
+        for record in self:
+            record.x_axis_relation_model_id = record._relation_model(
+                record.sudo().x_axis_field_id
+            )
+            record.series_relation_model_id = record._relation_model(
+                record.sudo().series_field_id
+            )
+
+    @api.onchange("model_id")
+    def _chart_reset_model_fields(self):
+        """A new model: the chart's axis, measure and series name the old
+        one's fields."""
+        self.x_axis_field_id = False
+        self.y_axis_measure_id = False
+        self.series_field_id = False
+        self._chart_reset_x_axis_groups()
+        self._chart_reset_series_groups()
+
+    @api.onchange("chart_type")
+    def _onchange_chart_type(self):
+        if self.chart_type == "pie":
+            self.show_stacked = False
+            self.show_stacked_100 = False
+            self.show_value_labels = False
+            self.series_field_id = False
+
+    @api.onchange("x_axis_field_id")
+    def _onchange_x_axis_field_id(self):
+        self.x_axis_display_field_id = False
+        self._chart_reset_x_axis_groups()
+
+    @api.onchange("series_field_id")
+    def _onchange_series_field_id(self):
+        self.series_display_field_id = False
+        if self.series_field_type not in ("date", "datetime"):
+            self.series_interval = False
+        self._chart_reset_series_groups()
+
+    # Another field means other values: the group set belongs to the
+    # previous one
+    def _chart_reset_x_axis_groups(self):
+        self.x_axis_groups_policy = "found"
+        self.x_axis_group_set_id = False
+
+    def _chart_reset_series_groups(self):
+        self.series_groups_policy = "found"
+        self.series_group_set_id = False
+
+    @api.constrains("x_axis_field_id", "x_axis_groups_policy", "x_axis_group_set_id")
+    def _check_x_axis_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().x_axis_field_id,
+                record.x_axis_groups_policy,
+                record.x_axis_group_set_id,
+            )
+
+    @api.constrains("series_field_id", "series_groups_policy", "series_group_set_id")
+    def _check_series_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().series_field_id,
+                record.series_groups_policy,
+                record.series_group_set_id,
+            )
+
+    @api.onchange("x_axis_type")
+    def _onchange_x_axis_type(self):
+        """Clear interval when not a date field"""
+        if self.x_axis_type != "date":
+            self.x_axis_interval = False
+
+    @api.onchange("y_axis_aggregation")
+    def _onchange_y_axis_aggregation(self):
+        """Clear measure field when switching to count"""
+        if self.y_axis_aggregation == "count":
+            self.y_axis_measure_id = False
+
+    @api.constrains(
+        "model_id",
+        "widget_type",
+        "chart_type",
+        "x_axis_field_id",
+        "x_axis_interval",
+        "y_axis_measure_id",
+        "y_axis_aggregation",
+        "series_field_id",
+    )
+    def _check_chart_config(self):
+        """Refuse a chart configuration the chart cannot be drawn from."""
+        for record in self.filtered(lambda widget: widget.widget_type == "chart"):
+            if not record.sudo().x_axis_field_id:
+                raise exceptions.ValidationError(
+                    self.env._("X-Axis Field is required for charts.")
+                )
+
+            if record.x_axis_type == "date" and not record.x_axis_interval:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Date Interval is required when using date fields on X-axis."
+                    )
+                )
+
+            if (
+                record.y_axis_aggregation != "count"
+                and not record.sudo().y_axis_measure_id
+            ):
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Y-Axis Measure is required for %s aggregation.",
+                        record.y_axis_aggregation,
+                    )
+                )
+
+            if record.chart_type == "pie" and record.sudo().series_field_id:
+                raise exceptions.ValidationError(
+                    self.env._("Pie charts do not support Series/Group fields.")
+                )
+
+    @api.constrains(
+        "model_id", "x_axis_field_id", "series_field_id", "y_axis_measure_id"
+    )
+    def _check_chart_selectable_fields(self):
+        """Refuse an axis or a series field the chart cannot group by
+        (`_validate_groupable_fields`), or a measure field that is not
+        numeric, whichever type is active."""
+        self._validate_groupable_fields(
+            [
+                ("x_axis_field_id", self.env._("X-Axis")),
+                ("series_field_id", self.env._("Series/Group")),
+            ]
+        )
+        for record in self:
+            measure = record.sudo().y_axis_measure_id
+            if measure and measure not in record.sudo().aggregatable_field_ids:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Field '%(field)s' cannot be used as a measure: it must be a "
+                        "stored or compute_sudo related numeric field.",
+                        field=measure.field_description,
+                    )
+                )
+
+    # -------------------------------------------------------------------------
+    # DATA
+    # -------------------------------------------------------------------------
 
     def _chart_settings(self):
         """The chart's settings, from its fields."""
@@ -319,3 +733,73 @@ class MysticDashboardWidgetChart(models.Model):
                 value = dataset["data_absolute"][index]
                 # An empty category has no share to report
                 dataset["data"][index] = round(value / total * 100, 2) if total else 0.0
+
+    # -------------------------------------------------------------------------
+    # FROM A VIEW
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _chart_vals_from_view(self, model, context):
+        groupbys = context.get("graph_groupbys") or []
+        if not groupbys:
+            raise exceptions.UserError(
+                self.env._(
+                    "Group the graph by a field first: that is the chart's axis."
+                )
+            )
+        if len(groupbys) > 2:
+            raise exceptions.UserError(
+                self.env._(
+                    "A chart has an axis and one series: group by two fields at most."
+                )
+            )
+        x_field, x_interval = self._split_groupby_spec(groupbys[0])
+        vals = {
+            "widget_type": "chart",
+            "chart_type": context.get("graph_mode") or "bar",
+            "x_axis_field_id": self.env["ir.model.fields"]._get(model, x_field).id,
+            "x_axis_interval": x_interval,
+            "show_stacked": bool(context.get("graph_stacked")) and len(groupbys) == 2,
+        }
+        if len(groupbys) == 2:
+            series_field, series_interval = self._split_groupby_spec(groupbys[1])
+            vals["series_field_id"] = (
+                self.env["ir.model.fields"]._get(model, series_field).id
+            )
+            vals["series_interval"] = series_interval
+        measure, aggregation = self._measure_from_view(
+            model, context.get("graph_measure")
+        )
+        vals["y_axis_aggregation"] = aggregation
+        vals["y_axis_measure_id"] = measure
+        return vals
+
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+
+    def _chart_drilldown_domain(self, target):
+        """The records of a chart's point: its group on the axis and, of a
+        chart in series, its series'."""
+        settings = self._chart_settings()
+        clicked = [(settings.axis, target["x_value"])]
+        if settings.series:
+            clicked.append((settings.series, target.get("series_value")))
+        return expression.AND(
+            [
+                group_domain(slot.field_name, value)
+                for slot, value in clicked
+                if value is not None
+            ]
+        )
+
+    def _chart_dataset_view(self):
+        """A graph grouped and measured as the chart is (`_dataset_view`)."""
+        settings = self._chart_settings()
+        context = {
+            "graph_mode": settings.chart_type,
+            "graph_groupbys": [slot.groupby for slot in settings.slots],
+        }
+        if settings.measure.aggregation != "count":
+            context["graph_measure"] = settings.measure.field_name
+        return "graph", context, settings.slots

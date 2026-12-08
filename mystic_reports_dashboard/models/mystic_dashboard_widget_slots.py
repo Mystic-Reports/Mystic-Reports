@@ -15,13 +15,41 @@ from ..tools.settings import ListedGroup, Slot
 
 
 class MysticDashboardWidgetSlots(models.Model):
-    """What the chart and the pivot table share of their slots: a slot built
-    from the widget's configuration, the dates without records, and the
-    labels of the groups."""
+    """What the chart and the pivot table share of their slots: the model a
+    grouping field refers to, a slot built from the widget's configuration,
+    the dates without records, and the labels of the groups."""
 
     # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "mystic.dashboard.widget"
+
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
+
+    show_empty_dates = fields.Boolean(
+        default=True,
+        help="Show the dates without records too, as zero: every interval of "
+        "the period up to now, and, grouped by another date than the period's, "
+        "up to the dates found outside it. On a chart, for a date on the "
+        "axis, and for a date series of bars side by side; in a pivot table, "
+        "for a date in the columns or as the only row dimension.",
+    )
+
+    # -------------------------------------------------------------------------
+    # COMPUTES
+    # -------------------------------------------------------------------------
+
+    def _relation_model(self, field):
+        """The model a relational field refers to, or an empty record."""
+        relation = (field.relation or "").strip()
+        if not relation:
+            return self.env["ir.model"]
+        return self.env["ir.model"].sudo().search([("model", "=", relation)], limit=1)
+
+    # -------------------------------------------------------------------------
+    # DATA
+    # -------------------------------------------------------------------------
 
     def _read_display_values(self, slot, raws):
         """A slot's display field read at once for every record among some of

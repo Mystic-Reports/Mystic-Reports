@@ -1,15 +1,19 @@
 from collections import defaultdict
 
-from odoo import models
-from odoo.exceptions import UserError
+from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
 from ..tools.date_groups import time_order
-from ..tools.drilldown import drill_value
+from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
+    GROUP_SET_HELP,
+    GROUPS_POLICIES,
+    GROUPS_POLICY_HELP,
+    OTHERS_LABEL_HELP,
     arrange_flat_keys,
     arrange_keys,
+    check_groups_configuration,
     group_key,
     listed_groups_domain,
     others_groups,
@@ -19,12 +23,329 @@ from ..tools.settings import Measure, PivotSettings
 
 
 class MysticDashboardWidgetTablePivot(models.Model):
-    """A pivot table's figures: its groups, headers, cells, totals and
-    shares, its rows as a hierarchy with subtotals."""
+    """A pivot table's configuration and figures: its rows, column and
+    measures; its groups, headers, cells, totals and shares, its rows as a
+    hierarchy with subtotals."""
 
     # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
     _inherit = "mystic.dashboard.widget"
+
+    # -------------------------------------------------------------------------
+    # FIELDS
+    # -------------------------------------------------------------------------
+
+    pivot_col_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Column Field",
+        domain="[('id', 'in', groupable_field_ids)]",
+        help="Field to group by as columns in pivot table",
+        ondelete="cascade",
+    )
+
+    pivot_col_relation_model_id = fields.Many2one(
+        "ir.model",
+        string="Column Field Related Model",
+        compute="_compute_pivot_col_relation_model",
+        store=True,
+        help="The model referenced by the column field (for relational fields)",
+    )
+
+    pivot_col_display_field_id = fields.Many2one(
+        "ir.model.fields",
+        string="Column Display Field",
+        domain="[('model_id', '=', pivot_col_relation_model_id), "
+        "('ttype', 'in', ['char', 'text', 'selection']), ('store', '=', True)]",
+        help="Field from the related model to use as display name",
+        ondelete="set null",
+    )
+
+    # Date/datetime field detection and granularity for column field
+    pivot_col_is_date_field = fields.Boolean(
+        string="Column Field Is Date",
+        compute="_compute_pivot_col_is_date_field",
+        store=True,
+        help="True if the column field is date or datetime type",
+    )
+
+    pivot_col_date_granularity = fields.Selection(
+        [
+            ("day", "Day"),
+            ("week", "Week"),
+            ("month", "Month"),
+            ("quarter", "Quarter"),
+            ("year", "Year"),
+        ],
+        string="Column Date Granularity",
+        help="Grouping interval for date/datetime column field. "
+        "Leave empty for default.",
+    )
+
+    pivot_col_field_type = fields.Selection(
+        related="pivot_col_field_id.ttype",
+        string="Column Field Type",
+        readonly=True,
+    )
+
+    pivot_col_groups_policy = fields.Selection(
+        GROUPS_POLICIES,
+        string="Column Groups Shown",
+        default="found",
+        required=True,
+        help=GROUPS_POLICY_HELP,
+    )
+
+    pivot_col_others_label = fields.Char(
+        string="Column Others Label",
+        help=OTHERS_LABEL_HELP,
+    )
+
+    pivot_col_group_set_id = fields.Many2one(
+        "dataviz.group.set",
+        string="Column Group Set",
+        ondelete="restrict",
+        help=GROUP_SET_HELP,
+    )
+
+    pivot_dimension_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.dimension",
+        "widget_id",
+        string="Pivot Dimensions",
+        copy=True,
+        help="Row dimensions for hierarchical grouping in pivot tables",
+    )
+
+    pivot_measure_ids = fields.One2many(
+        "mystic.dashboard.widget.pivot.measure",
+        "widget_id",
+        string="Pivot Measures",
+        copy=True,
+        help="Calculated measures for pivot table cells",
+    )
+
+    pivot_fills_dates = fields.Boolean(
+        compute="_compute_pivot_fills_dates",
+        help="Whether the pivot has a date it can show the empty intervals "
+        "of: its column, or its only row dimension",
+    )
+
+    pivot_show_row_totals = fields.Boolean(
+        string="Show Row Totals",
+        default=True,
+        help="Display total column summing values across each row",
+    )
+
+    pivot_show_col_totals = fields.Boolean(
+        string="Show Column Totals",
+        default=True,
+        help="Display total row summing values down each column",
+    )
+
+    pivot_color_scale = fields.Selection(
+        [
+            ("none", "None"),
+            ("row", "Relative to the row"),
+            ("column", "Relative to the column"),
+            ("table", "Relative to the dataset"),
+        ],
+        string="Color Scale",
+        default="none",
+        required=True,
+        help="Shade each figure from the first colour of the palette to the "
+        "last, by where its value sits between the smallest and the largest: "
+        "of its row, of its column, or of every figure in the dataset. Each "
+        "measure is scaled on its own. Totals, subtotals and blank cells stay "
+        "plain.",
+    )
+
+    pivot_measure_headers = fields.Selection(
+        [
+            ("auto", "When needed"),
+            ("always", "Always"),
+            ("never", "Never for a single measure"),
+        ],
+        string="Measure Headers",
+        default="auto",
+        required=True,
+        help="Whether a column header names the measure under the column "
+        "value. When needed: only for a share or a titled measure. Never: a "
+        "single measure gets no header row of its own, whatever it is. "
+        "Several measures are always named.",
+    )
+
+    table_row_label_width = fields.Selection(
+        [
+            ("wrap", "Wrap"),
+            ("full", "Full Width"),
+            ("truncate", "Truncate"),
+        ],
+        default="wrap",
+        help="How much room row labels get: wrap them within a capped width, "
+        "let the column grow to the longest label, or keep one line and cut "
+        "what does not fit (the full text stays in the tooltip).",
+    )
+
+    # -------------------------------------------------------------------------
+    # COMPUTES, ONCHANGES AND CHECKS
+    # -------------------------------------------------------------------------
+
+    @api.depends("pivot_col_field_id", "pivot_col_field_id.relation")
+    def _compute_pivot_col_relation_model(self):
+        for record in self:
+            record.pivot_col_relation_model_id = record._relation_model(
+                record.sudo().pivot_col_field_id
+            )
+
+    @api.depends("pivot_col_field_id", "pivot_col_field_id.ttype")
+    def _compute_pivot_col_is_date_field(self):
+        """Detect if the column field is a date/datetime field"""
+        for record in self:
+            field_type = (
+                record.sudo().pivot_col_field_id.ttype
+                if record.pivot_col_field_id
+                else False
+            )
+            record.pivot_col_is_date_field = field_type in ("date", "datetime")
+
+    @api.depends("pivot_col_is_date_field", "pivot_dimension_ids.is_date_field")
+    def _compute_pivot_fills_dates(self):
+        for record in self:
+            dimensions = record.pivot_dimension_ids
+            record.pivot_fills_dates = record.pivot_col_is_date_field or (
+                len(dimensions) == 1 and dimensions.is_date_field
+            )
+
+    @api.onchange("model_id")
+    def _table_pivot_reset_model_fields(self):
+        """A new model: the rows, the measures and the column name the old
+        one's fields; without measures a pivot counts."""
+        self.pivot_dimension_ids = [Command.clear()]
+        self.pivot_measure_ids = [Command.clear()]
+        self.pivot_col_field_id = False
+        self.pivot_col_display_field_id = False
+        self.pivot_col_date_granularity = False
+        self._table_pivot_reset_col_groups()
+
+    @api.onchange("pivot_col_field_id")
+    def _onchange_pivot_col_field_id(self):
+        """Clear display field and date granularity when column field changes"""
+        self.pivot_col_display_field_id = False
+        if not self.pivot_col_is_date_field:
+            self.pivot_col_date_granularity = False
+        self._table_pivot_reset_col_groups()
+
+    def _table_pivot_reset_col_groups(self):
+        """Another column field means other values: the group set belongs to
+        the previous one."""
+        self.pivot_col_groups_policy = "found"
+        self.pivot_col_group_set_id = False
+
+    @api.constrains(
+        "pivot_col_field_id", "pivot_col_groups_policy", "pivot_col_group_set_id"
+    )
+    def _check_pivot_col_groups(self):
+        for record in self:
+            check_groups_configuration(
+                self.env,
+                record.sudo().pivot_col_field_id,
+                record.pivot_col_groups_policy,
+                record.pivot_col_group_set_id,
+            )
+
+    @api.constrains(
+        "model_id",
+        "widget_type",
+        "table_mode",
+        "pivot_dimension_ids",
+        "pivot_measure_ids",
+    )
+    def _check_table_pivot_config(self):
+        """Refuse a pivot table without a row dimension, or with a dimension
+        or a measure it cannot be built from."""
+        for record in self.filtered(
+            lambda widget: widget.widget_type == "table"
+            and widget.table_mode == "pivot"
+        ):
+            if not record.sudo().pivot_dimension_ids:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "At least one row dimension is required for pivot "
+                        "tables. Add dimensions in 'Row Dimensions'."
+                    )
+                )
+            record._table_pivot_validate_dimensions()
+            if record.sudo().pivot_measure_ids:
+                record._table_pivot_validate_measures()
+
+    @api.constrains("model_id", "pivot_col_field_id")
+    def _check_table_pivot_selectable_fields(self):
+        """Refuse a column field the pivot cannot group by
+        (`_validate_groupable_fields`)."""
+        self._validate_groupable_fields(
+            [("pivot_col_field_id", self.env._("Pivot Column"))]
+        )
+
+    def _table_pivot_validate_dimensions(self):
+        """Validate pivot dimension configurations"""
+        self.ensure_one()
+
+        # Dimensions need a field_id (enforced by required=True) that read_group
+        # can group by.
+        groupable = self.sudo().groupable_field_ids
+        for dimension in self.sudo().pivot_dimension_ids:
+            field_rec = dimension.field_id
+            if field_rec and field_rec not in groupable:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Pivot dimension field '%(field)s' cannot be grouped by: "
+                        "it must be a stored field, or a related/inherited field "
+                        "with compute_sudo enabled.",
+                        field=field_rec.field_description,
+                    )
+                )
+
+    def _table_pivot_validate_measures(self):
+        """Validate pivot measure configurations"""
+        self.ensure_one()
+
+        measures = self.sudo().pivot_measure_ids
+        aggregatable = self.sudo().aggregatable_field_ids
+
+        for measure in measures:
+            # Validate the chosen field can actually be aggregated.
+            if measure.field_id and measure.field_id not in aggregatable:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Measure field '%(field)s' cannot be aggregated: it must be a "
+                        "stored or compute_sudo related numeric field.",
+                        field=measure.field_id.field_description,
+                    )
+                )
+
+            # Validate aggregation requires field (except count and share)
+            if measure.aggregation not in ("count", "share") and not measure.field_id:
+                agg_label = dict(measure._fields["aggregation"].selection).get(
+                    measure.aggregation, measure.aggregation
+                )
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Measure with aggregation '%s' requires a field to be selected.",
+                        agg_label,
+                    )
+                )
+
+            # Validate count should not have field
+            if measure.aggregation == "count" and measure.field_id:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Count aggregation should not have a field selected. "
+                        "Use the field's aggregation (sum, avg, etc.) instead."
+                    )
+                )
+
+    # -------------------------------------------------------------------------
+    # DATA
+    # -------------------------------------------------------------------------
 
     def _table_pivot_settings(self):
         """The pivot table's settings, from its fields."""
@@ -511,7 +832,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
 
         settings = self._table_pivot_settings()
         if not settings.rows:
-            raise UserError(self.env._("At least one row dimension required"))
+            raise exceptions.UserError(
+                self.env._("At least one row dimension required")
+            )
 
         row_slots, col_slot = settings.rows, settings.column
         measures, slots = settings.measures, settings.slots
@@ -911,3 +1234,93 @@ class MysticDashboardWidgetTablePivot(models.Model):
         )
 
         return hierarchical_rows
+
+    # -------------------------------------------------------------------------
+    # FROM A VIEW
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _table_pivot_vals_from_view(self, model, context):
+        rows = context.get("pivot_row_groupby") or []
+        cols = context.get("pivot_column_groupby") or []
+        if not rows:
+            raise exceptions.UserError(
+                self.env._("Group the pivot's rows by a field first.")
+            )
+        if len(cols) > 1:
+            raise exceptions.UserError(
+                self.env._(
+                    "A pivot table has one column field: group the columns by one field."
+                )
+            )
+        fields_of = self.env["ir.model.fields"]
+        vals = {
+            "widget_type": "table",
+            "table_mode": "pivot",
+            "pivot_dimension_ids": [],
+            "pivot_measure_ids": [],
+        }
+        for sequence, spec in enumerate(rows, start=1):
+            field_name, interval = self._split_groupby_spec(spec)
+            vals["pivot_dimension_ids"].append(
+                (
+                    0,
+                    0,
+                    {
+                        "sequence": sequence,
+                        "field_id": fields_of._get(model, field_name).id,
+                        "date_granularity": interval,
+                    },
+                )
+            )
+        if cols:
+            field_name, interval = self._split_groupby_spec(cols[0])
+            vals["pivot_col_field_id"] = fields_of._get(model, field_name).id
+            vals["pivot_col_date_granularity"] = interval
+        for sequence, measure_name in enumerate(
+            context.get("pivot_measures") or ["__count"], start=1
+        ):
+            measure, aggregation = self._measure_from_view(model, measure_name)
+            vals["pivot_measure_ids"].append(
+                (
+                    0,
+                    0,
+                    {
+                        "sequence": sequence,
+                        "field_id": measure,
+                        "aggregation": aggregation,
+                    },
+                )
+            )
+        return vals
+
+    # -------------------------------------------------------------------------
+    # ON A DASHBOARD
+    # -------------------------------------------------------------------------
+
+    def _table_pivot_drilldown_domain(self, target):
+        """The records of a pivot table's cell, as its measure counts them."""
+        settings = self._table_pivot_settings()
+        # A subtotal's row carries the values of its outer dimensions only
+        clicked = list(zip(settings.rows, target["row_values"], strict=False))
+        if settings.column and target.get("col_value") is not None:
+            clicked.append((settings.column, target["col_value"]))
+        domains = [group_domain(slot.field_name, value) for slot, value in clicked]
+        measure_idx = target.get("measure_idx", 0)
+        # A measure with a condition opens the records it matches
+        if 0 <= measure_idx < len(settings.measures):
+            domains.append(settings.measures[measure_idx].condition or [])
+        return expression.AND(domains)
+
+    def _table_pivot_dataset_view(self):
+        """A pivot with the table's rows, column and measures
+        (`_dataset_view`)."""
+        settings = self._table_pivot_settings()
+        context = {
+            "pivot_row_groupby": [slot.groupby for slot in settings.rows],
+            "pivot_column_groupby": (
+                [settings.column.groupby] if settings.column else []
+            ),
+            "pivot_measures": [measure.field_name for measure in settings.measures],
+        }
+        return "pivot", context, settings.slots

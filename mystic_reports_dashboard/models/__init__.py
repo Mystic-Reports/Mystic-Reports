@@ -8,6 +8,7 @@ from . import mystic_dashboard_widget_mixin
 from . import mystic_dashboard_widget
 from . import mystic_dashboard_widget_slots
 from . import mystic_dashboard_widget_chart
+from . import mystic_dashboard_widget_table
 from . import mystic_dashboard_widget_table_simple
 from . import mystic_dashboard_widget_table_pivot
 from . import mystic_dashboard_widget_table_field

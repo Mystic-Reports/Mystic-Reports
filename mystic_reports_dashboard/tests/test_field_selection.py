@@ -1,7 +1,7 @@
 """Tests for group-by / measure field selection (groupable_field_ids)."""
 
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import DatavizTestCase
 
@@ -49,6 +49,12 @@ class TestFieldSelection(DatavizTestCase):
     def test_constraint_rejects_one2many_dimension(self):
         with self.assertRaises(ValidationError):
             self._widget(x_axis_field_id=self.field_child_ids.id)
+
+    def test_constraint_rejects_a_column_or_sort_field_it_cannot_group_by(self):
+        with self.assertRaisesRegex(ValidationError, "Pivot Column"):
+            self._widget(pivot_col_field_id=self.field_child_ids.id)
+        with self.assertRaisesRegex(ValidationError, "Sort"):
+            self._widget(simple_sort_field_id=self.field_child_ids.id)
 
     def test_constraint_rejects_non_numeric_measure(self):
         with self.assertRaises(ValidationError):
@@ -109,14 +115,28 @@ class TestFieldSelection(DatavizTestCase):
         with self.assertRaises(ValidationError):
             self._pivot().write({"model_id": country_model.id})
 
-    def test_changing_the_model_clears_the_pivot_rows_and_measures(self):
-        widget = self.Widget.new({"model_id": self.partner_model.id})
-        widget.pivot_dimension_ids = [(0, 0, {"field_id": self.field_country.id})]
-        widget.pivot_measure_ids = [(0, 0, {"aggregation": "count"})]
-        widget.model_id = self.env["ir.model"]._get("res.country")
-        widget._onchange_model_id()
-        self.assertFalse(widget.pivot_dimension_ids)
-        self.assertFalse(widget.pivot_measure_ids)
+    def test_changing_the_model_clears_every_types_fields(self):
+        widget = self._widget(
+            y_axis_aggregation="sum",
+            y_axis_measure_id=self.field_latitude.id,
+            series_field_id=self.field_country.id,
+            table_field_ids=[(0, 0, {"field_id": self.field_name.id})],
+            simple_sort_field_id=self.field_name.id,
+            pivot_dimension_ids=[(0, 0, {"field_id": self.field_country.id})],
+            pivot_measure_ids=[(0, 0, {"aggregation": "count"})],
+            pivot_col_field_id=self.field_country.id,
+        )
+        # Through the form: each type's reset is an onchange of its own
+        form = Form(widget)
+        form.model_id = self.env["ir.model"]._get("res.country")
+        self.assertFalse(form.x_axis_field_id)
+        self.assertFalse(form.y_axis_measure_id)
+        self.assertFalse(form.series_field_id)
+        self.assertEqual(len(form.table_field_ids), 0)
+        self.assertFalse(form.simple_sort_field_id)
+        self.assertEqual(len(form.pivot_dimension_ids), 0)
+        self.assertEqual(len(form.pivot_measure_ids), 0)
+        self.assertFalse(form.pivot_col_field_id)
 
     def test_a_simple_table_takes_columns_of_its_own_model_only(self):
         country_model = self.env["ir.model"]._get("res.country")
