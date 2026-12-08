@@ -162,3 +162,44 @@ describe contracts. A change to what they describe updates them in the same
 commit; a change to what a widget kind may rely on also changes the example
 addon in that commit, and its tests are what fail when a kind from another
 addon would break.
+
+## Security
+
+The linters catch SQL built from strings (pylint-odoo) and `eval`/`exec`
+(bandit). The rest is checked by hand: while writing, and once more on the
+whole diff before a pull request is marked ready. An agent finishing a change
+reviews its diff against this list and says what it found, or tells the
+developer the review is still to do. The dashboard's access model is in
+`mystic_reports_dashboard/ARCHITECTURE.md` (*Access*).
+
+- **Access rights.** A new model gets `ir.model.access.csv` rows for the
+  groups that use it, and record rules where its records belong to someone.
+  A write to a dashboard's content goes through `_check_editable()`.
+- **Public methods.** A method without a leading `_` can be called over RPC.
+  What the dashboard view reads goes through `@widget_query`; a kind's
+  `get_widget_data` is `@api.private`; a method that writes checks the user's
+  rights itself.
+- **`sudo()`** only to read configuration, or for a write whose rights were
+  checked just before, with a comment naming the check. Data are read as the
+  user. A record read as superuser never reaches code reading the user's data
+  (settings carry names, not records), and nothing read as superuser goes to
+  the browser but configuration.
+- **Actions handing out records** check read access on their model
+  (`drilldown_action` does).
+- **Evaluation.** A domain or expression a user typed is evaluated with
+  `safe_eval` and `domain_eval_context(env)`: plain values, no records.
+- **Controllers.** `auth="user"`, `readonly=True` for a read, and the record
+  asked for is checked inside. `auth="public"`, `csrf=False` or `sudo()` in a
+  route only with the reason stated.
+- **SQL** through `odoo.tools.SQL`, values as parameters, names with
+  `SQL.identifier`.
+- **Unbounded reads.** A `search` or `read_group` over records or intervals the
+  user chooses has a limit or a cap (as the date axis's `MAX_INTERVALS`);
+  nothing reads or counts records only to log them.
+- **Output.** `markup()` only on HTML the server sanitized (an `Html` field),
+  values put into it as text (as `fillPlaceholders` does); no `innerHTML`
+  from data.
+- **Errors** shown to a user carry no database text: `widget_query` answers an
+  unexpected failure with its `on_error` message alone.
+- **Secrets** (Google credentials and tokens) are never logged or sent to the
+  browser.
