@@ -4,13 +4,13 @@ from odoo.exceptions import AccessError
 from ..tools.settings import Column, SimpleTableSettings
 
 
-class DatavizWidgetTableSimple(models.AbstractModel):
+class MysticDashboardWidgetTableSimple(models.Model):
     """A simple table's rows: the records, in the order and the number its
     settings say, a cell per column."""
 
-    # A file per type of widget (`dataviz.widget.mixin`)
+    # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
-    _inherit = "dataviz.widget.mixin"
+    _inherit = "mystic.dashboard.widget"
 
     def _table_simple_settings(self):
         """The simple table's settings, from its fields."""

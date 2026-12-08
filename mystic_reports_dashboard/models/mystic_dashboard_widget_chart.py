@@ -16,13 +16,13 @@ from ..tools.listed_groups import (
 from ..tools.settings import ChartSettings, ListedGroup, Measure
 
 
-class DatavizWidgetChart(models.AbstractModel):
+class MysticDashboardWidgetChart(models.Model):
     """A chart's figures: its groups read with ``read_group``, the top N and
     the Others, the dates without records, and the datasets Chart.js draws."""
 
-    # A file per type of widget (`dataviz.widget.mixin`)
+    # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
-    _inherit = "dataviz.widget.mixin"
+    _inherit = "mystic.dashboard.widget"
 
     def _chart_settings(self):
         """The chart's settings, from its fields."""

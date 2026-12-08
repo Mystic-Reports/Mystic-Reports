@@ -14,14 +14,14 @@ from ..tools.listed_groups import (
 from ..tools.settings import ListedGroup, Slot
 
 
-class DatavizWidgetSlots(models.AbstractModel):
+class MysticDashboardWidgetSlots(models.Model):
     """What the chart and the pivot table share of their slots: a slot built
     from the widget's configuration, the dates without records, and the
     labels of the groups."""
 
-    # A file per type of widget (`dataviz.widget.mixin`)
+    # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
-    _inherit = "dataviz.widget.mixin"
+    _inherit = "mystic.dashboard.widget"
 
     def _read_display_values(self, slot, raws):
         """A slot's display field read at once for every record among some of

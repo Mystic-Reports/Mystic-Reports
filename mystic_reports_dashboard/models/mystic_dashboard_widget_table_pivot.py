@@ -18,13 +18,13 @@ from ..tools.listed_groups import (
 from ..tools.settings import Measure, PivotSettings
 
 
-class DatavizWidgetTablePivot(models.AbstractModel):
+class MysticDashboardWidgetTablePivot(models.Model):
     """A pivot table's figures: its groups, headers, cells, totals and
     shares, its rows as a hierarchy with subtotals."""
 
-    # A file per type of widget (`dataviz.widget.mixin`)
+    # A file per type of widget (`mystic.dashboard.widget`)
     # pylint: disable-next=consider-merging-classes-inherited
-    _inherit = "dataviz.widget.mixin"
+    _inherit = "mystic.dashboard.widget"
 
     def _table_pivot_settings(self):
         """The pivot table's settings, from its fields."""
