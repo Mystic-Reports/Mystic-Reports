@@ -65,6 +65,12 @@ def group_value(raw_value):
     return raw_value[0] if isinstance(raw_value, tuple) else raw_value
 
 
+def group_key(raw_value):
+    """The dict key of one grouped value: what it is, not what it reads
+    as, so two records sharing a name stay two groups."""
+    return OTHERS if is_others(raw_value) else group_value(raw_value)
+
+
 def selection_labels(env, model_name, field_name):
     """``{value: label}`` of a Selection field from the registry, translated;
     empty when the field is unknown or not a Selection. Related and computed
@@ -170,6 +176,23 @@ def listed_groups_domain(slots, as_others=()):
         else:
             domain.append((slot.field_name, "in", values))
     return domain
+
+
+def slot_rank(model, domain, slot):
+    """The rank of each key of one slot, as Odoo sorts its groups alone.
+    A query grouped by several slots sorts by one before the next, so the
+    values of a later slot come as met: one the first group lacks would
+    land last. A key without a rank (Others) goes last. ``domain`` is the
+    widget's own, before any slot keeps only its listed values: a value
+    found only in another slot's Others group ranks as the rest do.
+    """
+    groupby = slot.groupby
+    rank = {}
+    for group in model.read_group(
+        domain, ["__count"], [groupby], orderby=groupby, lazy=False
+    ):
+        rank.setdefault(slot.fold(group.get(groupby, False))[0], len(rank))
+    return rank
 
 
 def others_groups(model, domain, measure_specs, slots):

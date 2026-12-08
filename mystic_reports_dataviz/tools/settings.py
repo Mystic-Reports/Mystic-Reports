@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from .aggregates import Extreme, Mean, Share
-from .listed_groups import is_folded
+from .listed_groups import group_key, group_value, is_folded
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -30,6 +30,13 @@ class ListedGroup:
     raw: object
     # What it is keyed by: the value, or the folded group's own key
     key: object
+
+    @classmethod
+    def of(cls, raw_value):
+        """The group of one value, as ``read_group`` returns it."""
+        return cls(
+            values=(group_value(raw_value),), raw=raw_value, key=group_key(raw_value)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -66,6 +73,26 @@ class Slot:
     def listed_values(self):
         """Every value of the field the listed groups stand for."""
         return [value for group in self.listed for value in group.values]
+
+    def fold(self, raw_value):
+        """(key, raw value) of one grouped value: a value a set line folds
+        into a group is keyed and carried as that group."""
+        key = group_key(raw_value)
+        group = self.folding.get(key)
+        if group:
+            return group.key, group.raw
+        return key, raw_value
+
+    def date_ranges(self, groups):
+        """The intervals of the slot's date groups by label, as ``read_group``
+        bounds them: ``from`` and ``to``, in UTC for a datetime. Empty for a
+        slot on another field."""
+        groupby = self.groupby
+        return {
+            group[groupby]: group["__range"][groupby]
+            for group in groups
+            if group.get("__range", {}).get(groupby)
+        }
 
     @cached_property
     def folding(self):
@@ -234,7 +261,7 @@ class Column:
 
 
 @dataclass(frozen=True, kw_only=True)
-class TableSettings:
+class SimpleTableSettings:
     """A simple table's: its columns, which records are its rows and in what
     order, and how it is drawn."""
 

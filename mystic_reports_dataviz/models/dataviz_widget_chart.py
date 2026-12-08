@@ -4,16 +4,25 @@ from odoo import models
 from odoo.osv import expression
 
 from ..tools.aggregates import settle
-from ..tools.listed_groups import arrange_flat_keys, listed_groups_domain, others_groups
-from ..tools.settings import ChartSettings, Measure
+from ..tools.date_groups import time_order
+from ..tools.drilldown import drill_value
+from ..tools.listed_groups import (
+    arrange_flat_keys,
+    group_key,
+    listed_groups_domain,
+    others_groups,
+    slot_rank,
+)
+from ..tools.settings import ChartSettings, ListedGroup, Measure
 
 
-class DatavizDataFormatterMixin(models.AbstractModel):
-    """Mixin providing data formatting for axis-based charts"""
+class DatavizWidgetChart(models.AbstractModel):
+    """A chart's figures: its groups read with ``read_group``, the top N and
+    the Others, the dates without records, and the datasets Chart.js draws."""
 
-    _name = "dataviz.widget.data.formatter.mixin"
-    _description = "Data Visualization Data Formatter Mixin"
-    _auto = False
+    # A file per type of widget (`dataviz.widget.mixin`)
+    # pylint: disable-next=consider-merging-classes-inherited
+    _inherit = "dataviz.widget.mixin"
 
     def _chart_settings(self):
         """The chart's settings, from its fields."""
@@ -65,7 +74,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             period_bounds=self._empty_dates_period(),
         )
 
-    def _format_read_group_data(self):
+    def _chart_data(self):
         """The chart's labels and datasets, read and arranged as its
         settings (axis, series, measure) say."""
         self.ensure_one()
@@ -106,7 +115,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         # kept categories then act as the axis's listed groups, Others
         # included when asked for.
         if settings.top_n > 0 and settings.axis.groups_policy == "found":
-            groups = self._top_groups(groups, x_key, measure, settings.top_n)
+            groups = self._chart_top_groups(groups, x_key, measure, settings.top_n)
             kept = []
             for group in groups:
                 raw = group.get(x_key)
@@ -116,7 +125,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                 settings,
                 axis=replace(
                     settings.axis,
-                    listed=tuple(self._group_entry(raw) for raw in kept),
+                    listed=tuple(ListedGroup.of(raw) for raw in kept),
                     groups_policy=(
                         "listed_others" if settings.top_n_others else "listed"
                     ),
@@ -127,8 +136,8 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         record_count = len(groups)
         groups += others_groups(target_model, base_domain, fields, settings.slots)
 
-        x_ranges = self._date_ranges(groups, x_slot)
-        series_ranges = self._date_ranges(groups, series_slot) if series_slot else {}
+        x_ranges = x_slot.date_ranges(groups)
+        series_ranges = series_slot.date_ranges(groups) if series_slot else {}
         # A pie has no slice to give a date without records
         filled = (
             self._empty_date_groups(target_model, x_slot, x_ranges, settings)
@@ -143,14 +152,12 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             return {"labels": [], "datasets": [], "record_count": 0}
 
         series_rank = (
-            self._slot_rank(target_model, base_domain, series_slot)
-            if series_slot
-            else {}
+            slot_rank(target_model, base_domain, series_slot) if series_slot else {}
         )
         # The Others series, read after the main query, would bring a
         # category no listed series has after all the rest
         x_rank = (
-            self._slot_rank(target_model, base_domain, x_slot)
+            slot_rank(target_model, base_domain, x_slot)
             if len(groups) > record_count
             and x_slot.groups_policy in ("found", "listed_found")
             else {}
@@ -163,7 +170,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             if series_slot and settings.chart_type == "bar" and not settings.stacked
             else []
         )
-        return self._format_chart_data(
+        return self._chart_labels_and_datasets(
             groups,
             settings,
             record_count,
@@ -175,19 +182,19 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             filled_series,
         )
 
-    def _top_groups(self, groups, x_key, measure, n):
+    def _chart_top_groups(self, groups, x_key, measure, n):
         """The groups of the n categories with the largest values, largest
         first; with series, a category's value is taken over all of them."""
         totals = {}
         for group in groups:
-            key = self._group_key(group.get(x_key))
+            key = group_key(group.get(x_key))
             totals[key] = totals.get(key, 0) + measure.value(0, group)
         ranked = sorted(totals, key=lambda x: settle(totals[x]), reverse=True)
         rank = {x: position for position, x in enumerate(ranked[:n])}
-        kept = [g for g in groups if self._group_key(g.get(x_key)) in rank]
-        return sorted(kept, key=lambda g: rank[self._group_key(g.get(x_key))])
+        kept = [g for g in groups if group_key(g.get(x_key)) in rank]
+        return sorted(kept, key=lambda g: rank[group_key(g.get(x_key))])
 
-    def _format_chart_data(
+    def _chart_labels_and_datasets(
         self,
         groups,
         settings,
@@ -205,11 +212,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
 
         :param settings: the chart's, its axis's listed groups those top N
             kept
-        :param x_rank: the rank of each category, from ``_slot_rank``, or
+        :param x_rank: the rank of each category, from ``slot_rank``, or
             empty to keep the order of the groups
-        :param series_rank: the rank of each series, from ``_slot_rank``
+        :param series_rank: the rank of each series, from ``slot_rank``
         :param x_ranges: the intervals of the axis's date groups, from
-            ``_date_ranges``, the filled ones included
+            ``Slot.date_ranges``, the filled ones included
         :param series_ranges: likewise, of a date series
         :param filled: the groups of the dates on the axis no record falls
             on, from ``_empty_date_groups``
@@ -224,16 +231,14 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         series_order, series_raw = [], {}
         for group in groups:
             raw_x = group.get(x_key, False)
-            x_value, raw_x = self._fold_group_value(raw_x, x_slot)
+            x_value, raw_x = x_slot.fold(raw_x)
             if x_value not in x_raw:
                 x_order.append(x_value)
                 x_raw[x_value] = raw_x
             series_value = None
             if series_slot:
                 raw_series = group.get(series_key, False)
-                series_value, raw_series = self._fold_group_value(
-                    raw_series, series_slot
-                )
+                series_value, raw_series = series_slot.fold(raw_series)
                 if series_value not in series_raw:
                     series_order.append(series_value)
                     series_raw[series_value] = raw_series
@@ -244,17 +249,17 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         x_order.sort(key=lambda key: x_rank.get(key, len(x_rank)))
         if filled:
             for group in filled:
-                x_value = self._group_key(group[x_key])
+                x_value = group_key(group[x_key])
                 x_order.append(x_value)
                 x_raw[x_value] = group[x_key]
-            x_order.sort(key=self._time_order(x_ranges))
+            x_order.sort(key=time_order(x_ranges))
         x_order, x_raw = arrange_flat_keys(x_order, x_raw, x_slot)
         x_display = self._read_display_values(x_slot, x_raw.values())
         result = {
             "labels": [
                 self._get_display_value(x_raw[x], x_slot, x_display) for x in x_order
             ],
-            "raw_x_values": [self._drill_value(x_raw[x], x_ranges) for x in x_order],
+            "raw_x_values": [drill_value(x_raw[x], x_ranges) for x in x_order],
             "label_colors": [x_slot.colors.get(x) for x in x_order],
             "record_count": record_count,
             "show_value_labels": settings.show_value_labels,
@@ -269,10 +274,10 @@ class DatavizDataFormatterMixin(models.AbstractModel):
         series_order.sort(key=lambda key: series_rank.get(key, len(series_rank)))
         if filled_series:
             for group in filled_series:
-                series_value = self._group_key(group[series_key])
+                series_value = group_key(group[series_key])
                 series_order.append(series_value)
                 series_raw[series_value] = group[series_key]
-            series_order.sort(key=self._time_order(series_ranges))
+            series_order.sort(key=time_order(series_ranges))
         series_order, series_raw = arrange_flat_keys(
             series_order, series_raw, series_slot
         )
@@ -283,9 +288,7 @@ class DatavizDataFormatterMixin(models.AbstractModel):
                     series_raw[series], series_slot, series_display
                 ),
                 "data": [settle(values.get((x, series), 0)) for x in x_order],
-                "raw_series_value": self._drill_value(
-                    series_raw[series], series_ranges
-                ),
+                "raw_series_value": drill_value(series_raw[series], series_ranges),
                 "color": series_slot.colors.get(series),
             }
             for series in series_order
@@ -297,11 +300,11 @@ class DatavizDataFormatterMixin(models.AbstractModel):
             }
         )
         if settings.stacked and settings.stacked_100:
-            self._normalize_datasets_to_percent(datasets, len(x_order))
+            self._chart_datasets_to_percent(datasets, len(x_order))
             result["value_format"] = "percent"
         return result
 
-    def _normalize_datasets_to_percent(self, datasets, label_count):
+    def _chart_datasets_to_percent(self, datasets, label_count):
         """Rewrite dataset values as a share of their own x-axis category.
 
         Absolute values move to ``data_absolute``, which the tooltip shows

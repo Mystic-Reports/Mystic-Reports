@@ -88,7 +88,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.pl, self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Poland and Ukraine as listed, then Germany and the unset country as
         # the data orders them
@@ -110,12 +110,12 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], [self.ua.display_name, "Решта"])
         self.assertEqual(data["datasets"][0]["data"], [4, 4])
         self.assertEqual(data["raw_x_values"][1], {"others_of": [self.ua.id]})
-        action = chart.get_chart_drilldown_action(data["raw_x_values"][1])
+        action = chart.dashboard_drilldown({"x_value": data["raw_x_values"][1]})
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(
             opened, self.partners.filtered(lambda p: p.country_id != self.ua)
@@ -129,7 +129,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=self._types("contact").id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Categories in their own order, Poland included, which only the
         # folded records have
@@ -151,8 +151,11 @@ class TestChartListedGroups(DatavizTestCase):
         self.assertEqual(
             data["datasets"][1]["raw_series_value"], {"others_of": ["contact"]}
         )
-        action = chart.get_chart_drilldown_action(
-            data["raw_x_values"][2], data["datasets"][1]["raw_series_value"]
+        action = chart.dashboard_drilldown(
+            {
+                "x_value": data["raw_x_values"][2],
+                "series_value": data["datasets"][1]["raw_series_value"],
+            }
         )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(
@@ -173,7 +176,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=self._types("contact").id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Contacts only: 3 Ukrainian against 2 German and 1 without country
         self.assertEqual(data["labels"], [self.ua.display_name, "Others"])
@@ -187,7 +190,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.pl, self.ua).id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], [self.pl.display_name, self.ua.display_name])
         self.assertEqual(data["datasets"][0]["data"], [0, 0])
@@ -198,7 +201,7 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=self._countries(self.ua).id,
         )
 
-        opened = self.env["res.partner"].search(chart.get_dataset_action()["domain"])
+        opened = self.env["res.partner"].search(chart.dashboard_dataset()["domain"])
 
         self.assertEqual(
             opened, self.partners.filtered(lambda p: p.country_id == self.ua)
@@ -219,7 +222,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["label_colors"], ["#112233", None, None])
         self.assertEqual(
@@ -243,12 +246,12 @@ class TestChartListedGroups(DatavizTestCase):
             x_axis_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         # Nothing is left for Others, so there is no such bar
         self.assertEqual(data["labels"], [self.type_labels["contact"], "Shipping"])
         self.assertEqual(data["datasets"][0]["data"], [6, 2])
-        action = chart.get_chart_drilldown_action(data["raw_x_values"][1])
+        action = chart.dashboard_drilldown({"x_value": data["raw_x_values"][1]})
         self.assertIn(("type", "in", ["invoice", "delivery"]), action["domain"])
 
     def test_set_labels_reach_the_chart(self):
@@ -265,7 +268,7 @@ class TestChartListedGroups(DatavizTestCase):
             series_group_set_id=types.id,
         )
 
-        data = chart._format_read_group_data()
+        data = chart.get_widget_data()
 
         self.assertEqual(data["labels"], ["Home", self.de.display_name, "Others"])
         self.assertEqual(

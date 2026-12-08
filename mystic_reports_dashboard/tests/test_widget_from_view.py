@@ -54,7 +54,7 @@ class TestWidgetFromView(TransactionCase):
         item = self.dashboard.item_ids.filtered(lambda i: i.item_id == widget.id)
         self.assertEqual(item.item_model, "mystic.dashboard.widget")
         # The round trip: *View dataset* on this widget opens the graph as it was
-        view_type, context = widget._dataset_view()
+        view_type, context, _slots = widget._dataset_view()
         self.assertEqual(view_type, "graph")
         self.assertEqual(
             context,
@@ -144,7 +144,7 @@ class TestWidgetFromView(TransactionCase):
         measures = widget.pivot_measure_ids.sorted("sequence")
         self.assertEqual(measures.mapped("aggregation"), ["count", "sum"])
         self.assertEqual(measures.mapped("field_id.name"), ["color"])
-        view_type, context = widget._dataset_view()
+        view_type, context, _slots = widget._dataset_view()
         self.assertEqual(view_type, "pivot")
         self.assertEqual(context, pivot)
 
@@ -209,8 +209,8 @@ class TestWidgetFromView(TransactionCase):
 
         widget = self._widget("pivot", pivot, env=env, date_field="create_date")
 
-        self.assertEqual(widget.with_env(env)._dataset_view(), ("pivot", pivot))
-        action = widget.with_env(env).get_dataset_action()
+        self.assertEqual(widget.with_env(env)._dataset_view()[:2], ("pivot", pivot))
+        action = widget.with_env(env).dashboard_dataset()
         self.assertEqual(action["views"][0][1], "pivot")
         self.assertEqual(action["context"]["pivot_row_groupby"], ["country_id"])
         self.assertIn(widget.id, self.dashboard.item_ids.mapped("item_id"))

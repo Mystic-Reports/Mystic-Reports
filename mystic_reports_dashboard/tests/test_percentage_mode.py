@@ -309,8 +309,12 @@ class TestPercentageMode(DatavizTestCase):
         )
 
         # Its drilldown opens the matching records of the cell
-        action = widget.get_cell_drilldown_action(
-            us_row["raw_values"], col_value="invoice", measure_idx=1
+        action = widget.dashboard_drilldown(
+            {
+                "row_values": us_row["raw_values"],
+                "col_value": "invoice",
+                "measure_idx": 1,
+            }
         )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(opened.mapped("name"), ["PCT-US-invoice-0"])
@@ -461,7 +465,9 @@ class TestPercentageMode(DatavizTestCase):
         us_row = next(
             row for row in data["rows"] if row["row_labels"][0] == self.country_us.name
         )
-        action = widget.get_cell_drilldown_action(us_row["raw_values"], measure_idx=2)
+        action = widget.dashboard_drilldown(
+            {"row_values": us_row["raw_values"], "measure_idx": 2}
+        )
         opened = self.env["res.partner"].search(action["domain"])
         self.assertEqual(opened.mapped("type"), ["contact"])
 

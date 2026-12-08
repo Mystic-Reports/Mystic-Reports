@@ -41,7 +41,7 @@ class TestWidgetDataset(TransactionCase):
 
     def test_a_chart_opens_as_a_graph_grouped_and_measured_as_the_chart(self):
         """Top N cuts the chart, not the dataset: every record is there."""
-        action = self.widget.get_dataset_action()
+        action = self.widget.dashboard_dataset()
 
         self.assertEqual(action["views"][0][1], "graph")
         self.assertEqual(action["view_mode"].split(",")[0], "graph")
@@ -55,7 +55,7 @@ class TestWidgetDataset(TransactionCase):
     def test_a_counting_chart_leaves_the_graph_its_count_measure(self):
         self.widget.write({"y_axis_aggregation": "count", "y_axis_measure_id": False})
 
-        action = self.widget.get_dataset_action()
+        action = self.widget.dashboard_dataset()
 
         self.assertNotIn("graph_measure", action["context"])
 
@@ -84,7 +84,7 @@ class TestWidgetDataset(TransactionCase):
             }
         )
 
-        action = self.widget.get_dataset_action()
+        action = self.widget.dashboard_dataset()
 
         self.assertEqual(action["views"][0][1], "pivot")
         self.assertEqual(
@@ -103,7 +103,7 @@ class TestWidgetDataset(TransactionCase):
             }
         )
 
-        action = self.widget.get_dataset_action()
+        action = self.widget.dashboard_dataset()
 
         self.assertEqual(action["views"][0][1], "list")
         self.assertNotIn("pivot_row_groupby", action["context"])

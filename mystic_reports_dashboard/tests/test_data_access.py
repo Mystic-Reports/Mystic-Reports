@@ -120,8 +120,11 @@ class TestDataAccess(TransactionCase):
         multi = self.multi.with_user(self.viewer)
 
         data = multi.get_widget_data()
-        drilldown = multi.get_source_drilldown_action(
-            self.multi.data_source_ids.id, data["datasets"][0]["raw_x_values"][0]
+        drilldown = multi.dashboard_drilldown(
+            {
+                "source_id": self.multi.data_source_ids.id,
+                "x_value": data["datasets"][0]["raw_x_values"][0],
+            }
         )
 
         self.assertEqual(data["datasets"][0]["data"], [4])
@@ -199,8 +202,8 @@ class TestDataAccess(TransactionCase):
         chart = self.chart.with_user(self.viewer)
         Partner = self.env["res.partner"].with_user(self.viewer)
 
-        dataset = chart.get_dataset_action()
-        drilldown = chart.get_chart_drilldown_action(self.env.ref("base.ua").id)
+        dataset = chart.dashboard_dataset()
+        drilldown = chart.dashboard_drilldown({"x_value": self.env.ref("base.ua").id})
 
         # The widget's records; the rule keeps the viewer's
         self.assertEqual(self.env["res.partner"].search_count(dataset["domain"]), 6)
@@ -245,7 +248,7 @@ class TestDataAccess(TransactionCase):
         def fail(widget):
             raise ValueError('relation "secret_table" does not exist')
 
-        self.patch(type(self.chart), "_format_read_group_data", fail)
+        self.patch(type(self.chart), "get_widget_data", fail)
 
         with self.assertLogs(
             "odoo.addons.mystic_reports_dashboard.models.mystic_dashboard_widget_mixin",

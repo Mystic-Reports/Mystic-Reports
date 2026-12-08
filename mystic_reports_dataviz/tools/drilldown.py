@@ -2,6 +2,8 @@
 
 from odoo.tools.safe_eval import safe_eval
 
+from .listed_groups import excluding, is_folded, is_others
+
 # Always offered: Odoo draws a sensible default for each of them. Any other
 # type is offered when the model defines a view of it (a kanban, a map, ...):
 # its default would not be worth showing
@@ -13,6 +15,38 @@ NOT_SWITCHABLE = ("search", "qweb")
 STANDARD_ORDER = ("list", "kanban", "form", "calendar", "pivot", "graph", "activity")
 # Records are shown as the widget counted them, so nothing may narrow them
 READ_ONLY = {"create": False, "edit": False, "delete": False}
+
+
+def drill_value(raw_value, ranges):
+    """A grouped value as a widget's data carry it for a drill-down, read
+    back by `group_domain`: a date's group as its interval, since its label
+    cannot be searched, and a record as ``[id, name]``, JSON having no
+    tuples.
+
+    :param ranges: the intervals of the slot's date groups
+        (`Slot.date_ranges`)
+    """
+    bounds = ranges.get(raw_value) if isinstance(raw_value, str) else None
+    if bounds:
+        return bounds
+    return list(raw_value) if isinstance(raw_value, tuple) else raw_value
+
+
+def group_domain(field_name, value):
+    """Domain of the records in one group of ``field_name``, the group given
+    as a widget's data carry it for a drill-down: the Others group, a group
+    a set line folds values into, a date's interval (its label cannot be
+    searched), a record as ``[id, name]``, or the value itself, ``False``
+    for the records without one."""
+    if is_others(value):
+        return excluding(field_name, value["others_of"])
+    if is_folded(value):
+        return [(field_name, "in", value["group_of"])]
+    if isinstance(value, dict):
+        return [(field_name, ">=", value["from"]), (field_name, "<", value["to"])]
+    if isinstance(value, list | tuple):
+        return [(field_name, "=", value[0])]
+    return [(field_name, "=", value)]
 
 
 def drilldown_action(env, model, domain, name, view_type=None, view_context=None):

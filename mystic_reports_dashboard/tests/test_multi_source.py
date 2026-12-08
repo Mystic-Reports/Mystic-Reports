@@ -113,8 +113,12 @@ class TestMultiSource(TransactionCase):
         )
 
     def test_a_drill_down_opens_the_period_clicked(self):
-        action = self.widget.get_source_drilldown_action(
-            self.partner_source.id, "2026-02-01", "February 2026"
+        action = self.widget.dashboard_drilldown(
+            {
+                "source_id": self.partner_source.id,
+                "x_value": "2026-02-01",
+                "x_label": "February 2026",
+            }
         )
 
         self.assertEqual(
@@ -153,7 +157,9 @@ class TestMultiSource(TransactionCase):
         rates = self.widget.data_source_ids - self.partner_source
 
         data = widget.get_widget_data()
-        action = widget.get_source_drilldown_action(rates.id, "2026-02-01")
+        action = widget.dashboard_drilldown(
+            {"source_id": rates.id, "x_value": "2026-02-01"}
+        )
 
         self.assertEqual(data["labels"], ["February 2026", "March 2026", "April 2026"])
         self.assertEqual(
@@ -268,7 +274,9 @@ class TestMultiSource(TransactionCase):
         rates = self.widget.data_source_ids - self.partner_source
 
         data = widget.get_widget_data()
-        action = widget.get_source_drilldown_action(rates.id, "2026-02-01")
+        action = widget.dashboard_drilldown(
+            {"source_id": rates.id, "x_value": "2026-02-01"}
+        )
         values = widget._dashboard_placeholder_values(self.env["mystic.dashboard"])
 
         self.assertEqual(data["labels"], ["February 2026"])

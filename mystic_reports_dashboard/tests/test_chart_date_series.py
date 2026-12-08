@@ -58,7 +58,7 @@ class TestChartDateSeries(DatavizTestCase):
         )
 
     def test_the_dataset_view_groups_the_series_the_same_way(self):
-        view_type, context = self._chart(series_interval="year")._dataset_view()
+        view_type, context, _slots = self._chart(series_interval="year")._dataset_view()
 
         self.assertEqual(view_type, "graph")
         self.assertEqual(context["graph_groupbys"], ["currency_id", "name:year"])
