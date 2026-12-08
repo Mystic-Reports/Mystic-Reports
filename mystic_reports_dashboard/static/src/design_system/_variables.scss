@@ -1,6 +1,11 @@
 // Mystic Reports Design System - Variables
 // Document-focused design system for clean, professional UIs
-// Extracted primarily from pivot_table.scss with standardization
+//
+// Odoo compiles a bundle's SCSS files as one, in the manifest's order, with
+// libsass, which has no `@use`: these variables reach every file compiled
+// after this one, other addons' too. A name Bootstrap uses as well
+// ($font-size-*, $font-weight-*, $border-radius-sm, $transition-base) takes
+// the value given here in all of them.
 
 // =============================================================================
 // COLOR PALETTE

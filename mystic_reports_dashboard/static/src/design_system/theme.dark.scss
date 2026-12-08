@@ -6,9 +6,8 @@
 //
 // It redefines the `--mystic-*` custom properties declared as fallbacks in
 // _variables.scss with dark values. Because every design-system color variable
-// resolves through these properties at runtime, all consumers (dashboard,
-// dataviz tables, cards, future modules) flip to dark automatically — no
-// per-module SCSS change required.
+// resolves through these properties at runtime, every style using them flips
+// to dark with no change of its own.
 //
 // NOTE: this is a soft integration. The bundle and cookie-based switching are
 // core Community `web`. A toggle + the base backend dark palette are provided by
