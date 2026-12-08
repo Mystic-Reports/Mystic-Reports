@@ -10,16 +10,10 @@ _logger = logging.getLogger(__name__)
 
 
 class MysticDashboardStaticWidget(models.Model):
-    """Dashboard static widget model for non-data dashboard elements.
-
-    Unified model supporting multiple static widget types:
-    - Text/HTML: Headings, paragraphs with customizable styling
-    - Page Break: Pagination markers for print/PDF output
-
-    This follows the same pattern as mystic.dashboard.widget which uses
-    widget_type to distinguish between charts, tables, and pivots.
-
-    Archived, a widget shows as a placeholder on its dashboard.
+    """A widget that comes with its content, by its `static_type`: a text
+    (headings, paragraphs), or a page break of the print. It has no data to
+    read (`_dashboard_has_data`), and its kind's component draws its whole
+    cell.
     """
 
     _name = "mystic.dashboard.static.widget"

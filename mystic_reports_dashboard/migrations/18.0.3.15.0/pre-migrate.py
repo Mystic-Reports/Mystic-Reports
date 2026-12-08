@@ -2,7 +2,9 @@
 (the widget's configuration and computation, the group sets) and
 `mystic_reports_design_system` (styles). The records they owned become the
 dashboard's, and they go without being uninstalled: dataviz's uninstall
-would drop the group sets' tables and the widget's columns."""
+would drop the group sets' tables and the widget's columns. Their module rows
+are deleted: left installed without code, a module is skipped with a warning
+at every start, and still listed in Apps."""
 
 from odoo.tools import SQL
 
@@ -31,8 +33,9 @@ def _module_id(cr, name):
 
 
 def _take_records(cr, merged, merged_id, into_id):
-    # A field defined in one and extended in the other has an external id in
-    # each, by the same name: the dashboard's is kept
+    # A record both addons reflect (a model one inherits in the other, a field
+    # one extends) has an external id in each, by the same name and pointing
+    # to that one record: the dashboard's is kept
     cr.execute(
         """
         DELETE FROM ir_model_data merged

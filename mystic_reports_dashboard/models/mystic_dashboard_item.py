@@ -10,18 +10,17 @@ _logger = logging.getLogger(__name__)
 
 
 class MysticDashboardItem(models.Model):
-    """Polymorphic wrapper for dashboard widgets.
+    """A widget's place on a dashboard: the dashboard, and the widget as its
+    model and id (`item_model`, `item_id`, read together as `item_ref`).
 
-    Uses Odoo's Reference field pattern to create a unified list
-    that can contain both data widgets (charts/tables) and static widgets (text/page breaks).
-    Similar to how mail.activity works with different document types.
+    A dashboard never references widget models: through its items it holds
+    widgets of every kind in one order, each with its size, a kind from
+    another addon included (``selection_add`` on `item_model`). The item's
+    actions (`action_open_widget`, `clone_widget`) work whatever the kind.
 
-    This wrapper allows:
-    - Unified dashboard item ordering regardless of widget type
-    - Consistent layout control (size/width) for all widget types
-    - Polymorphic actions (open, clone) that work across widget types
-
-    Note: Items are auto-created by widget create() hooks, no manual creation needed.
+    A widget makes its item when it is created from a dashboard
+    (``default_dashboard_id`` in the context), so none is made by hand.
+    Deleting an item deletes its widget unless another item holds it.
     """
 
     _name = "mystic.dashboard.item"
