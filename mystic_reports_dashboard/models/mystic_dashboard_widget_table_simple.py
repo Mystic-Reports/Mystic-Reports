@@ -82,9 +82,11 @@ class MysticDashboardWidgetTableSimple(models.Model):
 
     @api.constrains("model_id", "simple_sort_field_id")
     def _check_table_simple_selectable_fields(self):
-        """Refuse a sort field the table cannot sort by
-        (`_validate_groupable_fields`)."""
-        self._validate_groupable_fields([("simple_sort_field_id", self.env._("Sort"))])
+        """Refuse a sort field the table cannot sort by."""
+        for record in self:
+            record._validate_groupable(
+                record.sudo().simple_sort_field_id, self.env._("Sort")
+            )
 
     # -------------------------------------------------------------------------
     # DATA
@@ -166,6 +168,12 @@ class MysticDashboardWidgetTableSimple(models.Model):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
+
+    def _dashboard_preview_data(self, dashboard):
+        # A table previews its first rows only
+        if self.widget_type == "table" and self.table_mode == "simple":
+            self.max_records = min(self.max_records or 5, 5)
+        return super()._dashboard_preview_data(dashboard)
 
     def _table_simple_dataset_view(self):
         """A list (`_dataset_view`)."""

@@ -67,6 +67,23 @@ class MysticDashboardWidgetTable(models.Model):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
+    def _dashboard_sketch_kind(self):
+        if self.widget_type == "table":
+            return "table"
+        return super()._dashboard_sketch_kind()
+
+    def _dashboard_min_size(self):
+        # A table scrolls inside its box, so a header and a line or two is a
+        # usable table
+        if self.widget_type == "table":
+            return (4, 2)
+        return super()._dashboard_min_size()
+
+    def _dashboard_default_height(self, size):
+        if self.widget_type == "table":
+            return 6
+        return super()._dashboard_default_height(size)
+
     def _table_dataset_view(self):
         """The dataset view of the table's mode (`_dataset_view`).
 

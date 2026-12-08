@@ -85,7 +85,7 @@
                         <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
                             t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
                                 (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
-                                (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.highlight_column and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
+                                (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.level and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
                             t-esc="label"
                             t-att-title="label"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"

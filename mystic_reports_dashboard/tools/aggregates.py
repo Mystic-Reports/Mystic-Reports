@@ -6,6 +6,15 @@ not a sum or mean of its cells. Adding 0, an empty cell or ``sum()``'s
 start, leaves a value as it is.
 """
 
+# The aggregates a chart or a multi-source widget reads, as a selection
+AGGREGATIONS = [
+    ("count", "Count"),
+    ("sum", "Sum"),
+    ("avg", "Average"),
+    ("max", "Maximum"),
+    ("min", "Minimum"),
+]
+
 
 class Parts:
     __slots__ = ()

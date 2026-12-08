@@ -34,23 +34,10 @@ export class TableWidget extends Component {
         return this.drilldownService.drilldown(target);
     }
 
-    get tableData() {
-        if (!this.props.data) {
-            return null;
-        }
-
-        const config = this.props.data;
-        if (config.error || (!config.type || !['pivot_table', 'simple_table'].includes(config.type))) {
-            return null;
-        }
-
-        return config;
-    }
-
-    // Shade of each figure; null when the pivot asks for none
+    // Shade of each figure of a pivot; null when it asks for none
     get cellStyles() {
-        const data = this.tableData;
-        if (!data || data.type !== "pivot_table" || !data.color_scale || data.color_scale === "none") {
+        const data = this.props.data;
+        if (!data.color_scale || data.color_scale === "none") {
             return null;
         }
         const palette = resolveChartPalette(

@@ -145,6 +145,13 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
                         "%(agg)s aggregation requires a field", agg=record.aggregation
                     )
                 )
+            if record.aggregation == "count" and record.field_id:
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "Count aggregation should not have a field selected. "
+                        "Use the field's aggregation (sum, avg, etc.) instead."
+                    )
+                )
 
     def _condition_domain(self):
         """The condition as a domain, evaluated like a widget's own."""

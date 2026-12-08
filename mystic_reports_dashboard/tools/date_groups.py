@@ -7,6 +7,15 @@ from odoo.models import READ_GROUP_TIME_GRANULARITY
 from odoo.tools import date_utils
 from odoo.tools.misc import get_lang
 
+# The intervals a date or datetime field is grouped by, as a selection
+DATE_INTERVALS = [
+    ("day", "Day"),
+    ("week", "Week"),
+    ("month", "Month"),
+    ("quarter", "Quarter"),
+    ("year", "Year"),
+]
+
 # Past this many an axis is no longer read interval by interval, and a range
 # stretched by a mistyped date (a year 2999) or period would never end
 MAX_INTERVALS = 1000

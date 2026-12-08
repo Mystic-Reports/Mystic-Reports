@@ -446,7 +446,7 @@ class TestListedGroups(DatavizTestCase):
         data = widget.get_widget_data()
 
         # Columns in their own order, not as the rows meet them
-        self.assertEqual(data["col_keys"], ["contact", "delivery", "invoice"])
+        self.assertEqual(data["col_raw_values"], ["contact", "delivery", "invoice"])
         self.assertEqual(
             [labels for labels, _, _ in self._rows(data)],
             [[self.ua.display_name], [self.pl.display_name], ["Others"]],
@@ -583,7 +583,9 @@ class TestListedGroups(DatavizTestCase):
         data = widget.get_widget_data()
 
         labels = self.type_labels
-        self.assertEqual(data["col_keys"], ["other", "contact", "delivery", "invoice"])
+        self.assertEqual(
+            data["col_raw_values"], ["other", "contact", "delivery", "invoice"]
+        )
         self.assertEqual(data["col_headers"][0], [labels["other"]])
         # Ukraine: nothing, 3 contacts, no delivery, 1 invoice
         ua = next(
@@ -717,7 +719,10 @@ class TestListedGroups(DatavizTestCase):
             [labels for labels, _, _ in self._rows(first.get_widget_data())],
             [[self.de.display_name], [self.pl.display_name]],
         )
-        self.assertEqual(second.get_widget_data()["col_keys"], [self.de.id, self.pl.id])
+        self.assertEqual(
+            [value[0] for value in second.get_widget_data()["col_raw_values"]],
+            [self.de.id, self.pl.id],
+        )
         copy = first.copy()
         self.assertEqual(copy.pivot_dimension_ids.group_set_id, group_set)
         self.assertEqual(copy.pivot_dimension_ids.groups_policy, "listed")

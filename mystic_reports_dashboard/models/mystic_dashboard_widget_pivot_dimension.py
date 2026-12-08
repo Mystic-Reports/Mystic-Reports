@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 
+from ..tools.date_groups import DATE_INTERVALS
 from ..tools.listed_groups import (
     GROUP_SET_HELP,
     GROUPS_POLICIES,
@@ -72,13 +73,7 @@ class MysticDashboardWidgetPivotDimension(models.Model):
     )
 
     date_granularity = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
+        DATE_INTERVALS,
         help="Grouping interval for date/datetime fields. Leave empty for default.",
     )
 

@@ -4,7 +4,7 @@ from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 
 from ..tools.aggregates import Share, settle
-from ..tools.date_groups import time_order
+from ..tools.date_groups import DATE_INTERVALS, time_order
 from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
     GROUP_SET_HELP,
@@ -69,13 +69,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
     )
 
     pivot_col_date_granularity = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
+        DATE_INTERVALS,
         string="Column Date Granularity",
         help="Grouping interval for date/datetime column field. "
         "Leave empty for default.",
@@ -260,88 +254,32 @@ class MysticDashboardWidgetTablePivot(models.Model):
         "pivot_measure_ids",
     )
     def _check_table_pivot_config(self):
-        """Refuse a pivot table without a row dimension, or with a dimension
-        or a measure it cannot be built from."""
+        """Refuse a pivot table without a row dimension, or with a row it
+        cannot group by or a measure it cannot aggregate."""
         for record in self.filtered(
             lambda widget: widget.widget_type == "table"
             and widget.table_mode == "pivot"
         ):
-            if not record.sudo().pivot_dimension_ids:
+            record_sudo = record.sudo()
+            if not record_sudo.pivot_dimension_ids:
                 raise exceptions.ValidationError(
                     self.env._(
                         "At least one row dimension is required for pivot "
                         "tables. Add dimensions in 'Row Dimensions'."
                     )
                 )
-            record._table_pivot_validate_dimensions()
-            if record.sudo().pivot_measure_ids:
-                record._table_pivot_validate_measures()
+            for dimension in record_sudo.pivot_dimension_ids:
+                record._validate_groupable(dimension.field_id, self.env._("Pivot Row"))
+            for measure in record_sudo.pivot_measure_ids:
+                record._validate_aggregatable(measure.field_id)
 
     @api.constrains("model_id", "pivot_col_field_id")
     def _check_table_pivot_selectable_fields(self):
-        """Refuse a column field the pivot cannot group by
-        (`_validate_groupable_fields`)."""
-        self._validate_groupable_fields(
-            [("pivot_col_field_id", self.env._("Pivot Column"))]
-        )
-
-    def _table_pivot_validate_dimensions(self):
-        """Validate pivot dimension configurations"""
-        self.ensure_one()
-
-        # Dimensions need a field_id (enforced by required=True) that read_group
-        # can group by.
-        groupable = self.sudo().groupable_field_ids
-        for dimension in self.sudo().pivot_dimension_ids:
-            field_rec = dimension.field_id
-            if field_rec and field_rec not in groupable:
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "Pivot dimension field '%(field)s' cannot be grouped by: "
-                        "it must be a stored field, or a related/inherited field "
-                        "with compute_sudo enabled.",
-                        field=field_rec.field_description,
-                    )
-                )
-
-    def _table_pivot_validate_measures(self):
-        """Validate pivot measure configurations"""
-        self.ensure_one()
-
-        measures = self.sudo().pivot_measure_ids
-        aggregatable = self.sudo().aggregatable_field_ids
-
-        for measure in measures:
-            # Validate the chosen field can actually be aggregated.
-            if measure.field_id and measure.field_id not in aggregatable:
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "Measure field '%(field)s' cannot be aggregated: it must be a "
-                        "stored or compute_sudo related numeric field.",
-                        field=measure.field_id.field_description,
-                    )
-                )
-
-            # Validate aggregation requires field (except count and share)
-            if measure.aggregation not in ("count", "share") and not measure.field_id:
-                agg_label = dict(measure._fields["aggregation"].selection).get(
-                    measure.aggregation, measure.aggregation
-                )
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "Measure with aggregation '%s' requires a field to be selected.",
-                        agg_label,
-                    )
-                )
-
-            # Validate count should not have field
-            if measure.aggregation == "count" and measure.field_id:
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "Count aggregation should not have a field selected. "
-                        "Use the field's aggregation (sum, avg, etc.) instead."
-                    )
-                )
+        """Refuse a column field the pivot cannot group by."""
+        for record in self:
+            record._validate_groupable(
+                record.sudo().pivot_col_field_id, self.env._("Pivot Column")
+            )
 
     # -------------------------------------------------------------------------
     # DATA
@@ -1003,10 +941,10 @@ class MysticDashboardWidgetTablePivot(models.Model):
             "row_label_width": settings.row_label_width,
             # How figures are shaded; the page picks the palette's colours
             "color_scale": settings.color_scale,
-            # Drill-down metadata
+            # Named in the Excel export's file name
             "model_name": self.model_name,
-            "col_keys": list(col_keys) if col_keys else [],
-            "col_raw_values": col_raw_values,  # Raw values parallel to col_keys
+            # Each column's group, as its drill-down reads it
+            "col_raw_values": col_raw_values,
             "measure_count": len(measures),
             "measure_formats": [measure.formatting for measure in measures],
             # Headers of the Total column, one per measure
@@ -1182,9 +1120,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
                         val = data_map.get((row_key_tuple, None, measure_idx), 0)
                         cells.append(val)
 
-                # Find which column contains the leaf label (for highlighting)
-                highlight_column = indent_level
-
                 # Store raw values for drill-down (preserve tuples as lists for JSON)
                 raw_values_list = [
                     drill_value(raw, ranges)
@@ -1199,7 +1134,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
                         "raw_values": raw_values_list,  # Store raw values for drill-down
                         "hierarchy_meta": {
                             "level": indent_level,
-                            "highlight_column": highlight_column,
                             "is_subtotal": False,
                             "group_key": list(row_key_tuple),
                         },
@@ -1297,6 +1231,19 @@ class MysticDashboardWidgetTablePivot(models.Model):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
+
+    def _palette_for(self, dashboard_palette):
+        # A colour scale with no palette of its own takes Red-Yellow-Green: the
+        # dashboard's palette keeps categories apart, it is not a gradient
+        # from a small figure to a large one
+        if (
+            self.widget_type == "table"
+            and self.table_mode == "pivot"
+            and self.pivot_color_scale != "none"
+            and not self.palette_id
+        ):
+            return self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
+        return super()._palette_for(dashboard_palette)
 
     def _table_pivot_drilldown_domain(self, target):
         """The records of a pivot table's cell, as its measure counts them."""

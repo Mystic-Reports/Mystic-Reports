@@ -1,5 +1,6 @@
 """Tests for group-by / measure field selection (groupable_field_ids)."""
 
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 
@@ -55,6 +56,22 @@ class TestFieldSelection(DatavizTestCase):
             self._widget(pivot_col_field_id=self.field_child_ids.id)
         with self.assertRaisesRegex(ValidationError, "Sort"):
             self._widget(simple_sort_field_id=self.field_child_ids.id)
+
+    def test_constraint_rejects_a_pivot_row_or_measure_it_cannot_use(self):
+        def pivot(row_field, measure_field):
+            return self._widget(
+                widget_type="table",
+                table_mode="pivot",
+                pivot_dimension_ids=[Command.create({"field_id": row_field.id})],
+                pivot_measure_ids=[
+                    Command.create({"aggregation": "sum", "field_id": measure_field.id})
+                ],
+            )
+
+        with self.assertRaisesRegex(ValidationError, "Pivot Row"):
+            pivot(self.field_child_ids, self.field_latitude)
+        with self.assertRaisesRegex(ValidationError, "measure"):
+            pivot(self.field_country, self.field_name)
 
     def test_constraint_rejects_non_numeric_measure(self):
         with self.assertRaises(ValidationError):

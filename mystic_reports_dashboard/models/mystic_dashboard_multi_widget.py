@@ -6,7 +6,7 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.osv import expression
 
-from ..tools.date_groups import empty_date_groups
+from ..tools.date_groups import DATE_INTERVALS, empty_date_groups
 from ..tools.drilldown import drilldown_action, group_domain
 
 
@@ -60,13 +60,7 @@ class MysticDashboardMultiWidget(models.Model):
     )
 
     x_axis_interval = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
+        DATE_INTERVALS,
         string="Time Interval",
         required=True,
         default="month",

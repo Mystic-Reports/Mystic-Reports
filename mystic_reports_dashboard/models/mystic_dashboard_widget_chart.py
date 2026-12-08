@@ -3,8 +3,8 @@ from dataclasses import replace
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
-from ..tools.aggregates import settle
-from ..tools.date_groups import time_order
+from ..tools.aggregates import AGGREGATIONS, settle
+from ..tools.date_groups import DATE_INTERVALS, time_order
 from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
     GROUP_SET_HELP,
@@ -108,13 +108,7 @@ class MysticDashboardWidgetChart(models.Model):
     )
 
     x_axis_interval = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
+        DATE_INTERVALS,
         string="Date Interval",
         help="Grouping interval for date fields (X-axis)",
     )
@@ -142,13 +136,7 @@ class MysticDashboardWidgetChart(models.Model):
     )
 
     y_axis_aggregation = fields.Selection(
-        [
-            ("count", "Count"),
-            ("sum", "Sum"),
-            ("avg", "Average"),
-            ("max", "Maximum"),
-            ("min", "Minimum"),
-        ],
+        AGGREGATIONS,
         string="Aggregation Function",
         default="count",
         help="How to calculate Y-axis values (aggregates records grouped by X-axis)",
@@ -215,13 +203,7 @@ class MysticDashboardWidgetChart(models.Model):
     )
 
     series_interval = fields.Selection(
-        [
-            ("day", "Day"),
-            ("week", "Week"),
-            ("month", "Month"),
-            ("quarter", "Quarter"),
-            ("year", "Year"),
-        ],
+        DATE_INTERVALS,
         string="Series Date Interval",
         help="Grouping interval for a date series: one series per day, week, "
         "month, quarter or year",
@@ -414,25 +396,17 @@ class MysticDashboardWidgetChart(models.Model):
         "model_id", "x_axis_field_id", "series_field_id", "y_axis_measure_id"
     )
     def _check_chart_selectable_fields(self):
-        """Refuse an axis or a series field the chart cannot group by
-        (`_validate_groupable_fields`), or a measure field that is not
-        numeric, whichever type is active."""
-        self._validate_groupable_fields(
-            [
-                ("x_axis_field_id", self.env._("X-Axis")),
-                ("series_field_id", self.env._("Series/Group")),
-            ]
-        )
+        """Refuse an axis or a series field the chart cannot group by, or a
+        measure field it cannot aggregate."""
         for record in self:
-            measure = record.sudo().y_axis_measure_id
-            if measure and measure not in record.sudo().aggregatable_field_ids:
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "Field '%(field)s' cannot be used as a measure: it must be a "
-                        "stored or compute_sudo related numeric field.",
-                        field=measure.field_description,
-                    )
-                )
+            record_sudo = record.sudo()
+            record._validate_groupable(
+                record_sudo.x_axis_field_id, self.env._("X-Axis")
+            )
+            record._validate_groupable(
+                record_sudo.series_field_id, self.env._("Series/Group")
+            )
+            record._validate_aggregatable(record_sudo.y_axis_measure_id)
 
     # -------------------------------------------------------------------------
     # DATA
@@ -494,11 +468,7 @@ class MysticDashboardWidgetChart(models.Model):
         self.ensure_one()
 
         if not self.sudo().model_id or not self.sudo().x_axis_field_id:
-            return {
-                "labels": [],
-                "datasets": [],
-                "record_count": 0,
-            }
+            return {"labels": [], "datasets": []}
 
         settings = self._chart_settings()
         x_key = settings.axis.groupby
@@ -547,8 +517,8 @@ class MysticDashboardWidgetChart(models.Model):
             )
         x_slot, series_slot = settings.axis, settings.series
 
-        record_count = len(groups)
-        groups += others_groups(target_model, base_domain, fields, settings.slots)
+        others = others_groups(target_model, base_domain, fields, settings.slots)
+        groups += others
 
         x_ranges = x_slot.date_ranges(groups)
         series_ranges = series_slot.date_ranges(groups) if series_slot else {}
@@ -563,7 +533,7 @@ class MysticDashboardWidgetChart(models.Model):
             and not filled
             and not any(slot.listed for slot in settings.slots)
         ):
-            return {"labels": [], "datasets": [], "record_count": 0}
+            return {"labels": [], "datasets": []}
 
         series_rank = (
             slot_rank(target_model, base_domain, series_slot) if series_slot else {}
@@ -572,8 +542,7 @@ class MysticDashboardWidgetChart(models.Model):
         # category no listed series has after all the rest
         x_rank = (
             slot_rank(target_model, base_domain, x_slot)
-            if len(groups) > record_count
-            and x_slot.groups_policy in ("found", "listed_found")
+            if others and x_slot.groups_policy in ("found", "listed_found")
             else {}
         )
         # Side by side, a date without records would drop out of every group
@@ -587,7 +556,6 @@ class MysticDashboardWidgetChart(models.Model):
         return self._chart_labels_and_datasets(
             groups,
             settings,
-            record_count,
             x_rank,
             series_rank,
             x_ranges,
@@ -612,7 +580,6 @@ class MysticDashboardWidgetChart(models.Model):
         self,
         groups,
         settings,
-        record_count,
         x_rank,
         series_rank,
         x_ranges,
@@ -675,7 +642,6 @@ class MysticDashboardWidgetChart(models.Model):
             ],
             "raw_x_values": [drill_value(x_raw[x], x_ranges) for x in x_order],
             "label_colors": [x_slot.colors.get(x) for x in x_order],
-            "record_count": record_count,
             "show_value_labels": settings.show_value_labels,
         }
 
@@ -777,6 +743,11 @@ class MysticDashboardWidgetChart(models.Model):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
+
+    def _dashboard_sketch_kind(self):
+        if self.widget_type == "chart":
+            return "line" if self.chart_type == "line" else "bar"
+        return super()._dashboard_sketch_kind()
 
     def _chart_drilldown_domain(self, target):
         """The records of a chart's point: its group on the axis and, of a

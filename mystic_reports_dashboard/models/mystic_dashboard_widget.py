@@ -14,11 +14,11 @@ class MysticDashboardWidget(models.Model):
     """A chart, a simple table or a pivot table of a model's records, on a
     dashboard.
 
-    This file holds what every type shares: the widget's type, a helper for
-    the types' checks, and what the dashboard asks of a widget (its data,
-    the records behind its figures, its dataset), handed to each type's own
-    code. A type's code extends this model in a file of
-    its own, which holds its configuration (fields, onchanges, checks), its
+    This file holds what every type shares: the widget's type, the checks
+    of a field the types group by or aggregate, and what the dashboard asks
+    of a widget (its data, the records behind its figures, its dataset),
+    handed to each type's own code. A type's code extends this model in a
+    file of its own, which holds its configuration (fields, onchanges, checks), its
     figures, and its part of what the dashboard asks: the chart
     (``mystic_dashboard_widget_chart``), what both tables share
     (``mystic_dashboard_widget_table``), the simple table
@@ -60,7 +60,6 @@ class MysticDashboardWidget(models.Model):
     # FIELDS
     # -------------------------------------------------------------------------
 
-    name = fields.Char(required=True, index=True)
     sequence = fields.Integer(default=10, index=True)
 
     # Switching widget type or table mode keeps the other configuration: the
@@ -76,31 +75,9 @@ class MysticDashboardWidget(models.Model):
         index=True,
     )
 
-    widget_display_name = fields.Char(
-        string="Type",
-        compute="_compute_widget_display_name",
-        store=False,
-    )
-
     # -------------------------------------------------------------------------
-    # COMPUTES, ONCHANGES AND CHECKS
+    # ONCHANGES AND CHECKS
     # -------------------------------------------------------------------------
-
-    @api.depends("widget_type", "chart_type", "table_mode")
-    def _compute_widget_display_name(self):
-        for record in self:
-            if record.widget_type == "chart" and record.chart_type:
-                record.widget_display_name = dict(
-                    record._fields["chart_type"].selection
-                ).get(record.chart_type, "")
-            elif record.widget_type == "table" and record.table_mode:
-                record.widget_display_name = dict(
-                    record._fields["table_mode"].selection
-                ).get(record.table_mode, "")
-            else:
-                record.widget_display_name = dict(
-                    record._fields["widget_type"].selection
-                ).get(record.widget_type, "")
 
     @api.onchange("model_id")
     def _onchange_model_id(self):
@@ -108,31 +85,42 @@ class MysticDashboardWidget(models.Model):
         whichever type is active."""
         self.date_field_id = False
 
-    def _validate_groupable_fields(self, field_roles):
-        """Refuse a group-by field the widget cannot group by, whichever type
-        is active.
+    # The selectors' domains keep the form to the fields below; these checks
+    # keep the same guarantee for a write from elsewhere (RPC, import), and
+    # are made whichever type is active
 
-        The selectors' domains keep the form to groupable fields; this keeps
-        the same guarantee for a write from elsewhere (RPC, import).
+    def _validate_groupable(self, field, role):
+        """Refuse a field the widget cannot group its records by.
 
-        :param field_roles: (field name, role) pairs, the role as the message
-            names the field
+        :param field: an ``ir.model.fields`` record, or an empty one
+        :param str role: what the field is for, as the message names it
         """
-        for record in self:
-            record_sudo = record.sudo()
-            groupable = record_sudo.groupable_field_ids
-            for fname, role in field_roles:
-                field_rec = record_sudo[fname]
-                if field_rec and field_rec not in groupable:
-                    raise exceptions.ValidationError(
-                        self.env._(
-                            "Field '%(field)s' cannot be used as the %(role)s field: "
-                            "it must be a stored field, or a related/inherited field "
-                            "with compute_sudo enabled.",
-                            field=field_rec.field_description,
-                            role=role,
-                        )
-                    )
+        self.ensure_one()
+        if field and field not in self.sudo().groupable_field_ids:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Field '%(field)s' cannot be used as the %(role)s field: "
+                    "it must be a stored field, or a related/inherited field "
+                    "with compute_sudo enabled.",
+                    field=field.field_description,
+                    role=role,
+                )
+            )
+
+    def _validate_aggregatable(self, field):
+        """Refuse a measure field the widget cannot aggregate.
+
+        :param field: an ``ir.model.fields`` record, or an empty one
+        """
+        self.ensure_one()
+        if field and field not in self.sudo().aggregatable_field_ids:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Field '%(field)s' cannot be used as a measure: it must be a "
+                    "stored or compute_sudo related numeric field.",
+                    field=field.field_description,
+                )
+            )
 
     # -------------------------------------------------------------------------
     # DATA
@@ -304,20 +292,8 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
 
     def _palette_for(self, dashboard_palette):
-        """The palette this widget is drawn with.
-
-        A pivot colour scale with no palette of its own takes
-        Red-Yellow-Green. A chart palette keeps categories apart; it is not
-        a gradient from a small figure to a large one.
-        """
-        self.ensure_one()
-        if (
-            self.widget_type == "table"
-            and self.table_mode == "pivot"
-            and self.pivot_color_scale != "none"
-            and not self.palette_id
-        ):
-            return self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
+        """The palette this widget is drawn with, as its type chooses it:
+        the dashboard's, unless a type chooses another."""
         return dashboard_palette
 
     def _dashboard_view_data(self, palette):
@@ -340,8 +316,6 @@ class MysticDashboardWidget(models.Model):
     def _dashboard_preview_data(self, dashboard):
         if not self.model_id:
             raise exceptions.UserError(self.env._("Model is required for preview"))
-        # A table previews its first rows only
-        self.max_records = min(self.max_records or 5, 5)
         return {
             **super()._dashboard_preview_data(dashboard),
             "palette": self._chart_palette(self._palette_for(dashboard._palette())),
@@ -417,23 +391,6 @@ class MysticDashboardWidget(models.Model):
         raise NotImplementedError(
             f"No dataset view for widget type {self.widget_type!r}"
         )
-
-    def _dashboard_sketch_kind(self):
-        if self.widget_type == "table":
-            return "table"
-        return "line" if self.chart_type == "line" else "bar"
-
-    def _dashboard_min_size(self):
-        # A table scrolls inside its box, so a header and a line or two is a
-        # usable table
-        if self.widget_type == "table":
-            return (4, 2)
-        return super()._dashboard_min_size()
-
-    def _dashboard_default_height(self, size):
-        if self.widget_type == "table":
-            return 6
-        return super()._dashboard_default_height(size)
 
     # -------------------------------------------------------------------------
     # ACTIONS
