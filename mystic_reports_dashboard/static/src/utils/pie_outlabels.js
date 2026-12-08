@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
+import {formatShare} from "./format_share";
 import {paperFontFamily} from "@mystic_reports_dashboard/dashboard/paper_fonts";
 
 const PIE_LABEL_CONFIG = {

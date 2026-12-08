@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
 
-    <t t-name="mystic_reports_dataviz.SelectionValuesField">
+    <t t-name="mystic_reports_dashboard.SelectionValuesField">
         <span t-if="props.readonly" t-esc="string"/>
         <!-- A click on a value must not reach the list row -->
         <div t-else="" class="d-flex flex-column" t-on-click.stop="() => {}">

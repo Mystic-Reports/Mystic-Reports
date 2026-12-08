@@ -6,11 +6,8 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.osv import expression
 
-from odoo.addons.mystic_reports_dataviz.tools.date_groups import empty_date_groups
-from odoo.addons.mystic_reports_dataviz.tools.drilldown import (
-    drilldown_action,
-    group_domain,
-)
+from ..tools.date_groups import empty_date_groups
+from ..tools.drilldown import drilldown_action, group_domain
 
 
 class MysticDashboardMultiWidget(models.Model):

@@ -4,20 +4,17 @@ from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools import LazyTranslate
 
-from odoo.addons.mystic_reports_dataviz.tools.drilldown import (
-    drilldown_action,
-    group_domain,
-)
-
+from ..tools.drilldown import drilldown_action, group_domain
 from .mystic_dashboard_widget_mixin import widget_query
 
 _lt = LazyTranslate(__name__)
 
 
 class MysticDashboardWidget(models.Model):
-    """A chart or a table on a dashboard: dataviz's widget, which configures
-    it and computes its figures, with what the dashboard asks of it, the
-    records behind its figures included (drill-down, dataset)."""
+    """A chart or a table on a dashboard: the data widget
+    (``dataviz.widget.mixin``), which configures it and computes its figures,
+    with what the dashboard asks of it, the records behind its figures
+    included (drill-down, dataset)."""
 
     _name = "mystic.dashboard.widget"
     _inherit = [

@@ -1,6 +1,6 @@
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.mystic_reports_dataviz.tools.drilldown import drilldown_action
+from odoo.addons.mystic_reports_dashboard.tools.drilldown import drilldown_action
 
 
 @tagged("post_install", "-at_install")

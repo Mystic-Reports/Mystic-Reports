@@ -48,7 +48,7 @@ class TestFormatShare(HttpCase):
 
     def test_whole_percents_one_decimal_under_five(self):
         self._check_in_browser(
-            "@mystic_reports_dataviz/utils/format_share",
+            "@mystic_reports_dashboard/utils/format_share",
             "formatShare",
             [
                 [[54.37], "54%"],
@@ -67,7 +67,7 @@ class TestFormatShare(HttpCase):
 
     def test_decimals_fix_the_digits_and_default_keeps_them_natural(self):
         self._check_in_browser(
-            "@mystic_reports_dataviz/utils/format_number",
+            "@mystic_reports_dashboard/utils/format_number",
             "formatNumber",
             [
                 [[12], "12"],

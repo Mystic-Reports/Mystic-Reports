@@ -15,7 +15,7 @@ import {useService} from "@web/core/utils/hooks";
  * which have no reflected `ir.model.fields.selection` rows, are offered too.
  */
 export class SelectionValuesField extends Component {
-    static template = "mystic_reports_dataviz.SelectionValuesField";
+    static template = "mystic_reports_dashboard.SelectionValuesField";
     static props = {
         ...standardFieldProps,
         modelField: {type: String},

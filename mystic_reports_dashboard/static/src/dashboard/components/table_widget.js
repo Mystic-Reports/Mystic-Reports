@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 import {Component, onMounted, useRef, useState} from "@odoo/owl";
-import {PivotTable} from "@mystic_reports_dataviz/components/pivot_table";
-import {SimpleTable} from "@mystic_reports_dataviz/components/simple_table";
+import {PivotTable} from "@mystic_reports_dashboard/components/tables/pivot_table";
+import {SimpleTable} from "@mystic_reports_dashboard/components/tables/simple_table";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 import {resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
 import {pivotCellStyles} from "@mystic_reports_dashboard/utils/pivot_color_scale";

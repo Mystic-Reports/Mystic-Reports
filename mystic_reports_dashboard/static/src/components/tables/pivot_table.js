@@ -2,8 +2,8 @@
 
 import {Component} from "@odoo/owl";
 import {formatFloatTime} from "@web/views/fields/formatters";
-import {formatNumber} from "@mystic_reports_dataviz/utils/format_number";
-import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
+import {formatNumber} from "@mystic_reports_dashboard/utils/format_number";
+import {formatShare} from "@mystic_reports_dashboard/utils/format_share";
 
 /**
  * A pivot table, drawn from its data alone. Whoever shows it says what a
@@ -13,7 +13,7 @@ import {formatShare} from "@mystic_reports_dataviz/utils/format_share";
  * per cell, aligned with the rows; whoever shows the table decides the scale.
  */
 export class PivotTable extends Component {
-    static template = "mystic_reports_dataviz.PivotTable";
+    static template = "mystic_reports_dashboard.PivotTable";
     static props = {
         tableData: Object,
         onCellClick: {type: Function, optional: true},

@@ -4,7 +4,7 @@ import {Component} from "@odoo/owl";
 
 /** A table of records, a column a field, drawn from its data alone. */
 export class SimpleTable extends Component {
-    static template = "mystic_reports_dataviz.SimpleTable";
+    static template = "mystic_reports_dashboard.SimpleTable";
     static props = {
         tableData: Object,
     };
