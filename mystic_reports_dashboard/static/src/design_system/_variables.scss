@@ -14,12 +14,8 @@
 // Neutrals - Document-like grayscale with explicit semantic naming
 // These colors create visual hierarchy while maintaining a clean, professional look.
 //
-// Each color is exposed through a `--mystic-*` CSS custom property so the palette
-// can be re-themed at runtime. The hex literal here is the *light* value and acts
-// as the fallback whenever the property is undefined (i.e. the normal light
-// bundle, where no `--mystic-*` is set). The dark bundle (`web.assets_web_dark`)
-// loads `theme.dark.scss`, which redefines these properties with dark values, so
-// every consumer adapts automatically with no per-module change. See theme.dark.scss.
+// Each color goes through a `--mystic-*` property: the hex is the light value,
+// used while the property is unset; theme.dark.scss sets the dark ones.
 $neutral-50: var(--mystic-neutral-50, #f8f9fa); // Lightest - subtle highlights, very light backgrounds
 $neutral-100: var(--mystic-neutral-100, #f7f7f7); // Very light - headers, subtle backgrounds
 $neutral-200: var(--mystic-neutral-200, #f0f0f0); // Light - secondary headers, muted backgrounds
@@ -46,7 +42,7 @@ $bg-white: var(--mystic-bg, #ffffff); // Main content background (page + cards/s
 // neutral for the groups that stand for "the rest" (Others, Not set). Charts
 // read them off the canvas at draw time, so the light values live in the
 // chart code as fallbacks and only the dark bundle sets the properties. Keep
-// both lists in step: mystic_reports_dashboard static/src/utils/chart_colors.js.
+// both lists in step: static/src/utils/chart_colors.js.
 $chart-1: var(--mystic-chart-1, #2a78d6); // blue
 $chart-2: var(--mystic-chart-2, #eb6834); // orange
 $chart-3: var(--mystic-chart-3, #1baf7a); // aqua
@@ -78,7 +74,6 @@ $chart-neutral: var(--mystic-chart-neutral, #8c8c87); // Others, Not set
 // =============================================================================
 
 // Font Sizes (rem-based for accessibility and scaling)
-// Based on common usage patterns across pivot tables and dashboards
 $font-size-xs: 0.625rem; // 10px - smallest labels
 $font-size-sm: 0.6875rem; // 11px - sub-headers, fine print
 $font-size-md: 0.75rem; // 12px - headers, small content

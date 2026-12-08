@@ -1,28 +1,27 @@
-"""The dashboard takes in two addons it depended on, which go without being
-uninstalled.
-
-`mystic_reports_dataviz` defined the widget's configuration and computation,
-and the group sets: the records it owned become the dashboard's. Its
-uninstall would drop the group sets' tables and the widget's columns.
-
-`mystic_reports_design_system` had styles only: nothing but its module's
-record to remove."""
+"""The dashboard takes in two addons it depended on: `mystic_reports_dataviz`
+(the widget's configuration and computation, the group sets) and
+`mystic_reports_design_system` (styles). The records they owned become the
+dashboard's, and they go without being uninstalled: dataviz's uninstall
+would drop the group sets' tables and the widget's columns."""
 
 from odoo.tools import SQL
 
-DATAVIZ = "mystic_reports_dataviz"
-DESIGN_SYSTEM = "mystic_reports_design_system"
+MERGED = ("mystic_reports_dataviz", "mystic_reports_design_system")
 INTO = "mystic_reports_dashboard"
 
 
 def migrate(cr, version):
-    dataviz_id = _module_id(cr, DATAVIZ)
-    if dataviz_id:
-        _take_records(cr, DATAVIZ, dataviz_id, _module_id(cr, INTO))
-        _drop_module(cr, dataviz_id)
-    design_system_id = _module_id(cr, DESIGN_SYSTEM)
-    if design_system_id:
-        _drop_module(cr, design_system_id)
+    into_id = _module_id(cr, INTO)
+    for merged in MERGED:
+        merged_id = _module_id(cr, merged)
+        if not merged_id:
+            continue
+        _take_records(cr, merged, merged_id, into_id)
+        cr.execute(
+            "DELETE FROM ir_model_data WHERE model = 'ir.module.module' AND res_id = %s",
+            [merged_id],
+        )
+        cr.execute("DELETE FROM ir_module_module WHERE id = %s", [merged_id])
 
 
 def _module_id(cr, name):
@@ -68,11 +67,3 @@ def _take_records(cr, merged, merged_id, into_id):
                 into=into_id,
             )
         )
-
-
-def _drop_module(cr, module_id):
-    cr.execute(
-        "DELETE FROM ir_model_data WHERE model = 'ir.module.module' AND res_id = %s",
-        [module_id],
-    )
-    cr.execute("DELETE FROM ir_module_module WHERE id = %s", [module_id])

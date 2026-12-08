@@ -27,7 +27,8 @@
     ],
     "assets": {
         "web.assets_backend": [
-            # First: the styles after them use their variables (_variables.scss)
+            # First: the styles after them use their variables and override
+            # their rules
             "mystic_reports_dashboard/static/src/design_system/_variables.scss",
             "mystic_reports_dashboard/static/src/design_system/_tables.scss",
             "mystic_reports_dashboard/static/src/design_system/_components.scss",
@@ -45,11 +46,7 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
         ],
-        # Dark color-scheme tokens. `web.assets_web_dark` is a core Community
-        # bundle (web/__manifest__.py), served when the color_scheme=dark cookie
-        # is set. Extending it here is a *soft* integration: no dependency on
-        # web_dark_mode/Enterprise is required, and when neither is installed the
-        # bundle is never served, leaving light mode untouched.
+        # Dark color-scheme tokens (theme.dark.scss says when they are served)
         "web.assets_web_dark": [
             "mystic_reports_dashboard/static/src/design_system/theme.dark.scss",
         ],
