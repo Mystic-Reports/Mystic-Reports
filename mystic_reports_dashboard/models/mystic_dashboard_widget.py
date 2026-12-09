@@ -4,24 +4,37 @@ from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools import LazyTranslate
 
-from odoo.addons.mystic_reports_dataviz.tools.drilldown import (
-    drilldown_action,
-    group_domain,
-)
-
+from ..tools.drilldown import drilldown_action
 from .mystic_dashboard_widget_mixin import widget_query
 
 _lt = LazyTranslate(__name__)
 
 
 class MysticDashboardWidget(models.Model):
-    """A chart or a table on a dashboard: dataviz's widget, which configures
-    it and computes its figures, with what the dashboard asks of it, the
-    records behind its figures included (drill-down, dataset)."""
+    """A chart, a simple table or a pivot table of a model's records, on a
+    dashboard.
+
+    This file holds what every type shares: the widget's type, the checks
+    of a field the types group by or aggregate, and what the dashboard asks
+    of a widget (its data, the records behind its figures, its dataset),
+    with no type's answer. A type's code extends this model in a file of its
+    own, which holds its configuration (fields, onchanges, checks), its
+    figures, and its answers to what the dashboard asks: each answers for
+    its own type and leaves any other to ``super()``. The files: the chart
+    (``mystic_dashboard_widget_chart``), what both tables share
+    (``mystic_dashboard_widget_table``), the simple table
+    (``mystic_dashboard_widget_table_simple``), the pivot table
+    (``mystic_dashboard_widget_table_pivot``), and what the chart and the
+    pivot share of their slots (``mystic_dashboard_widget_slots``). A method
+    of one type is prefixed with it: ``_chart_``, ``_table_`` for both
+    tables, ``_table_simple_``, ``_table_pivot_``; a shared one has no
+    prefix.
+    """
 
     _name = "mystic.dashboard.widget"
     _inherit = [
-        "dataviz.widget.mixin",
+        "mystic.domain.builder.mixin",
+        "mystic.field.helper.mixin",
         "mystic.dashboard.widget.mixin",
         "mystic.dashboard.palette.mixin",
         "mystic.dashboard.period.mixin",
@@ -48,45 +61,83 @@ class MysticDashboardWidget(models.Model):
     # FIELDS
     # -------------------------------------------------------------------------
 
-    table_field_ids = fields.One2many(
-        "mystic.dashboard.widget.table.field",
-        "widget_id",
-        string="Table Columns",
-        copy=True,
-        help="Column configuration for simple table widgets",
+    sequence = fields.Integer(default=10, index=True)
+
+    # Switching widget type or table mode keeps the other configuration: the
+    # form hides it, validation only checks the active one, and a switch is
+    # often made just to compare, then undone
+    widget_type = fields.Selection(
+        [
+            ("chart", "Chart"),
+            ("table", "Data Table"),
+        ],
+        default="chart",
+        required=True,
+        index=True,
     )
 
-    pivot_dimension_ids = fields.One2many(
-        "mystic.dashboard.widget.pivot.dimension",
-        "widget_id",
-        string="Pivot Dimensions",
-        copy=True,
-        help="Row dimensions for hierarchical grouping in pivot tables",
-    )
+    # -------------------------------------------------------------------------
+    # ONCHANGES AND CHECKS
+    # -------------------------------------------------------------------------
 
-    pivot_measure_ids = fields.One2many(
-        "mystic.dashboard.widget.pivot.measure",
-        "widget_id",
-        string="Pivot Measures",
-        copy=True,
-        help="Calculated measures for pivot table cells",
-    )
-    pivot_fills_dates = fields.Boolean(
-        compute="_compute_pivot_fills_dates",
-        help="Whether the pivot has a date it can show the empty intervals "
-        "of: its column, or its only row dimension",
-    )
+    @api.onchange("model_id")
+    def _onchange_model_id(self):
+        """The date field is the old model's. Each type resets its own fields,
+        whichever type is active."""
+        self.date_field_id = False
 
-    @api.depends("pivot_col_is_date_field", "pivot_dimension_ids.is_date_field")
-    def _compute_pivot_fills_dates(self):
-        for record in self:
-            dimensions = record.pivot_dimension_ids
-            record.pivot_fills_dates = record.pivot_col_is_date_field or (
-                len(dimensions) == 1 and dimensions.is_date_field
+    # The selectors' domains keep the form to the fields below; these checks
+    # keep the same guarantee for a write from elsewhere (RPC, import), and
+    # are made whichever type is active
+
+    def _validate_groupable(self, field, role):
+        """Refuse a field the widget cannot group its records by.
+
+        :param field: an ``ir.model.fields`` record, or an empty one
+        :param str role: what the field is for, as the message names it
+        """
+        self.ensure_one()
+        if field and field not in self.sudo().groupable_field_ids:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Field '%(field)s' cannot be used as the %(role)s field: "
+                    "it must be a stored field, or a related/inherited field "
+                    "with compute_sudo enabled.",
+                    field=field.field_description,
+                    role=role,
+                )
+            )
+
+    def _validate_aggregatable(self, field):
+        """Refuse a measure field the widget cannot aggregate.
+
+        :param field: an ``ir.model.fields`` record, or an empty one
+        """
+        self.ensure_one()
+        if field and field not in self.sudo().aggregatable_field_ids:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Field '%(field)s' cannot be used as a measure: it must be a "
+                    "stored or compute_sudo related numeric field.",
+                    field=field.field_description,
+                )
             )
 
     # -------------------------------------------------------------------------
-    # CRUD OVERRIDES
+    # DATA
+    # -------------------------------------------------------------------------
+
+    @api.private
+    def get_widget_data(self):
+        """The widget's data, as its type computes them.
+
+        :raise NotImplementedError: for a type nothing computes
+        """
+        self.ensure_one()
+        raise NotImplementedError(f"No data for widget type {self.widget_type!r}")
+
+    # -------------------------------------------------------------------------
+    # FROM A VIEW
     # -------------------------------------------------------------------------
 
     @api.model
@@ -196,97 +247,6 @@ class MysticDashboardWidget(models.Model):
         return [] if result is DROPPED else result
 
     @api.model
-    def _chart_vals_from_view(self, model, context):
-        groupbys = context.get("graph_groupbys") or []
-        if not groupbys:
-            raise exceptions.UserError(
-                self.env._(
-                    "Group the graph by a field first: that is the chart's axis."
-                )
-            )
-        if len(groupbys) > 2:
-            raise exceptions.UserError(
-                self.env._(
-                    "A chart has an axis and one series: group by two fields at most."
-                )
-            )
-        x_field, x_interval = self._split_groupby_spec(groupbys[0])
-        vals = {
-            "widget_type": "chart",
-            "chart_type": context.get("graph_mode") or "bar",
-            "x_axis_field_id": self.env["ir.model.fields"]._get(model, x_field).id,
-            "x_axis_interval": x_interval,
-            "show_stacked": bool(context.get("graph_stacked")) and len(groupbys) == 2,
-        }
-        if len(groupbys) == 2:
-            series_field, series_interval = self._split_groupby_spec(groupbys[1])
-            vals["series_field_id"] = (
-                self.env["ir.model.fields"]._get(model, series_field).id
-            )
-            vals["series_interval"] = series_interval
-        measure, aggregation = self._measure_from_view(
-            model, context.get("graph_measure")
-        )
-        vals["y_axis_aggregation"] = aggregation
-        vals["y_axis_measure_id"] = measure
-        return vals
-
-    @api.model
-    def _table_pivot_vals_from_view(self, model, context):
-        rows = context.get("pivot_row_groupby") or []
-        cols = context.get("pivot_column_groupby") or []
-        if not rows:
-            raise exceptions.UserError(
-                self.env._("Group the pivot's rows by a field first.")
-            )
-        if len(cols) > 1:
-            raise exceptions.UserError(
-                self.env._(
-                    "A pivot table has one column field: group the columns by one field."
-                )
-            )
-        fields_of = self.env["ir.model.fields"]
-        vals = {
-            "widget_type": "table",
-            "table_mode": "pivot",
-            "pivot_dimension_ids": [],
-            "pivot_measure_ids": [],
-        }
-        for sequence, spec in enumerate(rows, start=1):
-            field_name, interval = self._split_groupby_spec(spec)
-            vals["pivot_dimension_ids"].append(
-                (
-                    0,
-                    0,
-                    {
-                        "sequence": sequence,
-                        "field_id": fields_of._get(model, field_name).id,
-                        "date_granularity": interval,
-                    },
-                )
-            )
-        if cols:
-            field_name, interval = self._split_groupby_spec(cols[0])
-            vals["pivot_col_field_id"] = fields_of._get(model, field_name).id
-            vals["pivot_col_date_granularity"] = interval
-        for sequence, measure_name in enumerate(
-            context.get("pivot_measures") or ["__count"], start=1
-        ):
-            measure, aggregation = self._measure_from_view(model, measure_name)
-            vals["pivot_measure_ids"].append(
-                (
-                    0,
-                    0,
-                    {
-                        "sequence": sequence,
-                        "field_id": measure,
-                        "aggregation": aggregation,
-                    },
-                )
-            )
-        return vals
-
-    @api.model
     def _split_groupby_spec(self, spec):
         """``field:interval`` into (field, interval); the interval may be empty."""
         field_name, _, interval = spec.partition(":")
@@ -304,31 +264,9 @@ class MysticDashboardWidget(models.Model):
             aggregator if aggregator in ("sum", "avg", "min", "max") else "sum",
         )
 
-    @api.constrains(
-        "model_id",
-        "widget_type",
-        "chart_type",
-        "x_axis_field_id",
-        "x_axis_interval",
-        "y_axis_measure_id",
-        "y_axis_aggregation",
-        "series_field_id",
-    )
-    def _check_chart_config(self):
-        for record in self:
-            record._chart_validate_config()
-
-    @api.constrains(
-        "model_id",
-        "widget_type",
-        "table_mode",
-        "table_field_ids",
-        "pivot_dimension_ids",
-        "pivot_measure_ids",
-    )
-    def _check_table_config(self):
-        for record in self:
-            record._table_validate_config()
+    # -------------------------------------------------------------------------
+    # CRUD OVERRIDES
+    # -------------------------------------------------------------------------
 
     def copy_data(self, default=None):
         """A legacy period type is copied as the period that replaced it."""
@@ -349,20 +287,8 @@ class MysticDashboardWidget(models.Model):
     # -------------------------------------------------------------------------
 
     def _palette_for(self, dashboard_palette):
-        """The palette this widget is drawn with.
-
-        A pivot colour scale with no palette of its own takes
-        Red-Yellow-Green. A chart palette keeps categories apart; it is not
-        a gradient from a small figure to a large one.
-        """
-        self.ensure_one()
-        if (
-            self.widget_type == "table"
-            and self.table_mode == "pivot"
-            and self.pivot_color_scale != "none"
-            and not self.palette_id
-        ):
-            return self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
+        """The palette this widget is drawn with, as its type chooses it:
+        the dashboard's, unless a type chooses another."""
         return dashboard_palette
 
     def _dashboard_view_data(self, palette):
@@ -385,59 +311,26 @@ class MysticDashboardWidget(models.Model):
     def _dashboard_preview_data(self, dashboard):
         if not self.model_id:
             raise exceptions.UserError(self.env._("Model is required for preview"))
-        # A table previews its first rows only
-        self.max_records = min(self.max_records or 5, 5)
         return {
             **super()._dashboard_preview_data(dashboard),
             "palette": self._chart_palette(self._palette_for(dashboard._palette())),
         }
 
-    def _dashboard_drilldown_action(self, target):
-        """The widget's records in the group clicked, each value as the
-        widget's data carry it (`group_domain`): a chart's point
-        (``x_value``, ``series_value``) or a pivot table's cell
-        (``row_values``, ``col_value``, ``measure_idx``). Any other type,
-        the simple table included, has nothing to open (``super()``)."""
-        if self.widget_type == "chart":
-            clicked = self._chart_drilldown_domain(target)
-        elif self.widget_type == "table" and self.table_mode == "pivot":
-            clicked = self._table_pivot_drilldown_domain(target)
-        else:
-            return super()._dashboard_drilldown_action(target)
+    def _records_action(self, domain, view_type=None, view_context=None):
+        """The action opening the widget's records that ``domain`` matches,
+        for the period it is shown for: a type's drill-down, and the
+        dataset.
+
+        :param view_type: the view to open first (`drilldown_action`)
+        :param view_context: the context keys the view reads
+        """
         return drilldown_action(
             self.env,
             self.model_name,
-            expression.AND([self._build_domain(), clicked]),
+            expression.AND([self._build_domain(), domain]),
             self.name,
-        )
-
-    def _table_pivot_drilldown_domain(self, target):
-        """The records of a pivot table's cell, as its measure counts them."""
-        settings = self._table_pivot_settings()
-        # A subtotal's row carries the values of its outer dimensions only
-        clicked = list(zip(settings.rows, target["row_values"], strict=False))
-        if settings.column and target.get("col_value") is not None:
-            clicked.append((settings.column, target["col_value"]))
-        domains = [group_domain(slot.field_name, value) for slot, value in clicked]
-        measure_idx = target.get("measure_idx", 0)
-        # A measure with a condition opens the records it matches
-        if 0 <= measure_idx < len(settings.measures):
-            domains.append(settings.measures[measure_idx].condition or [])
-        return expression.AND(domains)
-
-    def _chart_drilldown_domain(self, target):
-        """The records of a chart's point: its group on the axis and, of a
-        chart in series, its series'."""
-        settings = self._chart_settings()
-        clicked = [(settings.axis, target["x_value"])]
-        if settings.series:
-            clicked.append((settings.series, target.get("series_value")))
-        return expression.AND(
-            [
-                group_domain(slot.field_name, value)
-                for slot, value in clicked
-                if value is not None
-            ]
+            view_type=view_type,
+            view_context=view_context,
         )
 
     # No environment to translate with where a method is declared
@@ -445,10 +338,8 @@ class MysticDashboardWidget(models.Model):
     @widget_query(on_error=_lt("Opening the dataset failed"))
     def dashboard_dataset(self):
         """The action opening every record the widget is drawn from, for the
-        dashboard period it is shown for, in the view closest to the widget:
-        a chart as a graph grouped as the chart is, a pivot table as a pivot
-        with its rows, column and measures, a simple table as a list
-        (`_dataset_view`).
+        dashboard period it is shown for, in the view closest to the widget,
+        as its type chooses it (`_dataset_view`).
 
         A starting point rather than a copy: Odoo aggregates a field with
         the field's own aggregator, and has no top N, display fields, shares
@@ -457,74 +348,27 @@ class MysticDashboardWidget(models.Model):
         view_type, view_context, slots = self._dataset_view()
         # Listed only draws the widget from the listed records alone; the
         # other policies draw it from every record
-        domain = expression.AND(
+        return self._records_action(
             [
-                self._build_domain(),
-                [
-                    (slot.field_name, "in", slot.listed_values)
-                    for slot in slots
-                    if slot.groups_policy == "listed"
-                ],
-            ]
-        )
-        return drilldown_action(
-            self.env,
-            self.model_name,
-            domain,
-            self.name,
+                (slot.field_name, "in", slot.listed_values)
+                for slot in slots
+                if slot.groups_policy == "listed"
+            ],
             view_type=view_type,
             view_context=view_context,
         )
 
     def _dataset_view(self):
         """The view type and the context keys that lay it out like the widget,
-        and the slots the widget groups its records by.
+        and the slots the widget groups its records by, as its type chooses
+        them.
 
         :returns: (view type, context, slots)
         :raise NotImplementedError: for a type no view is chosen for
         """
-        if self.widget_type == "chart":
-            settings = self._chart_settings()
-            context = {
-                "graph_mode": settings.chart_type,
-                "graph_groupbys": [slot.groupby for slot in settings.slots],
-            }
-            if settings.measure.aggregation != "count":
-                context["graph_measure"] = settings.measure.field_name
-            return "graph", context, settings.slots
-        if self.widget_type == "table" and self.table_mode == "pivot":
-            settings = self._table_pivot_settings()
-            context = {
-                "pivot_row_groupby": [slot.groupby for slot in settings.rows],
-                "pivot_column_groupby": (
-                    [settings.column.groupby] if settings.column else []
-                ),
-                "pivot_measures": [measure.field_name for measure in settings.measures],
-            }
-            return "pivot", context, settings.slots
-        if self.widget_type == "table" and self.table_mode == "simple":
-            return "list", {}, ()
         raise NotImplementedError(
-            f"No dataset view for widget type {self.widget_type!r}, "
-            f"table mode {self.table_mode!r}"
+            f"No dataset view for widget type {self.widget_type!r}"
         )
-
-    def _dashboard_sketch_kind(self):
-        if self.widget_type == "table":
-            return "table"
-        return "line" if self.chart_type == "line" else "bar"
-
-    def _dashboard_min_size(self):
-        # A table scrolls inside its box, so a header and a line or two is a
-        # usable table
-        if self.widget_type == "table":
-            return (4, 2)
-        return super()._dashboard_min_size()
-
-    def _dashboard_default_height(self, size):
-        if self.widget_type == "table":
-            return 6
-        return super()._dashboard_default_height(size)
 
     # -------------------------------------------------------------------------
     # ACTIONS

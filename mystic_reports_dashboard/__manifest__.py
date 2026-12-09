@@ -2,13 +2,11 @@
     "name": "Mystic Reports Dashboard",
     "summary": "Data visualization dashboards for Mystic Reports",
     "category": "Mystic Reports",
-    "version": "18.0.3.14.2",
+    "version": "18.0.3.15.0",
     "depends": [
         "web",
         "mail",
         "mystic_reports_utils",
-        "mystic_reports_design_system",
-        "mystic_reports_dataviz",
         "mystic_chrome_headless",
     ],
     "data": [
@@ -29,6 +27,11 @@
     ],
     "assets": {
         "web.assets_backend": [
+            # First: the styles after them use their variables and override
+            # their rules
+            "mystic_reports_dashboard/static/src/design_system/_variables.scss",
+            "mystic_reports_dashboard/static/src/design_system/_tables.scss",
+            "mystic_reports_dashboard/static/src/design_system/_components.scss",
             "mystic_reports_dashboard/static/src/add_to_dashboard/**/*.js",
             "mystic_reports_dashboard/static/src/add_to_dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/composables/**/*.js",
@@ -42,6 +45,10 @@
             "mystic_reports_dashboard/static/src/dashboard/**/*.js",
             "mystic_reports_dashboard/static/src/dashboard/**/*.xml",
             "mystic_reports_dashboard/static/src/dashboard/**/*.scss",
+        ],
+        # Dark color-scheme tokens (theme.dark.scss says when they are served)
+        "web.assets_web_dark": [
+            "mystic_reports_dashboard/static/src/design_system/theme.dark.scss",
         ],
         # The print page mounts the dashboard without the web client
         "mystic_reports_dashboard.print_assets": [

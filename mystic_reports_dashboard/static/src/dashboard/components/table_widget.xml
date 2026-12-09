@@ -2,10 +2,10 @@
 <templates xml:space="preserve">
     <t t-name="mystic_reports_dashboard.TableWidget">
         <div class="o_dashboard_widget_table h-100 overflow-auto" t-ref="root">
-            <SimpleTable t-if="this.tableData?.type === 'simple_table'"
-                         tableData="this.tableData"/>
-            <PivotTable t-elif="this.tableData?.type === 'pivot_table'"
-                        tableData="this.tableData"
+            <SimpleTable t-if="props.data.type === 'simple_table'"
+                         tableData="props.data"/>
+            <PivotTable t-elif="props.data.type === 'pivot_table'"
+                        tableData="props.data"
                         cellStyles="this.cellStyles || []"
                         onCellClick.bind="onCellClick"/>
         </div>

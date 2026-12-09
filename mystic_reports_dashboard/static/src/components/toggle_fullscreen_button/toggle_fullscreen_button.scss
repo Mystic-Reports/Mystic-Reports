@@ -1,8 +1,6 @@
 // Toggle Fullscreen Button Component
 // Power BI-inspired compact button design
 
-@use '@mystic_reports_design_system/scss/bootstrap' as *;
-
 // =============================================================================
 // BASE VARIANT (Header-style wide button)
 // =============================================================================
@@ -17,7 +15,7 @@
     border-radius: $border-radius-base;
     background-color: $bg-white;
     color: $text-primary;
-    font-size: $font-size-base;  // Bumped from $font-size-sm
+    font-size: $font-size-base;
     font-weight: $font-weight-medium;
     white-space: nowrap;
     cursor: pointer;

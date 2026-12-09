@@ -124,7 +124,7 @@ class TestPercentageMode(DatavizTestCase):
         data = widget.get_widget_data()
 
         # Cells run column-major, measure-minor
-        self.assertEqual(data["col_keys"], ["contact", "invoice"])
+        self.assertEqual(data["col_raw_values"], ["contact", "invoice"])
         # Counts are shares of their row (4 US, 6 FR partners); latitudes are
         # shares of the whole table (10 US + 20 FR = 30)
         self.assertEqual(
@@ -504,7 +504,7 @@ class TestPercentageMode(DatavizTestCase):
 
         data = widget.get_widget_data()
 
-        self.assertEqual(data["col_keys"], ["contact", "invoice"])
+        self.assertEqual(data["col_raw_values"], ["contact", "invoice"])
         self.assertEqual(
             [header[1] for header in data["col_headers"]],
             [

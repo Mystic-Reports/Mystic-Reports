@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 
+from ..tools.aggregates import AGGREGATIONS
+
 
 class MysticDashboardMultiWidgetDataSource(models.Model):
     """Individual data source within a multi-widget.
@@ -61,13 +63,7 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
     )
 
     aggregation = fields.Selection(
-        [
-            ("count", "Count"),
-            ("sum", "Sum"),
-            ("avg", "Average"),
-            ("max", "Maximum"),
-            ("min", "Minimum"),
-        ],
+        AGGREGATIONS,
         default="count",
         required=True,
         help="How to calculate values",
