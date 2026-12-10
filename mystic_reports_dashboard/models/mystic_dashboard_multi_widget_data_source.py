@@ -12,7 +12,7 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
     - Which model to query, and which of its records (`mystic.domain.mixin`)
     - Which date field to use for time-series
     - What to measure and how to aggregate
-    - How to display (bar vs line, label)
+    - How to display (bar vs line, label, value axis)
     """
 
     _name = "mystic.dashboard.multi.widget.data.source"
@@ -78,6 +78,25 @@ class MysticDashboardMultiWidgetDataSource(models.Model):
         default="line",
         required=True,
         help="How to render this data source",
+    )
+
+    y_axis_position = fields.Selection(
+        [
+            ("left", "Left"),
+            ("right", "Right"),
+        ],
+        string="Y-Axis Side",
+        default="left",
+        required=True,
+        help="The side of the chart this source's value axis is on.",
+    )
+
+    y_axis_label = fields.Char(
+        string="Y-Axis Label",
+        help="The title of this source's value axis. Sources with the same "
+        "side and label share one axis and its scale; a source with another "
+        "label has an axis of its own, so figures of different sizes can each "
+        "be read.",
     )
 
     empty_dates = fields.Selection(

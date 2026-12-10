@@ -112,6 +112,43 @@ class TestMultiSource(TransactionCase):
             [[0, 2, 0, 1], [1, 1, 0, 0]],
         )
 
+    def test_sources_naming_the_same_axis_share_its_scale(self):
+        """An axis is its side and its label, spaces around the label
+        aside: a source naming another has an axis of its own."""
+        rates = self.widget.data_source_ids - self.partner_source
+        rates.write({"y_axis_position": "left", "y_axis_label": "Count"})
+        self.partner_source.write(
+            {"y_axis_position": "left", "y_axis_label": " Count "}
+        )
+        for sequence, side, label in (
+            (3, "right", "Count"),
+            (4, "left", False),
+            (5, "left", "  "),
+        ):
+            self.partner_source.copy(
+                {
+                    "label": f"Partners {sequence}",
+                    "sequence": sequence,
+                    "y_axis_position": side,
+                    "y_axis_label": label,
+                }
+            )
+
+        data = self.widget.get_widget_data()
+
+        self.assertEqual(
+            data["axes"],
+            [
+                {"id": "y", "position": "left", "label": "Count"},
+                {"id": "y1", "position": "right", "label": "Count"},
+                {"id": "y2", "position": "left", "label": ""},
+            ],
+        )
+        self.assertEqual(
+            [dataset["yAxisID"] for dataset in data["datasets"]],
+            ["y", "y", "y1", "y2", "y2"],
+        )
+
     def test_a_drill_down_opens_the_period_clicked(self):
         action = self.widget.dashboard_drilldown(
             {

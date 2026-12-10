@@ -181,7 +181,10 @@ client refuses beforehand the states the server would refuse.
 ### Other kinds
 
 - `mystic.dashboard.multi.widget`: one chart of several sources, each its own
-  model, measure and chart type, lined up by period.
+  model, measure and chart type, lined up by period. A source names its value
+  axis by a side and a label, and the sources naming the same one share its
+  scale: the data list the axes (`axes`), and each dataset names its own
+  (`yAxisID`).
 - `mystic.dashboard.static.widget`: a text or a page break, by its type; it
   comes with its content and has no data to read.
 

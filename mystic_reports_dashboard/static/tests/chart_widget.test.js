@@ -17,7 +17,6 @@ const MIXED_WIDGET = {
     legend_position: "top",
     show_grid: false,
     x_axis_label: "Month",
-    y_axis_label: "Records",
 };
 
 /**
@@ -31,6 +30,7 @@ function threeSources() {
         type,
         order,
         data: [1, 2],
+        yAxisID: "y",
         source_id: sourceId,
         raw_x_values: ["2026-05-01", "2026-06-01"],
     });
@@ -41,6 +41,7 @@ function threeSources() {
             source("Rates", "line", 2, 2),
             source("Messages", "bar", 103, 3),
         ],
+        axes: [{id: "y", position: "left", label: "Records"}],
         stacked: false,
     };
 }
@@ -82,6 +83,55 @@ test("a chart mixing bars and lines lists its sources in their order", async () 
         "Rates",
         "Messages",
     ]);
+});
+
+test("a chart of several value axes draws each on its side, in the colour of its one source", async () => {
+    const source = (label, type, data, yAxisID, sourceId) => ({
+        label,
+        type,
+        order: sourceId,
+        data,
+        yAxisID,
+        source_id: sourceId,
+        raw_x_values: ["2026-05-01", "2026-06-01"],
+    });
+    await mountWithCleanup(Box, {
+        props: {
+            widget: {...MIXED_WIDGET, show_grid: true},
+            data: {
+                labels: ["May 2026", "June 2026"],
+                datasets: [
+                    source("Sales", "bar", [400000, 1200000], "y", 1),
+                    source("Sales last year", "bar", [300000, 900000], "y", 2),
+                    source("Orders", "line", [12, 30], "y1", 3),
+                ],
+                axes: [
+                    {id: "y", position: "left", label: "UAH"},
+                    {id: "y1", position: "right", label: "Orders"},
+                ],
+                stacked: false,
+            },
+        },
+    });
+    await animationFrame();
+    // eslint-disable-next-line no-undef
+    const chart = Chart.getChart(queryOne(".o_dashboard_widget_chart canvas"));
+    const {x, y, y1} = chart.scales;
+    const orders = chart.data.datasets[2].borderColor;
+
+    expect([y.position, y.options.title.text]).toEqual(["left", "UAH"]);
+    expect([y1.position, y1.options.title.text]).toEqual(["right", "Orders"]);
+    // The grid lines of one axis only
+    expect(y.options.grid.drawOnChartArea).toBe(true);
+    expect(y1.options.grid.drawOnChartArea).toBe(false);
+    // An axis of one source is in its colour; one of two, in the chart's
+    expect([y1.options.ticks.color, y1.options.title.color]).toEqual([orders, orders]);
+    expect(y.options.ticks.color).toBe(x.options.ticks.color);
+    // Short, the axes sharing the width, and each its own. In the browser's
+    // locale, as Chart.js formats them: 1.2M, or 1,2 млн
+    const labels = y.ticks.map((tick) => tick.label);
+    expect(labels).toInclude(new Intl.NumberFormat(undefined, {notation: "compact"}).format(1200000));
+    expect(new Set(labels).size).toBe(labels.length);
 });
 
 test("a click on a point of a multi-source chart drills into its source's records", async () => {
