@@ -895,12 +895,18 @@
     z-index: 2;
   }
 
+  // Above the line, on the page it names, in the 3mm between the pages' rows:
+  // below it, it would cover the header, buttons included, of the widget
+  // starting the next page. In pt, as the gap is in mm: a size in rem grows
+  // with the browser's font size and would no longer fit.
   .o_dashboard_page_label {
     position: absolute;
-    top: 2px;
+    // 1px clear of the line's 2px
+    bottom: 3px;
     right: 0;
     padding: 0 0.25rem;
-    font-size: 0.75rem;
+    font-size: 7.5pt;
+    line-height: 1;
     color: $warning;
     background: $bg-white;
   }

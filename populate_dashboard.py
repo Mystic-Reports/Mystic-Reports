@@ -386,7 +386,7 @@ def create_multi_widget(cursor, name, data_sources):
     Args:
         cursor: Database cursor
         name: Widget name
-        data_sources: List of dicts with keys: label, model_id, model_name, date_field_id, aggregation, chart_type
+        data_sources: List of dicts with keys: label, model_id, model_name, date_field_id, aggregation, chart_type, y_axis_position, y_axis_label
     """
     cursor.execute(
         """
@@ -407,10 +407,10 @@ def create_multi_widget(cursor, name, data_sources):
             """
             INSERT INTO mystic_dashboard_multi_widget_data_source (
                 multi_widget_id, label, model_id, model_name, date_field_id,
-                aggregation, chart_type, sequence,
+                aggregation, chart_type, y_axis_position, y_axis_label, sequence,
                 create_uid, write_uid, create_date, write_date
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 1, 1, NOW(), NOW())
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, 1, NOW(), NOW())
             """,
             (
                 widget_id,
@@ -420,6 +420,8 @@ def create_multi_widget(cursor, name, data_sources):
                 source["date_field_id"],
                 source["aggregation"],
                 source["chart_type"],
+                source["y_axis_position"],
+                source["y_axis_label"],
                 seq * 10,
             ),
         )
@@ -550,6 +552,8 @@ def populate_dashboard(
                 "date_field_id": fields["field_create_date"],
                 "aggregation": "count",
                 "chart_type": "bar",
+                "y_axis_position": "left",
+                "y_axis_label": "Partners",
             },
             {
                 "label": "User Registrations",
@@ -558,6 +562,9 @@ def populate_dashboard(
                 "date_field_id": fields["user_create_date"],
                 "aggregation": "count",
                 "chart_type": "line",
+                # Fewer than partners: on a scale of their own
+                "y_axis_position": "right",
+                "y_axis_label": "Users",
             },
         ]
         widget_id = create_multi_widget(

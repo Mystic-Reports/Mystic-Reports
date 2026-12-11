@@ -13,6 +13,18 @@ import {paperFontFamily} from "../paper_fonts";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
 /**
+ * Tick labels as 1.2M rather than 1,200,000. The fraction digits Chart.js sets
+ * from the step between ticks are dropped for significant digits: a step of
+ * 200,000 has none, and 1.2M would read 1M.
+ */
+const COMPACT_TICKS = {
+    notation: 'compact',
+    minimumFractionDigits: undefined,
+    maximumFractionDigits: undefined,
+    maximumSignificantDigits: 3,
+};
+
+/**
  * Draw a chart's legend and axes in one font family: Chart.js takes a family
  * for all of a chart's text from its global defaults alone.
  *
@@ -197,23 +209,37 @@ export class ChartWidget extends Component {
             },
         };
 
-        // Y-axis configuration
-        scales.y = {
-            beginAtZero: true,
-            stacked: data.stacked || false,
-            grid: {
-                display: widget.show_grid !== false,
-                color: theme.grid,
-            },
-            ticks: {
-                color: theme.ticks,
-            },
-            title: {
-                display: Boolean(widget.y_axis_label),
-                text: widget.y_axis_label || '',
-                color: theme.title,
-            },
-        };
+        // The value axes the data name, as a multi-source chart's do; any
+        // other chart has one, which its widget titles
+        const axes = data.axes || [{id: 'y', position: 'left', label: widget.y_axis_label}];
+        const several = axes.length > 1;
+        for (const [index, axis] of axes.entries()) {
+            // Among several axes, one of a single dataset says whose it is
+            // by its colour
+            const drawn = data.datasets.filter((dataset) => dataset.yAxisID === axis.id);
+            const color = several && drawn.length === 1 ? drawn[0].borderColor : null;
+            scales[axis.id] = {
+                position: axis.position,
+                beginAtZero: true,
+                stacked: data.stacked || false,
+                grid: {
+                    display: widget.show_grid !== false,
+                    color: theme.grid,
+                    // The first axis's lines alone: another's would not meet them
+                    drawOnChartArea: index === 0,
+                },
+                ticks: {
+                    color: color || theme.ticks,
+                    // Side by side, the axes share the width
+                    format: several ? COMPACT_TICKS : undefined,
+                },
+                title: {
+                    display: Boolean(axis.label),
+                    text: axis.label || '',
+                    color: color || theme.title,
+                },
+            };
+        }
 
         if (data.value_format === 'percent') {
             // Suggested, not fixed: negatives push a share past 100% and

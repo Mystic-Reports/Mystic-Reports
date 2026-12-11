@@ -39,7 +39,6 @@ class MysticDashboardMultiWidget(models.Model):
         "legend_position",
         "show_grid",
         "x_axis_label",
-        "y_axis_label",
     ]
 
     name = fields.Char(string="Widget Name")
@@ -93,10 +92,6 @@ class MysticDashboardMultiWidget(models.Model):
 
     x_axis_label = fields.Char(
         string="X-Axis Label",
-    )
-
-    y_axis_label = fields.Char(
-        string="Y-Axis Label",
     )
 
     data_source_ids = fields.One2many(
@@ -187,7 +182,9 @@ class MysticDashboardMultiWidget(models.Model):
     @api.private
     def get_widget_data(self):
         """The sources' values lined up by period, in time order, as a
-        Chart.js chart of a dataset per source.
+        Chart.js chart of a dataset per source, and its value axes (``axes``:
+        ``id``, ``position``, ``label``), in the order the sources first name
+        them.
 
         :raise UserError: for a widget without sources
         """
@@ -209,9 +206,21 @@ class MysticDashboardMultiWidget(models.Model):
         # Keyed by their first day, in ISO format: sorted, in time order
         sorted_periods = sorted(period_labels)
 
+        axes = {}
         datasets = []
         for source in self.data_source_ids.sorted("sequence"):
             data = source_data[source.id]
+            # An axis is its side and its label: the sources naming the same
+            # one share its scale
+            label = (source.y_axis_label or "").strip()
+            axis = axes.setdefault(
+                (source.y_axis_position, label),
+                {
+                    "id": f"y{len(axes) or ''}",
+                    "position": source.y_axis_position,
+                    "label": label,
+                },
+            )
             # A date the source has nothing for: zero, or no value
             gaps = source.empty_dates == "gap"
             missing = None if gaps else 0
@@ -229,6 +238,7 @@ class MysticDashboardMultiWidget(models.Model):
                     ),
                     # A line runs over the dates without a value
                     "spanGaps": gaps,
+                    "yAxisID": axis["id"],
                     # What a drill-down names: the source and the period
                     "source_id": source.id,
                     "raw_x_values": sorted_periods,
@@ -237,6 +247,7 @@ class MysticDashboardMultiWidget(models.Model):
         return {
             "labels": [period_labels[period] for period in sorted_periods],
             "datasets": datasets,
+            "axes": list(axes.values()),
         }
 
     def _fetch_source_data(self, source):
