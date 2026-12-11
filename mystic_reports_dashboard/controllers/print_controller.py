@@ -27,7 +27,7 @@ class MysticDashboardPrintController(http.Controller):
             raise request.not_found()
         dashboard.check_access("read")
 
-        period = _period(params)
+        period = _period(params) or dashboard._default_period_params()
         print_layout = dashboard._get_layout("print")
         payload = dashboard._view_data("print" if print_layout else "screen")
         return request.render(

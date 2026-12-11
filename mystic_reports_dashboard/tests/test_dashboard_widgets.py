@@ -1158,3 +1158,21 @@ class TestDashboardWidgets(TransactionCase):
         self.assertNotIn("periodId", dashboard.default_config)
         dashboard.invalidate_recordset(["default_period", "default_period_id"])
         self.assertFalse(dashboard.default_period_id)
+
+    def test_default_period_reads_as_the_print_page_takes_a_period(self):
+        period = self._week_to_yesterday()
+        dashboard = self.Dashboard.create(
+            {
+                "name": "Printed on its own",
+                "default_config": {
+                    "period": "mystic_period",
+                    "filterType": "date",
+                    "periodId": period.id,
+                },
+            }
+        )
+
+        self.assertEqual(
+            dashboard._default_period_params(),
+            {"period": "mystic_period", "filter_type": "date", "period_id": period.id},
+        )
