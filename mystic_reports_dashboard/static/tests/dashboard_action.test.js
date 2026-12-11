@@ -1,5 +1,5 @@
 import {Deferred, advanceTime, animationFrame} from "@odoo/hoot-mock";
-import {after, expect, test, waitFor} from "@odoo/hoot";
+import {after, expect, queryRect, test, waitFor} from "@odoo/hoot";
 import {
     contains,
     getService,
@@ -323,6 +323,32 @@ test("a refresh under way when the print layout is chosen does not take it back"
     await advanceTime(30_000);
     await animationFrame();
     expect.verifySteps(["load print layout"]);
+});
+
+test("a page end's label covers neither the widget ending the page nor the one starting the next", async () => {
+    onRpc("get_view_data", ({kwargs}) => {
+        const data = twoLayoutsData(kwargs.layout_kind);
+        if (kwargs.layout_kind === "print") {
+            // Both on the right, under the label: on the last rows of the
+            // first page and on the first rows of the second
+            data.layout.placements = [
+                {...placement(3, 6), y: 15},
+                {...placement(4, 6), y: 21},
+            ];
+        }
+        return data;
+    });
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("dashboard_data", () => TABLE);
+    onRpc("mystic.period", "search_read", () => []);
+    await openDashboard();
+    await contains(".o_dashboard_show_print").click();
+    await waitFor(".o_dashboard_placement[data-item-id='4']:contains('YourCompany')");
+
+    const label = queryRect(".o_dashboard_page_break[data-page='1'] .o_dashboard_page_label");
+    // The top of the widget starting the page is its header, with its buttons
+    expect(label.bottom).toBeLessThan(queryRect(".o_dashboard_placement[data-item-id='4']").top);
+    expect(label.top).toBeGreaterThan(queryRect(".o_dashboard_placement[data-item-id='3']").bottom);
 });
 
 test("in the page's fullscreen, a widget's fullscreen button enlarges its widget", async () => {

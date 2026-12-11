@@ -4,3 +4,6 @@
   figures of very different sizes, as an amount and a count, can each be read.
   The Y-axis label moves from the widget's *Display* tab to its sources, which
   keep the label the widget had.
+- [FIX] In a print layout, the label marking where a page ends no longer hides
+  the buttons of the widget starting the next page: it stands above the line,
+  at the end of the page it names.
