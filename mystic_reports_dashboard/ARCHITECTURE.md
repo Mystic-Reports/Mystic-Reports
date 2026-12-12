@@ -225,6 +225,11 @@ page's own ready signal. Chrome's settings are in the server configuration;
 `mystic_chrome_headless/README.md` explains them, including why `base_url`
 matters behind a proxy or with several databases.
 
+`_render_print_pdf(period)` makes the PDF on the server, as the current user,
+whose session Chrome is lent. A print naming no period (a saved link, or a
+scheduled send with no viewer to choose one) shows the period the dashboard
+opens with, `_default_period_params()`.
+
 ## Access
 
 Three groups: viewer, manager, administrator. A dashboard is private, shared

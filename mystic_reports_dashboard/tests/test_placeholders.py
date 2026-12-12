@@ -1,3 +1,4 @@
+import json
 from urllib.parse import urlencode
 
 from odoo import Command
@@ -166,6 +167,28 @@ class TestPlaceholderValues(TransactionCase):
             self.assertEqual(values["period"], "10/14/2026")
 
 
+# Run on the print page once ``expected`` is set: the page's text, as written
+# (the header's capitals are only its style), holds each of them
+PRINT_PAGE_CHECK = """
+const started = Date.now();
+(function check() {
+    if (!document.body.dataset.printReady) {
+        if (Date.now() - started > 20000) {
+            throw new Error("the page never became ready");
+        }
+        return setTimeout(check, 50);
+    }
+    const text = document.querySelector(".o_dashboard_canvas").textContent;
+    for (const line of expected) {
+        if (!text.includes(line)) {
+            throw new Error(`"${line}" is not on the page: ${text}`);
+        }
+    }
+    console.log("test successful");
+})();
+"""
+
+
 @tagged("post_install", "-at_install")
 class TestPlaceholdersShown(HttpCase):
     """The placeholders as a viewer reads them, on screen and on paper."""
@@ -226,34 +249,33 @@ class TestPlaceholdersShown(HttpCase):
             "custom_end": "2026-10-14 06:00:00",
             "filter_type": "datetime",
         }
+        self._check_print_page(
+            urlencode(period),
+            [
+                "Report for 10/13/2026 06:00 – 10/14/2026 06:00 with {unknown} kept",
+                "Figures for 10/13/2026 06:00 – 10/14/2026 06:00",
+                "Figures for 09/01/2026 – 09/30/2026",
+                "Flights for 09/01/2026 – 09/30/2026",
+                "Hits / misses for 10/13/2026 06:00 – 10/14/2026 06:00",
+                "Sources for 10/13/2026 06:00 – 10/14/2026 06:00",
+            ],
+        )
+
+    def test_a_print_naming_no_period_shows_the_one_the_dashboard_opens_with(self):
+        self._check_print_page(
+            "",
+            [
+                "Report for 10/13/2026 06:00 – 10/14/2026 06:00 with {unknown} kept",
+                "Hits / misses for 10/13/2026 06:00 – 10/14/2026 06:00",
+            ],
+        )
+
+    def _check_print_page(self, query, expected):
+        """Open the print page at ``query`` and, once it is ready, check that
+        its text holds each of ``expected``."""
         self.browser_js(
-            f"/mystic_dashboard/print/{self.dashboard.id}?{urlencode(period)}",
-            """
-            const started = Date.now();
-            (function check() {
-                if (!document.body.dataset.printReady) {
-                    if (Date.now() - started > 20000) {
-                        throw new Error("the page never became ready");
-                    }
-                    return setTimeout(check, 50);
-                }
-                // As written: the header's capitals are only its style
-                const text = document.querySelector(".o_dashboard_canvas").textContent;
-                for (const expected of [
-                    "Report for 10/13/2026 06:00 – 10/14/2026 06:00 with {unknown} kept",
-                    "Figures for 10/13/2026 06:00 – 10/14/2026 06:00",
-                    "Figures for 09/01/2026 – 09/30/2026",
-                    "Flights for 09/01/2026 – 09/30/2026",
-                    "Hits / misses for 10/13/2026 06:00 – 10/14/2026 06:00",
-                    "Sources for 10/13/2026 06:00 – 10/14/2026 06:00",
-                ]) {
-                    if (!text.includes(expected)) {
-                        throw new Error(`"${expected}" is not on the page: ${text}`);
-                    }
-                }
-                console.log("test successful");
-            })();
-            """,
+            f"/mystic_dashboard/print/{self.dashboard.id}?{query}",
+            f"const expected = {json.dumps(expected)};" + PRINT_PAGE_CHECK,
             login="admin",
         )
 
