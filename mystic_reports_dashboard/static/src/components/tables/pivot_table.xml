@@ -70,8 +70,9 @@
                                 </th>
                             </t>
                             <t t-elif="props.tableData.measure_count > 1">
+                                <!-- Sized as the labels over the figures, so a long one wraps -->
                                 <th t-foreach="props.tableData.measure_labels" t-as="label" t-key="label_index"
-                                    t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
+                                    t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-data ' + headerClass"
                                     t-att-title="label">
                                     <span class="d-block" t-esc="label"/>
                                 </th>

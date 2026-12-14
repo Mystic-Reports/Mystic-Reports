@@ -393,7 +393,7 @@
                                                             <field name="sequence"/>
                                                             <field name="aggregation"/>
                                                             <field name="field_id"
-                                                                   domain="[('id', 'in', parent.aggregatable_field_ids)]"
+                                                                   domain="[('id', 'in', parent.groupable_field_ids), ('ttype', '=', 'many2one')] if aggregation == 'count_distinct' else [('id', 'in', parent.aggregatable_field_ids)]"
                                                                    options="{'no_create': True, 'no_quick_create': True}"
                                                                    invisible="aggregation in ('count', 'share')"
                                                                    required="aggregation not in ('count', 'share')"

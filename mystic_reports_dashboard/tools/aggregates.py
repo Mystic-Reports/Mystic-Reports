@@ -84,6 +84,42 @@ class Extreme(Parts):
         return self.value if self.value is not None else 0.0
 
 
+class Distinct(Parts):
+    """A pivot's distinct count: the group a figure covers, a prefix of the
+    row keys and a column (``None`` for every column), and the counts of
+    every group, read at once (``tools.distinct_counts``).
+
+    No count is the sum of the ones under it, so two figures added cover
+    their smallest common group: the rows' common prefix, and their column
+    if they share it. That is exact because every sum a pivot makes covers
+    whole groups: a subtotal every leaf under its node, a row total every
+    cell of its row, a column total every leaf of its column. Leaves
+    sharing a longer prefix than their node hold all its records, so the
+    same count.
+    """
+
+    __slots__ = ("counts", "rows", "column")
+
+    def __init__(self, counts, rows, column):
+        self.counts = counts
+        self.rows = rows
+        self.column = column
+
+    def __add__(self, other):
+        if isinstance(other, Distinct):
+            common = 0
+            for mine, theirs in zip(self.rows, other.rows, strict=False):
+                if mine != theirs:
+                    break
+                common += 1
+            column = self.column if self.column == other.column else None
+            return Distinct(self.counts, self.rows[:common], column)
+        return self if not other else NotImplemented
+
+    def settle(self):
+        return self.counts.get((self.rows, self.column), 0)
+
+
 def settle(value, ndigits=None):
     """The final value of what a cell or point carries."""
     if not isinstance(value, Parts):

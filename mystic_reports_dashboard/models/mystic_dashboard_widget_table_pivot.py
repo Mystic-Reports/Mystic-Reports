@@ -3,8 +3,9 @@ from collections import defaultdict
 from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 
-from ..tools.aggregates import Share, settle
+from ..tools.aggregates import Distinct, Share, settle
 from ..tools.date_groups import DATE_INTERVALS, time_order
+from ..tools.distinct_counts import distinct_counts
 from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
     GROUP_SET_HELP,
@@ -268,7 +269,24 @@ class MysticDashboardWidgetTablePivot(models.Model):
             for dimension in record_sudo.pivot_dimension_ids:
                 record._validate_groupable(dimension.field_id, self.env._("Pivot Row"))
             for measure in record_sudo.pivot_measure_ids:
-                record._validate_aggregatable(measure.field_id)
+                if measure.aggregation != "count_distinct":
+                    record._validate_aggregatable(measure.field_id)
+                    continue
+                # Counted in SQL as a groupby is read: stored, or related
+                # with compute_sudo
+                record._validate_groupable(
+                    measure.field_id, self.env._("Distinct Count")
+                )
+                # Without a field, the measure's own check refuses it
+                if measure.field_id and measure.field_id.ttype != "many2one":
+                    raise exceptions.ValidationError(
+                        self.env._(
+                            "A distinct count counts the records a Many2one "
+                            "field refers to; %(field)s is a %(type)s field.",
+                            field=measure.field_id.field_description,
+                            type=measure.field_id.ttype,
+                        )
+                    )
 
     @api.constrains("model_id", "pivot_col_field_id")
     def _check_table_pivot_selectable_fields(self):
@@ -342,7 +360,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
             condition=measure._condition_domain(),
             title=measure.title or "",
             decimals=measure.decimals or None,
-            format_as_time=measure.format_as_time and not counted,
+            format_as_time=measure.format_as_time
+            and not counted
+            and measure.aggregation != "count_distinct",
             show_values_as=measure.show_values_as,
             blank_zero=measure.blank_zero,
         )
@@ -454,7 +474,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
             for measure_idx, measure in enumerate(measures):
                 if measure.aggregation == "share":
                     value = Share(0, group["__count"])
-                elif measure.filtered:
+                elif measure.filtered or measure.distinct:
                     continue
                 else:
                     value = measure.value(measure_idx, group)
@@ -482,6 +502,62 @@ class MysticDashboardWidgetTablePivot(models.Model):
             row_raw_data,
             col_raw_data,
         )
+
+    def _table_pivot_distinct_cells(self, model, base_domain, settings):
+        """The cells of the distinct counts: each a ``Distinct`` over the
+        counts of every group the table shows, read in one query for the
+        measures without a condition and one per condition.
+
+        :param base_domain: the widget's domain, before the slots keep their
+            listed values
+        :return: ``{(row key, column key, measure index): Distinct}``
+        """
+        measures, slots = settings.measures, settings.slots
+        by_condition = {}
+        for index, measure in enumerate(measures):
+            if measure.distinct:
+                by_condition.setdefault(repr(measure.condition), []).append(index)
+        if not by_condition:
+            return {}
+        depth = len(settings.rows)
+        # Every prefix of the rows, with the column and without it: a cell,
+        # a subtotal, their totals along the row, and the column's totals
+        prefixes = [tuple(range(size)) for size in range(depth + 1)]
+        grouping_sets = prefixes
+        if settings.column:
+            grouping_sets = prefixes + [prefix + (depth,) for prefix in prefixes]
+        # The records of Others are a group of the query, not left out
+        domain = expression.AND(
+            [
+                base_domain,
+                listed_groups_domain(
+                    [slot for slot in slots if slot.groups_policy == "listed"]
+                ),
+            ]
+        )
+        cells = {}
+        for indexes in by_condition.values():
+            found = distinct_counts(
+                model,
+                expression.AND([domain, measures[indexes[0]].condition]),
+                slots,
+                grouping_sets,
+                [measures[index].field_name for index in indexes],
+            )
+            for position, index in enumerate(indexes):
+                counts = {}
+                for (grouping_set, keys), values in found.items():
+                    if settings.column and depth in grouping_set:
+                        group = (keys[:-1], keys[-1])
+                    else:
+                        group = (keys, None)
+                    counts[group] = values[position]
+                for rows, column in counts:
+                    if len(rows) == depth and (
+                        column is not None or not settings.column
+                    ):
+                        cells[(rows, column, index)] = Distinct(counts, rows, column)
+        return cells
 
     def _table_pivot_measure_header_label(self, measure):
         """Column header for one measure: what is aggregated, and how it is shown.
@@ -512,6 +588,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 "avg": self.env._("Average"),
                 "min": self.env._("Min"),
                 "max": self.env._("Max"),
+                "count_distinct": self.env._("Distinct count"),
             }
             agg = measure.aggregation
             agg_label = agg_labels.get(agg, agg.capitalize())
@@ -800,7 +877,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
         # One query per condition, for every measure naming it
         by_condition = {}
         for index, measure in enumerate(measures):
-            if measure.filtered:
+            if measure.filtered and not measure.distinct:
                 by_condition.setdefault(repr(measure.condition), []).append(index)
         filtered_groups = []
         for indexes in by_condition.values():
@@ -826,6 +903,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
             row_raw_data,
             col_raw_data,
         ) = self._table_pivot_parse_groups(groups, settings, filtered_groups)
+        data_map.update(
+            self._table_pivot_distinct_cells(target_model, base_domain, settings)
+        )
         if len(groups) > main_count:
             # The Others groups, read after the main query, would bring a row
             # the main query lacks after all the rest

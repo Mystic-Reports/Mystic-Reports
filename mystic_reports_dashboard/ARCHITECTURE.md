@@ -15,7 +15,7 @@ conventions and commands, the repository's `AGENTS.md`.
 | Where | What |
 |---|---|
 | `models/` | dashboards, items, layouts, the widget kinds, palettes, shared filters, group sets |
-| `tools/` | the data widget's helpers that need no widget: its settings (`settings.py`), listed groups, empty dates, aggregates, drill-down values |
+| `tools/` | the data widget's helpers that need no widget: its settings (`settings.py`), listed groups, empty dates, aggregates, distinct counts, drill-down values |
 | `controllers/` | the print page and its PDF; a table's Excel export |
 | `static/src/dashboard/` | the dashboard page, its editor, the widget frame, the registry of kinds, the form's preview, the hooks |
 | `static/src/components/` | the simple and pivot tables, the dashboard picker, the full-screen button |
@@ -156,6 +156,13 @@ renaming a model is a data migration of its own.
   groups leave out: summing the shown groups would be wrong for an average, a
   minimum or a maximum (`tools/aggregates.py` carries such values while
   cells, subtotals and folded groups are added up).
+- A pivot's distinct count (how many records a many2one refers to) is no
+  sum of anything: a record referred to from two rows counts once in their
+  total. `tools/distinct_counts.py` reads every level the table shows in one
+  query of grouping sets, folded groups and Others grouped in SQL as
+  `Slot.fold` keys them; each figure carries the group it covers
+  (`Distinct`), and two added cover their smallest common group, whose count
+  it reads.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.

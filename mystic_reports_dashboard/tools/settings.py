@@ -111,7 +111,8 @@ class Measure:
     """What one measure reads of a group's records, and how its figures are
     shown."""
 
-    # count, share (of the records its condition matches), sum, avg, min, max
+    # count, share (of the records its condition matches), sum, avg, min,
+    # max, count_distinct (of the records a many2one refers to)
     aggregation: str = "count"
     # The field aggregated; a count and a share count the records
     field_name: str = "__count"
@@ -135,11 +136,19 @@ class Measure:
         records."""
         return bool(self.condition) or self.aggregation == "share"
 
+    @property
+    def distinct(self):
+        """Whether the measure counts distinct values: read by
+        ``tools.distinct_counts`` for every level at once rather than from
+        the ``read_group`` groups, as no level adds up."""
+        return self.aggregation == "count_distinct"
+
     def specs(self, index):
         """The ``read_group`` fields the measure reads, aliased by its index
         so two measures over one field stay apart. A count or a share reads
-        the group's record count; an average, the sum and count behind it."""
-        if self.aggregation in ("count", "share"):
+        the group's record count; an average, the sum and count behind it; a
+        distinct count, nothing."""
+        if self.aggregation in ("count", "share") or self.distinct:
             return []
         if self.aggregation == "avg":
             return [
