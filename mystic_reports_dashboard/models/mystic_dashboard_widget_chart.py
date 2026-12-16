@@ -741,6 +741,13 @@ class MysticDashboardWidgetChart(models.Model):
         measure, aggregation = self._measure_from_view(
             model, context.get("graph_measure")
         )
+        if aggregation == "count_distinct":
+            raise exceptions.UserError(
+                self.env._(
+                    "A chart cannot count distinct records: add the view as a "
+                    "pivot table."
+                )
+            )
         vals["y_axis_aggregation"] = aggregation
         vals["y_axis_measure_id"] = measure
         return vals

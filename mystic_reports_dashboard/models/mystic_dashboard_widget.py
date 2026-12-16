@@ -158,8 +158,9 @@ class MysticDashboardWidget(models.Model):
         The view's state comes as the context keys the view itself puts in a
         favorite: ``pivot_row_groupby`` / ``pivot_column_groupby`` /
         ``pivot_measures`` or ``graph_groupbys`` / ``graph_measure`` /
-        ``graph_mode`` / ``graph_stacked``. A measure is aggregated as its
-        field declares, which is what the view showed.
+        ``graph_mode`` / ``graph_stacked``. A measure is aggregated as the
+        view showed it: as its field declares, and a many2one by its distinct
+        records, which only a pivot table counts.
 
         :param int dashboard_id: the dashboard the widget is put on
         :param str name: the widget's name
@@ -254,15 +255,19 @@ class MysticDashboardWidget(models.Model):
 
     @api.model
     def _measure_from_view(self, model, measure_name):
-        """(field id, aggregation) for a view's measure: the count, or a field
-        with the aggregator it declares."""
+        """(field id, aggregation) for a view's measure: the count, a
+        many2one's distinct records, which is how the views count it, or a
+        field with the aggregator it declares."""
         if not measure_name or measure_name == "__count":
             return False, "count"
-        aggregator = self.env[model]._fields[measure_name].aggregator
-        return (
-            self.env["ir.model.fields"]._get(model, measure_name).id,
-            aggregator if aggregator in ("sum", "avg", "min", "max") else "sum",
-        )
+        field = self.env[model]._fields[measure_name]
+        if field.type == "many2one":
+            aggregation = "count_distinct"
+        elif field.aggregator in ("sum", "avg", "min", "max"):
+            aggregation = field.aggregator
+        else:
+            aggregation = "sum"
+        return self.env["ir.model.fields"]._get(model, measure_name).id, aggregation
 
     # -------------------------------------------------------------------------
     # CRUD OVERRIDES
