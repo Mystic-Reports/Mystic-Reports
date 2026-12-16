@@ -235,6 +235,36 @@ class TestPivotDistinctCount(DatavizTestCase):
             },
         )
 
+    def test_an_empty_number_is_one_group_with_zero(self):
+        """Odoo reads an empty number as 0 and a domain on 0 finds both, so
+        the table shows A's contacts at latitude 0 and B's without one as
+        one row, which counts both companies."""
+        latitudes = [
+            (self.contacts[:3], 0),
+            (self.contacts[3:5] | self.contacts[8], None),
+            (self.contacts[5:8], 50.45),
+        ]
+        for contacts, latitude in latitudes:
+            self.env.cr.execute(
+                "UPDATE res_partner SET partner_latitude = %s WHERE id IN %s",
+                (latitude, tuple(contacts.ids)),
+            )
+        self.env.invalidate_all()
+        widget = self._pivot(
+            [{"field_id": self.field_latitude.id}], pivot_show_row_totals=False
+        )
+
+        data = widget.get_widget_data()
+
+        self.assertEqual(
+            self._grid(data),
+            {
+                "0.0": {"Distinct count: Related Company": 2},
+                "50.45": {"Distinct count: Related Company": 1},
+                "Total": {"Distinct count: Related Company": 3},
+            },
+        )
+
     def test_a_condition_counts_the_values_of_its_records(self):
         """Counted among the contact addresses alone, beside the count of
         every address."""

@@ -13,6 +13,8 @@ from odoo.tools import SQL
 
 from .listed_groups import OTHERS
 
+NUMBER_TYPES = ("integer", "float", "monetary")
+
 
 def distinct_counts(model, domain, slots, grouping_sets, field_names):
     """How many different values each of ``field_names`` holds among the
@@ -40,6 +42,11 @@ def distinct_counts(model, domain, slots, grouping_sets, field_names):
         ]
         specs.append(spec)
         value = model._read_group_groupby(spec, query)
+        if model._fields[slot.field_name].type in NUMBER_TYPES:
+            # Odoo reads an empty number as 0, a domain on 0 finds both, and
+            # their groups share a key (0 == False): the table shows them as
+            # one row, so its count is of both
+            value = SQL("COALESCE(%s, 0)", value)
         bucket = _bucket(slot, value)
         selected += [
             SQL("%s AS %s", bucket, SQL.identifier(f"b{index}")),
