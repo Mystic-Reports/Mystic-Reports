@@ -350,10 +350,33 @@ class MysticDashboard(models.Model):
             row_height = max(row_height, h)
         return placements
 
+    def _default_period_params(self):
+        """The period the dashboard opens with, as the print page takes a
+        period: ``periodParams`` of ``static/src/dashboard/periods.js`` on the
+        dashboard's stored configuration.
+
+        :return: dict of ``period``, ``filter_type`` and, for a custom range,
+            ``custom_start`` and ``custom_end``, for a predefined period
+            ``period_id``
+        """
+        self.ensure_one()
+        config = self.default_config or {}
+        params = {
+            "period": config.get("period") or "this_month",
+            "filter_type": config.get("filterType") or "datetime",
+        }
+        if params["period"] == "custom":
+            params["custom_start"] = config.get("customStart")
+            params["custom_end"] = config.get("customEnd")
+        elif params["period"] == "mystic_period":
+            params["period_id"] = config.get("periodId")
+        return params
+
     def _render_print_pdf(self, period=None):
         """This dashboard as a PDF: its print page, printed by Chrome.
 
-        :param period: dict of the print page's period parameters
+        :param period: dict of the print page's period parameters; without
+            one, the period the dashboard opens with
         :return: the PDF
         """
         self.ensure_one()

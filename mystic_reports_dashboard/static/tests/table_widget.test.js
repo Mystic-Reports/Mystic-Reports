@@ -36,6 +36,30 @@ test("a table wider and longer than its box scrolls both ways in the box", async
     expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
 });
 
+test("a pivot's measure labels under its total wrap within their columns", async () => {
+    const labels = ["Flights flown", "Minings made on the ground", "Mines installed by the unit"];
+    const data = {
+        type: "pivot_table",
+        row_headers: ["Unit"],
+        col_headers: labels.map((label) => ["Anti-tank", label]),
+        measure_count: 3,
+        measure_labels: labels,
+        show_row_totals: true,
+        rows: [{id: 1, row_labels: ["North"], cells: [1, 2, 3]}],
+        row_totals: [[1, 2, 3]],
+    };
+    await mountWithCleanup(Box, {props: {data}});
+    await animationFrame();
+
+    // A label spilling out of its cell covers the next one's, and past the
+    // table's edge it scrolls the table sideways
+    const headers = queryAll(".mystic-table-total-header");
+    expect(headers).toHaveLength(4);
+    for (const header of headers) {
+        expect(header.scrollWidth).toBeLessThan(header.clientWidth + 1);
+    }
+});
+
 test("a click on a pivot's figure asks its widget for the records behind it", async () => {
     const data = {
         type: "pivot_table",

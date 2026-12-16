@@ -148,9 +148,30 @@ class TestWidgetFromView(TransactionCase):
         self.assertEqual(view_type, "pivot")
         self.assertEqual(context, pivot)
 
+    def test_a_pivot_measuring_a_many2one_counts_its_distinct_records(self):
+        # The pivot view counts the records a many2one measure refers to
+        pivot = {
+            "pivot_row_groupby": ["country_id"],
+            "pivot_column_groupby": [],
+            "pivot_measures": ["__count", "parent_id"],
+        }
+
+        widget = self._widget("pivot", pivot)
+
+        measures = widget.pivot_measure_ids.sorted("sequence")
+        self.assertEqual(measures.mapped("aggregation"), ["count", "count_distinct"])
+        self.assertEqual(measures.mapped("field_id.name"), ["parent_id"])
+        self.assertEqual(widget._dataset_view()[1], pivot)
+
     def test_what_a_widget_cannot_show_is_refused(self):
         with self.assertRaises(UserError):
             self._widget("graph", {"graph_mode": "bar", "graph_groupbys": []})
+        # A chart has no distinct count
+        with self.assertRaises(UserError):
+            self._widget(
+                "graph",
+                {"graph_groupbys": ["country_id"], "graph_measure": "parent_id"},
+            )
         with self.assertRaises(UserError):
             self._widget(
                 "pivot",

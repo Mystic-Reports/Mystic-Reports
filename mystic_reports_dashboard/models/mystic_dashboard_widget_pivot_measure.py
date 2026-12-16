@@ -34,7 +34,8 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
 
     field_id = fields.Many2one(
         "ir.model.fields",
-        help="Numeric field to aggregate (leave empty for record count)",
+        help="Numeric field to aggregate; for a distinct count, the many2one "
+        "whose different values are counted (leave empty for record count)",
         ondelete="cascade",
     )
 
@@ -46,6 +47,7 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
             ("avg", "Average"),
             ("min", "Minimum"),
             ("max", "Maximum"),
+            ("count_distinct", "Distinct Count"),
         ],
         default="sum",
         required=True,
@@ -164,6 +166,11 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
     def _onchange_aggregation(self):
         """Clear what the new aggregation does not use"""
         if self.aggregation in ("count", "share"):
+            self.field_id = False
+        elif (self.aggregation == "count_distinct") != (
+            self.field_id.ttype == "many2one"
+        ):
+            # A distinct count takes a many2one, the other aggregates a number
             self.field_id = False
         if self.aggregation not in ("count", "sum"):
             self.show_values_as = "absolute"
