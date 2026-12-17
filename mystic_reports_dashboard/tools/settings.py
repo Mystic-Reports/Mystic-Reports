@@ -128,6 +128,12 @@ class Measure:
     show_values_as: str = "absolute"
     # Print nothing instead of 0
     blank_zero: bool = False
+    # Which of the measure's figures a figure is shaded against: none, row,
+    # column, table
+    color_scale: str = "none"
+    # The scale's colours, as ``mystic.dashboard.palette._chart_data`` gives
+    # them; None without a scale
+    palette: dict | None = None
 
     @property
     def filtered(self):
@@ -181,6 +187,8 @@ class Measure:
             "show_values_as": self.show_values_as,
             "format_as_time": self.format_as_time,
             "decimals": self.decimals,
+            "color_scale": self.color_scale,
+            "palette": self.palette,
         }
 
 
@@ -230,8 +238,6 @@ class PivotSettings:
     header_orientation: str = "horizontal"
     # wrap, full, truncate
     row_label_width: str = "wrap"
-    # Which figures a figure is shaded against: none, row, column, table
-    color_scale: str = "none"
     # As a chart's
     show_empty_dates: bool = False
     period_bounds: tuple | None = None

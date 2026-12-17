@@ -188,9 +188,7 @@ class MysticDashboardPaletteMixin(models.AbstractModel):
     palette_id = fields.Many2one(
         "mystic.dashboard.palette",
         ondelete="set null",
-        help="The colours of this chart, or of a pivot table's colour scale. "
-        "Empty: a chart takes the dashboard's palette, and a colour scale "
-        "takes Red-Yellow-Green.",
+        help="The colours of this chart. Leave empty for the dashboard's " "palette.",
     )
 
     def _chart_palette(self, dashboard_palette):

@@ -136,23 +136,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
         help="Display total row summing values down each column",
     )
 
-    pivot_color_scale = fields.Selection(
-        [
-            ("none", "None"),
-            ("row", "Relative to the row"),
-            ("column", "Relative to the column"),
-            ("table", "Relative to the dataset"),
-        ],
-        string="Color Scale",
-        default="none",
-        required=True,
-        help="Shade each figure from the first colour of the palette to the "
-        "last, by where its value sits between the smallest and the largest: "
-        "of its row, of its column, or of every figure in the dataset. Each "
-        "measure is scaled on its own. Totals, subtotals and blank cells stay "
-        "plain.",
-    )
-
     pivot_measure_headers = fields.Selection(
         [
             ("auto", "When needed"),
@@ -341,7 +324,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
             measure_headers=self.pivot_measure_headers,
             header_orientation=self.table_header_orientation,
             row_label_width=self.table_row_label_width,
-            color_scale=self.pivot_color_scale,
             show_empty_dates=self.show_empty_dates,
             period_bounds=self._empty_dates_period(),
         )
@@ -354,6 +336,15 @@ class MysticDashboardWidgetTablePivot(models.Model):
         # A count's records are counted, never a duration, whatever its
         # field and time format were set to before it became a count
         counted = measure.aggregation in ("count", "share")
+        palette = None
+        if measure.color_scale != "none":
+            # A scale is a gradient: without a palette of its own,
+            # Red-Yellow-Green rather than the dashboard's palette, which keeps
+            # categories apart
+            palette = (
+                measure.palette_id
+                or measure.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
+            )._chart_data()
         return Measure(
             aggregation=measure.aggregation,
             field_name="__count" if counted else measure.field_id.name,
@@ -365,6 +356,8 @@ class MysticDashboardWidgetTablePivot(models.Model):
             and measure.aggregation != "count_distinct",
             show_values_as=measure.show_values_as,
             blank_zero=measure.blank_zero,
+            color_scale=measure.color_scale,
+            palette=palette,
         )
 
     def _table_pivot_settle_cells(
@@ -1021,8 +1014,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
             "show_col_totals": show_col_totals,
             "header_orientation": settings.header_orientation,
             "row_label_width": settings.row_label_width,
-            # How figures are shaded; the page picks the palette's colours
-            "color_scale": settings.color_scale,
             # Named in the Excel export's file name
             "model_name": self.model_name,
             # Each column's group, as its drill-down reads it
@@ -1313,18 +1304,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
     # -------------------------------------------------------------------------
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
-
-    def _palette_for(self, dashboard_palette):
-        # A colour scale with no palette of its own takes Red-Yellow-Green: the
-        # dashboard's palette keeps categories apart, it is not a gradient
-        # from a small figure to a large one
-        if (
-            self._table_is("pivot")
-            and self.pivot_color_scale != "none"
-            and not self.palette_id
-        ):
-            return self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
-        return super()._palette_for(dashboard_palette)
 
     def _dashboard_drilldown_action(self, target):
         """The records of a pivot table's cell, as its measure counts them,

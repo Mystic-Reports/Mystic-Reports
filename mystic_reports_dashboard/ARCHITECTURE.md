@@ -115,7 +115,7 @@ values it takes from a view, its drill-down and its dataset view.
 
 - What the dashboard asks is answered per type by overriding:
   `get_widget_data`, `_dataset_view`, `_dashboard_drilldown_action`, the
-  sketch, the sizes and the palette. Each override answers for its own type
+  sketch and the sizes. Each override answers for its own type
   and leaves any other to `super()`; the model's file holds the root of each
   chain, which raises `NotImplementedError` where there is no default. A type
   from another addon would plug in the same way.

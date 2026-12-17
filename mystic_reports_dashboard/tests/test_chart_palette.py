@@ -113,29 +113,44 @@ class TestChartPalette(HttpCase):
         self.assertEqual(palettes["No palette"]["colors"], ["#333333"])
         self.assertEqual(palettes["Sources"]["colors"], ["#333333"])
 
-    def test_a_colour_scale_without_a_palette_uses_red_yellow_green(self):
-        """A scale is a gradient, so an empty one takes Red-Yellow-Green
-        rather than the dashboard's chart palette."""
+    def test_each_pivot_measure_is_scaled_in_its_own_palette(self):
+        """A scaled measure takes its own palette, or Red-Yellow-Green: a
+        scale is a gradient, not the dashboard's chart palette. A measure
+        without a scale takes none."""
         self.authenticate("admin", "admin")
         partner_model = self.env["ir.model"]._get("res.partner")
         name_field = self.env["ir.model.fields"]._get("res.partner", "name")
+        measures = [
+            {"color_scale": "row"},
+            {"color_scale": "table", "palette_id": self.own.id},
+            {},
+        ]
         values = {
             "widget_type": "table",
             "table_mode": "pivot",
             "model_id": partner_model.id,
-            "pivot_color_scale": "row",
+            "domain": f"[('id', '=', {self.env.user.partner_id.id})]",
             "pivot_dimension_ids": [(0, 0, {"field_id": name_field.id})],
-            "pivot_measure_ids": [(0, 0, {"aggregation": "count"})],
+            "pivot_measure_ids": [
+                (0, 0, {"sequence": index, "aggregation": "count", **measure})
+                for index, measure in enumerate(measures)
+            ],
         }
         pivot = self.env["mystic.dashboard.widget"].create({"name": "Scale", **values})
-        self._place(self.dashboard, pivot)
         scale = self.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
+        expected = [
+            ("row", scale.color_ids.mapped("color")),
+            ("table", ["#444444", "#555555", "#666666"]),
+            ("none", None),
+        ]
 
-        def colors():
-            return self._palettes_on(self.dashboard)["Scale"]["colors"]
+        def scales(data):
+            return [
+                (measure["color_scale"], (measure["palette"] or {}).get("colors"))
+                for measure in data["measure_formats"]
+            ]
 
-        self.assertEqual(colors(), scale.color_ids.mapped("color"))
-        self.assertTrue(self._palettes_on(self.dashboard)["Scale"]["sequential"])
+        self.assertEqual(scales(pivot.get_widget_data()), expected)
         preview = self.make_jsonrpc_request(
             "/web/dataset/call_kw/dashboard_preview",
             {
@@ -145,14 +160,7 @@ class TestChartPalette(HttpCase):
                 "kwargs": {},
             },
         )
-        self.assertEqual(preview["palette"]["colors"], scale.color_ids.mapped("color"))
-
-        pivot.pivot_color_scale = "none"
-        self.assertEqual(colors(), ["#333333"])
-
-        pivot.pivot_color_scale = "table"
-        pivot.palette_id = self.own
-        self.assertEqual(colors(), ["#444444", "#555555", "#666666"])
+        self.assertEqual(scales(preview), expected)
 
     def test_a_dashboard_without_palette_draws_with_the_default_one(self):
         self.authenticate("admin", "admin")

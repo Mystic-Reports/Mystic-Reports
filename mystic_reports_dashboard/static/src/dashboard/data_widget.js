@@ -5,7 +5,6 @@ import {ChartWidget} from "./components/chart_widget";
 import {TableWidget} from "./components/table_widget";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
-import {resolveChartPalette} from "../utils/chart_colors";
 import {requestPeriod} from "./widget_context";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
@@ -150,11 +149,9 @@ function exportCell(value, isBold, fill) {
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
- * @param {{series: String[], sequential: Boolean}|null} palette The light
- *     palette, as a sheet is a light page
  * @returns {Object}
  */
-function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
+function buildPivotTableExportPayload(tableData, sheetTitle) {
     const colHeaders = tableData.col_headers || [];
     // Odoo's exporter leaves header cell A blank, and so does ours.
     // Put row-dimension name in column A via a synthetic first data row (table shifts down).
@@ -174,7 +171,8 @@ function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
         }
     }
 
-    const fills = pivotCellFills(tableData, palette?.series || [], palette?.sequential);
+    // A sheet is a light page: the scales' light colours
+    const fills = pivotCellFills(tableData);
     const rows = (tableData.rows || []).map((row, rowIndex) => {
         const labels = row.row_labels || [];
         const titleLabel = labels.find((label) => label) || labels[0] || "";
@@ -228,10 +226,9 @@ function buildPivotTableExportPayload(tableData, sheetTitle, palette) {
  *
  * @param {Object} tableData
  * @param {String} title
- * @param {{series: String[], sequential: Boolean}|null} [palette]
  * @returns {Object|null}
  */
-export function buildExcelExportPayload(tableData, title, palette = null) {
+export function buildExcelExportPayload(tableData, title) {
     if (!tableData || tableData.error) {
         return null;
     }
@@ -246,7 +243,7 @@ export function buildExcelExportPayload(tableData, title, palette = null) {
         return buildSimpleTableExportPayload(tableData, sheetTitle);
     }
     if (tableData.type === "pivot_table") {
-        return buildPivotTableExportPayload(tableData, sheetTitle, palette);
+        return buildPivotTableExportPayload(tableData, sheetTitle);
     }
     return null;
 }
@@ -320,9 +317,7 @@ export class DataWidgetButtons extends Component {
                 return;
             }
 
-            // A sheet is white, so the scale's light colours, not the dark page's
-            const palette = resolveChartPalette(null, this.props.widget.palette);
-            const payload = buildExcelExportPayload(tableData, this.widgetTitle, palette);
+            const payload = buildExcelExportPayload(tableData, this.widgetTitle);
             if (!payload || !payload.rows.length) {
                 this.notification.add(_t("No data to export"), {type: "warning"});
                 return;

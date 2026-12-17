@@ -101,14 +101,24 @@ test("a click on a pivot's figure asks its widget for the records behind it", as
     ]);
 });
 
-test("a pivot shades a figure from the palette between the row's ends", async () => {
+test("a pivot shades a figure from its measure's palette between the row's ends", async () => {
     const data = {
         type: "pivot_table",
-        color_scale: "row",
         row_headers: ["Country"],
         col_headers: [["May"], ["June"]],
         measure_count: 1,
         measure_labels: ["Count"],
+        measure_formats: [
+            {
+                color_scale: "row",
+                palette: {
+                    sequential: true,
+                    colors: ["#a4c2f4", "#1c4587"],
+                    dark_colors: ["#a4c2f4", "#1c4587"],
+                    keys: [1, 2],
+                },
+            },
+        ],
         rows: [
             {id: 1, row_labels: ["Ukraine"], cells: [1, 9]},
             {
@@ -120,17 +130,7 @@ test("a pivot shades a figure from the palette between the row's ends", async ()
         ],
     };
     await mountWithCleanup(Box, {
-        props: {
-            data,
-            widget: {
-                palette: {
-                    sequential: true,
-                    colors: ["#a4c2f4", "#1c4587"],
-                    dark_colors: ["#a4c2f4", "#1c4587"],
-                    keys: [1, 2],
-                },
-            },
-        },
+        props: {data},
     });
     await animationFrame();
 

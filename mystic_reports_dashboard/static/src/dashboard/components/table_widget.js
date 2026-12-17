@@ -4,7 +4,6 @@ import {Component, onMounted, useRef, useState} from "@odoo/owl";
 import {PivotTable} from "@mystic_reports_dashboard/components/tables/pivot_table";
 import {SimpleTable} from "@mystic_reports_dashboard/components/tables/simple_table";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
-import {resolveChartPalette} from "@mystic_reports_dashboard/utils/chart_colors";
 import {pivotCellStyles} from "@mystic_reports_dashboard/utils/pivot_color_scale";
 
 export class TableWidget extends Component {
@@ -34,16 +33,8 @@ export class TableWidget extends Component {
         return this.drilldownService.drilldown(target);
     }
 
-    // Shade of each figure of a pivot; null when it asks for none
+    // Shade of each figure of a pivot; null when no measure asks for one
     get cellStyles() {
-        const data = this.props.data;
-        if (!data.color_scale || data.color_scale === "none") {
-            return null;
-        }
-        const palette = resolveChartPalette(
-            this.theme.ready ? this.root.el : null,
-            this.props.widget.palette
-        );
-        return pivotCellStyles(data, palette.series, palette.sequential);
+        return pivotCellStyles(this.props.data, this.theme.ready ? this.root.el : null);
     }
 }

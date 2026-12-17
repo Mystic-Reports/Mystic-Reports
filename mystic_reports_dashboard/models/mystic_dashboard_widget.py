@@ -291,15 +291,10 @@ class MysticDashboardWidget(models.Model):
     # ON A DASHBOARD
     # -------------------------------------------------------------------------
 
-    def _palette_for(self, dashboard_palette):
-        """The palette this widget is drawn with, as its type chooses it:
-        the dashboard's, unless a type chooses another."""
-        return dashboard_palette
-
     def _dashboard_view_data(self, palette):
         return {
             **super()._dashboard_view_data(palette),
-            "palette": self._chart_palette(self._palette_for(palette)),
+            "palette": self._chart_palette(palette),
         }
 
     def _dashboard_placeholder_values(self, dashboard, now=None):
@@ -318,7 +313,7 @@ class MysticDashboardWidget(models.Model):
             raise exceptions.UserError(self.env._("Model is required for preview"))
         return {
             **super()._dashboard_preview_data(dashboard),
-            "palette": self._chart_palette(self._palette_for(dashboard._palette())),
+            "palette": self._chart_palette(dashboard._palette()),
         }
 
     def _records_action(self, domain, view_type=None, view_context=None):
