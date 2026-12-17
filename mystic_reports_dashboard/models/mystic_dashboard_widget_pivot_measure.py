@@ -104,6 +104,29 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         "instead of the absolute aggregate",
     )
 
+    color_scale = fields.Selection(
+        [
+            ("none", "None"),
+            ("row", "Relative to the row"),
+            ("column", "Relative to the column"),
+            ("table", "Relative to the dataset"),
+        ],
+        default="none",
+        required=True,
+        help="Shade each figure of this measure from the first colour of its "
+        "palette to the last, by where its value sits between the smallest "
+        "and the largest of this measure's figures: in its row, in its "
+        "column, or in the whole dataset. Totals, subtotals and blank cells "
+        "stay plain.",
+    )
+
+    palette_id = fields.Many2one(
+        "mystic.dashboard.palette",
+        ondelete="set null",
+        help="The colours of the scale, the first for the smallest figure. "
+        "Leave empty for Red-Yellow-Green.",
+    )
+
     @api.constrains("aggregation", "show_values_as")
     def _check_show_values_as(self):
         """Only additive aggregates can be expressed as a share of a total."""

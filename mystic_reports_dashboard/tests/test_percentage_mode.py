@@ -727,11 +727,3 @@ class TestPercentageMode(DatavizTestCase):
             [measure["decimals"] for measure in data["measure_formats"]],
             ["0", None],
         )
-
-    def test_the_color_scale_mode_reaches_the_table(self):
-        """The page shades figures; the table only says against what."""
-        widget = self._pivot([{"aggregation": "count"}])
-        self.assertEqual(widget.get_widget_data()["color_scale"], "none")
-
-        widget.pivot_color_scale = "column"
-        self.assertEqual(widget.get_widget_data()["color_scale"], "column")

@@ -112,11 +112,22 @@ test("a pivot of one measure exports one header row and a plain Total column", (
 test("a coloured pivot exports each figure's fill, and nothing else's", () => {
     const table = {
         type: "pivot_table",
-        color_scale: "row",
         row_headers: ["Unit"],
         col_headers: [["Kyiv"], ["Lviv"]],
         measure_labels: ["Count"],
         measure_count: 1,
+        measure_formats: [
+            {
+                color_scale: "row",
+                // A sheet is a light page: the dark colours never reach it
+                palette: {
+                    sequential: true,
+                    colors: ["#a4c2f4", "#1c4587"],
+                    dark_colors: ["#111111", "#222222"],
+                    keys: [1, 2],
+                },
+            },
+        ],
         rows: [
             {row_labels: ["1st brigade"], cells: [1, 9], hierarchy_meta: {level: 0}},
             {
@@ -129,9 +140,7 @@ test("a coloured pivot exports each figure's fill, and nothing else's", () => {
         show_row_totals: true,
         show_col_totals: false,
     };
-    const palette = {series: ["#a4c2f4", "#1c4587"], sequential: true};
-
-    const payload = buildExcelExportPayload(table, "Hits by city", palette);
+    const payload = buildExcelExportPayload(table, "Hits by city");
     // The first row only names the row dimension
     const [low, high, total] = payload.rows[1].values;
     expect(low).toEqual({
@@ -147,9 +156,8 @@ test("a coloured pivot exports each figure's fill, and nothing else's", () => {
     expect(payload.rows[2].values[0].bg_color).toBe(undefined);
 
     const plain = buildExcelExportPayload(
-        {...table, color_scale: "none"},
-        "Hits by city",
-        palette
+        {...table, measure_formats: [{color_scale: "none", palette: null}]},
+        "Hits by city"
     );
     expect(plain.rows[1].values[0].bg_color).toBe(undefined);
 });

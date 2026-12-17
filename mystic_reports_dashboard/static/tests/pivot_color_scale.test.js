@@ -20,17 +20,29 @@ function shade(color, ink) {
 const low = shade(LIGHT, "#1f1f1f");
 const high = shade(DARK, "#ffffff");
 
+const PALETTE = {sequential: true, colors: STOPS, dark_colors: STOPS, keys: [1, 2]};
+
+/**
+ * How a measure's figures are shaded, as the table sends it.
+ *
+ * @param {String} mode none, row, column, table
+ * @param {Object} [palette] as the server sends a palette
+ * @returns {Object}
+ */
+function scaled(mode, palette = PALETTE) {
+    return {color_scale: mode, palette};
+}
+
 test("a row's smallest figure takes the first colour and its largest the last", () => {
     const styles = pivotCellStyles(
         {
-            color_scale: "row",
             measure_count: 1,
+            measure_formats: [scaled("row")],
             rows: [
                 {cells: [1, 5, 9]},
                 {cells: [0, 100], hierarchy_meta: {is_subtotal: true}},
             ],
-        },
-        STOPS
+        }
     );
 
     expect(styles[0][0]).toBe(low);
@@ -45,11 +57,10 @@ test("a row's smallest figure takes the first colour and its largest the last", 
 test("a column is scaled down the column, a blank is not a value", () => {
     const styles = pivotCellStyles(
         {
-            color_scale: "column",
             measure_count: 1,
+            measure_formats: [scaled("column")],
             rows: [{cells: [1, null]}, {cells: [5, 2]}, {cells: [3, 10]}],
-        },
-        STOPS
+        }
     );
 
     // First column runs from 1 to 5, second from 2 to 10
@@ -63,14 +74,13 @@ test("a column is scaled down the column, a blank is not a value", () => {
 test("the whole dataset scales each measure on its own", () => {
     const styles = pivotCellStyles(
         {
-            color_scale: "table",
             measure_count: 2,
+            measure_formats: [scaled("table"), scaled("table")],
             rows: [
                 {cells: [1, 100, 3, 50]},
                 {cells: [3, 50, 1, 100]},
             ],
-        },
-        STOPS
+        }
     );
 
     // Counts run from 1 to 3, amounts from 50 to 100
@@ -79,25 +89,43 @@ test("the whole dataset scales each measure on its own", () => {
 });
 
 test("without a scale, or without a colour, nothing is shaded", () => {
-    const table = {color_scale: "row", measure_count: 1, rows: [{cells: [1, 2]}]};
+    const table = {measure_count: 1, rows: [{cells: [1, 2]}]};
+    const colourless = {...PALETTE, colors: [], dark_colors: []};
 
-    expect(pivotCellStyles({...table, color_scale: "none"}, STOPS)).toBe(null);
-    expect(pivotCellStyles(table, [])).toBe(null);
+    expect(pivotCellStyles({...table, measure_formats: [scaled("none", null)]})).toBe(null);
+    expect(pivotCellStyles({...table, measure_formats: [scaled("row", colourless)]})).toBe(
+        null
+    );
+});
+
+test("each measure is shaded on its own scale, in its own colours, or not at all", () => {
+    const white = shade("#ffffff", "#1f1f1f");
+    const black = shade("#000000", "#ffffff");
+    const grey = {...PALETTE, colors: ["#ffffff", "#000000"], dark_colors: ["#ffffff", "#000000"]};
+    // Two column groups of three measures: along the row, down the column, plain
+    const styles = pivotCellStyles({
+        measure_count: 3,
+        measure_formats: [scaled("row"), scaled("column", grey), scaled("none", null)],
+        rows: [{cells: [1, 100, 7, 5, 80, 8]}, {cells: [9, 50, 7, 2, 60, 9]}],
+    });
+
+    // Along its row, 80 would be the low end of the first row's 100 and 80
+    expect(styles[0]).toEqual([low, black, null, high, black, null]);
+    expect(styles[1]).toEqual([high, white, null, low, white, null]);
 });
 
 test("zero is a number on the scale, and a flat scale takes its first colour", () => {
     const styles = pivotCellStyles(
         {
-            color_scale: "row",
             measure_count: 1,
+            measure_formats: [scaled("row")],
             rows: [
                 {cells: [0, 5, 10]},
                 {cells: [-10, 0, 10]},
                 {cells: [0, 0]},
                 {cells: [null, 0]},
             ],
-        },
-        STOPS
+        }
     );
 
     // 0 is the small end between 0 and 10, and the middle between -10 and 10
@@ -114,11 +142,13 @@ test("zero is a number on the scale, and a flat scale takes its first colour", (
 });
 
 test("a categorical palette is a scale from its first colour to its last", () => {
-    const styles = pivotCellStyles(
-        {color_scale: "dataset", measure_count: 1, rows: [{cells: [0, 10]}]},
-        ["#e69f00", "#56b4e9", "#cc79a7"],
-        false
-    );
+    const colors = ["#e69f00", "#56b4e9", "#cc79a7"];
+    const categorical = {sequential: false, colors, dark_colors: colors, keys: [1, 2, 3]};
+    const styles = pivotCellStyles({
+        measure_count: 1,
+        measure_formats: [scaled("table", categorical)],
+        rows: [{cells: [0, 10]}],
+    });
 
     expect(styles[0][0]).toBe(shade("#e69f00", "#1f1f1f"));
     expect(styles[0][1]).toBe(shade("#cc79a7", "#1f1f1f"));

@@ -412,6 +412,11 @@
                                                             <field name="show_values_as"
                                                                    readonly="aggregation not in ('count', 'sum')"
                                                                    help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
+                                                            <field name="color_scale"/>
+                                                            <field name="palette_id"
+                                                                   invisible="color_scale == 'none'"
+                                                                   placeholder="Red-Yellow-Green"
+                                                                   options="{'no_create': True, 'no_quick_create': True}"/>
                                                             <field name="title"
                                                                    placeholder="Optional: custom column header"/>
                                                         </group>
@@ -437,6 +442,7 @@
                                                         <field name="show_values_as"
                                                                optional="show"
                                                                readonly="aggregation not in ('count', 'sum')"/>
+                                                        <field name="color_scale" optional="show"/>
                                                         <field name="title" optional="show"
                                                                placeholder="Optional: custom column header"/>
                                                     </list>
@@ -554,11 +560,6 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                         <group invisible="table_mode != 'pivot'">
                                             <field name="pivot_show_row_totals" widget="boolean_toggle"/>
                                             <field name="pivot_show_col_totals" widget="boolean_toggle"/>
-                                            <field name="pivot_color_scale"/>
-                                            <field name="palette_id"
-                                                   invisible="pivot_color_scale == 'none'"
-                                                   placeholder="Red-Yellow-Green"
-                                                   options="{'no_create': True, 'no_quick_create': True}"/>
                                             <field name="pivot_fills_dates" invisible="1"/>
                                             <field name="show_empty_dates"
                                                    widget="boolean_toggle"
