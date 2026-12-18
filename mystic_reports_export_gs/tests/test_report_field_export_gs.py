@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.fields import Command
@@ -346,3 +346,74 @@ class TestReportFieldExportGS(TransactionCase):
             set(self.env["res.partner"].search(action["domain"]).mapped("name")),
             {"Matching Count Test A", "Matching Count Test B"},
         )
+
+    def _create_datetime_export(self, **line_vals):
+        model = self.env["ir.model"]._get("res.partner")
+        create_date_field = self.env["ir.model.fields"].search(
+            [("model_id", "=", model.id), ("name", "=", "create_date")],
+            limit=1,
+        )
+        return self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Datetime Export",
+                "model_id": model.id,
+                "date_field_id": create_date_field.id,
+                "period_type": "this_month",
+                "field_line_ids": [
+                    Command.create({"field_id": create_date_field.id, **line_vals}),
+                ],
+            }
+        )
+
+    def test_datetime_default_format_in_utc(self):
+        line = self._create_datetime_export().field_line_ids
+
+        self.assertTrue(line.has_datetime)
+        self.assertEqual(
+            line._format_datetime(datetime(2026, 1, 15, 10, 30, 5)),
+            "2026-01-15 10:30:05",
+        )
+        self.assertEqual(line._format_datetime(False), "")
+
+    def test_datetime_uses_line_timezone_and_format(self):
+        line = self._create_datetime_export(
+            export_tz="Europe/Kyiv", datetime_format="%d.%m.%Y %H:%M"
+        ).field_line_ids
+
+        self.assertEqual(
+            line._format_datetime(datetime(2026, 1, 15, 22, 30)),
+            "16.01.2026 00:30",
+        )
+
+    def test_datetime_columns_formatted_per_line(self):
+        export = self._create_datetime_export(export_tz="Europe/Kyiv")
+        kyiv_line = export.field_line_ids
+        utc_line = self.env["mystic.report.field.export.gs.field"].create(
+            {
+                "mystic_export_id": export.id,
+                "field_id": kyiv_line.field_id.id,
+                "sequence": kyiv_line.sequence + 1,
+            }
+        )
+        partner = self.env["res.partner"].create({"name": "Datetime Export Test"})
+
+        data, __ = export._prepare_export_data()
+
+        self.assertEqual(
+            data[partner.id],
+            [
+                kyiv_line._format_datetime(partner.create_date),
+                utc_line._format_datetime(partner.create_date),
+            ],
+        )
+        self.assertNotEqual(data[partner.id][0], data[partner.id][1])
+
+    def test_has_datetime_false_for_other_types(self):
+        model = self.env["ir.model"]._get("res.partner")
+        name_field = self.env["ir.model.fields"].search(
+            [("model_id", "=", model.id), ("name", "=", "name")], limit=1
+        )
+        line = self._create_datetime_export().field_line_ids
+        line.field_id = name_field
+
+        self.assertFalse(line.has_datetime)

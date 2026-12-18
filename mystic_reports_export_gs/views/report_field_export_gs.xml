@@ -113,6 +113,7 @@
                             <field name="field_ttype" column_invisible="1"/>
                             <field name="field_relation" column_invisible="1"/>
                             <field name="sub_field_count" column_invisible="1"/>
+                            <field name="has_datetime" column_invisible="1"/>
                             <field name="field_id"
                                    options="{'no_create': True, 'no_quick_create': True}"
                                    domain="[('model_id', '=', parent.model_id)]"/>
@@ -126,6 +127,12 @@
                                    width="200px"
                                    readonly="sub_field_count &gt; 1"
                                    placeholder="Custom column header (optional)..."/>
+                            <field name="export_tz"
+                                   optional="show"
+                                   invisible="not has_datetime"/>
+                            <field name="datetime_format"
+                                   optional="show"
+                                   invisible="not has_datetime"/>
                         </list>
                     </field>
                 </sheet>

@@ -3,6 +3,7 @@ import logging
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
+from odoo.addons.base.models.res_partner import _tz_get
 from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
 from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
     GS_NOTIFICATION_NO_DATA,
@@ -10,6 +11,8 @@ from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
 )
 
 _logger = logging.getLogger(__name__)
+
+DEFAULT_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 class ReportFieldExportGSField(models.Model):
@@ -55,11 +58,38 @@ class ReportFieldExportGSField(models.Model):
     )
     sub_field_count = fields.Integer(compute="_compute_sub_field_count", readonly=True)
     sequence = fields.Integer(default=10, index=True)
+    has_datetime = fields.Boolean(compute="_compute_has_datetime", readonly=True)
+    export_tz = fields.Selection(
+        selection=_tz_get,
+        string="Timezone",
+        help="Timezone for exported Datetime values. Empty means UTC.",
+    )
+    datetime_format = fields.Char(
+        default=DEFAULT_DATETIME_FORMAT,
+        help="strftime format for exported Datetime values.",
+    )
 
     @api.depends("sub_field_ids")
     def _compute_sub_field_count(self):
         for line in self:
             line.sub_field_count = len(line.sub_field_ids)
+
+    @api.depends("field_id.ttype", "sub_field_ids.ttype")
+    def _compute_has_datetime(self):
+        """True when any column produced by the line is a Datetime."""
+        for line in self:
+            source = line.sub_field_ids or line.field_id
+            line.has_datetime = "datetime" in source.mapped("ttype")
+
+    def _format_datetime(self, value):
+        """Format a UTC datetime in the line's timezone and format."""
+        self.ensure_one()
+        if not value:
+            return ""
+        local = fields.Datetime.context_timestamp(
+            self.with_context(tz=self.export_tz or "UTC"), value
+        )
+        return local.strftime(self.datetime_format or DEFAULT_DATETIME_FORMAT)
 
     @api.onchange("field_id")
     def _onchange_field_id(self):
@@ -279,7 +309,7 @@ class ReportFieldExportGS(models.Model):
     def _get_export_columns(self):
         """Flatten field lines into export column specs.
 
-        Each spec is ``{"header", "field", "path"}`` where ``path`` is the
+        Each spec is ``{"header", "field", "path", "line"}`` where ``path`` is the
         Many2one field name to hop through before reading ``field`` (``None``
         for a direct column). A Many2one line with several related-model
         fields selected expands to one column per sub-field. A line
@@ -297,6 +327,7 @@ class ReportFieldExportGS(models.Model):
                             f"{sub.field_description}",
                             "field": sub,
                             "path": field.name,
+                            "line": line,
                         }
                     )
             elif field.ttype == "many2one" and line.sub_field_ids:
@@ -307,6 +338,7 @@ class ReportFieldExportGS(models.Model):
                         or f"{field.field_description} / {sub.field_description}",
                         "field": sub,
                         "path": field.name,
+                        "line": line,
                     }
                 )
             else:
@@ -315,6 +347,7 @@ class ReportFieldExportGS(models.Model):
                         "header": line.alias or field.field_description,
                         "field": field,
                         "path": None,
+                        "line": line,
                     }
                 )
         return columns
@@ -333,11 +366,13 @@ class ReportFieldExportGS(models.Model):
             row = []
             for col in columns:
                 source = record[col["path"]] if col["path"] else record
+                value = source[col["field"].name]
+                if col["field"].ttype == "datetime":
+                    row.append(col["line"]._format_datetime(value))
+                    continue
                 row.append(
                     self._serialize_value(
-                        source[col["field"].name],
-                        with_escape=True,
-                        field_type=col["field"].ttype,
+                        value, with_escape=True, field_type=col["field"].ttype
                     )
                 )
             serialized_data[record_id] = row

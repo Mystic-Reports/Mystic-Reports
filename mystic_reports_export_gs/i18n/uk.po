@@ -177,6 +177,11 @@ msgid "Date Field Name"
 msgstr "Назва поля дати"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__datetime_format
+msgid "Datetime Format"
+msgstr "Формат ДатиЧасу"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__depends
 msgid "Dependencies"
 msgstr "Залежності"
@@ -202,11 +207,6 @@ msgstr "Назва відображення"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
 msgid "Domain"
 msgstr "Домен"
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
-msgid "Enable Ordered Tracking"
-msgstr "Увімкнути впорядковане відстеження"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
@@ -375,6 +375,11 @@ msgid "Groups"
 msgstr "Групи"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__has_datetime
+msgid "Has Datetime"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__id
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__id
 msgid "ID"
@@ -394,15 +399,6 @@ msgstr ""
 "Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова модель\n"
 "поля містить багато записів; зазвичай використовується для моделей з\n"
 "небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
-msgid ""
-"If set every modification done to this field is tracked. Value is used to "
-"order tracking values."
-msgstr ""
-"Якщо встановлено, відстежуються всі зміни, внесені до цього поля. Значення "
-"використовується для впорядкування значень відстеження."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules
@@ -763,6 +759,16 @@ msgid "The technical name of the model this field belongs to"
 msgstr "Технічна назва моделі, якій належить це поле"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__export_tz
+msgid "Timezone"
+msgstr "Часовий пояс"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__export_tz
+msgid "Timezone for exported Datetime values. Empty means UTC."
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
 msgid "Translatable"
 msgstr "Перекладається"
@@ -803,3 +809,18 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent
 msgid "Whether values for this field is company dependent"
 msgstr "Чи залежать значення цього поля від компанії"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__datetime_format
+msgid "strftime format for exported Datetime values."
+msgstr ""
+
+#~ msgid "Enable Ordered Tracking"
+#~ msgstr "Увімкнути впорядковане відстеження"
+
+#~ msgid ""
+#~ "If set every modification done to this field is tracked. Value is used to "
+#~ "order tracking values."
+#~ msgstr ""
+#~ "Якщо встановлено, відстежуються всі зміни, внесені до цього поля. Значення "
+#~ "використовується для впорядкування значень відстеження."
