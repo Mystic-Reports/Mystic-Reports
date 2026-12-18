@@ -12,8 +12,6 @@ from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
 
 _logger = logging.getLogger(__name__)
 
-DEFAULT_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
-
 
 class ReportFieldExportGSField(models.Model):
     _name = "mystic.report.field.export.gs.field"
@@ -65,8 +63,8 @@ class ReportFieldExportGSField(models.Model):
         help="Timezone for exported Datetime values. Empty means UTC.",
     )
     datetime_format = fields.Char(
-        default=DEFAULT_DATETIME_FORMAT,
-        help="strftime format for exported Datetime values.",
+        help="strftime format for exported Datetime values. Leave it and "
+        "Timezone empty to export values as before.",
     )
 
     @api.depends("sub_field_ids")
@@ -81,6 +79,11 @@ class ReportFieldExportGSField(models.Model):
             source = line.sub_field_ids or line.field_id
             line.has_datetime = "datetime" in source.mapped("ttype")
 
+    def _needs_datetime_format(self):
+        """True when the line customizes Datetime output."""
+        self.ensure_one()
+        return bool(self.datetime_format or self.export_tz)
+
     def _format_datetime(self, value):
         """Format a UTC datetime in the line's timezone and format."""
         self.ensure_one()
@@ -89,7 +92,9 @@ class ReportFieldExportGSField(models.Model):
         local = fields.Datetime.context_timestamp(
             self.with_context(tz=self.export_tz or "UTC"), value
         )
-        return local.strftime(self.datetime_format or DEFAULT_DATETIME_FORMAT)
+        if not self.datetime_format:
+            return local.replace(tzinfo=None).isoformat()
+        return local.strftime(self.datetime_format)
 
     @api.onchange("field_id")
     def _onchange_field_id(self):
@@ -367,8 +372,12 @@ class ReportFieldExportGS(models.Model):
             for col in columns:
                 source = record[col["path"]] if col["path"] else record
                 value = source[col["field"].name]
-                if col["field"].ttype == "datetime":
-                    row.append(col["line"]._format_datetime(value))
+                line = col["line"]
+                if (
+                    col["field"].ttype == "datetime"
+                    and line._needs_datetime_format()
+                ):
+                    row.append(line._format_datetime(value))
                     continue
                 row.append(
                     self._serialize_value(

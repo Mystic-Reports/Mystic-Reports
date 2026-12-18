@@ -365,13 +365,14 @@ class TestReportFieldExportGS(TransactionCase):
             }
         )
 
-    def test_datetime_default_format_in_utc(self):
-        line = self._create_datetime_export().field_line_ids
+    def test_datetime_timezone_only_keeps_iso_format(self):
+        line = self._create_datetime_export(export_tz="Europe/Kyiv").field_line_ids
 
         self.assertTrue(line.has_datetime)
+        self.assertTrue(line._needs_datetime_format())
         self.assertEqual(
             line._format_datetime(datetime(2026, 1, 15, 10, 30, 5)),
-            "2026-01-15 10:30:05",
+            "2026-01-15T12:30:05",
         )
         self.assertEqual(line._format_datetime(False), "")
 
@@ -388,7 +389,7 @@ class TestReportFieldExportGS(TransactionCase):
     def test_datetime_columns_formatted_per_line(self):
         export = self._create_datetime_export(export_tz="Europe/Kyiv")
         kyiv_line = export.field_line_ids
-        utc_line = self.env["mystic.report.field.export.gs.field"].create(
+        plain_line = self.env["mystic.report.field.export.gs.field"].create(
             {
                 "mystic_export_id": export.id,
                 "field_id": kyiv_line.field_id.id,
@@ -399,14 +400,15 @@ class TestReportFieldExportGS(TransactionCase):
 
         data, __ = export._prepare_export_data()
 
+        # Line without timezone and format keeps the previous output
+        self.assertFalse(plain_line._needs_datetime_format())
         self.assertEqual(
             data[partner.id],
             [
                 kyiv_line._format_datetime(partner.create_date),
-                utc_line._format_datetime(partner.create_date),
+                partner.create_date.isoformat(),
             ],
         )
-        self.assertNotEqual(data[partner.id][0], data[partner.id][1])
 
     def test_has_datetime_false_for_other_types(self):
         model = self.env["ir.model"]._get("res.partner")

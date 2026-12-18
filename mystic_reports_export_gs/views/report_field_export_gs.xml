@@ -132,6 +132,7 @@
                                    invisible="not has_datetime"/>
                             <field name="datetime_format"
                                    optional="show"
+                                   placeholder="%Y-%m-%d %H:%M:%S"
                                    invisible="not has_datetime"/>
                         </list>
                     </field>
