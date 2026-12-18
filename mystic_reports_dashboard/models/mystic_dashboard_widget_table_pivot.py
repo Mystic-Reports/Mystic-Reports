@@ -3,7 +3,9 @@ from collections import defaultdict
 from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 
-from ..tools.aggregates import Distinct, Share, settle
+from odoo.addons.mystic_reports_utils.models.mystic_period import previous_bounds
+
+from ..tools.aggregates import Change, Distinct, Share, settle
 from ..tools.date_groups import DATE_INTERVALS, time_order
 from ..tools.distinct_counts import distinct_counts
 from ..tools.drilldown import drill_value, group_domain
@@ -234,12 +236,15 @@ class MysticDashboardWidgetTablePivot(models.Model):
         "model_id",
         "widget_type",
         "table_mode",
+        "date_field_id",
+        "pivot_col_field_id",
         "pivot_dimension_ids",
         "pivot_measure_ids",
     )
     def _check_table_pivot_config(self):
-        """Refuse a pivot table without a row dimension, or with a row it
-        cannot group by or a measure it cannot aggregate."""
+        """Refuse a pivot table without a row dimension, with a row it
+        cannot group by or a measure it cannot aggregate, or comparing
+        periods it cannot line up."""
         for record in self.filtered(lambda widget: widget._table_is("pivot")):
             record_sudo = record.sudo()
             if not record_sudo.pivot_dimension_ids:
@@ -249,6 +254,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
                         "tables. Add dimensions in 'Row Dimensions'."
                     )
                 )
+            record._table_pivot_check_comparison()
             for dimension in record_sudo.pivot_dimension_ids:
                 record._validate_groupable(dimension.field_id, self.env._("Pivot Row"))
             for measure in record_sudo.pivot_measure_ids:
@@ -270,6 +276,32 @@ class MysticDashboardWidgetTablePivot(models.Model):
                             type=measure.field_id.ttype,
                         )
                     )
+
+    def _table_pivot_check_comparison(self):
+        """Refuse a measure compared with another period on a table without
+        a date field to read the periods on, or grouped by that date: the
+        other period's days would be rows or columns of their own."""
+        self_sudo = self.sudo()
+        if all(m.comparison == "none" for m in self_sudo.pivot_measure_ids):
+            return
+        date_field = self_sudo.date_field_id
+        if not date_field:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "A measure compared with another period needs the widget's "
+                    "date field: the periods are read on it."
+                )
+            )
+        grouped = self_sudo.pivot_dimension_ids.field_id | self_sudo.pivot_col_field_id
+        if date_field in grouped:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "A table comparing periods cannot group by %(field)s, the "
+                    "date the periods are read on: the days of each period "
+                    "would not line up.",
+                    field=date_field.field_description,
+                )
+            )
 
     @api.constrains("model_id", "pivot_col_field_id")
     def _check_table_pivot_selectable_fields(self):
@@ -345,6 +377,20 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 measure.palette_id
                 or measure.env.ref("mystic_reports_dashboard.palette_red_yellow_green")
             )._chart_data()
+        compared_with = None
+        if measure.comparison != "none":
+            bounds = self._period_bounds()
+            if not bounds:
+                raise exceptions.UserError(
+                    self.env._(
+                        "A measure compares with another period, and the "
+                        "table has no period to count it from."
+                    )
+                )
+            period = measure.comparison_period_id
+            compared_with = (
+                period.get_bounds(bounds) if period else previous_bounds(bounds)
+            )
         return Measure(
             aggregation=measure.aggregation,
             field_name="__count" if counted else measure.field_id.name,
@@ -358,13 +404,17 @@ class MysticDashboardWidgetTablePivot(models.Model):
             blank_zero=measure.blank_zero,
             color_scale=measure.color_scale,
             palette=palette,
+            comparison=measure.comparison,
+            compared_with=compared_with,
+            compared_name=measure.comparison_period_id.name or "",
         )
 
     def _table_pivot_settle_cells(
         self, matrix_rows, row_totals, col_totals, grand_total
     ):
         """Take the values cells and totals carry as parts; a row keeps the
-        two counts behind each share in ``cells_ratio``, for its tooltip.
+        two counts behind each share in ``cells_ratio``, and the two figures
+        behind each change in ``cells_compared``, for their tooltips.
 
         :return: (row_totals, col_totals, grand_total), settled
         """
@@ -379,6 +429,11 @@ class MysticDashboardWidgetTablePivot(models.Model):
             ]
             if any(ratios):
                 row["cells_ratio"] = ratios
+            compared = [
+                list(v.sides()) if isinstance(v, Change) else None for v in row["cells"]
+            ]
+            if any(compared):
+                row["cells_compared"] = compared
             row["cells"] = settled(row["cells"])
             if "cells_absolute" in row:
                 row["cells_absolute"] = settled(row["cells_absolute"])
@@ -597,7 +652,21 @@ class MysticDashboardWidgetTablePivot(models.Model):
             "pct_parent": self.env._("% of parent group"),
         }
         share_label = share_labels.get(measure.show_values_as)
-        return f"{label} ({share_label})" if share_label else label
+        if share_label:
+            label = f"{label} ({share_label})"
+
+        period = measure.compared_name or self.env._("previous period")
+        if measure.comparison == "previous":
+            return f"{label} ({period})"
+        if measure.comparison == "difference":
+            return self.env._(
+                "%(label)s (difference from %(period)s)", label=label, period=period
+            )
+        if measure.comparison == "change":
+            return self.env._(
+                "%(label)s (%% change from %(period)s)", label=label, period=period
+            )
+        return label
 
     def _table_pivot_build_headers(self, settings, col_keys, col_raw_data, col_display):
         """
@@ -629,7 +698,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 name_the_measure = False
             else:
                 name_the_measure = any(
-                    measure.show_values_as != "absolute" or measure.title
+                    measure.show_values_as != "absolute"
+                    or measure.title
+                    or measure.comparison != "none"
                     for measure in measures
                 )
 
@@ -847,64 +918,58 @@ class MysticDashboardWidgetTablePivot(models.Model):
             )
 
         row_slots, col_slot = settings.rows, settings.column
-        measures, slots = settings.measures, settings.slots
-        groupby, measure_specs = settings.groupby, settings.measure_specs
+        measures = settings.measures
         base_domain = self._build_domain()
-        # In the domain rather than filtered afterwards, so shares, totals
-        # and record counts see only the kept rows
-        domain = expression.AND([base_domain, listed_groups_domain(slots)])
         target_model = self.env[self.model_name]
 
-        # Order by groupby fields for chronological sorting
-        # For date:month, date:quarter, etc., Odoo sorts by the underlying date
-        orderby = ",".join(groupby)
-        groups = target_model.read_group(
-            domain,
-            fields=measure_specs,
-            groupby=groupby,
-            orderby=orderby,
-            lazy=False,
-        )
-        main_count = len(groups)
-        groups += others_groups(target_model, base_domain, measure_specs, slots)
-        # One query per condition, for every measure naming it
-        by_condition = {}
-        for index, measure in enumerate(measures):
-            if measure.filtered and not measure.distinct:
-                by_condition.setdefault(repr(measure.condition), []).append(index)
-        filtered_groups = []
-        for indexes in by_condition.values():
-            condition = measures[indexes[0]].condition
-            specs = ["__count"]
-            for index in indexes:
-                specs += measures[index].specs(index)
-            found = target_model.read_group(
-                expression.AND([domain, condition]),
-                fields=specs,
-                groupby=groupby,
-                lazy=False,
-            )
-            found += others_groups(
-                target_model, expression.AND([base_domain, condition]), specs, slots
-            )
-            filtered_groups.append((indexes, found))
-
         (
+            groups,
+            late_rows,
             row_key_tuples,
             col_keys,
             data_map,
             row_raw_data,
             col_raw_data,
-        ) = self._table_pivot_parse_groups(groups, settings, filtered_groups)
-        data_map.update(
-            self._table_pivot_distinct_cells(target_model, base_domain, settings)
-        )
-        if len(groups) > main_count:
-            # The Others groups, read after the main query, would bring a row
-            # the main query lacks after all the rest
+        ) = self._table_pivot_read(target_model, base_domain, settings.for_period(None))
+        # The records the rows and the columns are ranked over: every
+        # period's
+        rank_domain = base_domain
+        compared_maps = {}
+        for period in settings.compared_periods:
+            compared_domain = expression.AND(
+                [self._period_domain(period), self._build_custom_domain()]
+            )
+            (
+                found,
+                found_late,
+                rows,
+                cols,
+                compared_maps[period],
+                rows_raw,
+                cols_raw,
+            ) = self._table_pivot_read(
+                target_model, compared_domain, settings.for_period(period)
+            )
+            groups += found
+            rank_domain = expression.OR([rank_domain, compared_domain])
+            # The other period's rows and columns are the table's too: left
+            # out, that period's totals would miss their figures
+            new_rows = [keys for keys in rows if keys not in row_raw_data]
+            late_rows = late_rows or found_late or bool(new_rows)
+            for keys in new_rows:
+                row_key_tuples.append(keys)
+                row_raw_data[keys] = rows_raw[keys]
+            for key in cols:
+                if key not in col_raw_data:
+                    col_keys.append(key)
+                    col_raw_data[key] = cols_raw[key]
+        data_map = self._table_pivot_compare(measures, data_map, compared_maps)
+        if late_rows:
+            # The rows read after the main query would come after all the
+            # rest
             ranks = [
                 (
-                    slot_rank(target_model, base_domain, slot)
+                    slot_rank(target_model, rank_domain, slot)
                     if slot.groups_policy in ("found", "listed_found")
                     else {}
                 )
@@ -937,7 +1002,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
         row_key_tuples = arrange_keys(row_key_tuples, row_raw_data, row_slots)
         if col_slot:
             # The query sorts by the rows first
-            rank = slot_rank(target_model, base_domain, col_slot)
+            rank = slot_rank(target_model, rank_domain, col_slot)
             col_keys.sort(key=lambda key: rank.get(key, len(rank)))
             filled = self._empty_date_groups(
                 target_model, col_slot, col_ranges, settings
@@ -1024,6 +1089,105 @@ class MysticDashboardWidgetTablePivot(models.Model):
             "measure_labels": measure_labels,
         }
 
+    def _table_pivot_read(self, model, base_domain, settings):
+        """The figures of one period's records, as the table keys them.
+
+        :param base_domain: the widget's domain over the period, before the
+            slots keep their listed values
+        :param settings: the settings of the period's queries
+            (`PivotSettings.for_period`)
+        :return: (groups, late rows, row keys, column keys, data_map, row raw
+            values, column raw values); late rows tells whether groups were
+            read after the main query, whose rows it would not have sorted
+        """
+        measures, slots = settings.measures, settings.slots
+        groupby, measure_specs = settings.groupby, settings.measure_specs
+        # In the domain rather than filtered afterwards, so shares, totals
+        # and record counts see only the kept rows
+        domain = expression.AND([base_domain, listed_groups_domain(slots)])
+
+        # Order by groupby fields for chronological sorting
+        # For date:month, date:quarter, etc., Odoo sorts by the underlying date
+        orderby = ",".join(groupby)
+        groups = model.read_group(
+            domain,
+            fields=measure_specs,
+            groupby=groupby,
+            orderby=orderby,
+            lazy=False,
+        )
+        main_count = len(groups)
+        groups += others_groups(model, base_domain, measure_specs, slots)
+        # One query per condition, for every measure naming it
+        by_condition = {}
+        for index, measure in enumerate(measures):
+            if measure.filtered and not measure.distinct:
+                by_condition.setdefault(repr(measure.condition), []).append(index)
+        filtered_groups = []
+        for indexes in by_condition.values():
+            condition = measures[indexes[0]].condition
+            specs = ["__count"]
+            for index in indexes:
+                specs += measures[index].specs(index)
+            found = model.read_group(
+                expression.AND([domain, condition]),
+                fields=specs,
+                groupby=groupby,
+                lazy=False,
+            )
+            found += others_groups(
+                model, expression.AND([base_domain, condition]), specs, slots
+            )
+            filtered_groups.append((indexes, found))
+
+        (
+            row_key_tuples,
+            col_keys,
+            data_map,
+            row_raw_data,
+            col_raw_data,
+        ) = self._table_pivot_parse_groups(groups, settings, filtered_groups)
+        data_map.update(self._table_pivot_distinct_cells(model, base_domain, settings))
+        return (
+            groups,
+            len(groups) > main_count,
+            row_key_tuples,
+            col_keys,
+            data_map,
+            row_raw_data,
+            col_raw_data,
+        )
+
+    def _table_pivot_compare(self, measures, data_map, compared_maps):
+        """The figures of each measure: the period shown's, the compared
+        period's, or the two as a ``Change``.
+
+        :param data_map: the figures of the period shown
+        :param compared_maps: the figures of each period compared with, by
+            its bounds
+        :return: the table's ``data_map``
+        """
+        if not compared_maps:
+            return data_map
+        figures = {}
+        for cell in set(data_map).union(*compared_maps.values()):
+            measure = measures[cell[2]]
+            if measure.comparison == "none":
+                if cell in data_map:
+                    figures[cell] = data_map[cell]
+                continue
+            compared = compared_maps[measure.compared_with]
+            if measure.comparison == "previous":
+                if cell in compared:
+                    figures[cell] = compared[cell]
+                continue
+            figures[cell] = Change(
+                measure.comparison == "change",
+                data_map.get(cell, 0),
+                compared.get(cell, 0),
+            )
+        return figures
+
     def _table_pivot_build_hierarchy_tree(self, row_key_tuples):
         """
         Build hierarchical tree from flat row keys.
@@ -1064,14 +1228,19 @@ class MysticDashboardWidgetTablePivot(models.Model):
             for col_key in col_keys:
                 for measure_idx in range(num_measures):
                     total = sum(
-                        data_map.get((child_key, col_key, measure_idx), 0)
+                        data_map.get(
+                            (child_key, col_key, measure_idx),
+                            measures[measure_idx].empty,
+                        )
                         for child_key in child_keys
                     )
                     subtotal_cells.append(round(total, 2))
         else:
             for measure_idx in range(num_measures):
                 total = sum(
-                    data_map.get((child_key, None, measure_idx), 0)
+                    data_map.get(
+                        (child_key, None, measure_idx), measures[measure_idx].empty
+                    )
                     for child_key in child_keys
                 )
                 subtotal_cells.append(round(total, 2))
@@ -1186,11 +1355,17 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 if col_keys:
                     for col_key in col_keys:
                         for measure_idx in range(num_measures):
-                            val = data_map.get((row_key_tuple, col_key, measure_idx), 0)
+                            val = data_map.get(
+                                (row_key_tuple, col_key, measure_idx),
+                                measures[measure_idx].empty,
+                            )
                             cells.append(val)
                 else:
                     for measure_idx in range(num_measures):
-                        val = data_map.get((row_key_tuple, None, measure_idx), 0)
+                        val = data_map.get(
+                            (row_key_tuple, None, measure_idx),
+                            measures[measure_idx].empty,
+                        )
                         cells.append(val)
 
                 # Store raw values for drill-down (preserve tuples as lists for JSON)
@@ -1318,10 +1493,22 @@ class MysticDashboardWidgetTablePivot(models.Model):
             clicked.append((settings.column, target["col_value"]))
         domains = [group_domain(slot.field_name, value) for slot, value in clicked]
         measure_idx = target.get("measure_idx", 0)
-        # A measure with a condition opens the records it matches
+        period_domain = None
         if 0 <= measure_idx < len(settings.measures):
-            domains.append(settings.measures[measure_idx].condition or [])
-        return self._records_action(expression.AND(domains))
+            measure = settings.measures[measure_idx]
+            # A measure with a condition opens the records it matches
+            domains.append(measure.condition or [])
+            # A compared figure, the records of the period it is read from;
+            # a change, those of both periods
+            if measure.comparison != "none":
+                period_domain = self._period_domain(measure.compared_with)
+                if measure.comparison != "previous":
+                    period_domain = expression.OR(
+                        [self._build_period_domain(), period_domain]
+                    )
+        return self._records_action(
+            expression.AND(domains), period_domain=period_domain
+        )
 
     def _dataset_view(self):
         """A pivot with the table's rows, column and measures."""

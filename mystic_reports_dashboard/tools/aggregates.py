@@ -120,9 +120,45 @@ class Distinct(Parts):
         return self.counts.get((self.rows, self.column), 0)
 
 
+class Change(Parts):
+    """A figure against the same figure of another period: the difference
+    from it, or the percentage it changed by. Each side is what a cell of its
+    period carries, so a total compares the two periods' totals."""
+
+    __slots__ = ("percent", "current", "compared")
+
+    def __init__(self, percent, current=0, compared=0):
+        self.percent = percent
+        self.current = current
+        self.compared = compared
+
+    def __add__(self, other):
+        if isinstance(other, Change):
+            return Change(
+                self.percent,
+                self.current + other.current,
+                self.compared + other.compared,
+            )
+        return self if not other else NotImplemented
+
+    def sides(self):
+        """(compared, current), settled."""
+        return settle(self.compared), settle(self.current)
+
+    def settle(self):
+        compared, current = self.sides()
+        if not self.percent:
+            return current - compared
+        # Against nothing, a change has no percentage
+        if not compared:
+            return None
+        return (current - compared) / abs(compared) * 100
+
+
 def settle(value, ndigits=None):
-    """The final value of what a cell or point carries."""
+    """The final value of what a cell or point carries; None for a change
+    from nothing."""
     if not isinstance(value, Parts):
         return value
     value = value.settle()
-    return round(value, ndigits) if ndigits is not None else value
+    return round(value, ndigits) if ndigits is not None and value is not None else value

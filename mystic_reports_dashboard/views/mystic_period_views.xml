@@ -32,6 +32,8 @@
                             </div>
                         </group>
                         <group>
+                            <field name="calendar_months"
+                                   invisible="kind != 'previous'"/>
                             <field name="include_anchor"
                                    invisible="kind not in ('before_end', 'to_date')"/>
                             <field name="day_cut" widget="float_time"

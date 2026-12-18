@@ -12,6 +12,22 @@ ONE_DAY = timedelta(days=1)
 TICK = timedelta(microseconds=1)
 
 
+def previous_bounds(bounds, calendar_months=False):
+    """The period just before ``bounds``, as long, both half-open.
+
+    :param calendar_months: measure a period from the first of a month to the
+        first of a month in months, not in days: November comes before
+        December, the quarter before a quarter
+    """
+    start, end = bounds
+    if calendar_months and all(
+        value.day == 1 and value.time() == time.min for value in bounds
+    ):
+        months = (end.year - start.year) * 12 + end.month - start.month
+        return (start - relativedelta(months=months), start)
+    return (start - (end - start), start)
+
+
 class MysticPeriod(models.Model):
     _name = "mystic.period"
     _description = "Mystic Period"
@@ -47,6 +63,13 @@ class MysticPeriod(models.Model):
         required=True,
         default="day",
     )
+    calendar_months = fields.Boolean(
+        string="In calendar months",
+        help="A dashboard period from the first of a month to the first of a "
+        "month is preceded by as many whole months: November before December, "
+        "the quarter before a quarter. Any other is preceded by a period as "
+        "long.",
+    )
     include_anchor = fields.Boolean(
         string="Include the last day",
         default=True,
@@ -80,7 +103,7 @@ class MysticPeriod(models.Model):
                     self.env._("The day must start at a time of day.")
                 )
 
-    @api.depends("kind", "span", "unit", "include_anchor", "day_cut")
+    @api.depends("kind", "span", "unit", "calendar_months", "include_anchor", "day_cut")
     def _compute_name(self):
         for period in self:
             period.name = period._describe()
@@ -104,6 +127,8 @@ class MysticPeriod(models.Model):
         if self.kind == "before_start":
             return self.env._("%s before the dashboard period", span)
         if self.kind == "previous":
+            if self.calendar_months:
+                return self.env._("Previous period, in calendar months")
             return self.env._("Previous period")
         if self.kind == "shifted":
             return self.env._("Dashboard period %s earlier", span)
@@ -116,7 +141,7 @@ class MysticPeriod(models.Model):
         hours = int(self.day_cut)
         return f"{hours:02d}:{round((self.day_cut - hours) * 60):02d}"
 
-    @api.depends("kind", "span", "unit", "include_anchor", "day_cut")
+    @api.depends("kind", "span", "unit", "calendar_months", "include_anchor", "day_cut")
     def _compute_example(self):
         now = fields.Datetime.context_timestamp(self, fields.Datetime.now()).replace(
             tzinfo=None
@@ -173,7 +198,7 @@ class MysticPeriod(models.Model):
         start, end = anchor_bounds
 
         if self.kind == "previous":
-            return (start - (end - start), start)
+            return previous_bounds(anchor_bounds, self.calendar_months)
         span = self._length_delta()
         if self.kind == "shifted":
             return (start - span, end - span)

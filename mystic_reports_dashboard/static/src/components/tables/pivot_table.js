@@ -73,16 +73,24 @@ export class PivotTable extends Component {
     _formatValue(value, measureIdx) {
         const measureConfig = this._measureConfig(measureIdx);
         if (measureConfig && typeof value === "number") {
-            // Checked before format_as_time: a share is never a duration
-            if (this._isShare(measureConfig)) {
-                return formatShare(value);
-            }
-            if (measureConfig.format_as_time) {
-                return formatFloatTime(value);
-            }
-            return formatNumber(value, measureConfig.decimals);
+            const text = this._formatFigure(value, measureConfig);
+            // A difference or a change tells which way it went
+            const signed = ["difference", "change"].includes(measureConfig.comparison);
+            return signed && value > 0 ? `+${text}` : text;
         }
         return value;
+    }
+
+    _formatFigure(value, measureConfig) {
+        // Checked before format_as_time: a share or a change is never a
+        // duration
+        if (this._isShare(measureConfig) || measureConfig.comparison === "change") {
+            return formatShare(value);
+        }
+        if (measureConfig.format_as_time) {
+            return formatFloatTime(value);
+        }
+        return formatNumber(value, measureConfig.decimals);
     }
 
     _formatAbsolute(value, measureIdx) {
@@ -106,7 +114,8 @@ export class PivotTable extends Component {
     }
 
     /**
-     * Tooltip for a data cell: the value a share was computed from.
+     * Tooltip for a data cell: the value a share was computed from, or the
+     * two figures a difference or a change compares.
      *
      * @param {Object} row
      * @param {Number} colIndex
@@ -115,6 +124,15 @@ export class PivotTable extends Component {
     formatCellTitle(row, colIndex) {
         const measureIdx = this._measureIndex(colIndex);
         const measureConfig = this._measureConfig(measureIdx);
+        const compared = row.cells_compared?.[colIndex];
+        if (compared) {
+            const [before, now] = compared.map((value) =>
+                this._isShare(measureConfig)
+                    ? formatShare(value)
+                    : this._formatAbsolute(value, measureIdx)
+            );
+            return `${before} → ${now}`;
+        }
         const ratio = row.cells_ratio?.[colIndex];
         if (ratio) {
             return `${formatNumber(ratio[0])} / ${formatNumber(ratio[1])}`;

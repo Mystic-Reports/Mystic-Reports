@@ -409,7 +409,14 @@
                                                             <field name="decimals"
                                                                    invisible="format_as_time"/>
                                                             <field name="blank_zero"/>
+                                                            <field name="comparison"/>
+                                                            <field name="comparison_period_id"
+                                                                   invisible="comparison == 'none'"
+                                                                   placeholder="The period just before, as long"
+                                                                   context="{'default_kind': 'previous'}"
+                                                                   options="{'no_quick_create': True}"/>
                                                             <field name="show_values_as"
+                                                                   invisible="comparison in ('difference', 'change')"
                                                                    readonly="aggregation not in ('count', 'sum')"
                                                                    help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
                                                             <field name="color_scale"/>
@@ -439,6 +446,7 @@
                                                         <field name="blank_zero"
                                                                widget="boolean_toggle"
                                                                optional="hide"/>
+                                                        <field name="comparison" optional="show"/>
                                                         <field name="show_values_as"
                                                                optional="show"
                                                                readonly="aggregation not in ('count', 'sum')"/>
