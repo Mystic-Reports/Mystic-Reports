@@ -107,9 +107,9 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
     comparison = fields.Selection(
         [
             ("none", "None"),
-            ("previous", "Previous period"),
-            ("difference", "Difference from the previous period"),
-            ("change", "% change from the previous period"),
+            ("previous", "The other period's figure"),
+            ("difference", "Difference"),
+            ("change", "% change"),
         ],
         default="none",
         required=True,
@@ -121,6 +121,7 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
 
     comparison_period_id = fields.Many2one(
         "mystic.period",
+        string="Compared with",
         ondelete="restrict",
         domain="[('kind', 'in', ('previous', 'shifted'))]",
         help="The period compared with, counted from the period the widget "
@@ -160,7 +161,7 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
             if record.comparison in ("difference", "change"):
                 raise exceptions.ValidationError(
                     self.env._(
-                        "A difference or a change from the previous period is "
+                        "A difference or a change from another period is "
                         "shown as it is, not as a percentage of a total."
                     )
                 )
