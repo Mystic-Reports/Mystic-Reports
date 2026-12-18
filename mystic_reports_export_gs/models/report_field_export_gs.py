@@ -373,10 +373,7 @@ class ReportFieldExportGS(models.Model):
                 source = record[col["path"]] if col["path"] else record
                 value = source[col["field"].name]
                 line = col["line"]
-                if (
-                    col["field"].ttype == "datetime"
-                    and line._needs_datetime_format()
-                ):
+                if col["field"].ttype == "datetime" and line._needs_datetime_format():
                     row.append(line._format_datetime(value))
                     continue
                 row.append(
