@@ -368,7 +368,6 @@ class TestReportFieldExportGS(TransactionCase):
     def test_datetime_timezone_only_keeps_iso_format(self):
         line = self._create_datetime_export(export_tz="Europe/Kyiv").field_line_ids
 
-        self.assertTrue(line.has_datetime)
         self.assertTrue(line._needs_datetime_format())
         self.assertEqual(
             line._format_datetime(datetime(2026, 1, 15, 10, 30, 5)),
@@ -409,13 +408,3 @@ class TestReportFieldExportGS(TransactionCase):
                 partner.create_date.isoformat(),
             ],
         )
-
-    def test_has_datetime_false_for_other_types(self):
-        model = self.env["ir.model"]._get("res.partner")
-        name_field = self.env["ir.model.fields"].search(
-            [("model_id", "=", model.id), ("name", "=", "name")], limit=1
-        )
-        line = self._create_datetime_export().field_line_ids
-        line.field_id = name_field
-
-        self.assertFalse(line.has_datetime)

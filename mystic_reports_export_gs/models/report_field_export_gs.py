@@ -56,7 +56,6 @@ class ReportFieldExportGSField(models.Model):
     )
     sub_field_count = fields.Integer(compute="_compute_sub_field_count", readonly=True)
     sequence = fields.Integer(default=10, index=True)
-    has_datetime = fields.Boolean(compute="_compute_has_datetime", readonly=True)
     export_tz = fields.Selection(
         selection=_tz_get,
         string="Timezone",
@@ -71,13 +70,6 @@ class ReportFieldExportGSField(models.Model):
     def _compute_sub_field_count(self):
         for line in self:
             line.sub_field_count = len(line.sub_field_ids)
-
-    @api.depends("field_id.ttype", "sub_field_ids.ttype")
-    def _compute_has_datetime(self):
-        """True when any column produced by the line is a Datetime."""
-        for line in self:
-            source = line.sub_field_ids or line.field_id
-            line.has_datetime = "datetime" in source.mapped("ttype")
 
     def _needs_datetime_format(self):
         """True when the line customizes Datetime output."""

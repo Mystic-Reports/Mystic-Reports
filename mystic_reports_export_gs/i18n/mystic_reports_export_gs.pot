@@ -357,11 +357,6 @@ msgid "Groups"
 msgstr ""
 
 #. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__has_datetime
-msgid "Has Datetime"
-msgstr ""
-
-#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__id
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__id
 msgid "ID"
