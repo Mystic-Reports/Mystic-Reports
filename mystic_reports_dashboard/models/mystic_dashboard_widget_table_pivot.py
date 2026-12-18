@@ -388,8 +388,12 @@ class MysticDashboardWidgetTablePivot(models.Model):
                     )
                 )
             period = measure.comparison_period_id
+            # A month is compared with the month before, not with as many
+            # days before it
             compared_with = (
-                period.get_bounds(bounds) if period else previous_bounds(bounds)
+                period.get_bounds(bounds)
+                if period
+                else previous_bounds(bounds, calendar_months=True)
             )
         return Measure(
             aggregation=measure.aggregation,

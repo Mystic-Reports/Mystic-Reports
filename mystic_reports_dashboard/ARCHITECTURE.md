@@ -164,9 +164,9 @@ renaming a model is a data migration of its own.
   (`Distinct`), and two added cover their smallest common group, whose count
   it reads.
 - A pivot measure may compare with another period: the one just before the
-  period shown, as long, or a Mystic period counted from it. That period's
-  records are read by the same queries (`_table_pivot_read`), and its rows
-  and columns join the table's. A difference or a change carries both figures
+  period shown (whole months before whole months, else as long), or a Mystic
+  period counted from it. That period's records are read by the same queries
+  (`_table_pivot_read`), and its rows and columns join the table's. A difference or a change carries both figures
   until it is settled (`Change`), so a total compares the two totals. A table
   comparing periods cannot group by the date the periods are on: their days
   would not line up.

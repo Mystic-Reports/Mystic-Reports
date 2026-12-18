@@ -208,10 +208,12 @@ class TestPivotComparison(DatavizTestCase):
         )
 
     def test_a_measure_compares_with_the_mystic_period_it_names(self):
-        """On December: in calendar months November, as long the 31 days
-        from 31 October, and a year earlier December 2025."""
+        """On December: with no period named, or one in calendar months,
+        November; a previous period as long, the 31 days from 31 October; a
+        year earlier, December 2025."""
         Period = self.env["mystic.period"]
         calendar = Period.create({"kind": "previous", "calendar_months": True})
+        as_long = Period.create({"kind": "previous"})
         year = Period.create({"kind": "shifted", "span": 1, "unit": "year"})
         widget = self._pivot(
             [
@@ -220,7 +222,7 @@ class TestPivotComparison(DatavizTestCase):
                     "comparison": "previous",
                     "comparison_period_id": period_id,
                 }
-                for period_id in [calendar.id, False, year.id]
+                for period_id in [False, calendar.id, as_long.id, year.id]
             ]
         ).with_context(**dashboard_period(date(2026, 12, 1), date(2026, 12, 31)))
 
@@ -229,11 +231,11 @@ class TestPivotComparison(DatavizTestCase):
         self.assertEqual(
             self._table(data),
             {
-                "EUR": [1, 2, 1],
-                "PLN": [0, 0, 0],
-                "UAH": [0, 0, 0],
-                "USD": [0, 0, 0],
-                "Total": [1, 2, 1],
+                "EUR": [1, 1, 2, 1],
+                "PLN": [0, 0, 0, 0],
+                "UAH": [0, 0, 0, 0],
+                "USD": [0, 0, 0, 0],
+                "Total": [1, 1, 2, 1],
             },
         )
 

@@ -424,7 +424,7 @@
                                                                 <field name="comparison" string="Show"/>
                                                                 <field name="comparison_period_id"
                                                                        invisible="comparison == 'none'"
-                                                                       placeholder="The period just before, as long"
+                                                                       placeholder="The period just before"
                                                                        context="{'default_kind': 'previous'}"
                                                                        options="{'no_quick_create': True}"/>
                                                                 <separator string="Colour scale"/>

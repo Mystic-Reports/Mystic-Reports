@@ -125,7 +125,9 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         ondelete="restrict",
         domain="[('kind', 'in', ('previous', 'shifted'))]",
         help="The period compared with, counted from the period the widget "
-        "shows. Leave empty for the period just before it, as long.",
+        "shows. Leave empty for the period just before it: as many whole "
+        "months before a period of whole months (November before December, "
+        "the quarter before a quarter), otherwise as long.",
     )
 
     color_scale = fields.Selection(
