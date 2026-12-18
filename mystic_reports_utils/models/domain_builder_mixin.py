@@ -146,13 +146,27 @@ class DomainBuilderMixin(models.AbstractModel):
             dates = self._field_bounds(bounds, field_type) if bounds else None
 
         if dates:
-            start_date, end_date = dates
-            return [
-                (self.date_field_name, ">=", start_date),
-                (self.date_field_name, "<=", end_date),
-            ]
+            return self._dates_domain(*dates)
 
         return []
+
+    def _period_domain(self, bounds):
+        """The domain keeping the records of a period on the date field.
+
+        :param bounds: the period, half-open, in the user's timezone
+        """
+        self.ensure_one()
+        return self._dates_domain(
+            *self._field_bounds(bounds, self.sudo().date_field_id.ttype)
+        )
+
+    def _dates_domain(self, start, end):
+        """The domain keeping the records dated from ``start`` to ``end``,
+        both included, as the date field compares them."""
+        return [
+            (self.date_field_name, ">=", start),
+            (self.date_field_name, "<=", end),
+        ]
 
     def _build_domain(self):
         """Build complete domain from period filtering AND custom domain."""

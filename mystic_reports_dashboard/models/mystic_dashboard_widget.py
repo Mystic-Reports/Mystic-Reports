@@ -316,18 +316,24 @@ class MysticDashboardWidget(models.Model):
             "palette": self._chart_palette(dashboard._palette()),
         }
 
-    def _records_action(self, domain, view_type=None, view_context=None):
+    def _records_action(
+        self, domain, view_type=None, view_context=None, period_domain=None
+    ):
         """The action opening the widget's records that ``domain`` matches,
         for the period it is shown for: a type's drill-down, and the
         dataset.
 
         :param view_type: the view to open first (`drilldown_action`)
         :param view_context: the context keys the view reads
+        :param period_domain: the records' period, as a domain, for records
+            of another period than the one shown
         """
+        if period_domain is None:
+            period_domain = self._build_period_domain()
         return drilldown_action(
             self.env,
             self.model_name,
-            expression.AND([self._build_domain(), domain]),
+            expression.AND([period_domain, self._build_custom_domain(), domain]),
             self.name,
             view_type=view_type,
             view_context=view_context,

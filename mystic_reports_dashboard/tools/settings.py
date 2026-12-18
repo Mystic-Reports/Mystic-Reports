@@ -12,10 +12,10 @@ otherwise makes others (``dataclasses.replace``), so the same settings serve
 the figures and the drill-downs alike.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 
-from .aggregates import Extreme, Mean, Share
+from .aggregates import Change, Extreme, Mean, Share
 from .listed_groups import group_key, group_value, is_folded
 
 
@@ -134,6 +134,15 @@ class Measure:
     # The scale's colours, as ``mystic.dashboard.palette._chart_data`` gives
     # them; None without a scale
     palette: dict | None = None
+    # none; previous: the figure of the period compared with; difference,
+    # change: the figure against that period's, minus it or as the
+    # percentage it changed by
+    comparison: str = "none"
+    # The period compared with, half-open, in the user's timezone
+    compared_with: tuple | None = None
+    # The name of the Mystic period compared with; empty for the period just
+    # before, as long
+    compared_name: str = ""
 
     @property
     def filtered(self):
@@ -141,6 +150,22 @@ class Measure:
         matches; a share always is, its condition naming the matching
         records."""
         return bool(self.condition) or self.aggregation == "share"
+
+    def reads(self, period):
+        """Whether the measure's figures are read from the records of
+        ``period``: the period compared with, or None for the one the table
+        shows."""
+        if period is None:
+            return self.comparison != "previous"
+        return self.comparison != "none" and self.compared_with == period
+
+    @property
+    def empty(self):
+        """What a cell without records carries: no figure in either period
+        is no change either."""
+        if self.comparison in ("difference", "change"):
+            return Change(self.comparison == "change")
+        return 0
 
     @property
     def distinct(self):
@@ -189,6 +214,7 @@ class Measure:
             "decimals": self.decimals,
             "color_scale": self.color_scale,
             "palette": self.palette,
+            "comparison": self.comparison,
         }
 
 
@@ -251,6 +277,30 @@ class PivotSettings:
     def groupby(self):
         """The grouping of every query of the pivot."""
         return [slot.groupby for slot in self.slots]
+
+    @property
+    def compared_periods(self):
+        """The periods the measures compare with, each once."""
+        return list(
+            dict.fromkeys(
+                measure.compared_with
+                for measure in self.measures
+                if measure.comparison != "none"
+            )
+        )
+
+    def for_period(self, period):
+        """The settings of the queries over ``period``: one a measure
+        compares with, or None for the one the table shows. A measure not
+        read from it stands as a count, which reads nothing the queries do
+        not already: its figures there are not taken."""
+        return replace(
+            self,
+            measures=tuple(
+                measure if measure.reads(period) else Measure()
+                for measure in self.measures
+            ),
+        )
 
     @property
     def measure_specs(self):

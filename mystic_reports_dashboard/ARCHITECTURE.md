@@ -163,6 +163,13 @@ renaming a model is a data migration of its own.
   `Slot.fold` keys them; each figure carries the group it covers
   (`Distinct`), and two added cover their smallest common group, whose count
   it reads.
+- A pivot measure may compare with another period: the one just before the
+  period shown (whole months before whole months, else as long), or a Mystic
+  period counted from it. That period's records are read by the same queries
+  (`_table_pivot_read`), and its rows and columns join the table's. A difference or a change carries both figures
+  until it is settled (`Change`), so a total compares the two totals. A table
+  comparing periods cannot group by the date the periods are on: their days
+  would not line up.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.
@@ -175,8 +182,9 @@ its interval, a record as `[id, name]`, Others and folded groups as markers);
 the type's `_dashboard_drilldown_action` turns them into a domain, and
 `_records_action` opens the records under the widget's own domain
 (`_build_domain()`: its domain, its filters, its period), as the dataset
-button does with the view the type chooses (`_dataset_view`). A simple table
-has nothing to open.
+button does with the view the type chooses (`_dataset_view`). A pivot's
+compared figure opens the records of the period it is read from, given as
+`period_domain`. A simple table has nothing to open.
 
 ### From a view
 

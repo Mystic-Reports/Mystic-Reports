@@ -145,3 +145,45 @@ test("a pivot shades a figure from its measure's palette between the row's ends"
     expect(cells[2].style.cursor).toBe("");
     expect(cells[3].style.backgroundColor).toBe("");
 });
+
+test("a pivot's change from another period is signed, and its tooltip shows both figures", async () => {
+    const data = {
+        type: "pivot_table",
+        row_headers: ["Currency"],
+        col_headers: [["Count (% change)"], ["Sum: Amount (difference)"]],
+        measure_count: 2,
+        measure_labels: ["Count (% change)", "Sum: Amount (difference)"],
+        measure_formats: [
+            {aggregation: "count", comparison: "change"},
+            {aggregation: "sum", comparison: "difference"},
+        ],
+        rows: [
+            {
+                id: 1,
+                row_labels: ["EUR"],
+                cells: [20, 3],
+                cells_compared: [
+                    [100, 120],
+                    [4, 7],
+                ],
+            },
+            // Nothing the period before: no change to tell
+            {
+                id: 2,
+                row_labels: ["USD"],
+                cells: [null, -2],
+                cells_compared: [
+                    [0, 5],
+                    [2, 0],
+                ],
+            },
+        ],
+    };
+    await mountWithCleanup(Box, {props: {data}});
+    await animationFrame();
+
+    const cells = queryAll(".mystic-table-value-cell");
+    expect(cells.map((cell) => cell.textContent.trim())).toEqual(["+20%", "+3", "", "-2"]);
+    expect(cells[0].title).toBe("100 → 120");
+    expect(cells[2].title).toBe("0 → 5");
+});

@@ -73,6 +73,30 @@ class TestMysticPeriod(TransactionCase):
             (datetime(2026, 9, 23, 8), datetime(2026, 9, 24, 8)),
         )
 
+    def test_previous_period_in_calendar_months_is_the_months_before(self):
+        for dashboard, previous in [
+            # A month of 31 days after one of 30
+            (
+                (datetime(2026, 12, 1), datetime(2027, 1, 1)),
+                (datetime(2026, 11, 1), datetime(2026, 12, 1)),
+            ),
+            # A quarter of 90 days after one of 92, across the year
+            (
+                (datetime(2026, 1, 1), datetime(2026, 4, 1)),
+                (datetime(2025, 10, 1), datetime(2026, 1, 1)),
+            ),
+            # Not on month starts: as long, as without the option
+            (
+                (datetime(2026, 12, 7), datetime(2026, 12, 14)),
+                (datetime(2026, 11, 30), datetime(2026, 12, 7)),
+            ),
+        ]:
+            with self.subTest(dashboard=dashboard):
+                self.assertEqual(
+                    self._bounds(dashboard, kind="previous", calendar_months=True),
+                    previous,
+                )
+
     def test_shifted_period_keeps_the_calendar_shape(self):
         self.assertEqual(
             self._bounds(
@@ -130,6 +154,8 @@ class TestMysticPeriod(TransactionCase):
             {"kind": "before_end", "span": 1, "unit": "week", "include_anchor": False}
         )
         self.assertEqual(period.name, "1 week before the dashboard period ends")
+        period.write({"kind": "previous", "calendar_months": True})
+        self.assertEqual(period.name, "Previous period, in calendar months")
 
     def test_length_must_be_positive(self):
         with self.assertRaises(ValidationError):

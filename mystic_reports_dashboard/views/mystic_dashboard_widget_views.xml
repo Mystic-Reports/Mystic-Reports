@@ -388,9 +388,10 @@
 
                                             <group string="Measures" colspan="4">
                                                 <field name="pivot_measure_ids" nolabel="1">
+                                                    <!-- No sequence: the list's handle orders the
+                                                         measures, and a new one goes last -->
                                                     <form>
-                                                        <group>
-                                                            <field name="sequence"/>
+                                                        <group string="Measure">
                                                             <field name="aggregation"/>
                                                             <field name="field_id"
                                                                    domain="[('id', 'in', parent.groupable_field_ids), ('ttype', '=', 'many2one')] if aggregation == 'count_distinct' else [('id', 'in', parent.aggregatable_field_ids)]"
@@ -404,21 +405,35 @@
                                                                    options="{'model': 'model_name'}"
                                                                    required="aggregation == 'share'"/>
                                                             <field name="field_type" invisible="1"/>
-                                                            <field name="format_as_time"
-                                                                   invisible="field_type != 'float'"/>
-                                                            <field name="decimals"
-                                                                   invisible="format_as_time"/>
-                                                            <field name="blank_zero"/>
-                                                            <field name="show_values_as"
-                                                                   readonly="aggregation not in ('count', 'sum')"
-                                                                   help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
-                                                            <field name="color_scale"/>
-                                                            <field name="palette_id"
-                                                                   invisible="color_scale == 'none'"
-                                                                   placeholder="Red-Yellow-Green"
-                                                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                                                            <field name="title"
-                                                                   placeholder="Optional: custom column header"/>
+                                                        </group>
+                                                        <group>
+                                                            <group string="Display">
+                                                                <field name="title"
+                                                                       placeholder="Optional: custom column header"/>
+                                                                <field name="show_values_as"
+                                                                       invisible="comparison in ('difference', 'change')"
+                                                                       readonly="aggregation not in ('count', 'sum')"
+                                                                       help="Show the value as a share of its column, its row, the whole table, or the row group above it"/>
+                                                                <field name="format_as_time"
+                                                                       invisible="field_type != 'float'"/>
+                                                                <field name="decimals"
+                                                                       invisible="format_as_time"/>
+                                                                <field name="blank_zero"/>
+                                                            </group>
+                                                            <group string="Compare with another period">
+                                                                <field name="comparison" string="Show"/>
+                                                                <field name="comparison_period_id"
+                                                                       invisible="comparison == 'none'"
+                                                                       placeholder="The period just before"
+                                                                       context="{'default_kind': 'previous'}"
+                                                                       options="{'no_quick_create': True}"/>
+                                                                <separator string="Colour scale"/>
+                                                                <field name="color_scale" string="Scale"/>
+                                                                <field name="palette_id"
+                                                                       invisible="color_scale == 'none'"
+                                                                       placeholder="Red-Yellow-Green"
+                                                                       options="{'no_create': True, 'no_quick_create': True}"/>
+                                                            </group>
                                                         </group>
                                                     </form>
                                                     <!-- Opened in the form above: a condition's editor
@@ -439,6 +454,7 @@
                                                         <field name="blank_zero"
                                                                widget="boolean_toggle"
                                                                optional="hide"/>
+                                                        <field name="comparison" optional="show"/>
                                                         <field name="show_values_as"
                                                                optional="show"
                                                                readonly="aggregation not in ('count', 'sum')"/>

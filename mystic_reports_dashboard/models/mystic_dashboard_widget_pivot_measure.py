@@ -104,6 +104,32 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         "instead of the absolute aggregate",
     )
 
+    comparison = fields.Selection(
+        [
+            ("none", "None"),
+            ("previous", "The other period's figure"),
+            ("difference", "Difference"),
+            ("change", "% change"),
+        ],
+        default="none",
+        required=True,
+        help="Show the figure of another period instead of the period shown, "
+        "or how the period shown differs from it: by how much, or by what "
+        "percentage. The other period comes before the one the widget shows "
+        "(its own or the dashboard's), on the widget's date field.",
+    )
+
+    comparison_period_id = fields.Many2one(
+        "mystic.period",
+        string="Compared with",
+        ondelete="restrict",
+        domain="[('kind', 'in', ('previous', 'shifted'))]",
+        help="The period compared with, counted from the period the widget "
+        "shows. Leave empty for the period just before it: as many whole "
+        "months before a period of whole months (November before December, "
+        "the quarter before a quarter), otherwise as long.",
+    )
+
     color_scale = fields.Selection(
         [
             ("none", "None"),
@@ -127,12 +153,20 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
         "Leave empty for Red-Yellow-Green.",
     )
 
-    @api.constrains("aggregation", "show_values_as")
+    @api.constrains("aggregation", "show_values_as", "comparison")
     def _check_show_values_as(self):
-        """Only additive aggregates can be expressed as a share of a total."""
+        """Only additive aggregates can be expressed as a share of a total,
+        and no difference or change is a share of anything."""
         for record in self:
             if record.show_values_as == "absolute":
                 continue
+            if record.comparison in ("difference", "change"):
+                raise exceptions.ValidationError(
+                    self.env._(
+                        "A difference or a change from another period is "
+                        "shown as it is, not as a percentage of a total."
+                    )
+                )
             if record.aggregation not in ("count", "sum"):
                 raise exceptions.ValidationError(
                     self.env._(
@@ -196,4 +230,10 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
             # A distinct count takes a many2one, the other aggregates a number
             self.field_id = False
         if self.aggregation not in ("count", "sum"):
+            self.show_values_as = "absolute"
+
+    @api.onchange("comparison")
+    def _onchange_comparison(self):
+        """A difference or a change is shown as it is"""
+        if self.comparison in ("difference", "change"):
             self.show_values_as = "absolute"
