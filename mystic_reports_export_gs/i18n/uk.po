@@ -17,6 +17,11 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "%Y-%m-%d %H:%M:%S"
+msgstr "%Y-%m-%d %H:%M:%S"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__mystic_period_id
 msgid "A period relative to the dashboard period, or to today"
 msgstr "Період відносно періоду дашборду або сьогоднішнього дня"
@@ -260,6 +265,15 @@ msgid "Export interval must be > 0 when scheduled export is enabled."
 msgstr "Інтервал експорту має бути > 0, якщо запланований експорт увімкнено."
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__use_localized_values
+msgid ""
+"Export translated values (e.g. selection labels, record names) in the "
+"selected language."
+msgstr ""
+"Експортувати перекладені значення (наприклад, підписи варіантів вибору, "
+"назви записів) вибраною мовою."
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_id
 msgid "Field"
 msgstr "Поле"
@@ -409,6 +423,11 @@ msgstr "Індексований"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
 msgid "Is Export Ready"
 msgstr "Готово до експорту"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__export_lang
+msgid "Language"
+msgstr "Мова"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__last_export_date
@@ -761,7 +780,9 @@ msgstr "Часовий пояс"
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__export_tz
 msgid "Timezone for exported Datetime values. Empty means UTC."
-msgstr "Часовий пояс для експортованих значень дати та часу. Порожнє поле означає UTC."
+msgstr ""
+"Часовий пояс для експортованих значень дати та часу. Порожнє поле означає "
+"UTC."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
@@ -772,6 +793,11 @@ msgstr "Перекладається"
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__state
 msgid "Type"
 msgstr "Тип"
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__use_localized_values
+msgid "Use Localized Values"
+msgstr "Використовувати локалізовані значення"
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__relation_table
@@ -809,3 +835,10 @@ msgstr "Чи залежать значення цього поля від ком
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__datetime_format
 msgid "strftime format for exported Datetime values."
 msgstr "Формат strftime для експортованих значень дати та часу"
+
+#~ msgid ""
+#~ "strftime format for exported Datetime values. Leave it and Timezone empty to"
+#~ " export values as before."
+#~ msgstr ""
+#~ "Формат strftime для експортованих значень дати та часу. Залиште його та "
+#~ "часовий пояс порожніми, щоб експортувати значення як раніше."

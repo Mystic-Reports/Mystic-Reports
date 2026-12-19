@@ -94,6 +94,10 @@
                                         invisible="matching_record_count == 0"/>
                             </div>
                             <field name="show_oldest_first" widget="boolean_toggle"/>
+                            <field name="use_localized_values" widget="boolean_toggle"/>
+                            <field name="export_lang"
+                                   invisible="not use_localized_values"
+                                   required="use_localized_values"/>
                         </group>
                     </group>
 

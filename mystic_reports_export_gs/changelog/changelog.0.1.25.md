@@ -1,0 +1,1 @@
+- [ADD] Setting for export translated values

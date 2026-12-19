@@ -14,6 +14,11 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mystic_reports_export_gs
+#: model_terms:ir.ui.view,arch_db:mystic_reports_export_gs.view_mystic_report_field_export_gs_form
+msgid "%Y-%m-%d %H:%M:%S"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__mystic_period_id
 msgid "A period relative to the dashboard period, or to today"
 msgstr ""
@@ -244,6 +249,13 @@ msgid "Export interval must be > 0 when scheduled export is enabled."
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs__use_localized_values
+msgid ""
+"Export translated values (e.g. selection labels, record names) in the "
+"selected language."
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__field_id
 msgid "Field"
 msgstr ""
@@ -385,6 +397,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__is_export_ready
 msgid "Is Export Ready"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__export_lang
+msgid "Language"
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -734,6 +751,11 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__state
 msgid "Type"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__use_localized_values
+msgid "Use Localized Values"
 msgstr ""
 
 #. module: mystic_reports_export_gs
