@@ -389,3 +389,45 @@ class TestReportFieldExportGS(TransactionCase):
                 partner.create_date.isoformat(),
             ],
         )
+
+    def _create_selection_export(self, **vals):
+        model = self.env["ir.model"]._get("res.partner")
+        create_date_field = self.env["ir.model.fields"].search(
+            [("model_id", "=", model.id), ("name", "=", "create_date")],
+            limit=1,
+        )
+        type_field = self.env["ir.model.fields"].search(
+            [("model_id", "=", model.id), ("name", "=", "type")], limit=1
+        )
+        return self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Selection Export",
+                "model_id": model.id,
+                "date_field_id": create_date_field.id,
+                "period_type": "this_month",
+                "field_line_ids": [Command.create({"field_id": type_field.id})],
+                **vals,
+            }
+        )
+
+    def test_selection_exports_raw_value_by_default(self):
+        export = self._create_selection_export()
+        partner = self.env["res.partner"].create(
+            {"name": "Selection Export Test", "type": "contact"}
+        )
+
+        data, __ = export._prepare_export_data()
+
+        self.assertEqual(data[partner.id], ["contact"])
+
+    def test_selection_exports_label_when_localized(self):
+        export = self._create_selection_export(
+            use_localized_values=True, export_lang="en_US"
+        )
+        partner = self.env["res.partner"].create(
+            {"name": "Selection Export Test", "type": "contact"}
+        )
+
+        data, __ = export._prepare_export_data()
+
+        self.assertEqual(data[partner.id], ["Contact"])

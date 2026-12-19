@@ -3,7 +3,7 @@ import logging
 from odoo import api, exceptions, fields, models
 from odoo.fields import Command
 
-from odoo.addons.base.models.res_partner import _tz_get
+from odoo.addons.base.models.res_partner import _lang_get, _tz_get
 from odoo.addons.mystic_reports_utils_gs import GoogleSheetRenderer
 from odoo.addons.mystic_reports_utils_gs.renderer.google_sheet_renderer import (
     GS_NOTIFICATION_NO_DATA,
@@ -62,8 +62,7 @@ class ReportFieldExportGSField(models.Model):
         help="Timezone for exported Datetime values. Empty means UTC.",
     )
     datetime_format = fields.Char(
-        help="strftime format for exported Datetime values. Leave it and "
-        "Timezone empty to export values as before.",
+        help="strftime format for exported Datetime values.",
     )
 
     @api.depends("sub_field_ids")
@@ -131,6 +130,15 @@ class ReportFieldExportGS(models.Model):
     show_oldest_first = fields.Boolean(
         default=False,
         help="Reverse order to show oldest records first",
+    )
+    use_localized_values = fields.Boolean(
+        help="Export translated values (e.g. selection labels, record names) "
+        "in the selected language.",
+    )
+    export_lang = fields.Selection(
+        selection=_lang_get,
+        string="Language",
+        default=lambda self: self.env.lang,
     )
 
     is_export_ready = fields.Boolean(compute="_compute_is_export_ready", store=False)
@@ -339,11 +347,17 @@ class ReportFieldExportGS(models.Model):
     def _prepare_export_data(self):
         """Prepare data for export to Google Sheets."""
         self.ensure_one()
-        records = self._get_record_data()
+        localized = self.use_localized_values and self.export_lang
+        export = self.with_context(lang=self.export_lang) if localized else self
+        records = export._get_record_data()
         if not records:
             return {}, {}
 
-        columns = self._get_export_columns()
+        columns = export._get_export_columns()
+        if localized:
+            for col in columns:
+                if col["field"].ttype == "selection":
+                    col["selection"] = export._get_selection_labels(col["field"])
 
         serialized_data = {}
         for record_id, record in records.items():
@@ -351,6 +365,8 @@ class ReportFieldExportGS(models.Model):
             for col in columns:
                 source = record[col["path"]] if col["path"] else record
                 value = source[col["field"].name]
+                if selection := col.get("selection"):
+                    value = selection.get(value, value)
                 row.append(
                     self._serialize_value(
                         value,
@@ -363,6 +379,12 @@ class ReportFieldExportGS(models.Model):
 
         headers_dict = {col["header"]: i for i, col in enumerate(columns)}
         return serialized_data, headers_dict
+
+    def _get_selection_labels(self, field):
+        """Map selection keys of ``field`` (ir.model.fields) to labels in
+        the context language."""
+        model_field = self.env[field.model]._fields[field.name]
+        return dict(model_field._description_selection(self.env))
 
     def get_spreadsheet_settings(self):
         """Get Google Sheets configuration."""
