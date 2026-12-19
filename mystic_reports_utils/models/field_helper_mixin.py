@@ -93,12 +93,14 @@ class FieldHelperMixin(models.AbstractModel):
         ``options["tz"]`` and formatted with ``options["datetime_format"]``.
         """
         if options and isinstance(value, datetime.datetime):
-            local = fields.Datetime.context_timestamp(
-                self.with_context(tz=options.get("tz") or "UTC"), value
-            ).replace(tzinfo=None)
+            datetime_value = value
+            if tz := options.get("tz"):
+                datetime_value = fields.Datetime.context_timestamp(
+                    self.with_context(tz=tz), value
+                ).replace(tzinfo=None)
             if datetime_format := options.get("datetime_format"):
-                return local.strftime(datetime_format)
-            return local.isoformat()
+                return datetime_value.strftime(datetime_format)
+            return datetime_value.isoformat()
         return value.isoformat()
 
     def escape_for_gsheet(self, value: str) -> str:
