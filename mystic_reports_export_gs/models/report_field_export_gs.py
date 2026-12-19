@@ -71,23 +71,6 @@ class ReportFieldExportGSField(models.Model):
         for line in self:
             line.sub_field_count = len(line.sub_field_ids)
 
-    def _needs_datetime_format(self):
-        """True when the line customizes Datetime output."""
-        self.ensure_one()
-        return bool(self.datetime_format or self.export_tz)
-
-    def _format_datetime(self, value):
-        """Format a UTC datetime in the line's timezone and format."""
-        self.ensure_one()
-        if not value:
-            return ""
-        local = fields.Datetime.context_timestamp(
-            self.with_context(tz=self.export_tz or "UTC"), value
-        )
-        if not self.datetime_format:
-            return local.replace(tzinfo=None).isoformat()
-        return local.strftime(self.datetime_format)
-
     @api.onchange("field_id")
     def _onchange_field_id(self):
         """Drop related-model fields when the line is no longer a Many2one."""
@@ -306,12 +289,13 @@ class ReportFieldExportGS(models.Model):
     def _get_export_columns(self):
         """Flatten field lines into export column specs.
 
-        Each spec is ``{"header", "field", "path", "line"}`` where ``path`` is the
+        Each spec is ``{"header", "field", "path"}`` where ``path`` is the
         Many2one field name to hop through before reading ``field`` (``None``
         for a direct column). A Many2one line with several related-model
         fields selected expands to one column per sub-field. A line
         producing a single column (no sub-field, or exactly one) uses its
-        ``alias`` as the header when set.
+        ``alias`` as the header when set. A direct Datetime column also
+        carries timezone/format ``options`` for ``_serialize_value``.
         """
         columns = []
         for line in self.field_line_ids.sorted("sequence"):
@@ -324,7 +308,6 @@ class ReportFieldExportGS(models.Model):
                             f"{sub.field_description}",
                             "field": sub,
                             "path": field.name,
-                            "line": line,
                         }
                     )
             elif field.ttype == "many2one" and line.sub_field_ids:
@@ -335,18 +318,22 @@ class ReportFieldExportGS(models.Model):
                         or f"{field.field_description} / {sub.field_description}",
                         "field": sub,
                         "path": field.name,
-                        "line": line,
                     }
                 )
             else:
-                columns.append(
-                    {
-                        "header": line.alias or field.field_description,
-                        "field": field,
-                        "path": None,
-                        "line": line,
+                column = {
+                    "header": line.alias or field.field_description,
+                    "field": field,
+                    "path": None,
+                }
+                if field.ttype == "datetime" and (
+                    line.export_tz or line.datetime_format
+                ):
+                    column["options"] = {
+                        "tz": line.export_tz,
+                        "datetime_format": line.datetime_format,
                     }
-                )
+                columns.append(column)
         return columns
 
     def _prepare_export_data(self):
@@ -364,13 +351,12 @@ class ReportFieldExportGS(models.Model):
             for col in columns:
                 source = record[col["path"]] if col["path"] else record
                 value = source[col["field"].name]
-                line = col["line"]
-                if col["field"].ttype == "datetime" and line._needs_datetime_format():
-                    row.append(line._format_datetime(value))
-                    continue
                 row.append(
                     self._serialize_value(
-                        value, with_escape=True, field_type=col["field"].ttype
+                        value,
+                        with_escape=True,
+                        field_type=col["field"].ttype,
+                        options=col.get("options"),
                     )
                 )
             serialized_data[record_id] = row

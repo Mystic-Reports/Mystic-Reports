@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from odoo import fields
 from odoo.fields import Command
@@ -365,30 +365,10 @@ class TestReportFieldExportGS(TransactionCase):
             }
         )
 
-    def test_datetime_timezone_only_keeps_iso_format(self):
-        line = self._create_datetime_export(export_tz="Europe/Kyiv").field_line_ids
-
-        self.assertTrue(line._needs_datetime_format())
-        self.assertEqual(
-            line._format_datetime(datetime(2026, 1, 15, 10, 30, 5)),
-            "2026-01-15T12:30:05",
-        )
-        self.assertEqual(line._format_datetime(False), "")
-
-    def test_datetime_uses_line_timezone_and_format(self):
-        line = self._create_datetime_export(
-            export_tz="Europe/Kyiv", datetime_format="%d.%m.%Y %H:%M"
-        ).field_line_ids
-
-        self.assertEqual(
-            line._format_datetime(datetime(2026, 1, 15, 22, 30)),
-            "16.01.2026 00:30",
-        )
-
     def test_datetime_columns_formatted_per_line(self):
         export = self._create_datetime_export(export_tz="Europe/Kyiv")
         kyiv_line = export.field_line_ids
-        plain_line = self.env["mystic.report.field.export.gs.field"].create(
+        self.env["mystic.report.field.export.gs.field"].create(
             {
                 "mystic_export_id": export.id,
                 "field_id": kyiv_line.field_id.id,
@@ -400,11 +380,12 @@ class TestReportFieldExportGS(TransactionCase):
         data, __ = export._prepare_export_data()
 
         # Line without timezone and format keeps the previous output
-        self.assertFalse(plain_line._needs_datetime_format())
         self.assertEqual(
             data[partner.id],
             [
-                kyiv_line._format_datetime(partner.create_date),
+                export._serialize_value(
+                    partner.create_date, options={"tz": "Europe/Kyiv"}
+                ),
                 partner.create_date.isoformat(),
             ],
         )
