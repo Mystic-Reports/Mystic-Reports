@@ -12,11 +12,16 @@ class FieldHelperMixin(models.AbstractModel):
     _name = "mystic.field.helper.mixin"
     _description = "Mystic Field Helper Mixin"
 
-    def _serialize_value(self, value, _depth=0, with_escape=False, field_type=None):
+    def _serialize_value(
+        self, value, _depth=0, with_escape=False, field_type=None, options=None
+    ):
         """Convert Odoo field values to chart-compatible scalars (recursive)
 
         :param field_type: the type of the field the value was read from, as
             ``ir.model.fields`` names it, when the caller knows it
+        :param options: extra formatting options:
+            ``tz`` - timezone to convert UTC datetimes to,
+            ``datetime_format`` - strftime format for datetimes
         """
         if _depth > 10:
             return ""
@@ -46,7 +51,7 @@ class FieldHelperMixin(models.AbstractModel):
                 fields.Date,
             ),
         ):
-            return value.isoformat() if value else ""
+            return self._format_datetime(value, options) if value else ""
 
         if isinstance(value, tuple):
             inner = value[1] if len(value) > 1 else value[0]
@@ -80,6 +85,23 @@ class FieldHelperMixin(models.AbstractModel):
             return self.escape_for_gsheet(text) if with_escape else text
 
         return ""
+
+    def _format_datetime(self, value, options=None):
+        """Serialize a date/time value; ISO format by default.
+
+        A datetime with ``options`` is converted from UTC to
+        ``options["tz"]`` and formatted with ``options["datetime_format"]``.
+        """
+        if options and isinstance(value, datetime.datetime):
+            datetime_value = value
+            if tz := options.get("tz"):
+                datetime_value = fields.Datetime.context_timestamp(
+                    self.with_context(tz=tz), value
+                ).replace(tzinfo=None)
+            if datetime_format := options.get("datetime_format"):
+                return datetime_value.strftime(datetime_format)
+            return datetime_value.isoformat()
+        return value.isoformat()
 
     def escape_for_gsheet(self, value: str) -> str:
         if value.startswith(("+", "=")):

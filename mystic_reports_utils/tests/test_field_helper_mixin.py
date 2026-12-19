@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from odoo.tests.common import TransactionCase
 
 
@@ -68,3 +70,41 @@ class TestSerializeValue(TransactionCase):
         self.assertEqual(self.helper._serialize_value("text"), "text")
         self.assertEqual(self.helper._serialize_value(42), "42")
         self.assertEqual(self.helper._serialize_value(False), "")
+
+    def test_datetime_without_options_iso(self):
+        self.assertEqual(
+            self.helper._serialize_value(datetime(2026, 1, 15, 10, 30, 5)),
+            "2026-01-15T10:30:05",
+        )
+
+    def test_datetime_timezone_option(self):
+        # Kyiv is UTC+2 in winter
+        self.assertEqual(
+            self.helper._serialize_value(
+                datetime(2026, 1, 15, 10, 30, 5), options={"tz": "Europe/Kyiv"}
+            ),
+            "2026-01-15T12:30:05",
+        )
+
+    def test_datetime_timezone_and_format_options(self):
+        self.assertEqual(
+            self.helper._serialize_value(
+                datetime(2026, 1, 15, 22, 30, 5),
+                options={"tz": "Europe/Kyiv", "datetime_format": "%d.%m.%Y %H:%M"},
+            ),
+            "16.01.2026 00:30",
+        )
+
+    def test_datetime_format_option_in_utc(self):
+        self.assertEqual(
+            self.helper._serialize_value(
+                datetime(2026, 1, 15, 10, 30, 5),
+                options={"datetime_format": "%Y-%m-%d %H:%M:%S"},
+            ),
+            "2026-01-15 10:30:05",
+        )
+
+    def test_empty_datetime_with_options(self):
+        self.assertEqual(
+            self.helper._serialize_value(False, options={"tz": "Europe/Kyiv"}), ""
+        )
