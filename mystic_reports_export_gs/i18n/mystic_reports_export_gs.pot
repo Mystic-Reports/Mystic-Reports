@@ -164,6 +164,11 @@ msgid "Date Field Name"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__datetime_format
+msgid "Datetime Format"
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__depends
 msgid "Dependencies"
 msgstr ""
@@ -185,11 +190,6 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__domain
 msgid "Domain"
-msgstr ""
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
-msgid "Enable Ordered Tracking"
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -370,13 +370,6 @@ msgid ""
 "Note that it can significantly reduce performance if the target model\n"
 "of the field contains a lot of records; usually used on models with\n"
 "few records (e.g. Stages, Job Positions, Event Types, etc.)."
-msgstr ""
-
-#. module: mystic_reports_export_gs
-#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
-msgid ""
-"If set every modification done to this field is tracked. Value is used to "
-"order tracking values."
 msgstr ""
 
 #. module: mystic_reports_export_gs
@@ -724,6 +717,16 @@ msgid "The technical name of the model this field belongs to"
 msgstr ""
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__export_tz
+msgid "Timezone"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__export_tz
+msgid "Timezone for exported Datetime values. Empty means UTC."
+msgstr ""
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__translate
 msgid "Translatable"
 msgstr ""
@@ -759,4 +762,9 @@ msgstr ""
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__company_dependent
 msgid "Whether values for this field is company dependent"
+msgstr ""
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__datetime_format
+msgid "strftime format for exported Datetime values."
 msgstr ""

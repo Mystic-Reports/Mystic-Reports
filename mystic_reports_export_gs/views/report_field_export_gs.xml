@@ -126,6 +126,13 @@
                                    width="200px"
                                    readonly="sub_field_count &gt; 1"
                                    placeholder="Custom column header (optional)..."/>
+                            <field name="export_tz"
+                                   optional="show"
+                                   invisible="field_ttype != 'datetime'"/>
+                            <field name="datetime_format"
+                                   optional="show"
+                                   placeholder="%Y-%m-%d %H:%M:%S"
+                                   invisible="field_ttype != 'datetime'"/>
                         </list>
                     </field>
                 </sheet>

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.fields import Command
@@ -345,4 +345,66 @@ class TestReportFieldExportGS(TransactionCase):
         self.assertEqual(
             set(self.env["res.partner"].search(action["domain"]).mapped("name")),
             {"Matching Count Test A", "Matching Count Test B"},
+        )
+
+    def _create_datetime_export(self, **line_vals):
+        model = self.env["ir.model"]._get("res.partner")
+        create_date_field = self.env["ir.model.fields"].search(
+            [("model_id", "=", model.id), ("name", "=", "create_date")],
+            limit=1,
+        )
+        return self.env["mystic.report.field.export.gs"].create(
+            {
+                "name": "Datetime Export",
+                "model_id": model.id,
+                "date_field_id": create_date_field.id,
+                "period_type": "this_month",
+                "field_line_ids": [
+                    Command.create({"field_id": create_date_field.id, **line_vals}),
+                ],
+            }
+        )
+
+    def test_datetime_timezone_only_keeps_iso_format(self):
+        line = self._create_datetime_export(export_tz="Europe/Kyiv").field_line_ids
+
+        self.assertTrue(line._needs_datetime_format())
+        self.assertEqual(
+            line._format_datetime(datetime(2026, 1, 15, 10, 30, 5)),
+            "2026-01-15T12:30:05",
+        )
+        self.assertEqual(line._format_datetime(False), "")
+
+    def test_datetime_uses_line_timezone_and_format(self):
+        line = self._create_datetime_export(
+            export_tz="Europe/Kyiv", datetime_format="%d.%m.%Y %H:%M"
+        ).field_line_ids
+
+        self.assertEqual(
+            line._format_datetime(datetime(2026, 1, 15, 22, 30)),
+            "16.01.2026 00:30",
+        )
+
+    def test_datetime_columns_formatted_per_line(self):
+        export = self._create_datetime_export(export_tz="Europe/Kyiv")
+        kyiv_line = export.field_line_ids
+        plain_line = self.env["mystic.report.field.export.gs.field"].create(
+            {
+                "mystic_export_id": export.id,
+                "field_id": kyiv_line.field_id.id,
+                "sequence": kyiv_line.sequence + 1,
+            }
+        )
+        partner = self.env["res.partner"].create({"name": "Datetime Export Test"})
+
+        data, __ = export._prepare_export_data()
+
+        # Line without timezone and format keeps the previous output
+        self.assertFalse(plain_line._needs_datetime_format())
+        self.assertEqual(
+            data[partner.id],
+            [
+                kyiv_line._format_datetime(partner.create_date),
+                partner.create_date.isoformat(),
+            ],
         )
