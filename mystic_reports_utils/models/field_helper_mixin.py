@@ -41,9 +41,6 @@ class FieldHelperMixin(models.AbstractModel):
         if isinstance(value, str):
             return self.escape_for_gsheet(value) if with_escape else value
 
-        if isinstance(value, datetime.datetime) and options:
-            return self._format_datetime(value, options)
-
         if isinstance(
             value,
             (
@@ -54,7 +51,7 @@ class FieldHelperMixin(models.AbstractModel):
                 fields.Date,
             ),
         ):
-            return value.isoformat() if value else ""
+            return self._format_datetime(value, options) if value else ""
 
         if isinstance(value, tuple):
             inner = value[1] if len(value) > 1 else value[0]
@@ -89,15 +86,20 @@ class FieldHelperMixin(models.AbstractModel):
 
         return ""
 
-    def _format_datetime(self, value, options):
-        """Convert a UTC datetime to ``options["tz"]`` and format it with
-        ``options["datetime_format"]``; ISO format when no format given."""
-        local = fields.Datetime.context_timestamp(
-            self.with_context(tz=options.get("tz") or "UTC"), value
-        ).replace(tzinfo=None)
-        if datetime_format := options.get("datetime_format"):
-            return local.strftime(datetime_format)
-        return local.isoformat()
+    def _format_datetime(self, value, options=None):
+        """Serialize a date/time value; ISO format by default.
+
+        A datetime with ``options`` is converted from UTC to
+        ``options["tz"]`` and formatted with ``options["datetime_format"]``.
+        """
+        if options and isinstance(value, datetime.datetime):
+            local = fields.Datetime.context_timestamp(
+                self.with_context(tz=options.get("tz") or "UTC"), value
+            ).replace(tzinfo=None)
+            if datetime_format := options.get("datetime_format"):
+                return local.strftime(datetime_format)
+            return local.isoformat()
+        return value.isoformat()
 
     def escape_for_gsheet(self, value: str) -> str:
         if value.startswith(("+", "=")):

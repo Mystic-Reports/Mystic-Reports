@@ -1,0 +1,1 @@
+- [ADD] The *options* parameter in helper._serialize_value
