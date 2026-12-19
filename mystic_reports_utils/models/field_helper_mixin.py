@@ -12,11 +12,16 @@ class FieldHelperMixin(models.AbstractModel):
     _name = "mystic.field.helper.mixin"
     _description = "Mystic Field Helper Mixin"
 
-    def _serialize_value(self, value, _depth=0, with_escape=False, field_type=None):
+    def _serialize_value(
+        self, value, _depth=0, with_escape=False, field_type=None, options=None
+    ):
         """Convert Odoo field values to chart-compatible scalars (recursive)
 
         :param field_type: the type of the field the value was read from, as
             ``ir.model.fields`` names it, when the caller knows it
+        :param options: extra formatting options:
+            ``tz`` - timezone to convert UTC datetimes to,
+            ``datetime_format`` - strftime format for datetimes
         """
         if _depth > 10:
             return ""
@@ -35,6 +40,9 @@ class FieldHelperMixin(models.AbstractModel):
 
         if isinstance(value, str):
             return self.escape_for_gsheet(value) if with_escape else value
+
+        if isinstance(value, datetime.datetime) and options:
+            return self._format_datetime(value, options)
 
         if isinstance(
             value,
@@ -80,6 +88,16 @@ class FieldHelperMixin(models.AbstractModel):
             return self.escape_for_gsheet(text) if with_escape else text
 
         return ""
+
+    def _format_datetime(self, value, options):
+        """Convert a UTC datetime to ``options["tz"]`` and format it with
+        ``options["datetime_format"]``; ISO format when no format given."""
+        local = fields.Datetime.context_timestamp(
+            self.with_context(tz=options.get("tz") or "UTC"), value
+        ).replace(tzinfo=None)
+        if datetime_format := options.get("datetime_format"):
+            return local.strftime(datetime_format)
+        return local.isoformat()
 
     def escape_for_gsheet(self, value: str) -> str:
         if value.startswith(("+", "=")):
