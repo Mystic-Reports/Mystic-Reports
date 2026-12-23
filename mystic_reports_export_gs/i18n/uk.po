@@ -214,6 +214,11 @@ msgid "Domain"
 msgstr "Домен"
 
 #. module: mystic_reports_export_gs
+#: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid "Enable Ordered Tracking"
+msgstr "Увімкнути впорядковане відстеження"
+
+#. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs__cron_enabled
 msgid "Enable Scheduled Export"
 msgstr "Увімкнути запланований експорт"
@@ -408,6 +413,15 @@ msgstr ""
 "Зверніть увагу, що це може суттєво знизити продуктивність, якщо цільова модель\n"
 "поля містить багато записів; зазвичай використовується для моделей з\n"
 "небагатьма записами (наприклад, Етапи, Посади, Типи подій тощо)."
+
+#. module: mystic_reports_export_gs
+#: model:ir.model.fields,help:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__tracking
+msgid ""
+"If set every modification done to this field is tracked. Value is used to "
+"order tracking values."
+msgstr ""
+"Якщо встановлено, відстежується кожна зміна цього поля. Значення визначає "
+"порядок значень відстеження."
 
 #. module: mystic_reports_export_gs
 #: model:ir.model.fields,field_description:mystic_reports_export_gs.field_mystic_report_field_export_gs_field__modules

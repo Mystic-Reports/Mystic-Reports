@@ -1,0 +1,260 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* example_mystic_dashboard_widget
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 09:15+0000\n"
+"PO-Revision-Date: 2026-12-23 09:15+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__mystic_period_id
+msgid "A period relative to the dashboard period, or to today"
+msgstr "Період відносно періоду дашборду або сьогоднішнього дня"
+
+#. module: example_mystic_dashboard_widget
+#. odoo-javascript
+#: code:addons/example_mystic_dashboard_widget/static/src/counter_view.js:0
+msgid "Add counter"
+msgstr "Додати лічильник"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__aggregatable_field_ids
+msgid "Aggregatable Fields"
+msgstr "Поля для агрегації"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields.selection,name:example_mystic_dashboard_widget.selection__mystic_dashboard_item__item_model__example_counter_widget
+msgid "Counter (example)"
+msgstr "Лічильник (приклад)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model,name:example_mystic_dashboard_widget.model_example_counter_widget
+msgid "Counter Widget (example)"
+msgstr "Віджет-лічильник (приклад)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__create_uid
+msgid "Created by"
+msgstr "Створено (ким)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__create_date
+msgid "Created on"
+msgstr "Створено (коли)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__domain
+msgid "Custom Domain"
+msgstr "Власний домен"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__custom_end_date
+msgid "Custom End Date"
+msgstr "Власна дата завершення"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__custom_start_date
+msgid "Custom Start Date"
+msgstr "Власна дата початку"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model,name:example_mystic_dashboard_widget.model_mystic_dashboard_item
+msgid "Dashboard Item (Polymorphic Widget Container)"
+msgstr "Елемент дашборду (Поліморфний контейнер віджету)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__date_field_id
+msgid "Date Field"
+msgstr "Поле дати"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__date_field_name
+msgid "Date Field Name"
+msgstr "Назва поля дати"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__display_name
+msgid "Display Name"
+msgstr "Назва відображення"
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid "Filter"
+msgstr "Фільтр"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__filter_ids
+msgid "Filters"
+msgstr "Фільтри"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__fixed_start_date
+msgid "Fixed Start Date"
+msgstr "Фіксована дата початку"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__groupable_field_ids
+msgid "Groupable Fields"
+msgstr "Поля для групування"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__id
+msgid "ID"
+msgstr "ID"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__override_dashboard_period
+msgid ""
+"If enabled, widget uses its own period configuration instead of the "
+"dashboard's period."
+msgstr ""
+"Якщо ввімкнено, віджет використовує власний період замість періоду з "
+"дашборда."
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_mystic_dashboard_item__item_model
+msgid "Item Type"
+msgstr "Тип елемента"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__write_uid
+msgid "Last Updated by"
+msgstr "Востаннє оновлено (ким)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__write_date
+msgid "Last Updated on"
+msgstr "Востаннє оновлено (коли)"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__model_id
+msgid "Model"
+msgstr "Модель"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__model_name
+msgid "Model Technical Name"
+msgstr "Технічна назва моделі"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__mystic_period_id
+msgid "Mystic Period"
+msgstr "Період Mystic"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__name
+msgid "Name"
+msgstr "Назва"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__note
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid "Note"
+msgstr "Примітка"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__domain
+msgid ""
+"Optional domain filter as Python expression. Available variables: time, "
+"datetime, uid (the current user). Example: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
+msgstr ""
+"Необов'язковий фільтр домену як вираз Python. Доступні змінні: time, "
+"datetime, uid (поточний користувач). Приклад: [('state', '=', 'done'), "
+"('user_id', '=', uid)]"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__override_dashboard_period
+msgid "Override Dashboard Period"
+msgstr "Перевизначити період дашборду"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__period_type
+msgid "Period Type"
+msgstr "Тип періоду"
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid ""
+"Placeholders in the title and the note, filled with the period of the figure:\n"
+"                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}."
+msgstr ""
+"Заповнювачі в заголовку та примітці, які заповнюються періодом показника:\n"
+"                                    {period}, {period_label}, {start_date}, {end_date}, {start_datetime}, {end_datetime}, {date_today}, {datetime_now}."
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__filter_ids
+msgid "Shared filters: records must match the domain and all of them."
+msgstr ""
+"Спільні фільтри: записи мають відповідати домену та всім цим фільтрам."
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__title
+msgid ""
+"Shown above the widget, its placeholders filled; empty, the name is shown. "
+"The name is what the widget is listed by."
+msgstr ""
+"Показується над віджетом, із заповненими заповнювачами; якщо порожній, "
+"показується назва. За назвою віджет значиться у списках."
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__note
+msgid ""
+"Shown under the widget, on screen and on paper: what the data includes, "
+"where it comes from, how to read it."
+msgstr ""
+"Показується під віджетом, на екрані та на папері: що охоплюють дані, звідки "
+"вони, як їх читати."
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid "Shown under the widget: what the data includes, where it comes from..."
+msgstr "Показується під віджетом: що охоплюють дані, звідки вони..."
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__system
+msgid "System"
+msgstr "Системний"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_example_counter_widget__system
+msgid "System widgets cannot be edited or deleted by users"
+msgstr "Системні віджети не можуть редагуватися або видалятися користувачами"
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid "The model whose records are counted"
+msgstr "Модель, записи якої підраховуються"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,field_description:example_mystic_dashboard_widget.field_example_counter_widget__title
+msgid "Title"
+msgstr "Заголовок"
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid ""
+"Title shown above it: the name when empty, placeholders such as {period} "
+"allowed"
+msgstr ""
+"Заголовок над віджетом: якщо порожній — назва; можна використовувати "
+"заповнювачі, як-от {period}"
+
+#. module: example_mystic_dashboard_widget
+#: model:ir.model.fields,help:example_mystic_dashboard_widget.field_mystic_dashboard_item__item_model
+msgid "Type of widget this item references"
+msgstr "Тип віджета, на який посилається цей елемент"
+
+#. module: example_mystic_dashboard_widget
+#: model_terms:ir.ui.view,arch_db:example_mystic_dashboard_widget.view_example_counter_widget_form
+msgid "Widget name"
+msgstr "Назва віджета"
