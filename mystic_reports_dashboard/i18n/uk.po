@@ -24,6 +24,134 @@ msgstr "#c9daf8"
 
 #. module: mystic_reports_dashboard
 #. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__share
+msgid "% Matching"
+msgstr "% відповідних"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid "% Matching needs a condition: the records it counts as matching."
+msgstr "«% відповідних» потребує умови: записів, які вважаються відповідними."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__change
+msgid "% change"
+msgstr "% зміни"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_col
+msgid "% of Column"
+msgstr "% від стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_parent
+msgid "% of Parent Group"
+msgstr "% від батьківської групи"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_row
+msgid "% of Row"
+msgstr "% від рядка"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__show_values_as__pct_total
+msgid "% of Total"
+msgstr "% від підсумку"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "% of column"
+msgstr "% від стовпця"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "% of parent group"
+msgstr "% від батьківської групи"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "% of row"
+msgstr "% від рядка"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "% of total"
+msgstr "% від підсумку"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid "%(agg)s aggregation requires a field"
+msgstr "Агрегація %(agg)s потребує поля"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid "%(condition)s is not a domain."
+msgstr "%(condition)s не є доменом."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set.py:0
+msgid "%(field)s is a field of %(field_model)s, not of %(model)s."
+msgstr "«%(field)s» — поле моделі %(field_model)s, а не %(model)s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "%(label)s (%% change from %(period)s)"
+msgstr "%(label)s (зміна у %% порівняно з: %(period)s)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "%(label)s (difference from %(period)s)"
+msgstr "%(label)s (різниця порівняно з: %(period)s)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "%(left)s of %(total)s, the rest taken by the lines above"
+msgstr "%(left)s з %(total)s, решту взяли рядки вище"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/tools/listed_groups.py:0
+msgid "%(set)s lists %(target)s; %(field)s is a %(type)s field."
+msgstr ""
+"Набір «%(set)s» перелічує «%(target)s», а поле «%(field)s» має тип %(type)s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/tools/listed_groups.py:0
+msgid ""
+"%(set)s lists records of %(set_model)s; %(field)s refers to %(relation)s."
+msgstr ""
+"Набір «%(set)s» перелічує записи моделі %(set_model)s, а поле «%(field)s» "
+"посилається на %(relation)s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/tools/listed_groups.py:0
+msgid "%(set)s lists values %(field)s does not have: %(values)s."
+msgstr ""
+"Набір «%(set)s» перелічує значення, яких немає в полі «%(field)s»: "
+"%(values)s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "%(value)s is not a value of %(field)s."
+msgstr "%(value)s не є значенням поля «%(field)s»."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_palette.py:0
 msgid "%s (copy)"
 msgstr "%s (копія)"
@@ -97,9 +225,17 @@ msgid "A %s view cannot be put on a dashboard."
 msgstr "Подання %s не можна додати на дашборд."
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "A chart cannot count distinct records: add the view as a pivot table."
+msgstr ""
+"Графік не може рахувати унікальні записи: додайте це подання як зведену "
+"таблицю."
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
 msgid "A chart has an axis and one series: group by two fields at most."
 msgstr "Графік має вісь і одну серію: групуйте щонайбільше за двома полями."
@@ -116,6 +252,26 @@ msgid "A dashboard has at most one layout of each kind."
 msgstr "Дашборд має не більше одного макета кожного виду."
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid ""
+"A difference or a change from another period is shown as it is, not as a "
+"percentage of a total."
+msgstr ""
+"Різниця чи зміна порівняно з іншим періодом показується як є, а не як "
+"відсоток від підсумку."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"A distinct count counts the records a Many2one field refers to; %(field)s is"
+" a %(type)s field."
+msgstr ""
+"Кількість унікальних рахує записи, на які посилається поле Many2one; "
+"«%(field)s» має тип %(type)s."
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_palette_view_form
 msgid ""
 "A gradient from the first colour to the last: the\n"
@@ -128,9 +284,41 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "A group of %(set)s is a record of %(model)s."
+msgstr "Група набору «%(set)s» — це запис моделі %(model)s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "A group of %(set)s is a value of %(field)s."
+msgstr "Група набору «%(set)s» — це значення поля «%(field)s»."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_layout.py:0
 msgid "A layout can only place items of its own dashboard."
 msgstr "Макет може розміщувати лише елементи власного дашборду."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"A measure compared with another period needs the widget's date field: the "
+"periods are read on it."
+msgstr ""
+"Вимірюванню, порівнюваному з іншим періодом, потрібне поле дати віджета: "
+"періоди визначаються за ним."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"A measure compares with another period, and the table has no period to count"
+" it from."
+msgstr ""
+"Вимірювання порівнюється з іншим періодом, але таблиця не має періоду, від "
+"якого його відлічити."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_filter
@@ -173,7 +361,7 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
 msgid "A pivot table has one column field: group the columns by one field."
 msgstr ""
@@ -188,6 +376,22 @@ msgstr "Розміщення займає щонайменше одну кліт
 #: model:ir.model.constraint,message:mystic_reports_dashboard.constraint_mystic_dashboard_layout_placement_inside_grid
 msgid "A placement stays within the grid."
 msgstr "Розміщення не виходить за межі сітки."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set.py:0
+msgid "A set of selection values needs the field the values belong to."
+msgstr "Набору значень вибору потрібне поле, якому належать ці значення."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"A table comparing periods cannot group by %(field)s, the date the periods "
+"are read on: the days of each period would not line up."
+msgstr ""
+"Таблиця, що порівнює періоди, не може групувати за полем «%(field)s» — "
+"датою, за якою визначаються періоди: дні періодів не збігатимуться."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_layout_placement__allow_page_break
@@ -213,6 +417,11 @@ msgid "A4"
 msgstr "A4"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__show_values_as__absolute
+msgid "Absolute Value"
+msgstr "Абсолютне значення"
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 msgid "Access Rights"
 msgstr "Права доступу"
@@ -225,12 +434,7 @@ msgstr "Необхідна дія"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__active
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__active
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__active
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__active
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__active
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__active
 msgid "Active"
 msgstr "Активний"
 
@@ -367,6 +571,11 @@ msgid "Allow Page Break"
 msgstr "Дозволити розрив сторінки"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__always
+msgid "Always"
+msgstr "Завжди"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.constraint,message:mystic_reports_dashboard.constraint_mystic_dashboard_layout_placement_layout_item_uniq
 msgid "An item is placed at most once per layout."
 msgstr "Елемент розміщується в макеті не більше одного разу."
@@ -382,11 +591,43 @@ msgstr "Застосувати власний період"
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_palette_view_search
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_search
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
-#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Archived"
 msgstr "Архівовано"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_groups_policy__found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__found
+msgid "As found"
+msgstr "Як є в даних"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__simple_sort_order__asc
+msgid "Ascending (smallest/oldest first)"
+msgstr "За зростанням (спершу найменші/найстаріші)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_simple.py:0
+msgid "At least one column is required for simple tables."
+msgstr "Простій таблиці потрібен принаймні один стовпець."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"At least one row dimension is required for pivot tables. Add dimensions in "
+"'Row Dimensions'."
+msgstr ""
+"Зведеній таблиці потрібен принаймні один вимір рядків. Додайте виміри в "
+"«Розмірності рядків»."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "At least one row dimension required"
+msgstr "Потрібен принаймні один вимір рядків"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__message_attachment_count
@@ -406,7 +647,11 @@ msgid "Automatically determined from field type"
 msgstr "Автоматично визначено з типу поля"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__avg
 msgid "Average"
 msgstr "Середнє"
 
@@ -417,6 +662,7 @@ msgstr "Стовпчик"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__chart_type__bar
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__chart_type__bar
 msgid "Bar Chart"
 msgstr "Стовпчикова діаграма"
 
@@ -442,6 +688,7 @@ msgstr "Сині"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__legend_position__bottom
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__legend_position__bottom
 msgid "Bottom"
 msgstr "Знизу"
 
@@ -507,6 +754,11 @@ msgid "Categories (Slices)"
 msgstr "Категорії (скибини)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_type__category
+msgid "Category"
+msgstr "Категорія"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__center
 msgid "Center"
 msgstr "По центру"
@@ -534,6 +786,11 @@ msgstr "Дата зміни"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter_history__summary
 msgid "Changes"
 msgstr "Зміни"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__widget_type__chart
+msgid "Chart"
+msgstr "Графік"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model,name:mystic_reports_dashboard.model_mystic_dashboard_palette
@@ -565,6 +822,14 @@ msgstr "Графіки"
 
 #. module: mystic_reports_dashboard
 #. odoo-python
+#: code:addons/mystic_reports_dashboard/tools/listed_groups.py:0
+msgid "Choose the group set %(field)s must show, or show its groups as found."
+msgstr ""
+"Оберіть набір груп, який має показувати поле «%(field)s», або показуйте його"
+" групи як є в даних."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
 msgid "Choose the predefined period to open with."
 msgstr "Оберіть попередньо визначений період, з яким відкривати."
@@ -576,12 +841,13 @@ msgid "Clear"
 msgstr "Очистити"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__color
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette_color__color
 msgid "Color"
 msgstr "Колір"
 
 #. module: mystic_reports_dashboard
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__color_scale
 msgid "Color Scale"
 msgstr "Колірна шкала"
 
@@ -592,9 +858,20 @@ msgid "Colors"
 msgstr "Кольори"
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Colour scale"
+msgstr "Колірна шкала"
+
+#. module: mystic_reports_dashboard
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_colour_blind_safe
 msgid "Colour-blind safe"
 msgstr "Безпечна для дальтоніків"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_simple.py:0
+msgid "Column '%s' is not a field of the widget's model."
+msgstr "Стовпець «%s» не є полем моделі віджета."
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -669,6 +946,21 @@ msgid "Columns"
 msgstr "Стовпці"
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Compare with another period"
+msgstr "Порівняння з іншим періодом"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison_period_id
+msgid "Compared with"
+msgstr "Порівняно з"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison
+msgid "Comparison"
+msgstr "Порівняння"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__item_ref
 msgid "Computed reference field for easy access"
 msgstr "Обраховане поле-посилання для зручного доступу"
@@ -731,9 +1023,23 @@ msgid "Copy to another dashboard"
 msgstr "Копіювати на інший дашборд"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__count
 msgid "Count"
 msgstr "Кількість"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid ""
+"Count aggregation should not have a field selected. Use the field's "
+"aggregation (sum, avg, etc.) instead."
+msgstr ""
+"Для агрегації «Кількість» не слід обирати поле. Натомість використайте "
+"агрегацію поля (сума, середнє тощо)."
 
 #. module: mystic_reports_dashboard
 #. odoo-python
@@ -742,6 +1048,8 @@ msgid "Created"
 msgstr "Створено"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__create_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__create_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__create_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__create_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__create_uid
@@ -760,6 +1068,8 @@ msgid "Created by"
 msgstr "Створено (ким)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__create_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__create_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__create_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__create_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__create_date
@@ -909,6 +1219,12 @@ msgid "Dashboard Widget Table Field"
 msgstr "Поле таблиці віджета дашборду"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
+msgid "Dashboard not found"
+msgstr "Дашборд не знайдено"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__dashboard_id
 msgid "Dashboard this item belongs to"
 msgstr "Дашборд до якого відноситься цей елемент"
@@ -940,9 +1256,20 @@ msgid "Data Sources"
 msgstr "Джерела даних"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__widget_type__table
+msgid "Data Table"
+msgstr "Таблиця даних"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_item__item_model__mystic_dashboard_widget
 msgid "Data Widget (Chart/Table)"
 msgstr "Віджет даних (Діаграма/Таблиця)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_multi_widget.py:0
+msgid "Data source not found"
+msgstr "Джерело даних не знайдено"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -972,10 +1299,21 @@ msgid "Date Interval"
 msgstr "Інтервал дати"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "Date Interval is required when using date fields on X-axis."
+msgstr "Для поля дати на осі X потрібен інтервал дати."
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_config_panel.xml:0
 msgid "Date Only"
 msgstr "Лише дата"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_type__date
+msgid "Date/Time"
+msgstr "Дата/час"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__date_field_id
@@ -989,6 +1327,10 @@ msgstr "Дати без записів"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_date_granularity__day
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_interval__day
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__day
 msgid "Day"
 msgstr "День"
 
@@ -1061,12 +1403,20 @@ msgid "Define a period"
 msgstr "Створіть період"
 
 #. module: mystic_reports_dashboard
-#. odoo-javascript
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_item.py:0
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
 msgid "Deleted Widget"
 msgstr "Видалений віджет"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__simple_sort_order__desc
+msgid "Descending (largest/newest first)"
+msgstr "За спаданням (спершу найбільші/найновіші)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__difference
+msgid "Difference"
+msgstr "Різниця"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_decimals
@@ -1108,6 +1458,8 @@ msgid "Display Field"
 msgstr "Поле для відображення"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__display_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__display_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__display_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__display_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__display_name
@@ -1171,6 +1523,19 @@ msgstr "Показувати стовпець \"Загалом\", який ві�
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_show_col_totals
 msgid "Display total row summing values down each column"
 msgstr "Показувати рядок \"Загалом\", який відображає суму за кожен стовпець"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__count_distinct
+msgid "Distinct Count"
+msgstr "Кількість унікальних"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "Distinct count"
+msgstr "Кількість унікальних"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_filter_history_view_form
@@ -1352,6 +1717,32 @@ msgid "Field"
 msgstr "Поле"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+msgid ""
+"Field '%(field)s' cannot be used as a measure: it must be a stored or "
+"compute_sudo related numeric field."
+msgstr ""
+"Поле «%(field)s» не можна використати як вимірювання: це має бути числове "
+"поле, що зберігається, або пов'язане поле з compute_sudo."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+msgid ""
+"Field '%(field)s' cannot be used as the %(role)s field: it must be a stored "
+"field, or a related/inherited field with compute_sudo enabled."
+msgstr ""
+"Поле «%(field)s» не можна використати як поле «%(role)s»: це має бути поле, "
+"що зберігається, або пов'язане/успадковане поле з увімкненим compute_sudo."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__field_name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__field_name
+msgid "Field Name"
+msgstr "Назва поля"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__field_type
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__field_type
 msgid "Field Type"
@@ -1473,9 +1864,24 @@ msgid "Followers (Partners)"
 msgstr "Підписники (Партнери)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__tree
+msgid ""
+"For records that form a tree: whether everything under this record joins its"
+" group, with or without the record itself. Leave empty for the record alone."
+msgstr ""
+"Для записів, що утворюють дерево: чи входить до групи все, що під цим "
+"записом, разом із самим записом або без нього. Залиште порожнім, щоб узяти "
+"лише сам запис."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__format_as_time
 msgid "Format as Time (HH:mm)"
 msgstr "Формат часу (ГГ:хх)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_row_label_width__full
+msgid "Full Width"
+msgstr "На всю ширину"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -1501,10 +1907,16 @@ msgid "Group By"
 msgstr "Групувати за"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_dataviz_group_set
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__group_set_id
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Group Set"
 msgstr "Набір груп"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_dataviz_group_set_line
+msgid "Group Set Line"
+msgstr "Рядок набору груп"
 
 #. module: mystic_reports_dashboard
 #: model:ir.actions.act_window,name:mystic_reports_dashboard.action_dataviz_group_set
@@ -1520,7 +1932,7 @@ msgstr "Групувати дати за днем, тижнем, місяцем 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
 msgid "Group the graph by a field first: that is the chart's axis."
 msgstr "Спершу згрупуйте графік за полем: це вісь графіка."
@@ -1528,7 +1940,7 @@ msgstr "Спершу згрупуйте графік за полем: це ві�
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
 msgid "Group the pivot's rows by a field first."
 msgstr "Спершу згрупуйте рядки зведеної таблиці за полем."
@@ -1573,6 +1985,7 @@ msgstr ""
 "за замовчуванням."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__line_ids
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.dataviz_group_set_view_form
 msgid "Groups"
 msgstr "Групи"
@@ -1582,6 +1995,16 @@ msgstr "Групи"
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Groups Shown"
 msgstr "Показані групи"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/tools/listed_groups.py:0
+msgid ""
+"Groups can be listed for a Many2one or Selection field only; %(field)s is a "
+"%(type)s field."
+msgstr ""
+"Групи можна перелічити лише для поля Many2one або Selection; «%(field)s» має"
+" тип %(type)s."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__viewer_group_ids
@@ -1678,6 +2101,11 @@ msgid "History of %s"
 msgstr "Історія фільтра %s"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_header_orientation__horizontal
+msgid "Horizontal"
+msgstr "Горизонтально"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_align
 msgid "Horizontal alignment of the text"
 msgstr "Горизонтальне вирівнювання тексту"
@@ -1720,6 +2148,8 @@ msgid "How to render this data source"
 msgstr "Як відображати це джерело даних"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__id
@@ -1770,21 +2200,6 @@ msgstr "Зображення"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
 msgid "In no layout: remove it from the dashboard"
 msgstr "Немає в жодному макеті: вилучити з дашборду"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__active
-msgid "Inactive items are hidden from dashboard view"
-msgstr "Неактивні елементи будуть приховані з дашборду"
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__active
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__active
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__active
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_mixin__active
-msgid "Inactive widgets are archived and show placeholder in dashboard view"
-msgstr ""
-"Неактивні віджети архівуються та показуються як заповнювач у вигляді "
-"дашборду"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_static_widget_form
@@ -1921,6 +2336,8 @@ msgid "Last Quarter"
 msgstr "Минулий квартал"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__write_uid
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__write_uid
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__write_uid
@@ -1939,6 +2356,8 @@ msgid "Last Updated by"
 msgstr "Востаннє оновлено (ким)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__write_date
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__write_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__write_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__write_date
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__write_date
@@ -1994,7 +2413,9 @@ msgstr "Вийти з редактора та показати дашборд"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__legend_position__left
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__y_axis_position__left
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__left
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__legend_position__left
 msgid "Left"
 msgstr "Ліворуч"
 
@@ -2023,8 +2444,33 @@ msgstr "Лінія"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__chart_type__line
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__chart_type__line
 msgid "Line Chart"
 msgstr "Лінійна діаграма"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_groups_policy__listed_found
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed_found
+msgid "Listed and found"
+msgstr "Перелічені та наявні"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_groups_policy__listed
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed
+msgid "Listed only"
+msgstr "Лише перелічені"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_groups_policy__listed_others
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__groups_policy__listed_others
+msgid "Listed, rest as Others"
+msgstr "Перелічені, решта — «Інші»"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2070,12 +2516,20 @@ msgid "Managers with Edit Access"
 msgstr "Менеджери з правом редагування"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "Max"
+msgstr "Макс."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__max_records
 msgid "Max Records"
 msgstr "Максимум записів"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__max
 msgid "Maximum"
 msgstr "Максимум"
 
@@ -2101,6 +2555,11 @@ msgid "Measures"
 msgstr "Вимірювання"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__members
+msgid "Members"
+msgstr "Склад"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__message_has_error
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__message_has_error
 msgid "Message Delivery error"
@@ -2113,7 +2572,15 @@ msgid "Messages"
 msgstr "Повідомлення"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "Min"
+msgstr "Мін."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__min
 msgid "Minimum"
 msgstr "Мінімум"
 
@@ -2123,11 +2590,26 @@ msgid "Mixed (Bar + Line)"
 msgstr "Змішана (стовпчик + лінія)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__model_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__res_model
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__res_model
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__model_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__model_id
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_filter_history_view_form
 msgid "Model"
 msgstr "Модель"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__model_has_parent
+msgid "Model Has Parent"
+msgstr "Модель має ієрархію"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__field_model
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__field_model
+msgid "Model Name"
+msgstr "Назва моделі"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__model_name
@@ -2137,7 +2619,17 @@ msgid "Model Technical Name"
 msgstr "Технічна назва моделі"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+msgid "Model is required for preview"
+msgstr "Для попереднього перегляду потрібна модель"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_date_granularity__month
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_interval__month
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__month
 msgid "Month"
 msgstr "Місяць"
 
@@ -2211,6 +2703,8 @@ msgstr "Період Mystic"
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/copy_to_dashboard_dialog.xml:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__name
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_name
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__name
@@ -2245,6 +2739,11 @@ msgid "Named after its settings"
 msgstr "Назва за налаштуваннями"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__never
+msgid "Never for a single measure"
+msgstr "Ніколи для єдиного вимірювання"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter_history__new_domain
 msgid "New Domain"
 msgstr "Новий домен"
@@ -2265,10 +2764,22 @@ msgid "New Name"
 msgstr "Нова назва"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_slots.py:0
+msgid "No"
+msgstr "Ні"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 msgid "No dashboard selected"
 msgstr "Дашборд не обрано"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_multi_widget.py:0
+msgid "No data sources configured"
+msgstr "Джерела даних не налаштовано"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2281,6 +2792,18 @@ msgstr "Немає даних для експорту"
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard.py:0
 msgid "No widget of this kind can be added."
 msgstr "Віджет такого типу не можна додати."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__color_scale__none
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__none
+msgid "None"
+msgstr "Немає"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_slots.py:0
+msgid "Not set"
+msgstr "Не встановлено"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__note
@@ -2297,6 +2820,12 @@ msgstr "Примітка"
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.js:0
 msgid "Nothing is on the grid yet; %s widgets wait to be arranged."
 msgstr "На сітці ще нічого немає; віджетів, що чекають на розміщення: %s."
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "Nothing: all taken by the lines above"
+msgstr "Нічого: усе взяли рядки вище"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__message_needaction_counter
@@ -2323,15 +2852,23 @@ msgid "Number of messages with delivery error"
 msgstr "Кількість повідомлень з помилкою доставки"
 
 #. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__field_id
-msgid "Numeric field to aggregate (leave empty for record count)"
-msgstr ""
-"Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_type__numeric
+msgid "Numeric"
+msgstr "Число"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Numeric field to aggregate per slice"
 msgstr "Числове поле для агрегування на кожну скибину"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__field_id
+msgid ""
+"Numeric field to aggregate; for a distinct count, the many2one whose "
+"different values are counted (leave empty for record count)"
+msgstr ""
+"Числове поле для агрегації; для кількості унікальних — поле many2one, різні "
+"значення якого підраховуються (залиште порожнім для підрахунку записів)"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -2457,11 +2994,18 @@ msgid "Order of dimensions (lower numbers appear first in hierarchy)"
 msgstr "Порядок вимірів (менше значення з'являється першим в ієрархії)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__sequence
+msgid "Order of the groups in the table (lower numbers first)"
+msgstr "Порядок груп у таблиці (менші номери — першими)"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__orientation
 msgid "Orientation"
 msgstr "Орієнтація"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_slots.py:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Others"
 msgstr "Інші"
@@ -2512,6 +3056,7 @@ msgstr "Розрив сторінки перед"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette_color__palette_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette_mixin__palette_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__palette_id
 msgid "Palette"
 msgstr "Палітра"
 
@@ -2532,6 +3077,16 @@ msgstr "Папір"
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__paragraph
 msgid "Paragraph"
 msgstr "Параграф"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
+msgid ""
+"Percentages are only available for Count and Sum measures; %(agg)s cannot be"
+" expressed as a share of a total."
+msgstr ""
+"Відсотки доступні лише для вимірювань «Кількість» і «Сума»; %(agg)s не можна"
+" виразити як частку від підсумку."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2555,10 +3110,27 @@ msgid "Periods"
 msgstr "Періоди"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__chart_type__pie
+msgid "Pie Chart"
+msgstr "Секторна діаграма"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "Pie charts do not support Series/Group fields."
+msgstr "Секторні діаграми не підтримують поле серії/групування."
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/controllers/pivot_export.py:0
 msgid "Pivot %(title)s (%(model_name)s)"
 msgstr "Зведена таблиця %(title)s (%(model_name)s)"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "Pivot Column"
+msgstr "Стовпець зведеної таблиці"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
@@ -2574,6 +3146,17 @@ msgstr "Зведена таблиця заповнює дати"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_ids
 msgid "Pivot Measures"
 msgstr "Вимірювання зведених таблиць"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "Pivot Row"
+msgstr "Рядок зведеної таблиці"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_mode__pivot
+msgid "Pivot Table"
+msgstr "Зведена таблиця"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -2746,8 +3329,33 @@ msgstr "Поставити кожен віджет із палітри на пе
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_date_granularity__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_interval__quarter
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__quarter
 msgid "Quarter"
 msgstr "Квартал"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__record_id
+msgid "Record"
+msgstr "Запис"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__dataviz_group_set_line__tree__subtree
+msgid "Record and whole subtree"
+msgstr "Запис і все піддерево"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__dataviz_group_set__target_type__many2one
+msgid "Records"
+msgstr "Записи"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/dataviz_group_set_line.py:0
+msgid "Records of %(model)s have nothing under them."
+msgstr "Під записами моделі %(model)s немає вкладених записів."
 
 #. module: mystic_reports_dashboard
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_red_yellow_green
@@ -2778,6 +3386,21 @@ msgid "Related Model"
 msgstr "Пов'язана модель"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__color_scale__column
+msgid "Relative to the column"
+msgstr "Відносно стовпця"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__color_scale__table
+msgid "Relative to the dataset"
+msgstr "Відносно набору даних"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__color_scale__row
+msgid "Relative to the row"
+msgstr "Відносно рядка"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.js:0
 msgid "Remove"
@@ -2798,7 +3421,9 @@ msgstr "Вилучити віджет"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__legend_position__right
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__y_axis_position__right
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_align__right
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__legend_position__right
 msgid "Right"
 msgstr "Праворуч"
 
@@ -2852,6 +3477,11 @@ msgid "Save the widget to enable drill-down."
 msgstr "Збережіть віджет, щоб увімкнути деталізацію."
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Scale"
+msgstr "Шкала"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.js:0
@@ -2888,6 +3518,16 @@ msgid "Select a period…"
 msgstr "Оберіть період…"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__field_id
+msgid "Selection Field"
+msgstr "Поле вибору"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__dataviz_group_set__target_type__selection
+msgid "Selection values"
+msgstr "Значення вибору"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
 msgid "Send back to the palette"
@@ -2900,6 +3540,7 @@ msgid "Send every widget back to the palette"
 msgstr "Повернути всі віджети до палітри"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__sequence
@@ -2964,6 +3605,12 @@ msgid "Series Relation Model"
 msgstr "Пов'язана модель серії"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "Series/Group"
+msgstr "Серія/Групування"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__series_field_id
 msgid "Series/Group Field"
 msgstr "Поле для групування"
@@ -2974,23 +3621,28 @@ msgid "Series/Grouping (Optional)"
 msgstr "Серія/Групування (додатково)"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__set_id
+msgid "Set"
+msgstr "Набір"
+
+#. module: mystic_reports_dashboard
 #: model:ir.actions.act_window,name:mystic_reports_dashboard.action_mystic_dashboard_settings
 #: model:ir.ui.menu,name:mystic_reports_dashboard.mystic_dashboard_menu_settings
 msgid "Settings"
 msgstr "Налаштування"
 
 #. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_color_scale
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__color_scale
 msgid ""
-"Shade each figure from the first colour of the palette to the last, by where"
-" its value sits between the smallest and the largest: of its row, of its "
-"column, or of every figure in the dataset. Each measure is scaled on its "
-"own. Totals, subtotals and blank cells stay plain."
+"Shade each figure of this measure from the first colour of its palette to "
+"the last, by where its value sits between the smallest and the largest of "
+"this measure's figures: in its row, in its column, or in the whole dataset. "
+"Totals, subtotals and blank cells stay plain."
 msgstr ""
-"Заливати кожне значення від першого кольору палітри до останнього, залежно "
-"від того, де воно стоїть між найменшим і найбільшим: у своєму рядку, у "
-"своєму стовпці або серед усіх значень набору даних. Кожне вимірювання має "
-"власну шкалу. Підсумки, проміжні підсумки та порожні комірки лишаються без "
+"Заливати кожне значення цього вимірювання від першого кольору його палітри "
+"до останнього, залежно від того, де воно стоїть між найменшим і найбільшим "
+"значеннями цього вимірювання: у своєму рядку, у своєму стовпці або в усьому "
+"наборі даних. Підсумки, проміжні підсумки та порожні комірки лишаються без "
 "заливання."
 
 #. module: mystic_reports_dashboard
@@ -3022,6 +3674,11 @@ msgid ""
 "Shipped with the module: it can be archived or duplicated, not changed."
 msgstr ""
 "Постачається з модулем: її можна заархівувати чи дублювати, але не змінити."
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Show"
+msgstr "Показувати"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__show_background
@@ -3112,6 +3769,19 @@ msgstr ""
 "зведеній таблиці — для дати в стовпцях або як єдиного виміру рядків."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison
+msgid ""
+"Show the figure of another period instead of the period shown, or how the "
+"period shown differs from it: by how much, or by what percentage. The other "
+"period comes before the one the widget shows (its own or the dashboard's), "
+"on the widget's date field."
+msgstr ""
+"Показувати значення іншого періоду замість показаного або те, як показаний "
+"період від нього відрізняється: на скільки чи на який відсоток. Інший період"
+" передує тому, який показує віджет (його власному чи періоду дашборду), за "
+"полем дати віджета."
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_action.xml:0
 msgid "Show the print layout, on its paper"
@@ -3131,6 +3801,11 @@ msgid ""
 msgstr ""
 "Показувати значення як частку його стовпця, його рядка, всієї таблиці або "
 "групи рядків рівнем вище"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__label
+msgid "Shown As"
+msgstr "Показується як"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__title
@@ -3185,6 +3860,12 @@ msgstr "Одне поле для групування як стовпці"
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_static_widget__text_style__small
 msgid "Small Text"
 msgstr "Малий текст"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_simple.py:0
+msgid "Sort"
+msgstr "Сортування"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__simple_sort_field_id
@@ -3275,7 +3956,16 @@ msgid "Static Widget Type"
 msgstr "Тип статичного віджета"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__dataviz_group_set_line__tree__subtree_only
+msgid "Subtree only"
+msgstr "Лише піддерево"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__sum
 msgid "Sum"
 msgstr "Сума"
 
@@ -3338,6 +4028,11 @@ msgid "System widgets cannot be modified."
 msgstr "Системні віджети не можна змінювати."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_mode__simple
+msgid "Table"
+msgstr "Таблиця"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__table_field_ids
 msgid "Table Columns"
 msgstr "Стовпці таблиці"
@@ -3353,6 +4048,12 @@ msgid "Table Mode"
 msgstr "Режим таблиці"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table.py:0
+msgid "Table Mode is required for tables."
+msgstr "Для таблиць потрібен режим таблиці."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__table_row_label_width
 msgid "Table Row Label Width"
 msgstr "Ширина підписів рядків таблиці"
@@ -3363,6 +4064,11 @@ msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
 msgstr ""
 "Таблиця показує сирі рядки, зведена таблиця показує агреговані значення по "
 "кількох вимірах"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__target_type
+msgid "Target Type"
+msgstr "Тип груп"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_align
@@ -3417,6 +4123,15 @@ msgid "The colour on a light page and on paper."
 msgstr "Колір на світлій сторінці та на папері."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__color
+msgid ""
+"The colour this group has on charts. Leave empty for a colour chosen from "
+"the palette, the same for this group everywhere."
+msgstr ""
+"Колір цієї групи на графіках. Залиште порожнім, щоб колір обирався з палітри"
+" — однаковий для цієї групи всюди."
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.actions.act_window,help:mystic_reports_dashboard.action_mystic_dashboard_palette
 msgid ""
 "The colours charts give their categories and series. A dashboard\n"
@@ -3446,16 +4161,21 @@ msgstr ""
 "замовчуванням."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__palette_id
+msgid ""
+"The colours of the scale, the first for the smallest figure. Leave empty for"
+" Red-Yellow-Green."
+msgstr ""
+"Кольори шкали, перший — для найменшого значення. Залиште порожнім для "
+"палітри «Червоно-жовто-зелена»."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_palette_mixin__palette_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__palette_id
-msgid ""
-"The colours of this chart, or of a pivot table's colour scale. Empty: a "
-"chart takes the dashboard's palette, and a colour scale takes Red-Yellow-"
-"Green."
+msgid "The colours of this chart. Leave empty for the dashboard's palette."
 msgstr ""
-"Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: графік "
-"бере палітру дашборду, а колірна шкала — палітру «Червоно-жовто-зелена»."
+"Кольори цього графіка. Залиште порожнім, щоб використати палітру дашборду."
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -3476,6 +4196,16 @@ msgid "The dashboard's palette"
 msgstr "Палітра дашборду"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__field_id
+msgid ""
+"The field whose values are listed. The set serves any field with the same "
+"values, a related copy of this one on another model included."
+msgstr ""
+"Поле, значення якого перелічуються. Набір підходить для будь-якого поля з "
+"такими самими значеннями, зокрема для пов'язаної копії цього поля в іншій "
+"моделі."
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_group_set_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__series_group_set_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_group_set_id
@@ -3488,6 +4218,23 @@ msgstr ""
 "Набір груп, що визначає, які групи показувати: записи моделі поля або "
 "значення поля вибору з такими самими значеннями. Спільний для всіх віджетів,"
 " які його використовують, тож додана до набору група з'являється всюди."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__label
+msgid ""
+"The group's name on every widget showing this set. Leave empty for the "
+"record's or value's own name."
+msgstr ""
+"Назва групи на кожному віджеті, що показує цей набір. Залиште порожнім, щоб "
+"використати власну назву запису чи значення."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__model_id
+msgid ""
+"The model of the listed records, or the model whose Selection field the "
+"values belong to"
+msgstr ""
+"Модель перелічених записів або модель, полю вибору якої належать значення"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_relation_model_id
@@ -3510,6 +4257,11 @@ msgid "The model the series field refers to, when it is relational"
 msgstr "Модель, на яку посилається поле серії, якщо воно реляційне"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__previous
+msgid "The other period's figure"
+msgstr "Значення іншого періоду"
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_palette.py:0
 msgid "The palette %s needs at least one colour."
@@ -3525,6 +4277,29 @@ msgstr ""
 "палітра."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison_period_id
+msgid ""
+"The period compared with, counted from the period the widget shows. Leave "
+"empty for the period just before it: as many whole months before a period of"
+" whole months (November before December, the quarter before a quarter), "
+"otherwise as long."
+msgstr ""
+"Період для порівняння, що відлічується від періоду, який показує віджет. "
+"Залиште порожнім для періоду безпосередньо перед ним: стільки ж цілих "
+"місяців перед періодом із цілих місяців (листопад перед груднем, квартал "
+"перед кварталом), інакше — такої самої тривалості."
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "The period just before"
+msgstr "Попередній період"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__record_id
+msgid "The record listed, for a set of records"
+msgstr "Перелічений запис, для набору записів"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__layout_sketch
 msgid "The screen layout's boxes, drawn on the dashboard's card"
 msgstr "Блоки екранного макета, намальовані на картці дашборду"
@@ -3536,9 +4311,40 @@ msgid "The sequential palette %s needs at least two colours to blend."
 msgstr "Послідовній палітрі %s потрібні принаймні два кольори для змішування."
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__y_axis_position
+msgid "The side of the chart this source's value axis is on."
+msgstr "Сторона графіка, на якій розташована вісь значень цього джерела."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__field_model
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__field_model
+msgid "The technical name of the model this field belongs to"
+msgstr "Технічна назва моделі, якій належить це поле"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_content
 msgid "The text/heading to display (supports HTML formatting)"
 msgstr "Текст/заголовок для відображення (підтримує HTML-форматування)"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__y_axis_label
+msgid ""
+"The title of this source's value axis. Sources with the same side and label "
+"share one axis and its scale; a source with another label has an axis of its"
+" own, so figures of different sizes can each be read."
+msgstr ""
+"Заголовок осі значень цього джерела. Джерела з однаковою стороною та міткою "
+"мають спільну вісь і її шкалу; джерело з іншою міткою має власну вісь, тож "
+"значення різної величини можна прочитати кожне окремо."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__selection_value
+msgid ""
+"The value listed, for a set of selection values; several, separated by "
+"commas, are one group"
+msgstr ""
+"Перелічене значення, для набору значень вибору; кілька значень через кому "
+"утворюють одну групу"
 
 #. module: mystic_reports_dashboard
 #. odoo-python
@@ -3619,10 +4425,10 @@ msgstr ""
 "                    щоб створити варіант."
 
 #. module: mystic_reports_dashboard
-#. odoo-javascript
-#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard.xml:0
-msgid "This widget has been archived"
-msgstr "Цей віджет було заархівовано"
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
+msgid "This widget has no records to open"
+msgstr "Цей віджет не має записів для відкриття"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -3672,6 +4478,7 @@ msgstr "Сьогодні"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__legend_position__top
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__legend_position__top
 msgid "Top"
 msgstr "Зверху"
 
@@ -3682,9 +4489,15 @@ msgstr "Топ N"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_table.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/data_widget.js:0
 msgid "Total"
 msgstr "Разом"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__tree
+msgid "Tree"
+msgstr "Дерево"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_is_date_field
@@ -3695,6 +4508,11 @@ msgstr "Істина, якщо поле стовпця має тип дата а
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__is_date_field
 msgid "True if the selected field is date or datetime type"
 msgstr "Істина, якщо обране поле має тип дата або дата-час"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_row_label_width__truncate
+msgid "Truncate"
+msgstr "Обрізати"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -3713,7 +4531,6 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette__kind
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__widget_display_name
 msgid "Type"
 msgstr "Тип"
 
@@ -3783,6 +4600,16 @@ msgid "Value Labels"
 msgstr "Підписи значень"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__selection_value
+msgid "Values"
+msgstr "Значення"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_header_orientation__vertical
+msgid "Vertical (90°)"
+msgstr "Вертикально (90°)"
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_filter.py:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_list
@@ -3838,8 +4665,29 @@ msgstr "Ширина"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_date_granularity__week
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_interval__week
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__week
 msgid "Week"
 msgstr "Тиждень"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__target_type
+msgid ""
+"What the groups are: records of a model, for Many2one fields, or values of a"
+" Selection field."
+msgstr ""
+"Що є групами: записи моделі — для полів Many2one, або значення поля вибору."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__members
+msgid ""
+"What the line holds on the widgets, once the lines above it have taken "
+"theirs: the first line in the set's order claims a value."
+msgstr ""
+"Що рядок містить на віджетах після того, як рядки вище взяли своє: значення "
+"належить першому рядку в порядку набору."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__empty_dates
@@ -3863,6 +4711,11 @@ msgid ""
 msgstr ""
 "При ввімкненні цей віджет використовує власні параметри періоду замість "
 "налаштування періоду дашборду."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__auto
+msgid "When needed"
+msgstr "За потреби"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -3917,6 +4770,16 @@ msgid ""
 msgstr ""
 "Чи має зведена таблиця дату, для якої можна показати порожні інтервали: її "
 "стовпець або єдиний вимір рядків"
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__model_has_parent
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__model_has_parent
+msgid ""
+"Whether the records form a tree, so a line can take a record with everything"
+" under it"
+msgstr ""
+"Чи утворюють записи дерево, щоб рядок міг узяти запис разом з усім, що під "
+"ним"
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_groups_policy
@@ -4010,6 +4873,11 @@ msgid "Width of the widget in the dashboard grid"
 msgstr "Ширина віджета в сітці дашборду"
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_row_label_width__wrap
+msgid "Wrap"
+msgstr "Переносити"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout_placement__x
 msgid "X"
 msgstr "X"
@@ -4018,6 +4886,12 @@ msgstr "X"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_relation_model_id
 msgid "X Axis Relation Model"
 msgstr "Пов'язана модель осі X"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "X-Axis"
+msgstr "Вісь X"
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
@@ -4043,6 +4917,12 @@ msgstr "Поле осі X"
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_field_type
 msgid "X-Axis Field Type"
 msgstr "Тип поля осі X"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "X-Axis Field is required for charts."
+msgstr "Для графіків потрібне поле осі X."
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_group_set_id
@@ -4081,13 +4961,28 @@ msgid "Y-Axis (Values)"
 msgstr "Вісь Y (значення)"
 
 #. module: mystic_reports_dashboard
-#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__y_axis_label
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__y_axis_label
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
 msgid "Y-Axis Label"
 msgstr "Мітка осі Y"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
+msgid "Y-Axis Measure is required for %s aggregation."
+msgstr "Для агрегації %s потрібне вимірювання осі Y."
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__y_axis_position
+msgid "Y-Axis Side"
+msgstr "Сторона осі Y"
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_col_date_granularity__year
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__series_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__x_axis_interval__year
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_dimension__date_granularity__year
 msgid "Year"
 msgstr "Рік"
 
@@ -4095,6 +4990,12 @@ msgstr "Рік"
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_yellow_green_blue
 msgid "Yellow-Green-Blue"
 msgstr "Жовто-зелено-синя"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_slots.py:0
+msgid "Yes"
+msgstr "Так"
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
@@ -4168,6 +5069,18 @@ msgid "ends"
 msgstr "закінчується"
 
 #. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "filtered"
+msgstr "відфільтровано"
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid "previous period"
+msgstr "попередній період"
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.xml:0
 msgid ""
@@ -4200,3 +5113,38 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.mystic_dashboard_view_kanban
 msgid "· <i class=\"fa fa-print\" title=\"Has a print layout\"/>"
 msgstr "· <i class=\"fa fa-print\" title=\"Має макет для друку\"/>"
+
+#~ msgid "Inactive items are hidden from dashboard view"
+#~ msgstr "Неактивні елементи будуть приховані з дашборду"
+
+#~ msgid "Inactive widgets are archived and show placeholder in dashboard view"
+#~ msgstr ""
+#~ "Неактивні віджети архівуються та показуються як заповнювач у вигляді "
+#~ "дашборду"
+
+#~ msgid "Numeric field to aggregate (leave empty for record count)"
+#~ msgstr ""
+#~ "Числове поле за яким агрегувати (залишити порожнім для підрахунку кількості)"
+
+#~ msgid ""
+#~ "Shade each figure from the first colour of the palette to the last, by where"
+#~ " its value sits between the smallest and the largest: of its row, of its "
+#~ "column, or of every figure in the dataset. Each measure is scaled on its "
+#~ "own. Totals, subtotals and blank cells stay plain."
+#~ msgstr ""
+#~ "Заливати кожне значення від першого кольору палітри до останнього, залежно "
+#~ "від того, де воно стоїть між найменшим і найбільшим: у своєму рядку, у "
+#~ "своєму стовпці або серед усіх значень набору даних. Кожне вимірювання має "
+#~ "власну шкалу. Підсумки, проміжні підсумки та порожні комірки лишаються без "
+#~ "заливання."
+
+#~ msgid ""
+#~ "The colours of this chart, or of a pivot table's colour scale. Empty: a "
+#~ "chart takes the dashboard's palette, and a colour scale takes Red-Yellow-"
+#~ "Green."
+#~ msgstr ""
+#~ "Кольори цього графіка або колірної шкали зведеної таблиці. Порожньо: графік "
+#~ "бере палітру дашборду, а колірна шкала — палітру «Червоно-жовто-зелена»."
+
+#~ msgid "This widget has been archived"
+#~ msgstr "Цей віджет було заархівовано"
