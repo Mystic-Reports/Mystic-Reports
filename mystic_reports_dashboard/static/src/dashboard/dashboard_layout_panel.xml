@@ -21,6 +21,7 @@
                                 t-on-change="(ev) => this.props.onPageSetup({paper: ev.target.value})">
                             <option value="a4" t-att-selected="props.layout.page.paper === 'a4'">A4</option>
                             <option value="a3" t-att-selected="props.layout.page.paper === 'a3'">A3</option>
+                            <option value="a2" t-att-selected="props.layout.page.paper === 'a2'">A2</option>
                             <option value="letter" t-att-selected="props.layout.page.paper === 'letter'">Letter</option>
                         </select>
                         <select class="form-select form-select-sm o_dashboard_paper_orientation"

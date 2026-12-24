@@ -5,7 +5,8 @@
         <div class="o_mystic_dashboard_widgets p-3 d-flex gap-3"
              t-att-class="props.editMode ? 'o_dashboard_layout_editing' : ''"
              t-on-wheel="onWheel">
-            <!-- While editing, the canvas scrolls here and the panel stays put -->
+            <!-- While editing, the canvas scrolls here and the panel stays put;
+                 so does a sheet shown, sideways too when wider than the window -->
             <div class="o_dashboard_scroll">
             <div class="o_dashboard_canvas"
                  t-att-class="onPaper ? 'o_dashboard_sheet o_mystic_paper' : 'flex-grow-1'"

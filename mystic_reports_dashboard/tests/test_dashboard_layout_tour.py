@@ -213,6 +213,7 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")
 
         layout = self.dashboard._get_layout("print")
+        self.assertEqual(layout.paper, "a2")
         self.assertEqual(layout.orientation, "landscape")
         self.assertEqual(layout.placement_ids.allow_page_break, False)
         self.assertEqual(self.dashboard._opening_layout(), layout)

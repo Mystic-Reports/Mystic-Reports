@@ -792,7 +792,8 @@
   min-height: 0;
 
   .o_dashboard_scroll {
-    overflow-y: auto;
+    // Sideways too: a sheet may be wider than the window
+    overflow: auto;
     align-self: stretch;
     // The canvas is as tall as its rows, not as the box it scrolls in: a
     // sheet stretched to the box would end above its own last rows
@@ -925,6 +926,33 @@
   .o_mystic_dashboard_body {
     flex: 1 1 auto;
     min-height: 0;
+  }
+}
+
+// A print layout shown scrolls as the editor's canvas does, in its own box
+// and both ways, under a header that stays put: a sheet wider than the window
+// then has its sideways scrollbar at the foot of the window, where a sheet
+// scrolled with the page would have it at its own foot, pages down. Paper
+// does not scroll, hence on screen only.
+@media screen {
+  .o_mystic_dashboard_content.o_mystic_dashboard_on_paper {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+
+    .o_mystic_dashboard_body,
+    .o_mystic_dashboard_widgets {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .o_dashboard_scroll {
+      overflow: auto;
+      align-self: stretch;
+      // The sheet is as tall as its rows, not as the box it scrolls in
+      align-items: flex-start;
+    }
   }
 }
 

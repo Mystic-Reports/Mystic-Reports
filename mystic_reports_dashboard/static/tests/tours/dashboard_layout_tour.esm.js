@@ -1,6 +1,44 @@
 import {registry} from "@web/core/registry";
 
 /**
+ * Check that the sheet shown, wider than the window, keeps its paper's width
+ * and can be scrolled sideways with a scrollbar in the window.
+ *
+ * @param {Number} widthMm the paper's width, as it is turned
+ */
+function expectSheetScrollsSideways(widthMm) {
+    const sheet = document.querySelector(".o_dashboard_sheet");
+    const box = sheet.closest(".o_dashboard_scroll");
+    // At 96 pixels to the inch
+    const paper = (widthMm / 25.4) * 96;
+    const width = sheet.getBoundingClientRect().width;
+    // Narrowed, its tables would wrap otherwise than they print
+    if (Math.abs(width - paper) > 1) {
+        throw new Error(`the sheet is ${width}px wide, not the ${paper}px of its paper`);
+    }
+    if (box.clientWidth >= paper) {
+        throw new Error(
+            `the sheet's box is ${box.clientWidth}px wide: as wide as the sheet, ` +
+                "it leaves the window to cut it off"
+        );
+    }
+    box.scrollLeft = paper;
+    const scrolled = box.scrollLeft;
+    box.scrollLeft = 0;
+    if (!scrolled) {
+        throw new Error("the sheet's box does not scroll sideways");
+    }
+    // A scrollbar at the foot of a sheet pages long is one nobody finds
+    const bottom = box.getBoundingClientRect().bottom;
+    if (bottom > window.innerHeight + 1) {
+        throw new Error(
+            `the sheet's box ends at ${bottom}px, below the window's ` +
+                `${window.innerHeight}px: its scrollbar is out of sight`
+        );
+    }
+}
+
+/**
  * @returns {Object[]} steps from the home menu to the tours' dashboard
  */
 function openLayoutTourDashboard() {
@@ -572,6 +610,18 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             run: "select print",
         },
         {
+            content: "Take A2, which in landscape is wider than the window",
+            trigger: ".o_dashboard_paper_size",
+            run: "select a2",
+        },
+        {
+            content: "The sheet keeps the paper's width and scrolls sideways",
+            trigger: ".o_dashboard_paper:contains('30 rows to a page')",
+            async run() {
+                expectSheetScrollsSideways(594);
+            },
+        },
+        {
             content: "Back to the screen layout",
             trigger: ".o_dashboard_layout_kind_screen",
             run: "click",
@@ -603,6 +653,18 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             content: "The dashboard shows its screen layout, which places nothing",
             trigger:
                 ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_canvas:not(:has(.o_dashboard_placement))",
+        },
+        {
+            content: "Show the print layout",
+            trigger: ".o_dashboard_show_print",
+            run: "click",
+        },
+        {
+            content: "Its A2 sheet scrolls sideways in the window, as in the editor",
+            trigger: ".o_mystic_dashboard_widgets:not(.o_dashboard_layout_editing) .o_dashboard_sheet",
+            async run() {
+                expectSheetScrollsSideways(594);
+            },
         },
     ],
 });
