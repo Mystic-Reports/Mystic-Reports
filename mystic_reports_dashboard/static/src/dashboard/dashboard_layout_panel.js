@@ -29,6 +29,9 @@ export class DashboardLayoutPanel extends Component {
         editContent: Boolean,
         unplacedWidgets: Array,
         onSwitchLayoutKind: Function,
+        // Given while the dashboard has two layouts to open on
+        openingLayout: {type: String, optional: true},
+        onSetOpeningLayout: Function,
         onPageSetup: Function,
         onTidyUp: Function,
         onClearPlacements: Function,

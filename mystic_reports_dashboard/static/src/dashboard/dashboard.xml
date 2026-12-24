@@ -119,6 +119,8 @@
                                   editContent="!!props.editContent"
                                   unplacedWidgets="unplacedWidgets"
                                   onSwitchLayoutKind="props.onSwitchLayoutKind"
+                                  openingLayout="props.openingLayout"
+                                  onSetOpeningLayout="props.onSetOpeningLayout"
                                   onPageSetup="props.onPageSetup"
                                   onTidyUp.bind="tidyUp"
                                   onClearPlacements="props.onClearPlacements"

@@ -136,6 +136,8 @@
                                    onEditWidget.bind="editWidget"
                                    onAddItem.bind="addItem"
                                    onSwitchLayoutKind.bind="switchLayoutKind"
+                                   openingLayout="openingLayout"
+                                   onSetOpeningLayout.bind="setOpeningLayout"
                                    onSave.bind="saveLayout"
                                    onRemoveItem.bind="removeItem"
                                    onDuplicateItem.bind="duplicateItem"

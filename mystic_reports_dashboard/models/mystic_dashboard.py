@@ -180,7 +180,7 @@ class MysticDashboard(models.Model):
     )
     layout_sketch = fields.Json(
         compute="_compute_layout_sketch",
-        help="The screen layout's boxes, drawn on the dashboard's card",
+        help="The boxes of the layout the dashboard opens on, drawn on its card",
     )
     has_print_layout = fields.Boolean(compute="_compute_has_print_layout")
     last_item_sequence = fields.Integer(
@@ -213,11 +213,12 @@ class MysticDashboard(models.Model):
     # -------------------------------------------------------------------------
 
     @api.readonly
-    def get_view_data(self, layout_kind="screen"):
+    def get_view_data(self, layout_kind=None):
         """What the dashboard view draws (`_view_data`), or
         ``{"error": message}`` for a dashboard that is gone.
 
-        :param layout_kind: which layout to send, "screen" or "print"
+        :param layout_kind: which layout to send, "screen" or "print";
+            without one, the layout the dashboard opens on
         """
         dashboard = self.exists()
         if not dashboard:
@@ -243,10 +244,10 @@ class MysticDashboard(models.Model):
         )
         return dashboard.with_context(**context)._placeholders()
 
-    def _view_data(self, layout_kind="screen"):
+    def _view_data(self, layout_kind=None):
         """What the dashboard view draws: the dashboard, its widgets in order
-        with their palettes and layout hints, and its layout of this kind —
-        the flow until one is edited."""
+        with their palettes and layout hints, and its layout of this kind, or
+        without a kind the one it opens on — the flow until one is edited."""
         self.ensure_one()
         widgets = []
         palette = self._palette()
@@ -270,11 +271,14 @@ class MysticDashboard(models.Model):
                     "Failed to load widget for item %s: %s", item.id, str(e)
                 )
 
-        layout = self._get_layout(layout_kind)
+        opening = self._opening_layout()
+        layout = self._get_layout(layout_kind) if layout_kind else opening
+        dashboard = self.read(
+            ["name", "sequence", "default_config", "has_print_layout"]
+        )[0]
+        dashboard["opening_layout"] = opening.kind or "screen"
         return {
-            "dashboard": self.read(
-                ["name", "sequence", "default_config", "has_print_layout"]
-            )[0],
+            "dashboard": dashboard,
             "widgets": widgets,
             "layout": (
                 layout._get_layout_data() if layout else self._flow_layout_data()
@@ -287,6 +291,32 @@ class MysticDashboard(models.Model):
         """The layout of this kind, or an empty recordset."""
         self.ensure_one()
         return self.layout_ids.filtered(lambda layout: layout.kind == kind)[:1]
+
+    def _opening_layout(self):
+        """The layout the dashboard opens on: its first by sequence, or an
+        empty recordset while it shows its flow."""
+        self.ensure_one()
+        # Sequences tie until an editor chooses, and a dashboard opens on its
+        # screen layout unless told otherwise: the ids would not say, as a
+        # copy creates its print layout first
+        return self.layout_ids.sorted(
+            lambda layout: (layout.sequence, layout.kind != "screen")
+        )[:1]
+
+    def set_opening_layout(self, kind):
+        """Open the dashboard on its layout of this kind from now on.
+
+        Its layouts are numbered afresh, that one first. The choice is written
+        on them, so it is an arrangement: whoever may arrange the dashboard
+        makes it, a system dashboard's administrator too.
+
+        :param kind: "screen" or "print"
+        """
+        self.ensure_one()
+        first = self._get_layout(kind)
+        for sequence, layout in enumerate(first + (self.layout_ids - first)):
+            layout.sequence = sequence
+        return True
 
     def ensure_layout(self, kind="screen"):
         """Layout data of the given kind, creating the layout if needed.
@@ -551,6 +581,7 @@ class MysticDashboard(models.Model):
             dashboard.widget_count = len(dashboard.item_ids)
 
     @api.depends(
+        "layout_ids.sequence",
         "layout_ids.placement_ids.x",
         "layout_ids.placement_ids.y",
         "layout_ids.placement_ids.w",
@@ -559,10 +590,10 @@ class MysticDashboard(models.Model):
         "item_ids.size",
     )
     def _compute_layout_sketch(self):
-        """The screen layout, or the flow until there is one, as boxes with
-        the kind of widget in each."""
+        """The layout the dashboard opens on, or the flow until there is one,
+        as boxes with the kind of widget in each."""
         for dashboard in self:
-            layout = dashboard._get_layout("screen")
+            layout = dashboard._opening_layout()
             if layout:
                 placements = [
                     {"item_id": p.item_id.id, "x": p.x, "y": p.y, "w": p.w, "h": p.h}

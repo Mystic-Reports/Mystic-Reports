@@ -567,6 +567,11 @@ registry.category("web_tour.tours").add("dashboard_print_layout_tour", {
             trigger: ".o_dashboard_paper:contains('14 rows to a page')",
         },
         {
+            content: "With two layouts, open the dashboard on the print one",
+            trigger: ".o_dashboard_opening_layout select",
+            run: "select print",
+        },
+        {
             content: "Back to the screen layout",
             trigger: ".o_dashboard_layout_kind_screen",
             run: "click",

@@ -286,6 +286,17 @@ class TestDashboardLayoutAccess(TransactionCase):
 
         self.assertFalse(widget.exists())
 
+    def test_who_may_arrange_the_dashboard_chooses_the_layout_it_opens_on(self):
+        """An arrangement, so a system dashboard's administrator chooses it
+        too."""
+        self.dashboard.ensure_layout("print")
+        with self.assertRaises(AccessError):
+            self.dashboard.with_user(self.reader).set_opening_layout("print")
+
+        self.dashboard.sudo().system = True
+        self.dashboard.with_user(self.admin).set_opening_layout("print")
+        self.assertEqual(self.dashboard.get_view_data()["layout"]["kind"], "print")
+
     def test_an_administrator_lays_out_a_system_dashboard_but_cannot_change_it(
         self,
     ):

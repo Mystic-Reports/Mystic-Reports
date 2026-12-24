@@ -163,7 +163,7 @@ class TestDashboardLayoutSeed(TransactionCase):
         )
 
     def test_the_sketch_draws_the_layout_by_widget_kind(self):
-        """Virtual or stored, the card's outline follows the screen layout."""
+        """Virtual or stored, the card's outline follows the layout."""
         sketch = self.dashboard.layout_sketch
         self.assertEqual(
             [(p["x"], p["y"], p["w"], p["h"], p["kind"]) for p in sketch["placements"]],
@@ -175,6 +175,22 @@ class TestDashboardLayoutSeed(TransactionCase):
             lambda p: p.item_id == self.items[1]
         ).unlink()
 
+        self.assertEqual(
+            [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
+            ["bar", "text"],
+        )
+
+    def test_the_sketch_draws_the_layout_the_dashboard_opens_on(self):
+        self.dashboard.ensure_layout("print")
+        self.dashboard._get_layout("print").placement_ids.filtered(
+            lambda p: p.item_id == self.items[1]
+        ).unlink()
+        self.assertEqual(
+            [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
+            ["bar", "table", "text"],
+        )
+
+        self.dashboard.set_opening_layout("print")
         self.assertEqual(
             [p["kind"] for p in self.dashboard.layout_sketch["placements"]],
             ["bar", "text"],

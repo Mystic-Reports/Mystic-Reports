@@ -450,6 +450,26 @@ export class MysticDashboardAction extends Component {
         await this._reloadWidgets({refresh: false});
     }
 
+    /** The kind of layout the dashboard opens on, while it has two. */
+    get openingLayout() {
+        return this.state.dashboard.has_print_layout
+            ? this.state.dashboard.opening_layout
+            : undefined;
+    }
+
+    /**
+     * Open the dashboard on a layout from now on.
+     *
+     * @param {String} kind
+     */
+    async setOpeningLayout(kind) {
+        await this.orm.call("mystic.dashboard", "set_opening_layout", [
+            [this.dashboardId],
+            kind,
+        ]);
+        this.state.dashboard.opening_layout = kind;
+    }
+
     /**
      * Change the paper a print layout is arranged for.
      *

@@ -157,6 +157,10 @@ export class Dashboard extends Component {
         onEditWidget: {type: Function, optional: true},
         onAddItem: {type: Function, optional: true},
         onSwitchLayoutKind: {type: Function, optional: true},
+        // The kind of layout the dashboard opens on, while it has two to
+        // choose from, and how to choose
+        openingLayout: {type: String, optional: true},
+        onSetOpeningLayout: {type: Function, optional: true},
         onSave: {type: Function, optional: true},
         onRemoveItem: {type: Function, optional: true},
         onDuplicateItem: {type: Function, optional: true},

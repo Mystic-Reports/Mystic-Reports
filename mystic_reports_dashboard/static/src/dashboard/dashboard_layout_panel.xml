@@ -33,6 +33,19 @@
                         </p>
                     </div>
                 </t>
+                <div t-if="props.openingLayout" class="o_dashboard_opening_layout mt-2">
+                    <label for="o_dashboard_opening_layout"
+                           class="small text-muted d-block mb-1">Opens on</label>
+                    <select id="o_dashboard_opening_layout"
+                            class="form-select form-select-sm"
+                            title="The layout the dashboard shows when it is opened"
+                            t-on-change="(ev) => this.props.onSetOpeningLayout(ev.target.value)">
+                        <option t-foreach="layoutKinds" t-as="item" t-key="item.kind"
+                                t-att-value="item.kind"
+                                t-att-selected="props.openingLayout === item.kind"
+                                t-esc="item.label"/>
+                    </select>
+                </div>
             </section>
 
             <section class="o_dashboard_panel_section">

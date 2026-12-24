@@ -45,6 +45,9 @@ class MysticDashboardLayout(models.Model):
         required=True,
         index=True,
     )
+    # The dashboard opens on its layout of the lowest sequence: see
+    # mystic.dashboard._opening_layout
+    sequence = fields.Integer(default=10)
     placement_ids = fields.One2many(
         "mystic.dashboard.layout.placement",
         "layout_id",

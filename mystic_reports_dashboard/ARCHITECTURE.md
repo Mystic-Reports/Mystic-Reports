@@ -230,6 +230,11 @@ shows one computed on every load from its items' sequence and size
 someone edits (`ensure_layout()`), so dashboards defined as module data
 follow module updates, and reading never writes.
 
+A dashboard opens on its layout of the lowest `sequence`, the screen one when
+they tie (`_opening_layout()`), and its card draws that one. The choice is
+written on the layouts (`set_opening_layout()`), so it is an arrangement: on a
+system dashboard an administrator makes it.
+
 ## Print
 
 `/mystic_dashboard/print/<id>` is a page of its own (asset bundle
