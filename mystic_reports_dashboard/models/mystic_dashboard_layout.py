@@ -11,6 +11,7 @@ LAYOUT_ROW_HEIGHT = 44
 PAPER_SIZES = {
     "a4": (210, 297),
     "a3": (297, 420),
+    "a2": (420, 594),
     "letter": (216, 279),
 }
 PAGE_MARGIN_MM = 12
@@ -45,6 +46,9 @@ class MysticDashboardLayout(models.Model):
         required=True,
         index=True,
     )
+    # The dashboard opens on its layout of the lowest sequence: see
+    # mystic.dashboard._opening_layout
+    sequence = fields.Integer(default=10)
     placement_ids = fields.One2many(
         "mystic.dashboard.layout.placement",
         "layout_id",
@@ -55,6 +59,7 @@ class MysticDashboardLayout(models.Model):
         [
             ("a4", "A4"),
             ("a3", "A3"),
+            ("a2", "A2"),
             ("letter", "Letter"),
         ],
         default="a4",

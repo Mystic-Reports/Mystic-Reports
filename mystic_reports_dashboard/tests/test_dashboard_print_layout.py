@@ -2,7 +2,8 @@ from odoo.tests.common import TransactionCase
 
 
 class TestDashboardPrintLayout(TransactionCase):
-    """A print layout measures in pages, and starts from the screen one."""
+    """A print layout measures in pages, starts from the screen one, and may
+    be the one the dashboard opens on."""
 
     @classmethod
     def setUpClass(cls):
@@ -74,6 +75,31 @@ class TestDashboardPrintLayout(TransactionCase):
         # The two layouts are separate from here on
         self.dashboard._get_layout("print").placement_ids.x = 0
         self.assertEqual(screen.placement_ids.x, 3)
+
+    def test_the_dashboard_opens_on_the_layout_put_first(self):
+        """On its screen layout until an editor chooses, and so does its copy,
+        which creates its print layout first."""
+        self.dashboard.ensure_layout("print")
+        copy = self.dashboard.copy()
+        for dashboard in (self.dashboard, copy):
+            data = dashboard.get_view_data()
+            self.assertEqual(data["layout"]["kind"], "screen")
+            self.assertEqual(data["dashboard"]["opening_layout"], "screen")
+
+        self.dashboard.set_opening_layout("print")
+        data = self.dashboard.get_view_data()
+        self.assertEqual(data["layout"]["kind"], "print")
+        self.assertEqual(data["dashboard"]["opening_layout"], "print")
+        # The layout asked for is the one sent, as a refresh asks for it
+        self.assertEqual(
+            self.dashboard.get_view_data("screen")["layout"]["kind"], "screen"
+        )
+        self.assertEqual(
+            self.dashboard.copy().get_view_data()["layout"]["kind"], "print"
+        )
+
+        self.dashboard.set_opening_layout("screen")
+        self.assertEqual(self.dashboard.get_view_data()["layout"]["kind"], "screen")
 
     def test_screen_layout_has_no_page(self):
         data = self.dashboard.ensure_layout("screen")

@@ -157,6 +157,10 @@ export class Dashboard extends Component {
         onEditWidget: {type: Function, optional: true},
         onAddItem: {type: Function, optional: true},
         onSwitchLayoutKind: {type: Function, optional: true},
+        // The kind of layout the dashboard opens on, while it has two to
+        // choose from, and how to choose
+        openingLayout: {type: String, optional: true},
+        onSetOpeningLayout: {type: Function, optional: true},
         onSave: {type: Function, optional: true},
         onRemoveItem: {type: Function, optional: true},
         onDuplicateItem: {type: Function, optional: true},
@@ -404,13 +408,14 @@ export class Dashboard extends Component {
         if (!this.onPaper) {
             return `grid-template-columns: repeat(${layout.columns}, 1fr); grid-auto-rows: ${layout.row_height}px;`;
         }
-        // A sheet is drawn at the paper's own size; its rows come from
+        // A sheet is drawn at the paper's own size, in a window narrower than
+        // the paper too, where it scrolls sideways: narrowed, its tables would
+        // wrap and shrink otherwise than they print. Its rows come from
         // paper.scss, which divides a page into them
         return [
             `grid-template-columns: repeat(${layout.columns}, minmax(0, 1fr))`,
             `width: ${page.width_mm}mm`,
             `padding: ${page.margin_mm}mm`,
-            "max-width: 100%",
             `--mystic-page-content: ${page.height_mm - 2 * page.margin_mm}mm`,
             `--mystic-rows-per-page: ${page.rows_per_page}`,
         ].join("; ");
@@ -564,9 +569,12 @@ export class Dashboard extends Component {
         if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
             return;
         }
-        // The nearer one scrolls while editing, the farther one otherwise
+        // The nearer one scrolls while editing or showing paper, the farther
+        // one otherwise
         const content = this.canvasRef.el?.closest(
-            ".o_dashboard_layout_editing .o_dashboard_scroll, .o_mystic_dashboard_content"
+            ".o_dashboard_layout_editing .o_dashboard_scroll, " +
+                ".o_mystic_dashboard_on_paper .o_dashboard_scroll, " +
+                ".o_mystic_dashboard_content"
         );
         // The panel beside the canvas scrolls its own lists
         if (!content?.contains(ev.target)) {

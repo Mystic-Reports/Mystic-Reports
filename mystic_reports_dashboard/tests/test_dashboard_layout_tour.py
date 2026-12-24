@@ -208,9 +208,12 @@ class TestDashboardLayoutTour(odoo.tests.HttpCase):
         self.assertEqual((below.x, below.y), (0, 2))
 
     def test_print_layout_tour(self):
-        """Edit the print layout: pages, paper, and back to the screen one."""
+        """Edit the print layout: pages, paper, the layout the dashboard opens
+        on, and back to the screen one."""
         self.start_tour("/odoo", "dashboard_print_layout_tour", login="admin")
 
         layout = self.dashboard._get_layout("print")
+        self.assertEqual(layout.paper, "a2")
         self.assertEqual(layout.orientation, "landscape")
         self.assertEqual(layout.placement_ids.allow_page_break, False)
+        self.assertEqual(self.dashboard._opening_layout(), layout)
