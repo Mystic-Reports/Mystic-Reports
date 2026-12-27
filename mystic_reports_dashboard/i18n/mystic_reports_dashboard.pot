@@ -369,6 +369,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__paper__a2
+msgid "A2"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_layout__paper__a3
 msgid "A3"
 msgstr ""
@@ -573,20 +580,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_simple.py:0
 msgid "At least one column is required for simple tables."
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
-msgid ""
-"At least one row dimension is required for pivot tables. Add dimensions in "
-"'Row Dimensions'."
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
-msgid "At least one row dimension required"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -896,6 +889,7 @@ msgid "Column configuration for simple table widgets"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measures_in__columns
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Columns"
 msgstr ""
@@ -1080,16 +1074,6 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_dimension__display_field_id
 msgid "Custom field from related model to use as display name"
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_label
-msgid "Custom label for X-axis"
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
-msgid "Custom label for Y-axis"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1770,6 +1754,20 @@ msgid "Filters"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__search_tag_id
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_filter__search_tag_id
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_period__search_tag_id
+msgid "Find all records that contain this tag"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__search_no_tag_id
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_filter__search_no_tag_id
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_period__search_no_tag_id
+msgid "Find all records that have no this tag"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout_placement__fit_content
 msgid "Fit Content"
 msgstr ""
@@ -1862,14 +1860,6 @@ msgstr ""
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_chart.py:0
 #: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
 msgid "Group the graph by a field first: that is the chart's axis."
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#. odoo-javascript
-#. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
-#: code:addons/mystic_reports_dashboard/static/src/add_to_dashboard/add_to_dashboard.js:0
-msgid "Group the pivot's rows by a field first."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2013,6 +2003,7 @@ msgid "History of %s"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__bar_orientation__horizontal
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__table_header_orientation__horizontal
 msgid "Horizontal"
 msgstr ""
@@ -2020,6 +2011,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_static_widget__text_align
 msgid "Horizontal alignment of the text"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__bar_orientation
+msgid "Horizontal bars leave room for long category names and suit rankings."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2429,6 +2425,8 @@ msgid "Maximum"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_layout.js:0
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Measure"
 msgstr ""
@@ -2447,6 +2445,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Measures"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measures_in
+msgid "Measures In"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2587,6 +2590,7 @@ msgid "Mystic Filter History"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model,name:mystic_reports_dashboard.model_mystic_period
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__mystic_period_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_period_mixin__mystic_period_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__mystic_period_id
@@ -2678,6 +2682,21 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/data_widget.js:0
 msgid "No data to export"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid ""
+"No date field is set: the widget ignores the\n"
+"                                dashboard's period and shows the records of all\n"
+"                                time. Choose one on the <i>Filter</i> tab."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__search_no_tag_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__search_no_tag_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_period__search_no_tag_id
+msgid "No tag"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2822,6 +2841,12 @@ msgid "Opening the dataset failed"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
+msgid "Opens on"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid ""
 "Optional custom domain filter... e.g. [('state', '=', 'done'), ('user_id', "
@@ -2884,6 +2909,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__orientation
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__bar_orientation
 msgid "Orientation"
 msgstr ""
 
@@ -3306,10 +3332,13 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_dimension_ids
-msgid "Row dimensions for hierarchical grouping in pivot tables"
+msgid ""
+"Row dimensions for hierarchical grouping in pivot tables. Leave empty for a "
+"line per measure, over every record."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measures_in__rows
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Rows"
 msgstr ""
@@ -3408,6 +3437,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__sequence
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__sequence
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_palette_color__sequence
@@ -3585,7 +3615,15 @@ msgstr ""
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__show_stacked_100
 msgid ""
 "Show each series as a share of its category, so every bar fills the full "
-"height (requires Stack Series)"
+"length (requires Stack Series)"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measures_in
+msgid ""
+"Show several measures side by side under each column value, or one under the"
+" other in each row: a narrower and longer table. A single measure looks the "
+"same either way."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3896,6 +3934,20 @@ msgid "Table shows raw records, pivot table shows aggregated cross-tabulation"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__search_tag_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__search_tag_id
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_period__search_tag_id
+msgid "Tag"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__tag_ids
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__tag_ids
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_period__tag_ids
+msgid "Tags"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__target_type
 msgid "Target Type"
 msgstr ""
@@ -3938,6 +3990,11 @@ msgstr ""
 msgid ""
 "The box grows to show all its table or text rows, pushing the widgets below "
 "down. Its height is the minimum."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__layout_sketch
+msgid "The boxes of the layout the dashboard opens on, drawn on its card"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4034,6 +4091,12 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_layout_panel.xml:0
+msgid "The layout the dashboard shows when it is opened"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set__model_id
 msgid ""
 "The model of the listed records, or the model whose Selection field the "
@@ -4095,11 +4158,6 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__record_id
 msgid "The record listed, for a set of records"
-msgstr ""
-
-#. module: mystic_reports_dashboard
-#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard__layout_sketch
-msgid "The screen layout's boxes, drawn on the dashboard's card"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4248,6 +4306,16 @@ msgid "Title"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_label
+msgid "Title of the categories' axis: the side one on horizontal bars"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_label
+msgid "Title of the values' axis: the bottom one on horizontal bars"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_multi_widget_form
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid ""
@@ -4275,6 +4343,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_layout.js:0
 #: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_table.xml:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/data_widget.js:0
 msgid "Total"
@@ -4373,6 +4442,12 @@ msgid "Users with View Access"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_layout.js:0
+msgid "Value"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Value Calculation"
 msgstr ""
@@ -4385,6 +4460,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set_line__selection_value
 msgid "Values"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__bar_orientation__vertical
+msgid "Vertical"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4623,6 +4703,22 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_item__size
 msgid "Width of the widget in the dashboard grid"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"Without row dimensions and a column field, a share is always 100%. Show the "
+"measure's own value, or add a row dimension or a column field."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+msgid ""
+"Without row dimensions, a share of the column or of the parent group is "
+"always 100%. Show the measure as a share of the row, or add a row dimension."
 msgstr ""
 
 #. module: mystic_reports_dashboard
