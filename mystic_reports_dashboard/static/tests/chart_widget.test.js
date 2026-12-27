@@ -282,3 +282,44 @@ test("horizontal bars print their values in their middle", async () => {
         });
     }
 });
+
+/**
+ * Draw horizontal bars of the value 1234, their labels asked for.
+ *
+ * @param {Number} count how many bars share the chart's height
+ * @returns {Promise<Object>} a bar's thickness, and the font size of each label
+ */
+async function drawLabelledRows(count) {
+    const sizes = [];
+    patchWithCleanup(CanvasRenderingContext2D.prototype, {
+        fillText(text) {
+            // The axis ticks are round figures
+            if (String(text).replace(/\D/g, "") === "1234") {
+                sizes.push(Number(/([\d.]+)px/.exec(this.font)[1]));
+            }
+            return super.fillText(...arguments);
+        },
+    });
+    const labels = [...Array(count).keys()].map((index) => `Row ${index}`);
+    const chart = await drawHorizontalBars({
+        labels,
+        datasets: [{data: labels.map(() => 1234)}],
+        show_value_labels: true,
+    });
+    return {thickness: chart.getDatasetMeta(0).data[0].height, sizes};
+}
+
+test("thin horizontal bars print their values, in a size that fits them", async () => {
+    const {thickness, sizes} = await drawLabelledRows(22);
+
+    expect(thickness).toBeWithin(11, 14);
+    expect(sizes.length).toBeGreaterThan(21);
+    expect(Math.max(...sizes)).toBeLessThan(thickness);
+});
+
+test("horizontal bars too thin for a readable value print none", async () => {
+    const {thickness, sizes} = await drawLabelledRows(45);
+
+    expect(thickness).toBeLessThan(9);
+    expect(sizes).toEqual([]);
+});
