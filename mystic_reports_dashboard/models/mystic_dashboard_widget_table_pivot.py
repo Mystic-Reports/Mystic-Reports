@@ -287,15 +287,22 @@ class MysticDashboardWidgetTablePivot(models.Model):
 
     def _table_pivot_check_shares(self):
         """Refuse a share of the column or of the parent group on a table
-        without row dimensions: its one row holds every record, so the share
-        is always 100% and reads as a finding."""
+        without row dimensions, and any share on one without a column either:
+        the figure is all of what it is a share of, so it is always 100% and
+        reads as a finding."""
         self_sudo = self.sudo()
         if self_sudo.pivot_dimension_ids:
             return
-        if any(
-            measure.show_values_as in ("pct_col", "pct_parent")
-            for measure in self_sudo.pivot_measure_ids
-        ):
+        shares = set(self_sudo.pivot_measure_ids.mapped("show_values_as"))
+        if not self_sudo.pivot_col_field_id and shares - {"absolute"}:
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Without row dimensions and a column field, a share is "
+                    "always 100%. Show the measure's own value, or add a row "
+                    "dimension or a column field."
+                )
+            )
+        if shares & {"pct_col", "pct_parent"}:
             raise exceptions.ValidationError(
                 self.env._(
                     "Without row dimensions, a share of the column or of the "
@@ -996,6 +1003,11 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 if key not in col_raw_data:
                     col_keys.append(key)
                     col_raw_data[key] = cols_raw[key]
+        if not row_slots and not row_key_tuples:
+            # The one row there is stands without records too: its measures
+            # are the table's lines
+            row_key_tuples.append(())
+            row_raw_data[()] = []
         data_map = self._table_pivot_compare(measures, data_map, compared_maps)
         if late_rows:
             # The rows read after the main query would come after all the
@@ -1395,7 +1407,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
                                 measures[measure_idx].empty,
                             )
                             cells.append(val)
-                else:
+                elif not settings.column:
                     for measure_idx in range(num_measures):
                         val = data_map.get(
                             (row_key_tuple, None, measure_idx),

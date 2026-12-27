@@ -14,3 +14,5 @@
 - [FIX] The row under the pointer in a table is highlighted in the
   dashboard's own grey, and colour-scaled figures, group labels and totals
   keep their colour under it.
+- [IMP] A colour scale leaves a figure plain when its row or column holds no
+  other to compare it with, rather than in the colour of the smallest.

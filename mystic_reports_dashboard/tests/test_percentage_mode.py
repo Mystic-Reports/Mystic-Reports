@@ -526,7 +526,7 @@ class TestPercentageMode(DatavizTestCase):
             {"aggregation": "sum", "field_id": self.field_latitude.id},
         ]
         by_type = self._pivot(measures, with_column=True, dimensions=[])
-        alone = self._pivot(measures, dimensions=[])
+        alone = self._pivot(measures[::2], dimensions=[])
 
         data = by_type.get_widget_data()
         self.assertEqual(data["row_headers"], [])
@@ -546,22 +546,43 @@ class TestPercentageMode(DatavizTestCase):
             4,
         )
 
-        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [10, 100.0, 30.0])
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [10, 30.0])
         alone.domain = "[('id', '=', 0)]"
-        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [0, 0.0, 0.0])
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [0, 0.0])
+        # No value of the column either, and the measures are still listed
         by_type.domain = "[('id', '=', 0)]"
-        self.assertEqual(by_type.get_widget_data()["rows"], [])
+        data = by_type.get_widget_data()
+        self.assertEqual([row["cells"] for row in data["rows"]], [[]])
+        self.assertEqual(data["row_totals"], [[0, 0, 0]])
 
     def test_a_share_that_is_always_whole_without_rows_is_refused(self):
-        """Every record is in the only row: it is 100% of its column."""
-        for share in ("pct_col", "pct_parent"):
+        """Every record is in the only row: it is 100% of its column, and
+        without a column of the row and the table too. The form's preview,
+        which saves nothing, says so as well."""
+        for share, with_column in [
+            ("pct_col", True),
+            ("pct_parent", True),
+            ("pct_col", False),
+            ("pct_parent", False),
+            ("pct_row", False),
+            ("pct_total", False),
+        ]:
             measure = {"aggregation": "count", "show_values_as": share}
-            with self.subTest(share=share):
-                with self.assertRaises(ValidationError):
-                    self._pivot([measure], with_column=True, dimensions=[])
-                widget = self._pivot([measure], with_column=True)
-                with self.assertRaises(ValidationError):
+            with self.subTest(share=share, with_column=with_column):
+                widget = self._pivot([measure], with_column=with_column)
+                with self.assertRaises(ValidationError) as refusal:
                     widget.pivot_dimension_ids = [(5,)]
+                preview = self.Widget.dashboard_preview(
+                    {
+                        "widget_type": "table",
+                        "table_mode": "pivot",
+                        "model_id": self.partner_model.id,
+                        "domain": self.test_domain,
+                        "pivot_col_field_id": with_column and self.field_type.id,
+                        "pivot_measure_ids": [(0, 0, measure)],
+                    }
+                )
+                self.assertEqual(preview.get("error"), str(refusal.exception))
 
     def test_measures_in_rows_keep_the_order_of_the_figures(self):
         """The table is told to draw its measures in rows; its figures come

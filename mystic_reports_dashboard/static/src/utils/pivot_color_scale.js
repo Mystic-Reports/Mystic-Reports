@@ -17,7 +17,8 @@ import {resolveChartPalette, scaleColor} from "@mystic_reports_dashboard/utils/c
  * usually the extreme and would flatten every other figure, and a blank is
  * not a value. A zero is a value: it takes its place between the smallest
  * and the largest. A group with no spread takes the first colour, the low
- * end; nothing in it is larger than the rest. Blank when zero is what
+ * end; nothing in it is larger than the rest. A figure alone in its group has
+ * nothing to be compared with, and stays unshaded. Blank when zero is what
  * drops a zero before it reaches the scale.
  */
 
@@ -138,6 +139,9 @@ export function pivotCellFills(tableData, el = null) {
 
     const fills = rows.map((row) => (row.cells || []).map(() => null));
     for (const group of groups.values()) {
+        if (group.cells.length < 2) {
+            continue;
+        }
         for (const cell of group.cells) {
             // No spread: nothing is the large end of the scale, so the
             // first colour. A column of zeros is the low end, not the high.

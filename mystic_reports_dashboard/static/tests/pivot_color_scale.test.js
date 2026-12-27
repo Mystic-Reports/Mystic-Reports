@@ -123,7 +123,7 @@ test("zero is a number on the scale, and a flat scale takes its first colour", (
                 {cells: [0, 5, 10]},
                 {cells: [-10, 0, 10]},
                 {cells: [0, 0]},
-                {cells: [null, 0]},
+                {cells: [null, 0, 5]},
             ],
         }
     );
@@ -138,7 +138,17 @@ test("zero is a number on the scale, and a flat scale takes its first colour", (
     // A row of zeros is the low end. Nothing there is larger than the rest
     expect(styles[2]).toEqual([low, low]);
     // A blank is not a zero, and it does not move the zero off the low end
-    expect(styles[3]).toEqual([null, low]);
+    expect(styles[3]).toEqual([null, low, high]);
+});
+
+test("a figure with nothing to compare with is not shaded", () => {
+    // One row, as a pivot without row dimensions: each figure is alone in its
+    // column, and with the other of its measure in its row
+    const table = {measure_count: 2, rows: [{cells: [1, 10, 9, 20]}]};
+
+    expect(
+        pivotCellStyles({...table, measure_formats: [scaled("column"), scaled("row")]})
+    ).toEqual([[null, low, null, high]]);
 });
 
 test("a categorical palette is a scale from its first colour to its last", () => {

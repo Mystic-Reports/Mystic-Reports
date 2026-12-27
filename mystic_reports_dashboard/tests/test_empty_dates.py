@@ -198,6 +198,23 @@ class TestEmptyDates(DatavizTestCase):
             days(10, 12),
         )
 
+    def test_a_pivot_without_rows_is_zero_over_a_period_without_records(self):
+        pivot = self._pivot(
+            [],
+            pivot_col_field_id=self.rate_day.id,
+            pivot_col_date_granularity="day",
+            date_field_id=self.rate_day.id,
+            period_type="last_month",
+        )
+
+        data = pivot.get_widget_data()
+
+        self.assertEqual(
+            [header[0] for header in data["col_headers"]],
+            days(*range(1, 31), month="Sep"),
+        )
+        self.assertEqual([row["cells"] for row in data["rows"]], [[0] * 30])
+
     def test_a_drill_down_opens_the_records_of_the_day_clicked(self):
         """By the day in the user's timezone: in Kyiv, 22:30 UTC is the next
         day."""
