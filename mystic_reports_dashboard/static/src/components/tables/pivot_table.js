@@ -4,6 +4,7 @@ import {Component, useEffect, useRef, useState} from "@odoo/owl";
 import {formatFloatTime} from "@web/views/fields/formatters";
 import {formatNumber} from "@mystic_reports_dashboard/utils/format_number";
 import {formatShare} from "@mystic_reports_dashboard/utils/format_share";
+import {pivotLayout} from "@mystic_reports_dashboard/components/tables/pivot_layout";
 
 /**
  * A pivot table, drawn from its data alone. Whoever shows it says what a
@@ -43,8 +44,13 @@ export class PivotTable extends Component {
         );
     }
 
+    buildLayout() {
+        return pivotLayout(this.props.tableData);
+    }
+
     /**
-     * The headers of the label columns, one per row dimension.
+     * The headers of the label columns: one per row dimension, and the
+     * measures' when they are in rows.
      *
      * @returns {NodeList}
      */
@@ -83,6 +89,17 @@ export class PivotTable extends Component {
     pinStyle(index) {
         const left = this.pins.lefts[index];
         return left === undefined ? "" : `left: ${left}px`;
+    }
+
+    /**
+     * A line's place in its row, for the lines drawn between them.
+     *
+     * @param {Boolean} first
+     * @param {Boolean} last
+     * @returns {String}
+     */
+    lineClass(first, last) {
+        return (first ? "" : "mystic-table-line-below ") + (last ? "" : "mystic-table-line-above");
     }
 
     // Turns one-column headers only; merged headers already have the width.

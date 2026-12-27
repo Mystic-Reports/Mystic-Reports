@@ -570,6 +570,8 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                                    string="Row Labels"
                                                    invisible="table_mode != 'pivot'"
                                                    help="How much room row labels get"/>
+                                            <field name="pivot_measures_in"
+                                                   invisible="table_mode != 'pivot'"/>
                                             <field name="pivot_measure_headers"
                                                    invisible="table_mode != 'pivot' or not pivot_col_field_id"/>
                                         </group>

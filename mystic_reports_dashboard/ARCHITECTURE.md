@@ -170,6 +170,10 @@ renaming a model is a data migration of its own.
   until it is settled (`Change`), so a total compares the two totals. A table
   comparing periods cannot group by the date the periods are on: their days
   would not line up.
+- A pivot's measures may be drawn in rows rather than in columns
+  (`measures_in`). The server sends the same figures in the same order either
+  way; `components/tables/pivot_layout.js` lays them out, for the table and
+  its Excel export alike.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.

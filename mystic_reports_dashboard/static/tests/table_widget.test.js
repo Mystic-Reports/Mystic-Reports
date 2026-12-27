@@ -191,6 +191,97 @@ test("a click on a pivot's figure asks its widget for the records behind it", as
     ]);
 });
 
+/** A pivot of two measures over two months, its measures in rows. */
+const MEASURES_IN_ROWS = {
+    type: "pivot_table",
+    row_headers: ["Country"],
+    col_headers: [
+        ["May", "Count"],
+        ["May", "Share"],
+        ["June", "Count"],
+        ["June", "Share"],
+    ],
+    col_raw_values: ["2026-05-01", "2026-06-01"],
+    measures_in: "rows",
+    measure_count: 2,
+    measure_labels: ["Count", "Share"],
+    measure_formats: [
+        {aggregation: "count"},
+        {aggregation: "count", show_values_as: "pct_col"},
+    ],
+    rows: [
+        {id: 1, row_labels: ["Ukraine"], raw_values: [7], cells: [3, 75, 4, 40]},
+        {id: 2, row_labels: ["Poland"], raw_values: [8], cells: [1, 25, 6, 60]},
+    ],
+    show_row_totals: true,
+    row_totals: [
+        [7, null],
+        [7, null],
+    ],
+    show_col_totals: true,
+    col_totals: [4, 100, 10, 100],
+    grand_total: [14, 100],
+};
+
+/**
+ * The table as read: each line's cells, from the first it has.
+ *
+ * @returns {Array<String[]>}
+ */
+const tableText = () =>
+    queryAll("tr").map((line) => [...line.children].map((cell) => cell.textContent.trim()));
+
+test("a pivot's measures in rows take a line each, under one label", async () => {
+    onRpc("dashboard_drilldown", ({args}) => {
+        expect.step(JSON.stringify(args[1]));
+        return {error: "Nothing opened in a test"};
+    });
+    await mountWithCleanup(Box, {
+        props: {
+            data: MEASURES_IN_ROWS,
+            widget: {id: 5, _kind: "data", _model: "mystic.dashboard.widget"},
+        },
+    });
+    await animationFrame();
+
+    expect(tableText()).toEqual([
+        ["Country", "Measure", "May", "June", "Total"],
+        ["Ukraine", "Count", "3", "4", "7"],
+        ["Share", "75%", "40%", ""],
+        ["Poland", "Count", "1", "6", "7"],
+        ["Share", "25%", "60%", ""],
+        ["Total", "Count", "4", "10", "14"],
+        ["Share", "100%", "100%", "100%"],
+    ]);
+
+    // June's share for Ukraine: the figure's own column and measure
+    await click(queryAll(".mystic-table-value-cell")[3]);
+    await animationFrame();
+    expect.verifySteps(['{"row_values":[7],"col_value":"2026-06-01","measure_idx":1}']);
+});
+
+test("measures in rows without a column are one column of values, their total already", async () => {
+    await mountWithCleanup(Box, {
+        props: {
+            data: {
+                ...MEASURES_IN_ROWS,
+                col_headers: [["Count"], ["Share"]],
+                col_raw_values: [],
+                rows: [{id: 1, row_labels: ["Ukraine"], raw_values: [7], cells: [3, 100]}],
+                row_totals: [[3, null]],
+                show_col_totals: false,
+            },
+        },
+    });
+    await animationFrame();
+
+    expect(tableText()).toEqual([
+        ["Country", "Measure", "Value"],
+        ["Ukraine", "Count", "3"],
+        ["Share", "100%"],
+    ]);
+});
+
 test("a pivot shades a figure from its measure's palette between the row's ends", async () => {
     const data = {
         type: "pivot_table",

@@ -517,6 +517,22 @@ class TestPercentageMode(DatavizTestCase):
             * 2,
         )
 
+    def test_measures_in_rows_keep_the_order_of_the_figures(self):
+        """The table is told to draw its measures in rows; its figures come
+        as they do for columns, since drill-downs and shades go by index."""
+        measures = [
+            {"aggregation": "count"},
+            {"aggregation": "count", "show_values_as": "pct_col"},
+        ]
+        in_columns = self._pivot(measures, with_column=True).get_widget_data()
+        in_rows = self._pivot(
+            measures, with_column=True, pivot_measures_in="rows"
+        ).get_widget_data()
+
+        self.assertEqual(in_columns.pop("measures_in"), "columns")
+        self.assertEqual(in_rows.pop("measures_in"), "rows")
+        self.assertEqual(in_rows, in_columns)
+
     def test_lone_measure_is_named_only_when_it_is_a_share(self):
         """A single share says what it is a share of; an absolute one needn't."""
         share = self._pivot(

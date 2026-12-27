@@ -1,3 +1,7 @@
+- [ADD] A pivot table can show its measures in rows: choose *Measures In* on
+  the widget's *Display* tab. Each row then has a line per measure, and the
+  table one column per column value, which suits many measures. The Excel
+  export follows.
 - [IMP] Widget titles show as they are written, no longer in capitals, a
   little larger; a title too long for its widget shows in full on hover.
 - [IMP] A table keeps its header row in view while it scrolls, in its widget

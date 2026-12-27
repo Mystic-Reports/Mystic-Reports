@@ -153,6 +153,19 @@ class MysticDashboardWidgetTablePivot(models.Model):
         "Several measures are always named.",
     )
 
+    pivot_measures_in = fields.Selection(
+        [
+            ("columns", "Columns"),
+            ("rows", "Rows"),
+        ],
+        string="Measures In",
+        default="columns",
+        required=True,
+        help="Show several measures side by side under each column value, or "
+        "one under the other in each row: a narrower and longer table. A "
+        "single measure looks the same either way.",
+    )
+
     table_row_label_width = fields.Selection(
         [
             ("wrap", "Wrap"),
@@ -354,6 +367,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
             show_row_totals=self.pivot_show_row_totals,
             show_col_totals=self.pivot_show_col_totals,
             measure_headers=self.pivot_measure_headers,
+            measures_in=self.pivot_measures_in,
             header_orientation=self.table_header_orientation,
             row_label_width=self.table_row_label_width,
             show_empty_dates=self.show_empty_dates,
@@ -1083,6 +1097,8 @@ class MysticDashboardWidgetTablePivot(models.Model):
             "show_col_totals": show_col_totals,
             "header_orientation": settings.header_orientation,
             "row_label_width": settings.row_label_width,
+            # Only how the table is drawn: the figures keep their order
+            "measures_in": settings.measures_in,
             # Named in the Excel export's file name
             "model_name": self.model_name,
             # Each column's group, as its drill-down reads it

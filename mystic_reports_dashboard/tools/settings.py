@@ -260,6 +260,8 @@ class PivotSettings:
     # Whether a lone measure is named under each column value: auto (a share
     # or a titled measure), always, never; several measures always are
     measure_headers: str = "auto"
+    # columns, rows
+    measures_in: str = "columns"
     # horizontal, vertical
     header_orientation: str = "horizontal"
     # wrap, full, truncate

@@ -70,6 +70,21 @@
     }
 }
 
+// A row of several lines, one per measure: a fainter line between them than
+// between rows, and all of them on one page. The labels beside them reach the
+// last, and end the row as any other cell.
+.mystic-table.table-bordered > :not(caption) > .mystic-table-line-above {
+    break-after: avoid;
+
+    > :not([rowspan]) {
+        border-bottom-color: $neutral-400 !important;
+    }
+}
+
+.mystic-table .mystic-table-measure-cell {
+    text-transform: none !important;
+}
+
 // A table scrolls in its widget's box: its header stays at the top of what
 // is seen of it (TableWidget sets how far below the box's top that is), and a
 // pivot's labels at the left while it pins them (PivotTable sets their
@@ -103,6 +118,12 @@
 
         > thead > tr > * {
             border-bottom-width: $border-width-thin !important;
+        }
+
+        // Its first cell stands beside its row's labels, which draw the line
+        // between them
+        > :not(caption) > .mystic-table-line-below > :first-child {
+            border-left-width: 0 !important;
         }
 
         // The whole head: a pivot's has two rows, which sticky cells would
