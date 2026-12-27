@@ -10,6 +10,7 @@ class DatavizGroupSet(models.Model):
     instance, such as the partners or the stages that matter, defined once."""
 
     _name = "dataviz.group.set"
+    _inherit = ["generic.tag.mixin"]
     _description = "Group Set"
     _order = "name, id"
 

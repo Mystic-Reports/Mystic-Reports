@@ -43,6 +43,17 @@ class MysticDashboardWidgetChart(models.Model):
         default="bar",
     )
 
+    # Only how the bars are drawn: the figures are the same
+    bar_orientation = fields.Selection(
+        [
+            ("vertical", "Vertical"),
+            ("horizontal", "Horizontal"),
+        ],
+        string="Orientation",
+        default="vertical",
+        help="Horizontal bars leave room for long category names and suit rankings.",
+    )
+
     # Chart X-Axis Configuration
     x_axis_field_id = fields.Many2one(
         "ir.model.fields",
@@ -234,7 +245,7 @@ class MysticDashboardWidgetChart(models.Model):
         string="100% Stacked",
         default=False,
         help="Show each series as a share of its category, so every bar fills "
-        "the full height (requires Stack Series)",
+        "the full length (requires Stack Series)",
     )
 
     show_value_labels = fields.Boolean(
@@ -244,9 +255,15 @@ class MysticDashboardWidgetChart(models.Model):
         "label is left blank rather than drawn over its neighbours.",
     )
 
-    x_axis_label = fields.Char(string="X-Axis Label", help="Custom label for X-axis")
+    x_axis_label = fields.Char(
+        string="X-Axis Label",
+        help="Title of the categories' axis: the side one on horizontal bars",
+    )
 
-    y_axis_label = fields.Char(string="Y-Axis Label", help="Custom label for Y-axis")
+    y_axis_label = fields.Char(
+        string="Y-Axis Label",
+        help="Title of the values' axis: the bottom one on horizontal bars",
+    )
 
     # -------------------------------------------------------------------------
     # COMPUTES, ONCHANGES AND CHECKS

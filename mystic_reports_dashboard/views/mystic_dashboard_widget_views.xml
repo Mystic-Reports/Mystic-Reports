@@ -59,6 +59,15 @@
                                 </group>
                             </group>
 
+                            <!-- Above the tabs: the field is on one of them, and
+                                 a widget is often saved without opening it -->
+                            <div class="alert alert-warning" role="status"
+                                 invisible="not model_id or date_field_id">
+                                No date field is set: the widget ignores the
+                                dashboard's period and shows the records of all
+                                time. Choose one on the <i>Filter</i> tab.
+                            </div>
+
                             <notebook>
                                 <page string="Data" name="data">
                                     <group name="data_pie" invisible="widget_type != 'chart' or chart_type != 'pie'">
@@ -541,6 +550,7 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                 <page string="Display" name="display">
                                     <group name="display_chart" invisible="widget_type != 'chart'">
                                         <group>
+                                            <field name="bar_orientation" invisible="chart_type != 'bar'"/>
                                             <field name="show_legend" widget="boolean_toggle"/>
                                             <field name="legend_position" invisible="not show_legend"/>
                                             <field name="show_grid" widget="boolean_toggle"

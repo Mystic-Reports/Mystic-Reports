@@ -1,7 +1,7 @@
 import {Component, xml} from "@odoo/owl";
 import {click, queryOne} from "@odoo/hoot-dom";
 import {expect, test} from "@odoo/hoot";
-import {mountWithCleanup, onRpc, preloadBundle} from "@web/../tests/web_test_helpers";
+import {mountWithCleanup, onRpc, patchWithCleanup, preloadBundle} from "@web/../tests/web_test_helpers";
 import {ChartWidget} from "@mystic_reports_dashboard/dashboard/components/chart_widget";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
@@ -53,6 +53,31 @@ class Box extends Component {
             <ChartWidget widget="props.widget" data="props.data" widgetContext="{period: null}"/>
         </div>`;
     static props = ["*"];
+}
+
+/**
+ * Draw a bar chart of one widget with horizontal bars.
+ *
+ * @param {Object} data what the server answers for it
+ * @param {Object} [widget] its other settings
+ * @returns {Promise<Object>} the Chart.js chart it drew
+ */
+async function drawHorizontalBars(data, widget = {}) {
+    await mountWithCleanup(Box, {
+        props: {
+            widget: {
+                id: 1,
+                chart_type: "bar",
+                bar_orientation: "horizontal",
+                show_legend: false,
+                ...widget,
+            },
+            data: {raw_x_values: data.labels, ...data},
+        },
+    });
+    await animationFrame();
+    // eslint-disable-next-line no-undef
+    return Chart.getChart(queryOne(".o_dashboard_widget_chart canvas"));
 }
 
 /**
@@ -184,4 +209,117 @@ test("a click on a point of a multi-source chart drills into its source's record
         asked(2, "2026-08-01"),
         asked(2, "2026-10-01"),
     ]);
+});
+
+test("horizontal bars have their categories down the side and their values along the bottom", async () => {
+    const chart = await drawHorizontalBars(
+        {labels: ["Kyiv", "Lviv"], datasets: [{data: [1000, 2000]}]},
+        {x_axis_label: "City", y_axis_label: "Flights", y_axis_decimals: 2}
+    );
+    const {x, y} = chart.scales;
+
+    expect([y.type, y.options.title.text]).toEqual(["category", "City"]);
+    expect([x.type, x.options.title.text]).toEqual(["linear", "Flights"]);
+    expect(y.ticks.map((tick) => tick.label)).toEqual(["Kyiv", "Lviv"]);
+    // The widget's decimals are the values'
+    expect(x.ticks.at(-1).label).toMatch(/00$/);
+    const [kyiv, lviv] = chart.getDatasetMeta(0).data;
+    expect(kyiv.y).toBeLessThan(lviv.y);
+    expect(lviv.width).toBeGreaterThan(kyiv.width);
+});
+
+test("a long category name is shortened beside horizontal bars, and whole in their tooltip", async () => {
+    const name = "International Airport of a Very Long Name ".repeat(5).trim();
+    const chart = await drawHorizontalBars({labels: [name, "Lviv"], datasets: [{data: [1, 2]}]});
+
+    const [long, short] = chart.scales.y.ticks.map((tick) => tick.label);
+    expect(long).toMatch(/^International.*…$/);
+    expect(short).toBe("Lviv");
+    // The bars keep most of the chart
+    expect(chart.chartArea.width).toBeGreaterThan(chart.width / 2);
+    chart.tooltip.setActiveElements([{datasetIndex: 0, index: 0}], {x: 0, y: 0});
+    chart.update();
+    expect(chart.tooltip.title).toEqual([name]);
+});
+
+test("horizontal 100% stacked bars give each block's own share in its tooltip", async () => {
+    const chart = await drawHorizontalBars({
+        labels: ["Kyiv", "Lviv"],
+        datasets: [
+            {label: "Paid", data: [25, 50], data_absolute: [1, 2]},
+            {label: "Due", data: [75, 50], data_absolute: [3, 2]},
+        ],
+        stacked: true,
+        value_format: "percent",
+    });
+
+    expect(chart.scales.x.max).toBe(100);
+    chart.tooltip.setActiveElements([{datasetIndex: 1, index: 0}], {x: 0, y: 0});
+    chart.update();
+    expect(chart.tooltip.body[0].lines[0]).toMatch(/^Due: 3 \(75/);
+});
+
+test("horizontal bars print their values in their middle", async () => {
+    const drawn = [];
+    patchWithCleanup(CanvasRenderingContext2D.prototype, {
+        fillText(text, x, y) {
+            // Axis texts are drawn moved to their place, at 0
+            drawn.push({text, x, y});
+            return super.fillText(...arguments);
+        },
+    });
+    const chart = await drawHorizontalBars({
+        labels: ["Kyiv", "Lviv"],
+        datasets: [{data: [111, 222]}],
+        show_value_labels: true,
+    });
+
+    for (const [index, text] of ["111", "222"].entries()) {
+        const bar = chart.getDatasetMeta(0).data[index];
+        expect(drawn.filter((label) => label.text === text).at(-1)).toEqual({
+            text,
+            ...bar.getCenterPoint(),
+        });
+    }
+});
+
+/**
+ * Draw horizontal bars of the value 1234, their labels asked for.
+ *
+ * @param {Number} count how many bars share the chart's height
+ * @returns {Promise<Object>} a bar's thickness, and the font size of each label
+ */
+async function drawLabelledRows(count) {
+    const sizes = [];
+    patchWithCleanup(CanvasRenderingContext2D.prototype, {
+        fillText(text) {
+            // The axis ticks are round figures
+            if (String(text).replace(/\D/g, "") === "1234") {
+                sizes.push(Number(/([\d.]+)px/.exec(this.font)[1]));
+            }
+            return super.fillText(...arguments);
+        },
+    });
+    const labels = [...Array(count).keys()].map((index) => `Row ${index}`);
+    const chart = await drawHorizontalBars({
+        labels,
+        datasets: [{data: labels.map(() => 1234)}],
+        show_value_labels: true,
+    });
+    return {thickness: chart.getDatasetMeta(0).data[0].height, sizes};
+}
+
+test("thin horizontal bars print their values, in a size that fits them", async () => {
+    const {thickness, sizes} = await drawLabelledRows(22);
+
+    expect(thickness).toBeWithin(11, 14);
+    expect(sizes.length).toBeGreaterThan(21);
+    expect(Math.max(...sizes)).toBeLessThan(thickness);
+});
+
+test("horizontal bars too thin for a readable value print none", async () => {
+    const {thickness, sizes} = await drawLabelledRows(45);
+
+    expect(thickness).toBeLessThan(9);
+    expect(sizes).toEqual([]);
 });

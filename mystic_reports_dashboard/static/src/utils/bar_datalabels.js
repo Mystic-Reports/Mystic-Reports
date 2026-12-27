@@ -4,9 +4,14 @@ import {paperFontFamily} from "@mystic_reports_dashboard/dashboard/paper_fonts";
 
 const BAR_LABEL_CONFIG = {
     FONT_SIZE: 12,
+    // The smallest a label is set to fit a thin horizontal bar
+    MIN_FONT_SIZE: 9,
     FONT_WEIGHT: 600,
     // Room the label needs around itself before it is drawn
     PADDING: 4,
+    // Above and below a label on a horizontal bar: the text runs along the
+    // bar, and its line height already keeps it off the edges
+    LINE_PADDING: 1,
     // A label is dark on a light block and white on a dark one, whichever
     // contrasts more with the block's own fill; the theme plays no part,
     // since the fills do not change with it
@@ -130,12 +135,26 @@ function fits(length, across, along) {
 }
 
 /**
+ * The font size of a label running along a horizontal bar: the usual one, or
+ * the largest that fits a thinner bar.
+ *
+ * @param {Number} thickness the bar's height
+ * @returns {Number|null} null on a bar too thin for a readable label
+ */
+function sizeAlong(thickness) {
+    const {FONT_SIZE, MIN_FONT_SIZE, LINE_PADDING} = BAR_LABEL_CONFIG;
+    const size = Math.min(FONT_SIZE, Math.floor(thickness - 2 * LINE_PADDING));
+    return size >= MIN_FONT_SIZE ? size : null;
+}
+
+/**
  * Draw each bar's value inside it.
  *
  * A dense chart leaves each bar a couple of dozen pixels, far less than a
  * percentage needs across it, so a label that does not fit upright is shortened
- * and then turned to run along the bar. A bar too small for even that is left
- * blank rather than drawn over its neighbours.
+ * and then turned to run along the bar. A horizontal bar has its length for the
+ * label, which is set smaller when the bar is thin. A bar too small for even
+ * that is left blank rather than drawn over its neighbours.
  *
  * Given to the charts that show their values, with
  * `options.plugins.mysticBarLabels`:
@@ -153,7 +172,9 @@ export const barDatalabelsPlugin = {
         // On paper, the paper's font
         // eslint-disable-next-line no-undef
         const family = paperFontFamily(chart.canvas) || Chart.defaults.font.family;
-        ctx.font = `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${BAR_LABEL_CONFIG.FONT_SIZE}px ${family}`;
+        const fontOf = (size) => `${BAR_LABEL_CONFIG.FONT_WEIGHT} ${size}px ${family}`;
+        const horizontal = chart.options.indexAxis === "y";
+        ctx.font = fontOf(BAR_LABEL_CONFIG.FONT_SIZE);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
@@ -165,17 +186,14 @@ export const barDatalabelsPlugin = {
 
             meta.data.forEach((element, index) => {
                 const value = dataset.data[index];
-                // A zero-height bar has no room and nothing to report
+                // A bar of no length has no room and nothing to report
                 if (!value) {
                     return;
                 }
 
-                const {x, y, base, width} = element.getProps(
-                    ["x", "y", "base", "width"],
-                    true
-                );
-                const height = Math.abs(base - y);
-                const centerY = (y + base) / 2;
+                // Given alike for upright and for horizontal bars
+                const {width, height} = element.getProps(["width", "height"], true);
+                const {x, y} = element.getCenterPoint(true);
                 const texts = labelCandidates(options, value);
                 const fill = element.options.backgroundColor;
                 if (!textColors.has(fill)) {
@@ -183,11 +201,29 @@ export const barDatalabelsPlugin = {
                 }
                 ctx.fillStyle = textColors.get(fill);
 
+                if (horizontal) {
+                    const size = sizeAlong(height);
+                    if (!size) {
+                        return;
+                    }
+                    ctx.font = fontOf(size);
+                    const along = texts.find(
+                        (text) =>
+                            ctx.measureText(text).width + 2 * BAR_LABEL_CONFIG.PADDING <= width
+                    );
+                    if (along) {
+                        ctx.fillText(along, x, y);
+                        return;
+                    }
+                    // Too short a bar: turned, when it is thick enough
+                    ctx.font = fontOf(BAR_LABEL_CONFIG.FONT_SIZE);
+                }
+
                 const upright = texts.find((text) =>
                     fits(ctx.measureText(text).width, width, height)
                 );
                 if (upright) {
-                    ctx.fillText(upright, x, centerY);
+                    ctx.fillText(upright, x, y);
                     return;
                 }
 
@@ -198,7 +234,7 @@ export const barDatalabelsPlugin = {
                     return;
                 }
                 ctx.save();
-                ctx.translate(x, centerY);
+                ctx.translate(x, y);
                 ctx.rotate(-Math.PI / 2);
                 ctx.fillText(turned, 0, 0);
                 ctx.restore();

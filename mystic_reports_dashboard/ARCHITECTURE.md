@@ -14,7 +14,7 @@ conventions and commands, the repository's `AGENTS.md`.
 
 | Where | What |
 |---|---|
-| `models/` | dashboards, items, layouts, the widget kinds, palettes, shared filters, group sets |
+| `models/` | dashboards, items, layouts, the widget kinds, palettes, shared filters, group sets, tags |
 | `tools/` | the data widget's helpers that need no widget: its settings (`settings.py`), listed groups, empty dates, aggregates, distinct counts, drill-down values |
 | `controllers/` | the print page and its PDF; a table's Excel export |
 | `static/src/dashboard/` | the dashboard page, its editor, the widget frame, the registry of kinds, the form's preview, the hooks |
@@ -223,7 +223,9 @@ widget overrides it". The dashboard's period travels in the context
 
 A widget's title and note may hold placeholders, filled with the period they
 are shown for (`_dashboard_text_fields`, `get_placeholders`). Shared filters
-keep a history of their changes (`mystic.filter.history`).
+keep a history of their changes (`mystic.filter.history`). Filters, periods and
+group sets are tagged through `generic_tag` (`generic.tag.mixin`); each has its
+own tags.
 
 ## Layouts
 

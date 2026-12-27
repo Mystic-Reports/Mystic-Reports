@@ -9,7 +9,28 @@
                 <field name="name"/>
                 <field name="kind"/>
                 <field name="example"/>
+                <field name="tag_ids" widget="many2many_tags"
+                       options="{'color_field': 'color'}" optional="show"/>
             </list>
+        </field>
+    </record>
+
+    <record id="mystic_period_view_search" model="ir.ui.view">
+        <field name="name">mystic.period.view.search</field>
+        <field name="model">mystic.period</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="tag_ids"/>
+                <field name="kind"/>
+                <searchpanel>
+                    <field name="kind" icon="fa-calendar" enable_counters="1"/>
+                    <!-- Unused tags too; without the domain, every model's -->
+                    <field name="tag_ids" select="multi" icon="fa-tags"
+                           enable_counters="1" expand="1"
+                           domain="[('model_id.model', '=', 'mystic.period')]"/>
+                </searchpanel>
+            </search>
         </field>
     </record>
 
@@ -25,6 +46,9 @@
                     <group>
                         <group>
                             <field name="kind"/>
+                            <field name="tag_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color'}"
+                                   context="{'default_model': 'mystic.period'}"/>
                             <label for="span" invisible="kind == 'previous'"/>
                             <div class="d-flex gap-2" invisible="kind == 'previous'">
                                 <field name="span" class="oe_inline"/>

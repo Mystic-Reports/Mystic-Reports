@@ -956,6 +956,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
 
         # An unsaved widget's preview has not been through the checks
         self._table_pivot_check_shares()
+        self._table_pivot_check_comparison()
         settings = self._table_pivot_settings()
         row_slots, col_slot = settings.rows, settings.column
         measures = settings.measures

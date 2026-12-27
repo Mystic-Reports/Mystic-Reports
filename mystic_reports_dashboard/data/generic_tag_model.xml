@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!-- The models tags can be made for -->
+    <record id="mystic_filter_tag_model" model="generic.tag.model">
+        <field name="res_model_id" ref="mystic_reports_utils.model_mystic_filter"/>
+    </record>
+
+    <record id="mystic_period_tag_model" model="generic.tag.model">
+        <field name="res_model_id" ref="mystic_reports_utils.model_mystic_period"/>
+    </record>
+
+    <record id="dataviz_group_set_tag_model" model="generic.tag.model">
+        <field name="res_model_id" ref="model_dataviz_group_set"/>
+    </record>
+
+</odoo>

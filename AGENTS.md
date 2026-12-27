@@ -24,6 +24,10 @@ mystic_reports_locale_fixes   read_group's month labels in the Ukrainian nominat
 
 The addons are OPL-1, but for `mystic_reports_locale_fixes` (LGPL-3).
 
+The dashboard addon needs `generic_tag`, from the repository named in
+`odoo_requirements.txt`: `odood addons add --odoo-requirements
+./odoo_requirements.txt` fetches it, in CI too.
+
 Read before changing them:
 
 - `mystic_reports_dashboard/ARCHITECTURE.md`: how the dashboard addon is built.
