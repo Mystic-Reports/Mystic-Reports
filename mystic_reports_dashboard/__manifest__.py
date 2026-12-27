@@ -6,6 +6,7 @@
     "depends": [
         "web",
         "mail",
+        "generic_tag",
         "mystic_reports_utils",
         "mystic_chrome_headless",
     ],
@@ -13,6 +14,7 @@
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/mystic_dashboard_palette_data.xml",
+        "data/generic_tag_model.xml",
         "views/mystic_dashboard_views.xml",
         "views/mystic_dashboard_widget_views.xml",
         "views/mystic_dashboard_multi_widget_views.xml",

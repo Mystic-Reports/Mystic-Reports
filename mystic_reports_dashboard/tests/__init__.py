@@ -38,3 +38,4 @@ from . import test_empty_dates
 from . import test_format_share
 from . import test_pivot_distinct_count
 from . import test_pivot_comparison
+from . import test_tags

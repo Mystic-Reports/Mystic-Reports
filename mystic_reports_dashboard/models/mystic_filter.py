@@ -9,7 +9,7 @@ WIDGET = "mystic.dashboard.widget"
 
 class MysticFilter(models.Model):
     _name = "mystic.filter"
-    _inherit = ["mystic.filter", "mail.thread"]
+    _inherit = ["mystic.filter", "mail.thread", "generic.tag.mixin"]
     # Whoever reads a filter may comment on it; only administrators edit it
     _mail_post_access = "read"
 
