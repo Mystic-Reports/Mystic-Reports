@@ -53,9 +53,9 @@ function cellShade(color, ink) {
     return [
         `--mystic-scale-bg: ${color}`,
         `--mystic-scale-ink: ${ink}`,
-        `--bs-table-bg: ${color}`,
-        `--bs-table-hover-bg: transparent`,
-        `--bs-table-accent-bg: transparent`,
+        `--table-bg: ${color}`,
+        `--table-hover-bg: transparent`,
+        `--table-accent-bg: transparent`,
         `background-color: ${color}`,
         `color: ${ink}`,
     ].join("; ");

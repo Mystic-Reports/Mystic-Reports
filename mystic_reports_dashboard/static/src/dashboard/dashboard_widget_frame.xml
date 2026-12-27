@@ -6,7 +6,7 @@
             <div class="o_dashboard_widget_content">
                 <div class="o_dashboard_widget_header d-flex align-items-center justify-content-between">
                     <div class="o_widget_title_wrapper">
-                        <h6 class="mb-0" t-esc="title"/>
+                        <h6 class="mb-0" t-esc="title" t-att-title="title"/>
                     </div>
                     <div class="o_widget_actions_panel d-flex align-items-center gap-1">
                         <button t-if="props.widgetContext.edit and props.widget.can_edit"

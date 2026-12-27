@@ -1,5 +1,5 @@
 import {Deferred, advanceTime, animationFrame} from "@odoo/hoot-mock";
-import {after, expect, queryRect, test, waitFor} from "@odoo/hoot";
+import {after, expect, queryOne, queryRect, test, waitFor, waitUntil} from "@odoo/hoot";
 import {
     contains,
     getService,
@@ -423,4 +423,61 @@ test("a stored custom range that does not read falls back to this month, and is 
 
     expect.verifySteps(["load dashboard", "load table for this_month"]);
     expect(localStorage.getItem(STORED_CONFIG)).toBe(null);
+});
+
+/**
+ * Open the dashboard on one table of forty partners, its box growing with
+ * the table when `fitContent`.
+ *
+ * @param {Boolean} fitContent
+ */
+async function openLongTable(fitContent) {
+    const rows = Array.from({length: 40}, (_, i) => ({id: i + 1, cells: [`Partner ${i + 1}`]}));
+    onRpc("get_view_data", () => {
+        const data = dashboardData();
+        data.layout.placements[0].fit_content = fitContent;
+        return data;
+    });
+    onRpc("get_placeholders", () => ({dashboard: {}, widgets: {}}));
+    onRpc("dashboard_data", () => ({...TABLE, rows}));
+    onRpc("mystic.period", "search_read", () => []);
+    await openDashboard();
+    await waitFor(".o_dashboard_widget_table:contains('Partner 40')");
+}
+
+test("a table scrolled in its widget keeps its header at the top of the widget", async () => {
+    await openLongTable(false);
+    const box = queryOne(".o_dashboard_widget_table");
+    box.scrollTop = 200;
+    await animationFrame();
+
+    expect(box.scrollTop).toBe(200);
+    expect(queryRect(".o_dashboard_widget_table thead").top).toBeCloseTo(queryRect(box).top, {
+        margin: 1,
+    });
+});
+
+test("a table growing its widget keeps its header at the top of the page scrolled past it", async () => {
+    await openLongTable(true);
+    const page = queryOne(".o_mystic_dashboard_content");
+    const box = queryOne(".o_dashboard_widget_table");
+    // The grid gives the box its rows once it has measured the table
+    await waitUntil(() => queryRect(".o_dashboard_placement").bottom >= queryRect(box).bottom);
+    expect(box.clientHeight).toBe(box.scrollHeight);
+    page.scrollTop = queryRect(box).top - queryRect(page).top + 400;
+    await animationFrame();
+    await animationFrame();
+
+    expect(queryRect(box).top).toBeLessThan(queryRect(page).top - 300);
+    expect(queryRect(".o_dashboard_widget_table thead").top).toBeCloseTo(queryRect(page).top, {
+        margin: 1,
+    });
+
+    // Past the table, its header goes with it
+    page.scrollTop = page.scrollHeight;
+    await animationFrame();
+    await animationFrame();
+    expect(queryRect(".o_dashboard_widget_table thead").bottom).toBeLessThan(
+        queryRect(".o_dashboard_widget_table tbody tr:last-child").bottom + 1
+    );
 });

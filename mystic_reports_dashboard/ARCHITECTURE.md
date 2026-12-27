@@ -304,6 +304,8 @@ The design system's SCSS is first in `web.assets_backend`, so the files after
 it use its variables and override its rules. Odoo compiles a bundle's SCSS as
 one file, with no `@use`: its variables reach every file compiled after it,
 other addons' too, and a name Bootstrap also uses changes Bootstrap's value
-(`_variables.scss` lists them). Colours go through `--mystic-*` custom
-properties, which `theme.dark.scss` (in `web.assets_web_dark`) sets for the
-dark theme. The print bundle includes the backend bundle.
+(`_variables.scss` lists them). Odoo compiles Bootstrap without its `bs-`
+prefix: its custom properties are `--table-bg`, `--border-color`, never
+`--bs-*`. Colours go through `--mystic-*` custom properties, which
+`theme.dark.scss` (in `web.assets_web_dark`) sets for the dark theme. The
+print bundle includes the backend bundle.

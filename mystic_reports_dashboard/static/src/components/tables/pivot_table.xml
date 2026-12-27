@@ -2,13 +2,15 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.PivotTable">
-        <div class="table-responsive mystic-table-wrapper">
-            <table t-att-class="'table table-sm table-bordered table-hover align-middle mystic-table ' + tableLayoutClass">
+        <div class="table-responsive mystic-table-wrapper" t-ref="wrapper">
+            <table t-att-class="'table table-sm table-bordered table-hover align-middle mystic-table ' + tableLayoutClass +
+                       (pins.lefts.length ? ' mystic-table-pinned-labels' : '')">
                 <thead>
                     <!-- First header row: column values with colspan when multiple measures -->
                     <tr t-if="props.tableData.col_headers.length > 0 and props.tableData.col_headers[0].length > 1">
                         <th t-att-colspan="props.tableData.row_headers.length"
-                            class="text-start fw-semibold align-middle mystic-table-row-header table-col-label"/>
+                            class="text-start fw-semibold align-middle mystic-table-row-header table-col-label"
+                            t-att-style="pinStyle(0)"/>
                         <t t-set="prev_col_val" t-value="null"/>
                         <t t-set="colspan_count" t-value="0"/>
                         <t t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index">
@@ -45,6 +47,7 @@
                     <tr>
                         <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
                             t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass + ' ' + rowHeaderClass"
+                            t-att-style="pinStyle(rh_index)"
                             t-att-title="rh">
                             <!-- The turned form needs an element of its own to turn -->
                             <span class="d-block" t-esc="rh"/>
@@ -87,6 +90,7 @@
                             t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
                                 (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
                                 (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.level and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
+                            t-att-style="pinStyle(label_index)"
                             t-esc="label"
                             t-att-title="label"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
@@ -107,6 +111,7 @@
                     <tr>
                         <td class="text-start fw-bold text-uppercase border mystic-table-grand-total-label table-col-label"
                             t-att-colspan="props.tableData.row_headers.length"
+                            t-att-style="pinStyle(0)"
                             title="Total">Total</td>
                         <td t-foreach="props.tableData.col_totals" t-as="total" t-key="total_index"
                             class="text-end fw-bold font-monospace border mystic-table-grand-total-cell table-col-number"

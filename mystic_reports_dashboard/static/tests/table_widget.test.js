@@ -1,5 +1,5 @@
-import {Component, xml} from "@odoo/owl";
-import {click, queryAll, queryOne} from "@odoo/hoot-dom";
+import {Component, useState, xml} from "@odoo/owl";
+import {click, queryAll, queryFirst, queryOne, queryRect, waitUntil} from "@odoo/hoot-dom";
 import {expect, test} from "@odoo/hoot";
 import {mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
 import {TableWidget} from "@mystic_reports_dashboard/dashboard/components/table_widget";
@@ -12,11 +12,101 @@ defineMailModels();
 class Box extends Component {
     static components = {TableWidget};
     static template = xml`
-        <div style="width: 300px; height: 200px;">
-            <TableWidget widget="props.widget || {}" data="props.data" widgetContext="{period: null}"/>
+        <div t-attf-style="width: {{props.width || 300}}px; height: 200px;">
+            <TableWidget widget="props.widget || {}" data="state.data" widgetContext="{period: null}"/>
         </div>`;
     static props = ["*"];
+
+    setup() {
+        this.state = useState({data: this.props.data});
+    }
 }
+
+/** A pivot of two label columns, far wider and longer than a box. */
+const WIDE_PIVOT = {
+    type: "pivot_table",
+    row_headers: ["Unit", "Team"],
+    col_headers: Array.from({length: 12}, (_, i) => [`Month ${i + 1}`]),
+    measure_count: 1,
+    measure_labels: ["Count"],
+    rows: Array.from({length: 30}, (_, id) => ({
+        id,
+        row_labels: ["North", `Team ${id}`],
+        cells: Array.from({length: 12}, (__, i) => i * id),
+    })),
+};
+
+/**
+ * Scroll the widget's box both ways and give the boxes the test compares.
+ *
+ * @returns {{box: DOMRect, labels: DOMRect[], cells: DOMRect[], head: DOMRect, figure: DOMRect}}
+ *     the box; the label headers and a row's labels; the head; the first
+ *     figure's header
+ */
+function scrollBox() {
+    const scroller = queryOne(".o_dashboard_widget_table");
+    scroller.scrollLeft = 300;
+    scroller.scrollTop = 100;
+    expect(scroller.scrollLeft).toBe(300);
+    expect(scroller.scrollTop).toBe(100);
+    const rect = (el) => el.getBoundingClientRect();
+    return {
+        box: rect(scroller),
+        labels: queryAll("thead th.mystic-table-row-header").map(rect),
+        cells: queryAll("tbody tr:nth-child(10) .mystic-table-row-cell").map(rect),
+        head: rect(queryOne("thead")),
+        figure: rect(queryFirst("thead th.mystic-table-col-header")),
+    };
+}
+
+test("a wide pivot keeps its header at the top and its labels at the left of its box", async () => {
+    await mountWithCleanup(Box, {props: {data: WIDE_PIVOT, width: 600}});
+    await waitUntil(() => queryOne(".mystic-table-pinned-labels"));
+
+    const {box, labels, cells, head, figure} = scrollBox();
+    expect(head.top).toBeCloseTo(box.top, {margin: 1});
+    // Side by side at the left, a row's labels under their headers
+    expect(labels[0].left).toBeCloseTo(box.left, {margin: 1});
+    expect(labels[1].left).toBeCloseTo(labels[0].right, {margin: 1});
+    expect(cells[0].left).toBeCloseTo(labels[0].left, {margin: 1});
+    expect(cells[1].left).toBeCloseTo(labels[1].left, {margin: 1});
+    // The figures went under them, hidden by a label's own background
+    expect(figure.left).toBeLessThan(labels[1].right);
+    const label = queryFirst("tbody tr:nth-child(10) .mystic-table-row-cell");
+    expect(getComputedStyle(label).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("pinned labels stay side by side when a refresh narrows their columns", async () => {
+    const withUnit = (unit) => ({
+        ...WIDE_PIVOT,
+        rows: WIDE_PIVOT.rows.map((row) => ({...row, row_labels: [unit, row.row_labels[1]]})),
+    });
+    const box = await mountWithCleanup(Box, {
+        props: {data: withUnit("Reconnaissanceheadquarters"), width: 800},
+    });
+    await waitUntil(() => queryOne(".mystic-table-pinned-labels"));
+    const [wide] = queryAll("thead th.mystic-table-row-header").map((el) => queryRect(el));
+
+    box.state.data = withUnit("North");
+    await animationFrame();
+    await animationFrame();
+
+    const [unit, team] = queryAll("thead th.mystic-table-row-header").map((el) => queryRect(el));
+    expect(unit.width).toBeLessThan(wide.width - 10);
+    expect(team.left).toBeCloseTo(unit.right, {margin: 1});
+});
+
+test("a pivot whose labels would take most of its box scrolls them away", async () => {
+    await mountWithCleanup(Box, {props: {data: WIDE_PIVOT}});
+    await animationFrame();
+    await animationFrame();
+
+    expect(".mystic-table-pinned-labels").toHaveCount(0);
+    const {box, labels, head} = scrollBox();
+    expect(labels[0].left).toBeLessThan(box.left - 100);
+    // The header stays all the same
+    expect(head.top).toBeCloseTo(box.top, {margin: 1});
+});
 
 test("a table wider and longer than its box scrolls both ways in the box", async () => {
     const columns = Array.from({length: 20}, (_, i) => `A column with a long name ${i}`);
