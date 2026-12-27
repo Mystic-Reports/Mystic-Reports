@@ -25,7 +25,8 @@ def distinct_counts(model, domain, slots, grouping_sets, field_names):
     timezone and keyed by the label ``read_group`` gives it.
 
     :param model: the records' model
-    :param slots: as ``tools.settings`` declares them
+    :param slots: as ``tools.settings`` declares them; without any, the one
+        grouping set is the empty one
     :param grouping_sets: tuples of indexes into ``slots``, in order
     :param field_names: fields of ``model`` whose values are counted
     :return: ``{(grouping set, keys): [count of each field]}``, the keys
@@ -72,12 +73,22 @@ def distinct_counts(model, domain, slots, grouping_sets, field_names):
         )
 
     size = len(slots)
+    # GROUPING() takes no empty list; without slots every record is one group
+    heads = (
+        [
+            SQL(
+                "GROUPING(%s)",
+                SQL(", ").join(SQL.identifier(f"v{index}") for index in range(size)),
+            ),
+            columns(range(size)),
+        ]
+        if slots
+        else [SQL("0")]
+    )
     rows = model.env.execute_query(
         SQL(
-            "SELECT GROUPING(%s), %s, %s FROM (%s) AS counted"
-            " GROUP BY GROUPING SETS (%s)",
-            SQL(", ").join(SQL.identifier(f"v{index}") for index in range(size)),
-            columns(range(size)),
+            "SELECT %s, %s FROM (%s) AS counted GROUP BY GROUPING SETS (%s)",
+            SQL(", ").join(heads),
             SQL(", ").join(
                 SQL("COUNT(DISTINCT %s)", SQL.identifier(f"f{index}"))
                 for index in range(len(field_names))

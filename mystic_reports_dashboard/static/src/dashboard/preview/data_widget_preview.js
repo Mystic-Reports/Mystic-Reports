@@ -14,8 +14,8 @@ const REQUIRED_FIELDS = {
     ],
     // At least one column
     simple_table: ['table_field_ids'],
-    // At least one dimension (measures optional)
-    pivot_table: ['pivot_dimension_ids'],
+    // Without measures it counts, without dimensions it counts every record
+    pivot_table: ['model_id'],
 };
 
 /**

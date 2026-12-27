@@ -2,16 +2,19 @@
 <templates xml:space="preserve">
 
     <t t-name="mystic_reports_dashboard.PivotTable">
-        <div class="table-responsive mystic-table-wrapper">
-            <table t-att-class="'table table-sm table-bordered table-hover align-middle mystic-table ' + tableLayoutClass">
+        <div class="table-responsive mystic-table-wrapper" t-ref="wrapper">
+            <t t-set="layout" t-value="buildLayout()"/>
+            <table t-att-class="'table table-sm table-bordered table-hover align-middle mystic-table ' + tableLayoutClass +
+                       (pins.lefts.length ? ' mystic-table-pinned-labels' : '')">
                 <thead>
                     <!-- First header row: column values with colspan when multiple measures -->
-                    <tr t-if="props.tableData.col_headers.length > 0 and props.tableData.col_headers[0].length > 1">
+                    <tr t-if="layout.colHeaders.length > 0 and layout.colHeaders[0].length > 1">
                         <th t-att-colspan="props.tableData.row_headers.length"
-                            class="text-start fw-semibold align-middle mystic-table-row-header table-col-label"/>
+                            class="text-start fw-semibold align-middle mystic-table-row-header table-col-label"
+                            t-att-style="pinStyle(0)"/>
                         <t t-set="prev_col_val" t-value="null"/>
                         <t t-set="colspan_count" t-value="0"/>
-                        <t t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index">
+                        <t t-foreach="layout.colHeaders" t-as="ch" t-key="ch_index">
                             <t t-if="ch[0] !== prev_col_val">
                                 <!-- Render previous column header if exists -->
                                 <th t-if="prev_col_val !== null"
@@ -33,23 +36,24 @@
                             t-esc="prev_col_val"
                             t-att-title="prev_col_val"/>
                         <!-- One total per measure: several measures get their own labels below -->
-                        <th t-if="props.tableData.show_row_totals"
-                            t-att-colspan="props.tableData.measure_count"
-                            t-att-rowspan="props.tableData.measure_count > 1 ? null : 2"
-                            t-att-class="'text-center fw-bold align-middle mystic-table-total-header table-col-number ' + (props.tableData.measure_count > 1 ? '' : headerClass)"
+                        <th t-if="layout.totalLabels.length"
+                            t-att-colspan="layout.totalLabels.length"
+                            t-att-rowspan="layout.totalLabels.length > 1 ? null : 2"
+                            t-att-class="'text-center fw-bold align-middle mystic-table-total-header table-col-number ' + (layout.totalLabels.length > 1 ? '' : headerClass)"
                             title="Total">
                             <span class="d-block">Total</span>
                         </th>
                     </tr>
                     <!-- Second header row: row headers + measure labels (or single row if no multi-level) -->
                     <tr>
-                        <th t-foreach="props.tableData.row_headers" t-as="rh" t-key="rh_index"
+                        <th t-foreach="layout.rowHeaders" t-as="rh" t-key="rh_index"
                             t-att-class="'text-start fw-semibold align-middle mystic-table-row-header table-col-label ' + rowLabelClass + ' ' + rowHeaderClass"
+                            t-att-style="pinStyle(rh_index)"
                             t-att-title="rh">
                             <!-- The turned form needs an element of its own to turn -->
                             <span class="d-block" t-esc="rh"/>
                         </th>
-                        <th t-foreach="props.tableData.col_headers" t-as="ch" t-key="ch_index"
+                        <th t-foreach="layout.colHeaders" t-as="ch" t-key="ch_index"
                             t-att-class="'text-end fw-semibold align-middle mystic-table-col-header table-col-data ' + headerClass"
                             t-att-title="ch.join(' / ')">
                             <t t-if="ch.length > 1">
@@ -61,17 +65,17 @@
                                 <span class="d-block" t-esc="ch[0]"/>
                             </t>
                         </th>
-                        <t t-if="props.tableData.show_row_totals">
-                            <t t-if="props.tableData.col_headers.length === 0 or props.tableData.col_headers[0].length === 1">
-                                <th t-foreach="props.tableData.measure_labels" t-as="label" t-key="label_index"
+                        <t t-if="layout.totalLabels.length">
+                            <t t-if="layout.colHeaders.length === 0 or layout.colHeaders[0].length === 1">
+                                <th t-foreach="layout.totalLabels" t-as="label" t-key="label_index"
                                     t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-number ' + headerClass"
                                     t-att-title="label">
                                     <span class="d-block">Total</span>
                                 </th>
                             </t>
-                            <t t-elif="props.tableData.measure_count > 1">
+                            <t t-elif="layout.totalLabels.length > 1">
                                 <!-- Sized as the labels over the figures, so a long one wraps -->
-                                <th t-foreach="props.tableData.measure_labels" t-as="label" t-key="label_index"
+                                <th t-foreach="layout.totalLabels" t-as="label" t-key="label_index"
                                     t-att-class="'text-end fw-bold align-middle mystic-table-total-header table-col-data ' + headerClass"
                                     t-att-title="label">
                                     <span class="d-block" t-esc="label"/>
@@ -81,43 +85,61 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="props.tableData.rows" t-as="row" t-key="row.id"
-                        t-att-class="row.hierarchy_meta?.is_subtotal ? 'mystic-table-subtotal-row fw-semibold' : ''">
-                        <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
-                            t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
-                                (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
-                                (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.level and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
-                            t-esc="label"
-                            t-att-title="label"/>
-                        <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
-                            t-att-class="'text-end font-monospace mystic-table-value-cell table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (this.isClickable(row) ? ' pivot-cell-clickable' : '') + (this.props.cellStyles?.[row_index]?.[cell_index] ? ' mystic-cell-scale' : '')"
-                            t-on-click="() => this.onCellClick(row_index, cell_index)"
-                            t-att-style="this.cellStyle(row_index, cell_index)"
-                            t-esc="this.formatCellValue(cell, cell_index)"
-                            t-att-title="this.formatCellTitle(row, cell_index)"/>
-                        <t t-if="props.tableData.show_row_totals">
-                            <td t-foreach="props.tableData.row_totals[row_index]" t-as="total" t-key="total_index"
+                    <t t-foreach="props.tableData.rows" t-as="row" t-key="row.id">
+                        <tr t-foreach="layout.lines" t-as="line" t-key="line_index"
+                            t-att-class="(row.hierarchy_meta?.is_subtotal ? 'mystic-table-subtotal-row fw-semibold ' : '') + lineClass(layout, line_first, line_last)">
+                            <!-- A row's labels stand beside all of its lines -->
+                            <t t-if="line_first">
+                                <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
+                                    t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
+                                        (layout.grouped ? ' align-top' : '') +
+                                        (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
+                                        (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.level and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
+                                    t-att-rowspan="layout.grouped ? layout.lines.length : null"
+                                    t-att-style="pinStyle(label_index)"
+                                    t-esc="label"
+                                    t-att-title="label"/>
+                            </t>
+                            <td t-if="layout.inRows"
+                                t-att-class="'text-start mystic-table-row-cell mystic-table-measure-cell table-col-label ' + rowLabelClass"
+                                t-att-style="pinStyle(layout.rowHeaders.length - 1)"
+                                t-esc="line.measure"
+                                t-att-title="line.measure"/>
+                            <td t-foreach="line.cells" t-as="cell" t-key="cell"
+                                t-att-class="'text-end font-monospace mystic-table-value-cell table-col-number' + (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') + (this.isClickable(row) ? ' pivot-cell-clickable' : '') + (this.props.cellStyles?.[row_index]?.[cell] ? ' mystic-cell-scale' : '')"
+                                t-on-click="() => this.onCellClick(row_index, cell)"
+                                t-att-style="this.cellStyle(row_index, cell)"
+                                t-esc="this.formatCellValue(row.cells[cell], cell)"
+                                t-att-title="this.formatCellTitle(row, cell)"/>
+                            <td t-foreach="line.totals" t-as="measure" t-key="measure"
                                 class="text-end font-monospace fw-bold mystic-table-row-total-cell table-col-number"
-                                t-esc="this.formatTotal(total, total_index)"
-                                t-att-title="this.formatTotal(total, total_index)"/>
-                        </t>
-                    </tr>
+                                t-esc="this.formatTotal(props.tableData.row_totals[row_index][measure], measure)"
+                                t-att-title="this.formatTotal(props.tableData.row_totals[row_index][measure], measure)"/>
+                        </tr>
+                    </t>
                 </tbody>
                 <tfoot t-if="props.tableData.show_col_totals">
-                    <tr>
-                        <td class="text-start fw-bold text-uppercase border mystic-table-grand-total-label table-col-label"
+                    <tr t-foreach="layout.lines" t-as="line" t-key="line_index"
+                        t-att-class="lineClass(layout, line_first, line_last)">
+                        <td t-if="line_first"
+                            t-att-class="'text-start fw-bold text-uppercase border mystic-table-grand-total-label table-col-label' + (layout.grouped ? ' align-top' : '')"
                             t-att-colspan="props.tableData.row_headers.length"
+                            t-att-rowspan="layout.grouped ? layout.lines.length : null"
+                            t-att-style="pinStyle(0)"
                             title="Total">Total</td>
-                        <td t-foreach="props.tableData.col_totals" t-as="total" t-key="total_index"
+                        <td t-if="layout.inRows"
+                            class="text-start border mystic-table-grand-total-label mystic-table-measure-cell table-col-label"
+                            t-att-style="pinStyle(layout.rowHeaders.length - 1)"
+                            t-esc="line.measure"
+                            t-att-title="line.measure"/>
+                        <td t-foreach="line.cells" t-as="cell" t-key="cell"
                             class="text-end fw-bold font-monospace border mystic-table-grand-total-cell table-col-number"
-                            t-esc="this.formatTotal(total, this._measureIndex(total_index))"
-                            t-att-title="this.formatTotal(total, this._measureIndex(total_index))"/>
-                        <t t-if="props.tableData.show_row_totals">
-                            <td t-foreach="props.tableData.grand_total" t-as="total" t-key="total_index"
-                                class="text-end fw-bold fs-5 font-monospace border mystic-table-grand-total-cell mystic-table-grand-total-final table-col-number"
-                                t-esc="this.formatTotal(total, total_index)"
-                                t-att-title="this.formatTotal(total, total_index)"/>
-                        </t>
+                            t-esc="this.formatTotal(props.tableData.col_totals[cell], this._measureIndex(cell))"
+                            t-att-title="this.formatTotal(props.tableData.col_totals[cell], this._measureIndex(cell))"/>
+                        <td t-foreach="line.totals" t-as="measure" t-key="measure"
+                            class="text-end fw-bold fs-5 font-monospace border mystic-table-grand-total-cell mystic-table-grand-total-final table-col-number"
+                            t-esc="this.formatTotal(props.tableData.grand_total[measure], measure)"
+                            t-att-title="this.formatTotal(props.tableData.grand_total[measure], measure)"/>
                     </tr>
                 </tfoot>
             </table>

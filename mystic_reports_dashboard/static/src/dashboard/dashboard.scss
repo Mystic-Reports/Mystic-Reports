@@ -301,13 +301,14 @@
       align-items: center;
       min-width: 0; // Allow text truncation
 
+      // As typed, not in capitals, which widen a title that is often a
+      // sentence with its placeholders filled. One line, so the header keeps
+      // its height on paper; the full title is its tooltip.
       h6 {
         font-family: $headings-font-family;
-        font-size: $font-size-base;
+        font-size: $font-size-lg;
         font-weight: $font-weight-semibold;
         color: $text-primary;
-        text-transform: uppercase;
-        letter-spacing: $letter-spacing-wider;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;

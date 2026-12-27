@@ -109,6 +109,70 @@ test("a pivot of one measure exports one header row and a plain Total column", (
     ]);
 });
 
+test("a pivot with its measures in rows exports them indented under each row", () => {
+    const payload = buildExcelExportPayload(
+        {
+            type: "pivot_table",
+            row_headers: ["Unit"],
+            col_headers: [
+                ["Kyiv", "Count"],
+                ["Kyiv", "Sum: Hits"],
+                ["Lviv", "Count"],
+                ["Lviv", "Sum: Hits"],
+            ],
+            measure_labels: ["Count", "Sum: Hits"],
+            measure_count: 2,
+            measures_in: "rows",
+            col_raw_values: [1, 2],
+            rows: [{row_labels: ["1st brigade"], cells: [3, 5, 1, 2], hierarchy_meta: {level: 0}}],
+            row_totals: [[4, 7]],
+            col_totals: [3, 5, 1, 2],
+            grand_total: [4, 7],
+            show_row_totals: true,
+            show_col_totals: true,
+        },
+        "Hits by city"
+    );
+
+    expect(sheet(payload)).toEqual([
+        ["", "Kyiv", "Lviv", "*Total*"],
+        ["Unit / Measure", "", "", ""],
+        ["1st brigade", "", "", ""],
+        ["     Count", "3", "1", "*4*"],
+        ["     Sum: Hits", "5", "2", "*7*"],
+        ["Total", "", "", ""],
+        ["     Count", "*3*", "*1*", "*4*"],
+        ["     Sum: Hits", "*5*", "*2*", "*7*"],
+    ]);
+});
+
+test("a pivot without row dimensions exports a row per measure", () => {
+    const payload = buildExcelExportPayload(
+        {
+            type: "pivot_table",
+            row_headers: [],
+            col_headers: [
+                ["Kyiv", "Count"],
+                ["Kyiv", "Sum: Hits"],
+            ],
+            col_raw_values: [1],
+            measure_labels: ["Count", "Sum: Hits"],
+            measure_count: 2,
+            rows: [{row_labels: [], cells: [3, 5], hierarchy_meta: {level: 0}}],
+            show_row_totals: false,
+            show_col_totals: false,
+        },
+        "Hits by city"
+    );
+
+    expect(sheet(payload)).toEqual([
+        ["", "Kyiv"],
+        ["Measure", ""],
+        ["Count", "3"],
+        ["Sum: Hits", "5"],
+    ]);
+});
+
 test("a coloured pivot exports each figure's fill, and nothing else's", () => {
     const table = {
         type: "pivot_table",

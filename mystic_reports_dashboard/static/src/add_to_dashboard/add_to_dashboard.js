@@ -31,9 +31,6 @@ export function unsupportedReason(viewType, context) {
         }
         return null;
     }
-    if (!(context.pivot_row_groupby || []).length) {
-        return _t("Group the pivot's rows by a field first.");
-    }
     if ((context.pivot_column_groupby || []).length > 1) {
         return _t("A pivot table has one column field: group the columns by one field.");
     }

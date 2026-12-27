@@ -170,6 +170,11 @@ renaming a model is a data migration of its own.
   until it is settled (`Change`), so a total compares the two totals. A table
   comparing periods cannot group by the date the periods are on: their days
   would not line up.
+- A pivot's measures may be drawn in rows rather than in columns
+  (`measures_in`). The server sends the same figures in the same order either
+  way; `components/tables/pivot_layout.js` lays them out, for the table and
+  its Excel export alike. A pivot without row dimensions is one row of every
+  record, always drawn with its measures in rows.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.
@@ -304,6 +309,8 @@ The design system's SCSS is first in `web.assets_backend`, so the files after
 it use its variables and override its rules. Odoo compiles a bundle's SCSS as
 one file, with no `@use`: its variables reach every file compiled after it,
 other addons' too, and a name Bootstrap also uses changes Bootstrap's value
-(`_variables.scss` lists them). Colours go through `--mystic-*` custom
-properties, which `theme.dark.scss` (in `web.assets_web_dark`) sets for the
-dark theme. The print bundle includes the backend bundle.
+(`_variables.scss` lists them). Odoo compiles Bootstrap without its `bs-`
+prefix: its custom properties are `--table-bg`, `--border-color`, never
+`--bs-*`. Colours go through `--mystic-*` custom properties, which
+`theme.dark.scss` (in `web.assets_web_dark`) sets for the dark theme. The
+print bundle includes the backend bundle.

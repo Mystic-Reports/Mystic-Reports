@@ -11,15 +11,18 @@
   background: $bg-white;
 }
 
+// Bootstrap's table rules read --table-*: Odoo compiles it without the bs-
+// prefix. The hover is laid over the cell as a solid fill, so a cell with a
+// fill of its own sets it transparent and keeps that fill.
 .mystic-table {
-  --bs-table-color: #{$text-primary};
-  --bs-table-bg: #{$bg-white};
-  --bs-table-border-color: #{$neutral-700};
+  --table-color: #{$text-primary};
+  --table-bg: #{$bg-white};
+  --table-border-color: #{$neutral-700};
   --bs-border-color: #{$neutral-700};
-  --bs-table-hover-color: #{$text-primary};
-  --bs-table-hover-bg: #{$neutral-50};
-  --bs-table-striped-color: #{$text-primary};
-  --bs-table-striped-bg: #{$neutral-50};
+  --table-hover-color: #{$text-primary};
+  --table-hover-bg: #{$neutral-50};
+  --table-striped-color: #{$text-primary};
+  --table-striped-bg: #{$neutral-50};
 
   width: 100%;
   table-layout: fixed;
@@ -34,8 +37,8 @@
   // ==========================================================================
 
   thead th {
-    --bs-table-color: #{$table-header-text};
-    --bs-table-bg: #{$neutral-100};
+    --table-color: #{$table-header-text};
+    --table-bg: #{$neutral-100};
 
     padding: $spacing-lg $spacing-xl;
     font-weight: $font-weight-semibold;
@@ -89,8 +92,8 @@
 
     // Total column header
     &.mystic-table-total-header {
-      --bs-table-color: #{$text-primary};
-      --bs-table-bg: #{$neutral-300};
+      --table-color: #{$text-primary};
+      --table-bg: #{$neutral-300};
 
       text-align: right;
       font-weight: $font-weight-bold;
@@ -104,8 +107,8 @@
   // ==========================================================================
 
   tbody tr {
-    --bs-table-color: #{$text-primary};
-    --bs-table-bg: #{$bg-white};
+    --table-color: #{$text-primary};
+    --table-bg: #{$bg-white};
 
     background-color: $bg-white;
 
@@ -129,7 +132,8 @@
 
         // Hierarchy indicator cells
         &.mystic-table-hierarchy-cell {
-          --bs-table-bg: #{$neutral-100};
+          --table-bg: #{$neutral-100};
+          --table-hover-bg: transparent;
 
           background-color: $neutral-100;
           font-weight: $font-weight-semibold;
@@ -145,7 +149,8 @@
 
       // Row total cell
       &.mystic-table-row-total-cell {
-        --bs-table-bg: #{$neutral-300};
+        --table-bg: #{$neutral-300};
+        --table-hover-bg: transparent;
 
         text-align: right;
         font-weight: $font-weight-semibold;
@@ -157,7 +162,8 @@
 
     // Subtotal rows
     &.mystic-table-subtotal-row {
-      --bs-table-bg: #{$neutral-350};
+      --table-bg: #{$neutral-350};
+      --table-hover-bg: transparent;
 
       background-color: $neutral-350;
 
@@ -175,8 +181,8 @@
   // ==========================================================================
 
   tfoot td {
-    --bs-table-color: #{$text-primary};
-    --bs-table-bg: #{$neutral-300};
+    --table-color: #{$text-primary};
+    --table-bg: #{$neutral-300};
 
     padding: $spacing-lg $spacing-xl;
     font-weight: $font-weight-bold;
@@ -202,7 +208,7 @@
       white-space: nowrap;
 
       &.mystic-table-grand-total-final {
-        --bs-table-bg: #{$neutral-350};
+        --table-bg: #{$neutral-350};
 
         background-color: $neutral-350;
         font-size: $font-size-lg;

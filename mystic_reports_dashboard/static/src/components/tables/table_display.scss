@@ -70,6 +70,81 @@
     }
 }
 
+// A row of several lines, one per measure: a fainter line between them than
+// between rows, and all of them on one page. The labels beside them reach the
+// last, and end the row as any other cell.
+.mystic-table.table-bordered > :not(caption) > .mystic-table-line-above {
+    break-after: avoid;
+
+    > :not([rowspan]) {
+        border-bottom-color: $neutral-400 !important;
+    }
+}
+
+.mystic-table .mystic-table-measure-cell {
+    text-transform: none !important;
+}
+
+// A table scrolls in its widget's box: its header stays at the top of what
+// is seen of it (TableWidget sets how far below the box's top that is), and a
+// pivot's labels at the left while it pins them (PivotTable sets their
+// offsets), so a figure scrolled to keeps its row and column named. The
+// cells are opaque, and what scrolls passes under them. Paper does not
+// scroll.
+@media screen {
+    // The layers below stay in the box, under the layout editor's ghost
+    .o_dashboard_widget_table:not(.o_mystic_paper *) {
+        isolation: isolate;
+    }
+
+    .o_dashboard_widget_table:not(.o_mystic_paper *) .mystic-table {
+        // Each line drawn once, by a cell: its right and its bottom, and the
+        // first of a row its left; the table draws its top. Collapsed borders
+        // are drawn by the table where a sticky cell was, not where it is, and
+        // what scrolls under it would show through them. Every table in a box,
+        // pinned or not: pinning must not change the widths it is measured by.
+        // !important over the .border utility of the totals' cells.
+        border-collapse: separate;
+        border-spacing: 0;
+        border-width: $border-width-thin 0 0;
+
+        > :not(caption) > * > * {
+            border-width: 0 $border-width-base $border-width-base 0 !important;
+        }
+
+        > :not(caption) > * > :first-child {
+            border-left-width: $border-width-base !important;
+        }
+
+        > thead > tr > * {
+            border-bottom-width: $border-width-thin !important;
+        }
+
+        // Its first cell stands beside its row's labels, which draw the line
+        // between them
+        > :not(caption) > .mystic-table-line-below > :first-child {
+            border-left-width: 0 !important;
+        }
+
+        // The whole head: a pivot's has two rows, which sticky cells would
+        // pile up at the top
+        thead {
+            position: sticky;
+            top: var(--mystic-table-head-offset, 0px);
+            z-index: 2;
+        }
+
+        &.mystic-table-pinned-labels {
+            .mystic-table-row-header,
+            .mystic-table-row-cell,
+            .mystic-table-grand-total-label {
+                position: sticky;
+                z-index: 1;
+            }
+        }
+    }
+}
+
 // Paper cannot scroll: a table sized to its content is cut off at the sheet
 // edge, losing the right-hand columns. Printing falls back to wrapping.
 @media print {
@@ -102,9 +177,9 @@
 // A colour scale fills the figure, and the row's grey hover must not cover
 // it: a spreadsheet keeps the fill while the pointer is on the cell
 .mystic-table td.mystic-cell-scale {
-    --bs-table-accent-bg: transparent;
-    --bs-table-hover-bg: transparent;
-    --bs-table-hover-color: var(--mystic-scale-ink);
+    --table-accent-bg: transparent;
+    --table-hover-bg: transparent;
+    --table-hover-color: var(--mystic-scale-ink);
     background-color: var(--mystic-scale-bg);
     color: var(--mystic-scale-ink);
 }

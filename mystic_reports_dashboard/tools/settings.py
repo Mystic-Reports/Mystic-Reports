@@ -251,6 +251,7 @@ class PivotSettings:
     """A pivot table's: its rows, its column, its measures, and how it is
     drawn."""
 
+    # Without rows, one row of every record
     rows: tuple[Slot, ...]
     # Without a column, a pivot of the rows alone
     column: Slot | None = None
@@ -260,6 +261,8 @@ class PivotSettings:
     # Whether a lone measure is named under each column value: auto (a share
     # or a titled measure), always, never; several measures always are
     measure_headers: str = "auto"
+    # columns, rows
+    measures_in: str = "columns"
     # horizontal, vertical
     header_orientation: str = "horizontal"
     # wrap, full, truncate

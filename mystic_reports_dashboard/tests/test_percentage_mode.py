@@ -517,6 +517,89 @@ class TestPercentageMode(DatavizTestCase):
             * 2,
         )
 
+    def test_without_row_dimensions_a_pivot_is_one_row_of_every_record(self):
+        """Its shares are of the row and of the table, one total along it
+        and none under it, which would repeat it."""
+        measures = [
+            {"aggregation": "count"},
+            {"aggregation": "count", "show_values_as": "pct_row"},
+            {"aggregation": "sum", "field_id": self.field_latitude.id},
+        ]
+        by_type = self._pivot(measures, with_column=True, dimensions=[])
+        alone = self._pivot(measures[::2], dimensions=[])
+
+        data = by_type.get_widget_data()
+        self.assertEqual(data["row_headers"], [])
+        # 6 contacts at latitudes 10 + 5 * 4, 4 invoice addresses at 0
+        self.assertEqual(
+            [(row["row_labels"], row["cells"]) for row in data["rows"]],
+            [([], [6, 60.0, 30.0, 4, 40.0, 0.0])],
+        )
+        self.assertEqual(data["row_totals"], [[10, 100.0, 30.0]])
+        self.assertFalse(data["show_col_totals"])
+
+        action = by_type.dashboard_drilldown(
+            {"row_values": [], "col_value": "invoice", "measure_idx": 0}
+        )
+        self.assertEqual(
+            self.env["res.partner"].search_count(action["domain"]),
+            4,
+        )
+
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [10, 30.0])
+        alone.domain = "[('id', '=', 0)]"
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [0, 0.0])
+        # No value of the column either, and the measures are still listed
+        by_type.domain = "[('id', '=', 0)]"
+        data = by_type.get_widget_data()
+        self.assertEqual([row["cells"] for row in data["rows"]], [[]])
+        self.assertEqual(data["row_totals"], [[0, 0, 0]])
+
+    def test_a_share_that_is_always_whole_without_rows_is_refused(self):
+        """Every record is in the only row: it is 100% of its column, and
+        without a column of the row and the table too. The form's preview,
+        which saves nothing, says so as well."""
+        for share, with_column in [
+            ("pct_col", True),
+            ("pct_parent", True),
+            ("pct_col", False),
+            ("pct_parent", False),
+            ("pct_row", False),
+            ("pct_total", False),
+        ]:
+            measure = {"aggregation": "count", "show_values_as": share}
+            with self.subTest(share=share, with_column=with_column):
+                widget = self._pivot([measure], with_column=with_column)
+                with self.assertRaises(ValidationError) as refusal:
+                    widget.pivot_dimension_ids = [(5,)]
+                preview = self.Widget.dashboard_preview(
+                    {
+                        "widget_type": "table",
+                        "table_mode": "pivot",
+                        "model_id": self.partner_model.id,
+                        "domain": self.test_domain,
+                        "pivot_col_field_id": with_column and self.field_type.id,
+                        "pivot_measure_ids": [(0, 0, measure)],
+                    }
+                )
+                self.assertEqual(preview.get("error"), str(refusal.exception))
+
+    def test_measures_in_rows_keep_the_order_of_the_figures(self):
+        """The table is told to draw its measures in rows; its figures come
+        as they do for columns, since drill-downs and shades go by index."""
+        measures = [
+            {"aggregation": "count"},
+            {"aggregation": "count", "show_values_as": "pct_col"},
+        ]
+        in_columns = self._pivot(measures, with_column=True).get_widget_data()
+        in_rows = self._pivot(
+            measures, with_column=True, pivot_measures_in="rows"
+        ).get_widget_data()
+
+        self.assertEqual(in_columns.pop("measures_in"), "columns")
+        self.assertEqual(in_rows.pop("measures_in"), "rows")
+        self.assertEqual(in_rows, in_columns)
+
     def test_lone_measure_is_named_only_when_it_is_a_share(self):
         """A single share says what it is a share of; an absolute one needn't."""
         share = self._pivot(

@@ -9,6 +9,7 @@ import {requestPeriod} from "./widget_context";
 import {useDrilldown} from "../composables/use_drilldown";
 import {useService} from "@web/core/utils/hooks";
 import {pivotCellFills} from "../utils/pivot_color_scale";
+import {pivotLayout} from "../components/tables/pivot_layout";
 import {widgetPlaceholders} from "./placeholders";
 import {widgetTitle} from "./dashboard_widget_frame";
 
@@ -111,21 +112,6 @@ function buildPivotHeaderRows(colHeaders) {
 }
 
 /**
- * Export cells of one row's totals: one per measure, blank where the
- * measure has no total along the axis. Nothing when row totals are off.
- *
- * @param {Object} tableData
- * @param {Array|undefined} totals
- * @returns {Object[]}
- */
-function totalCells(tableData, totals) {
-    if (!tableData.show_row_totals) {
-        return [];
-    }
-    return (totals || []).map((value) => ({value: value ?? "", is_bold: true}));
-}
-
-/**
  * One exported figure: its value, and the colour scale's fill when the
  * table shades that cell. Totals and blanks carry none.
  *
@@ -147,65 +133,85 @@ function exportCell(value, isBold, fill) {
  * The pivot as an export payload. The shape matches Odoo's exporter; a
  * dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
+ * A sheet has one column of titles: a row with a line per measure is a
+ * heading, its measures indented under it; without row dimensions the
+ * measures are the titles.
+ *
  * @param {Object} tableData
  * @param {String} sheetTitle
  * @returns {Object}
  */
 function buildPivotTableExportPayload(tableData, sheetTitle) {
-    const colHeaders = tableData.col_headers || [];
+    const {grouped, rowHeaders, colHeaders, totalLabels, lines} = pivotLayout(tableData);
     // Odoo's exporter leaves header cell A blank, and so does ours.
     // Put row-dimension name in column A via a synthetic first data row (table shifts down).
-    const rowHeaderTitle = (tableData.row_headers || []).filter(Boolean).join(" / ");
+    const rowHeaderTitle = rowHeaders.filter(Boolean).join(" / ");
 
     const {colGroupHeaders, measureHeaders} = buildPivotHeaderRows(colHeaders);
-    const measureLabels = tableData.measure_labels || [];
-    if (tableData.show_row_totals) {
-        // One Total column per measure, named after it when there are several
-        for (const label of measureLabels) {
-            measureHeaders.push({
-                title: measureLabels.length > 1 ? `${_t("Total")}: ${label}` : _t("Total"),
-                width: 1,
-                height: 1,
-                is_bold: true,
-            });
-        }
+    // One Total column per measure, named after it when there are several
+    for (const label of totalLabels) {
+        measureHeaders.push({
+            title: totalLabels.length > 1 ? `${_t("Total")}: ${label}` : _t("Total"),
+            width: 1,
+            height: 1,
+            is_bold: true,
+        });
     }
+
+    const blanks = () => measureHeaders.map(() => ({value: "", is_bold: false}));
+    // A row's lines on the sheet; `figure` gives a cell by its index
+    const sheetRows = (title, indent, figure, totals) => {
+        const figures = (line) => [
+            ...line.cells.map(figure),
+            ...line.totals.map((measure) => ({value: totals?.[measure] ?? "", is_bold: true})),
+        ];
+        if (!grouped) {
+            return lines.map((line) => ({
+                title: line.measure ?? title,
+                indent,
+                values: figures(line),
+            }));
+        }
+        return [
+            {title, indent, values: blanks()},
+            ...lines.map((line) => ({
+                title: line.measure,
+                indent: indent + 1,
+                values: figures(line),
+            })),
+        ];
+    };
 
     // A sheet is a light page: the scales' light colours
     const fills = pivotCellFills(tableData);
-    const rows = (tableData.rows || []).map((row, rowIndex) => {
+    const rows = (tableData.rows || []).flatMap((row, rowIndex) => {
         const labels = row.row_labels || [];
         const titleLabel = labels.find((label) => label) || labels[0] || "";
         const bold = Boolean(row.hierarchy_meta?.is_subtotal);
-        const values = (row.cells || []).map((value, colIndex) =>
-            exportCell(value, bold, fills?.[rowIndex]?.[colIndex])
+        return sheetRows(
+            titleLabel,
+            row.hierarchy_meta?.level || 0,
+            (cell) => exportCell(row.cells?.[cell], bold, fills?.[rowIndex]?.[cell]),
+            tableData.row_totals?.[rowIndex]
         );
-        values.push(...totalCells(tableData, tableData.row_totals?.[rowIndex]));
-        return {
-            title: titleLabel,
-            indent: row.hierarchy_meta?.level || 0,
-            values,
-        };
     });
 
     if (tableData.show_col_totals) {
-        const totalValues = (tableData.col_totals || []).map((value) => ({
-            value: value ?? "",
-            is_bold: true,
-        }));
-        totalValues.push(...totalCells(tableData, tableData.grand_total));
-        rows.push({
-            title: _t("Total"),
-            indent: 0,
-            values: totalValues,
-        });
+        rows.push(
+            ...sheetRows(
+                _t("Total"),
+                0,
+                (cell) => exportCell(tableData.col_totals?.[cell], true),
+                tableData.grand_total
+            )
+        );
     }
 
     if (rowHeaderTitle) {
         rows.unshift({
             title: rowHeaderTitle,
             indent: 0,
-            values: measureHeaders.map(() => ({value: "", is_bold: false})),
+            values: blanks(),
         });
     }
 
