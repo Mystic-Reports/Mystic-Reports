@@ -251,6 +251,7 @@ class PivotSettings:
     """A pivot table's: its rows, its column, its measures, and how it is
     drawn."""
 
+    # Without rows, one row of every record
     rows: tuple[Slot, ...]
     # Without a column, a pivot of the rows alone
     column: Slot | None = None

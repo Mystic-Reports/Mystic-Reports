@@ -109,7 +109,8 @@ class MysticDashboardWidgetTablePivot(models.Model):
         "widget_id",
         string="Pivot Dimensions",
         copy=True,
-        help="Row dimensions for hierarchical grouping in pivot tables",
+        help="Row dimensions for hierarchical grouping in pivot tables. "
+        "Leave empty for a line per measure, over every record.",
     )
 
     pivot_measure_ids = fields.One2many(
@@ -255,18 +256,12 @@ class MysticDashboardWidgetTablePivot(models.Model):
         "pivot_measure_ids",
     )
     def _check_table_pivot_config(self):
-        """Refuse a pivot table without a row dimension, with a row it
-        cannot group by or a measure it cannot aggregate, or comparing
-        periods it cannot line up."""
+        """Refuse a pivot table with a row it cannot group by, a measure it
+        cannot aggregate or a share that says nothing, or comparing periods
+        it cannot line up."""
         for record in self.filtered(lambda widget: widget._table_is("pivot")):
             record_sudo = record.sudo()
-            if not record_sudo.pivot_dimension_ids:
-                raise exceptions.ValidationError(
-                    self.env._(
-                        "At least one row dimension is required for pivot "
-                        "tables. Add dimensions in 'Row Dimensions'."
-                    )
-                )
+            record._table_pivot_check_shares()
             record._table_pivot_check_comparison()
             for dimension in record_sudo.pivot_dimension_ids:
                 record._validate_groupable(dimension.field_id, self.env._("Pivot Row"))
@@ -289,6 +284,25 @@ class MysticDashboardWidgetTablePivot(models.Model):
                             type=measure.field_id.ttype,
                         )
                     )
+
+    def _table_pivot_check_shares(self):
+        """Refuse a share of the column or of the parent group on a table
+        without row dimensions: its one row holds every record, so the share
+        is always 100% and reads as a finding."""
+        self_sudo = self.sudo()
+        if self_sudo.pivot_dimension_ids:
+            return
+        if any(
+            measure.show_values_as in ("pct_col", "pct_parent")
+            for measure in self_sudo.pivot_measure_ids
+        ):
+            raise exceptions.ValidationError(
+                self.env._(
+                    "Without row dimensions, a share of the column or of the "
+                    "parent group is always 100%. Show the measure as a share "
+                    "of the row, or add a row dimension."
+                )
+            )
 
     def _table_pivot_check_comparison(self):
         """Refuse a measure compared with another period on a table without
@@ -761,7 +775,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
 
     def _table_pivot_totals_to_show(self, settings):
         """Which of the configured totals to show: an axis along which no
-        measure has a total would be a column or row of blanks.
+        measure has a total would be a column or row of blanks, and the
+        columns' totals would repeat the only row of a table without row
+        dimensions.
 
         :return: (show_row_totals, show_col_totals)
         """
@@ -770,7 +786,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
             for measure in settings.measures
         ]
         show_row = settings.show_row_totals and any(a[0] for a in axes)
-        show_col = settings.show_col_totals and any(a[1] for a in axes)
+        show_col = (
+            settings.show_col_totals and bool(settings.rows) and any(a[1] for a in axes)
+        )
         return show_row, show_col
 
     def _table_pivot_totals(self, matrix_rows, num_cols, settings):
@@ -929,12 +947,9 @@ class MysticDashboardWidgetTablePivot(models.Model):
         """
         self.ensure_one()
 
+        # An unsaved widget's preview has not been through the checks
+        self._table_pivot_check_shares()
         settings = self._table_pivot_settings()
-        if not settings.rows:
-            raise exceptions.UserError(
-                self.env._("At least one row dimension required")
-            )
-
         row_slots, col_slot = settings.rows, settings.column
         measures = settings.measures
         base_domain = self._build_domain()
@@ -1418,9 +1433,15 @@ class MysticDashboardWidgetTablePivot(models.Model):
         col_keys,
         data_map,
     ):
-        """Build hierarchical rows with subtotals at each dimension level."""
+        """Build hierarchical rows with subtotals at each dimension level;
+        without dimensions, one row of every record, keyed ``()``."""
         hierarchical_rows = []
-        tree = self._table_pivot_build_hierarchy_tree(row_key_tuples)
+        if settings.rows:
+            tree = self._table_pivot_build_hierarchy_tree(row_key_tuples)
+        else:
+            tree = {
+                key: {"children": {}, "child_keys": [key]} for key in row_key_tuples
+            }
 
         self._table_pivot_process_hierarchy_node(
             tree,
@@ -1445,10 +1466,6 @@ class MysticDashboardWidgetTablePivot(models.Model):
     def _table_pivot_vals_from_view(self, model, context):
         rows = context.get("pivot_row_groupby") or []
         cols = context.get("pivot_column_groupby") or []
-        if not rows:
-            raise exceptions.UserError(
-                self.env._("Group the pivot's rows by a field first.")
-            )
         if len(cols) > 1:
             raise exceptions.UserError(
                 self.env._(

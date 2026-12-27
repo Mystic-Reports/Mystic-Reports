@@ -148,6 +148,18 @@ class TestWidgetFromView(TransactionCase):
         self.assertEqual(view_type, "pivot")
         self.assertEqual(context, pivot)
 
+    def test_a_pivot_with_no_row_grouping_keeps_none(self):
+        pivot = {
+            "pivot_row_groupby": [],
+            "pivot_column_groupby": ["type"],
+            "pivot_measures": ["__count", "color"],
+        }
+
+        widget = self._widget("pivot", pivot)
+
+        self.assertFalse(widget.pivot_dimension_ids)
+        self.assertEqual(widget._dataset_view()[1], pivot)
+
     def test_a_pivot_measuring_a_many2one_counts_its_distinct_records(self):
         # The pivot view counts the records a many2one measure refers to
         pivot = {

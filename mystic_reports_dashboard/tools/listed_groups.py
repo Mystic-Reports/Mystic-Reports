@@ -248,8 +248,11 @@ def arrange_keys(key_tuples, raw_data, slots):
     data has that were not listed, as the data ordered them, then Others. A
     listed group with no data gets a key that stops at its own level, so it
     is drawn as one row of empty cells rather than as the parent of nothing.
-    Raw values of the added keys are put in ``raw_data``.
+    Raw values of the added keys are put in ``raw_data``. Without slots, the
+    one key there is, of every record, is ``()``.
     """
+    if not slots:
+        return key_tuples
 
     def arrange(level, prefix, prefix_raw, keys):
         slot = slots[level]

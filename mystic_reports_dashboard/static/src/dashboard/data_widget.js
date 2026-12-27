@@ -134,14 +134,15 @@ function exportCell(value, isBold, fill) {
  * dashboard posts it to /mystic_dashboard/pivot/export_xlsx.
  *
  * A sheet has one column of titles: a row with a line per measure is a
- * heading, its measures indented under it.
+ * heading, its measures indented under it; without row dimensions the
+ * measures are the titles.
  *
  * @param {Object} tableData
  * @param {String} sheetTitle
  * @returns {Object}
  */
 function buildPivotTableExportPayload(tableData, sheetTitle) {
-    const {inRows, rowHeaders, colHeaders, totalLabels, lines} = pivotLayout(tableData);
+    const {grouped, rowHeaders, colHeaders, totalLabels, lines} = pivotLayout(tableData);
     // Odoo's exporter leaves header cell A blank, and so does ours.
     // Put row-dimension name in column A via a synthetic first data row (table shifts down).
     const rowHeaderTitle = rowHeaders.filter(Boolean).join(" / ");
@@ -164,8 +165,12 @@ function buildPivotTableExportPayload(tableData, sheetTitle) {
             ...line.cells.map(figure),
             ...line.totals.map((measure) => ({value: totals?.[measure] ?? "", is_bold: true})),
         ];
-        if (!inRows) {
-            return [{title, indent, values: figures(lines[0])}];
+        if (!grouped) {
+            return lines.map((line) => ({
+                title: line.measure ?? title,
+                indent,
+                values: figures(line),
+            }));
         }
         return [
             {title, indent, values: blanks()},

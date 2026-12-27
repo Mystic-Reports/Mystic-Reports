@@ -157,6 +157,17 @@ class TestPivotDistinctCount(DatavizTestCase):
         )
         self.assertEqual(data["measure_labels"], ["Distinct count: Related Company"])
 
+    def test_without_row_dimensions_each_value_is_counted_once(self):
+        """Over every contact, whether a column splits them or not."""
+        companies = len(self.contacts.parent_id)
+        by_country = self._pivot([], column=self.field_country).get_widget_data()
+        alone = self._pivot([]).get_widget_data()
+
+        self.assertEqual(alone["rows"][0]["cells"], [companies])
+        self.assertEqual(by_country["row_totals"], [[companies]])
+        # Else a sum of the columns would do as well
+        self.assertGreater(sum(by_country["rows"][0]["cells"]), companies)
+
     def test_a_subtotal_counts_each_value_once(self):
         """Under Ukraine, A is both a contact and an invoice address: the
         country's subtotal counts it once."""

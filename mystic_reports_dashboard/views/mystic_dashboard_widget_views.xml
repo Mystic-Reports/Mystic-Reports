@@ -570,14 +570,16 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                                    string="Row Labels"
                                                    invisible="table_mode != 'pivot'"
                                                    help="How much room row labels get"/>
+                                            <!-- Without rows, the measures are the rows -->
                                             <field name="pivot_measures_in"
-                                                   invisible="table_mode != 'pivot'"/>
+                                                   invisible="table_mode != 'pivot' or not pivot_dimension_ids"/>
                                             <field name="pivot_measure_headers"
-                                                   invisible="table_mode != 'pivot' or not pivot_col_field_id"/>
+                                                   invisible="table_mode != 'pivot' or not pivot_col_field_id or not pivot_dimension_ids"/>
                                         </group>
                                         <group invisible="table_mode != 'pivot'">
                                             <field name="pivot_show_row_totals" widget="boolean_toggle"/>
-                                            <field name="pivot_show_col_totals" widget="boolean_toggle"/>
+                                            <field name="pivot_show_col_totals" widget="boolean_toggle"
+                                                   invisible="not pivot_dimension_ids"/>
                                             <field name="pivot_fills_dates" invisible="1"/>
                                             <field name="show_empty_dates"
                                                    widget="boolean_toggle"

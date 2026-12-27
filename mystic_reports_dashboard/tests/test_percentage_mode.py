@@ -517,6 +517,52 @@ class TestPercentageMode(DatavizTestCase):
             * 2,
         )
 
+    def test_without_row_dimensions_a_pivot_is_one_row_of_every_record(self):
+        """Its shares are of the row and of the table, one total along it
+        and none under it, which would repeat it."""
+        measures = [
+            {"aggregation": "count"},
+            {"aggregation": "count", "show_values_as": "pct_row"},
+            {"aggregation": "sum", "field_id": self.field_latitude.id},
+        ]
+        by_type = self._pivot(measures, with_column=True, dimensions=[])
+        alone = self._pivot(measures, dimensions=[])
+
+        data = by_type.get_widget_data()
+        self.assertEqual(data["row_headers"], [])
+        # 6 contacts at latitudes 10 + 5 * 4, 4 invoice addresses at 0
+        self.assertEqual(
+            [(row["row_labels"], row["cells"]) for row in data["rows"]],
+            [([], [6, 60.0, 30.0, 4, 40.0, 0.0])],
+        )
+        self.assertEqual(data["row_totals"], [[10, 100.0, 30.0]])
+        self.assertFalse(data["show_col_totals"])
+
+        action = by_type.dashboard_drilldown(
+            {"row_values": [], "col_value": "invoice", "measure_idx": 0}
+        )
+        self.assertEqual(
+            self.env["res.partner"].search_count(action["domain"]),
+            4,
+        )
+
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [10, 100.0, 30.0])
+        alone.domain = "[('id', '=', 0)]"
+        self.assertEqual(alone.get_widget_data()["rows"][0]["cells"], [0, 0.0, 0.0])
+        by_type.domain = "[('id', '=', 0)]"
+        self.assertEqual(by_type.get_widget_data()["rows"], [])
+
+    def test_a_share_that_is_always_whole_without_rows_is_refused(self):
+        """Every record is in the only row: it is 100% of its column."""
+        for share in ("pct_col", "pct_parent"):
+            measure = {"aggregation": "count", "show_values_as": share}
+            with self.subTest(share=share):
+                with self.assertRaises(ValidationError):
+                    self._pivot([measure], with_column=True, dimensions=[])
+                widget = self._pivot([measure], with_column=True)
+                with self.assertRaises(ValidationError):
+                    widget.pivot_dimension_ids = [(5,)]
+
     def test_measures_in_rows_keep_the_order_of_the_figures(self):
         """The table is told to draw its measures in rows; its figures come
         as they do for columns, since drill-downs and shades go by index."""

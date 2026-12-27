@@ -87,15 +87,15 @@
                 <tbody>
                     <t t-foreach="props.tableData.rows" t-as="row" t-key="row.id">
                         <tr t-foreach="layout.lines" t-as="line" t-key="line_index"
-                            t-att-class="(row.hierarchy_meta?.is_subtotal ? 'mystic-table-subtotal-row fw-semibold ' : '') + lineClass(line_first, line_last)">
+                            t-att-class="(row.hierarchy_meta?.is_subtotal ? 'mystic-table-subtotal-row fw-semibold ' : '') + lineClass(layout, line_first, line_last)">
                             <!-- A row's labels stand beside all of its lines -->
                             <t t-if="line_first">
                                 <td t-foreach="row.row_labels" t-as="label" t-key="label_index"
                                     t-att-class="'text-start mystic-table-row-cell table-col-label ' + rowLabelClass +
-                                        (layout.inRows ? ' align-top' : '') +
+                                        (layout.grouped ? ' align-top' : '') +
                                         (row.hierarchy_meta?.is_subtotal ? ' fw-semibold' : '') +
                                         (!row.hierarchy_meta?.is_subtotal and label_index === row.hierarchy_meta?.level and label ? ' mystic-table-hierarchy-cell fw-semibold' : '')"
-                                    t-att-rowspan="layout.inRows ? layout.lines.length : null"
+                                    t-att-rowspan="layout.grouped ? layout.lines.length : null"
                                     t-att-style="pinStyle(label_index)"
                                     t-esc="label"
                                     t-att-title="label"/>
@@ -120,11 +120,11 @@
                 </tbody>
                 <tfoot t-if="props.tableData.show_col_totals">
                     <tr t-foreach="layout.lines" t-as="line" t-key="line_index"
-                        t-att-class="lineClass(line_first, line_last)">
+                        t-att-class="lineClass(layout, line_first, line_last)">
                         <td t-if="line_first"
-                            t-att-class="'text-start fw-bold text-uppercase border mystic-table-grand-total-label table-col-label' + (layout.inRows ? ' align-top' : '')"
+                            t-att-class="'text-start fw-bold text-uppercase border mystic-table-grand-total-label table-col-label' + (layout.grouped ? ' align-top' : '')"
                             t-att-colspan="props.tableData.row_headers.length"
-                            t-att-rowspan="layout.inRows ? layout.lines.length : null"
+                            t-att-rowspan="layout.grouped ? layout.lines.length : null"
                             t-att-style="pinStyle(0)"
                             title="Total">Total</td>
                         <td t-if="layout.inRows"

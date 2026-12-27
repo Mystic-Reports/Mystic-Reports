@@ -92,13 +92,18 @@ export class PivotTable extends Component {
     }
 
     /**
-     * A line's place in its row, for the lines drawn between them.
+     * A line's place among those beside its row's labels, for the borders
+     * between them.
      *
+     * @param {Object} layout
      * @param {Boolean} first
      * @param {Boolean} last
      * @returns {String}
      */
-    lineClass(first, last) {
+    lineClass(layout, first, last) {
+        if (!layout.grouped) {
+            return "";
+        }
         return (first ? "" : "mystic-table-line-below ") + (last ? "" : "mystic-table-line-above");
     }
 

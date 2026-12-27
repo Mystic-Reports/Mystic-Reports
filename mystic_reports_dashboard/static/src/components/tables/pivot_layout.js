@@ -11,7 +11,9 @@ import {_t} from "@web/core/l10n/translation";
  *
  * Every row, and the Total row, takes the same lines: one holding every
  * figure, or with the measures in rows one per measure. A lone measure takes
- * one line either way, so the setting says nothing to it.
+ * one line either way, so the setting says nothing to it. Without row
+ * dimensions the measures are the rows, a lone one too: nothing else names
+ * the table's lines.
  *
  * @typedef {Object} PivotLine
  * @property {String|null} measure the measure the line shows; null when it
@@ -20,9 +22,10 @@ import {_t} from "@web/core/l10n/translation";
  * @property {Number[]} totals the row's totals it shows, by measure
  *
  * @param {Object} tableData
- * @returns {{inRows: Boolean, rowHeaders: String[], colHeaders: Array<String[]>,
- *     totalLabels: String[], lines: PivotLine[]}} `totalLabels`: a label per
- *     Total column, none when they are not shown
+ * @returns {{inRows: Boolean, grouped: Boolean, rowHeaders: String[], colHeaders: Array<String[]>,
+ *     totalLabels: String[], lines: PivotLine[]}} `inRows`: a line shows one
+ *     measure; `grouped`: a row's lines stand beside its labels;
+ *     `totalLabels`: a label per Total column, none when they are not shown
  */
 export function pivotLayout(tableData) {
     const rowHeaders = tableData.row_headers || [];
@@ -30,10 +33,11 @@ export function pivotLayout(tableData) {
     const measures = tableData.measure_labels || [];
     const count = tableData.measure_count || 1;
 
-    if (tableData.measures_in !== "rows" || count < 2) {
+    if (rowHeaders.length && (tableData.measures_in !== "rows" || count < 2)) {
         const totalLabels = tableData.show_row_totals ? measures : [];
         return {
             inRows: false,
+            grouped: false,
             rowHeaders,
             colHeaders,
             totalLabels,
@@ -47,16 +51,16 @@ export function pivotLayout(tableData) {
         };
     }
 
-    // Several measures are always named under their column's value; a header
-    // of one level names a measure alone, in a pivot without a column. Its
-    // only figure is its total already
-    const hasColumn = !colHeaders.length || colHeaders[0].length > 1;
+    // Without a column the headers name the measures, and a line's only figure
+    // is its total already
+    const hasColumn = !colHeaders.length || Boolean(tableData.col_raw_values?.length);
     const columns = hasColumn
         ? colHeaders.filter((_header, index) => index % count === 0).map(([value]) => [value])
         : [[_t("Value")]];
     const totalLabels = tableData.show_row_totals && hasColumn ? [_t("Total")] : [];
     return {
         inRows: true,
+        grouped: Boolean(rowHeaders.length),
         rowHeaders: [...rowHeaders, _t("Measure")],
         colHeaders: columns,
         totalLabels,

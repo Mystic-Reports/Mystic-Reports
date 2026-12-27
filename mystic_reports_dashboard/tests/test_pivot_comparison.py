@@ -155,6 +155,19 @@ class TestPivotComparison(DatavizTestCase):
             ],
         )
 
+    def test_without_row_dimensions_the_periods_compare_as_a_whole(self):
+        """5 rates against the 4 of the week before."""
+        widget = self._pivot(
+            [
+                {"aggregation": "count"},
+                {"aggregation": "count", "comparison": "previous"},
+                {"aggregation": "count", "comparison": "change"},
+            ],
+            pivot_dimension_ids=False,
+        ).with_context(**WEEK)
+
+        self.assertEqual(widget.get_widget_data()["rows"][0]["cells"], [5, 4, 25.0])
+
     def test_a_change_from_nothing_is_blank(self):
         """By currency and company: PLN has no rate for the company in either
         week, USD none for no company; EUR has one for no company this week

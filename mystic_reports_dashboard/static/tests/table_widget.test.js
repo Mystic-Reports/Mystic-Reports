@@ -260,6 +260,41 @@ test("a pivot's measures in rows take a line each, under one label", async () =>
     expect.verifySteps(['{"row_values":[7],"col_value":"2026-06-01","measure_idx":1}']);
 });
 
+test("a pivot without row dimensions is a line per measure, whatever its measures are in", async () => {
+    const data = {
+        ...MEASURES_IN_ROWS,
+        measures_in: "columns",
+        row_headers: [],
+        rows: [{id: 0, row_labels: [], raw_values: [], cells: [4, 40, 6, 60]}],
+        row_totals: [[10, 100]],
+        show_col_totals: false,
+    };
+    const box = await mountWithCleanup(Box, {props: {data}});
+    await animationFrame();
+
+    expect(tableText()).toEqual([
+        ["Measure", "May", "June", "Total"],
+        ["Count", "4", "6", "10"],
+        ["Share", "40%", "60%", "100%"],
+    ]);
+
+    // A lone measure is named too, though its columns are headed by their
+    // value alone
+    box.state.data = {
+        ...data,
+        measure_count: 1,
+        measure_labels: ["Count"],
+        col_headers: [["May"], ["June"]],
+        rows: [{id: 0, row_labels: [], raw_values: [], cells: [4, 6]}],
+        row_totals: [[10]],
+    };
+    await animationFrame();
+    expect(tableText()).toEqual([
+        ["Measure", "May", "June", "Total"],
+        ["Count", "4", "6", "10"],
+    ]);
+});
+
 test("measures in rows without a column are one column of values, their total already", async () => {
     await mountWithCleanup(Box, {
         props: {

@@ -173,7 +173,8 @@ renaming a model is a data migration of its own.
 - A pivot's measures may be drawn in rows rather than in columns
   (`measures_in`). The server sends the same figures in the same order either
   way; `components/tables/pivot_layout.js` lays them out, for the table and
-  its Excel export alike.
+  its Excel export alike. A pivot without row dimensions is one row of every
+  record, always drawn with its measures in rows.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.
