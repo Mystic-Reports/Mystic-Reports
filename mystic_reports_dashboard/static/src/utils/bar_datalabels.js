@@ -165,17 +165,14 @@ export const barDatalabelsPlugin = {
 
             meta.data.forEach((element, index) => {
                 const value = dataset.data[index];
-                // A zero-height bar has no room and nothing to report
+                // A bar of no length has no room and nothing to report
                 if (!value) {
                     return;
                 }
 
-                const {x, y, base, width} = element.getProps(
-                    ["x", "y", "base", "width"],
-                    true
-                );
-                const height = Math.abs(base - y);
-                const centerY = (y + base) / 2;
+                // The same for upright and for horizontal bars
+                const {width, height} = element.getProps(["width", "height"], true);
+                const {x, y} = element.getCenterPoint(true);
                 const texts = labelCandidates(options, value);
                 const fill = element.options.backgroundColor;
                 if (!textColors.has(fill)) {
@@ -187,7 +184,7 @@ export const barDatalabelsPlugin = {
                     fits(ctx.measureText(text).width, width, height)
                 );
                 if (upright) {
-                    ctx.fillText(upright, x, centerY);
+                    ctx.fillText(upright, x, y);
                     return;
                 }
 
@@ -198,7 +195,7 @@ export const barDatalabelsPlugin = {
                     return;
                 }
                 ctx.save();
-                ctx.translate(x, centerY);
+                ctx.translate(x, y);
                 ctx.rotate(-Math.PI / 2);
                 ctx.fillText(turned, 0, 0);
                 ctx.restore();

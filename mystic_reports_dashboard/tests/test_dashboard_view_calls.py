@@ -91,6 +91,7 @@ class TestDashboardViewCalls(HttpCase):
                 "name": "Test Chart",
                 "widget_type": "chart",
                 "chart_type": "bar",
+                "bar_orientation": "horizontal",
                 "model_id": cls.partner_model.id,
                 "x_axis_field_id": cls.field_name.id,
                 "show_legend": True,
@@ -332,6 +333,7 @@ class TestDashboardViewCalls(HttpCase):
         self.assertEqual(chart_widget_data["name"], "Test Chart")
         self.assertEqual(chart_widget_data["widget_type"], "chart")
         self.assertEqual(chart_widget_data["chart_type"], "bar")
+        self.assertEqual(chart_widget_data["bar_orientation"], "horizontal")
         self.assertEqual(chart_widget_data["size"], "2")
         self.assertTrue(chart_widget_data["show_legend"])
         self.assertTrue(chart_widget_data["show_grid"])

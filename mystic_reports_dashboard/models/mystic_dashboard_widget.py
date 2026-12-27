@@ -49,6 +49,7 @@ class MysticDashboardWidget(models.Model):
         "note",
         "widget_type",
         "chart_type",
+        "bar_orientation",
         "show_legend",
         "legend_position",
         "show_grid",

@@ -24,6 +24,35 @@ const COMPACT_TICKS = {
     maximumSignificantDigits: 3,
 };
 
+// The most of a chart's width its category names take beside horizontal bars
+const CATEGORY_NAMES_SHARE = 1 / 3;
+
+/**
+ * A category's name as the axis beside horizontal bars writes it: cut short
+ * when it would leave the bars too little of the chart. The tooltip has it
+ * whole.
+ *
+ * @param {Object} scale the categories' Chart.js scale
+ * @param {Number} value the category's index
+ * @returns {String}
+ */
+function categoryTick(scale, value) {
+    const name = String(scale.getLabelForValue(value));
+    const {ctx} = scale;
+    const room = scale.chart.width * CATEGORY_NAMES_SHARE;
+    ctx.save();
+    // eslint-disable-next-line no-undef
+    ctx.font = Chart.helpers.toFont(scale.options.ticks.font).string;
+    let shown = name;
+    let kept = name.length;
+    while (kept > 1 && ctx.measureText(shown).width > room) {
+        kept -= 1;
+        shown = `${name.slice(0, kept).trimEnd()}…`;
+    }
+    ctx.restore();
+    return shown;
+}
+
 /**
  * Draw a chart's legend and axes in one font family: Chart.js takes a family
  * for all of a chart's text from its global defaults alone.
@@ -182,6 +211,12 @@ export class ChartWidget extends Component {
         };
     }
 
+    // A multi-source chart, whose type may be "mixed", has no orientation
+    get isHorizontal() {
+        const {chart_type: chartType, bar_orientation: orientation} = this.props.widget;
+        return chartType === 'bar' && orientation === 'horizontal';
+    }
+
     getScaleConfig(chartType, data, theme) {
         const widget = this.props.widget;
         const chartsWithScales = ['bar', 'line'];
@@ -250,6 +285,15 @@ export class ChartWidget extends Component {
             scales.y.ticks.callback = (value) => this.formatAbsolute(value);
         }
 
+        if (this.isHorizontal) {
+            const {x: categories, y: values} = scales;
+            values.position = 'bottom';
+            // Chart.js calls it on the scale
+            categories.ticks.callback = function (value) {
+                return categoryTick(this, value);
+            };
+            return {x: values, y: categories};
+        }
         return scales;
     }
 
@@ -272,7 +316,7 @@ export class ChartWidget extends Component {
      */
     getPercentTooltipLabel(context) {
         const label = context.dataset.label || '';
-        const share = formatShare(context.parsed.y);
+        const share = formatShare(this.isHorizontal ? context.parsed.x : context.parsed.y);
         const absolute = context.dataset.data_absolute?.[context.dataIndex];
         const value = absolute === undefined
             ? share
@@ -308,6 +352,7 @@ export class ChartWidget extends Component {
             type: chartType,
             data: data,
             options: {
+                indexAxis: this.isHorizontal ? 'y' : 'x',
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
