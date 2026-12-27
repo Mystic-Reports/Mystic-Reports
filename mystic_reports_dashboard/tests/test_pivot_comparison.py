@@ -309,3 +309,28 @@ class TestPivotComparison(DatavizTestCase):
         ]:
             with self.subTest(case=case), self.assertRaises(ValidationError):
                 self._pivot([measure], **values)
+
+    def test_a_preview_says_why_it_cannot_compare(self):
+        """The form's preview saves nothing, so no constraint runs before it
+        draws: it answers with what the save would refuse."""
+        for case, date_field, row, message in [
+            ("no date field", False, self.field_currency, "needs the widget's date"),
+            ("a row on the date", self.field_date.id, self.field_date, "cannot group"),
+        ]:
+            with self.subTest(case=case):
+                preview = self.env["mystic.dashboard.widget"].dashboard_preview(
+                    {
+                        "widget_type": "table",
+                        "table_mode": "pivot",
+                        "model_id": self.rate_model.id,
+                        "date_field_id": date_field,
+                        "period_type": "this_month",
+                        "pivot_dimension_ids": [Command.create({"field_id": row.id})],
+                        "pivot_measure_ids": [
+                            Command.create(
+                                {"aggregation": "count", "comparison": "difference"}
+                            )
+                        ],
+                    }
+                )
+                self.assertIn(message, preview.get("error", ""))
