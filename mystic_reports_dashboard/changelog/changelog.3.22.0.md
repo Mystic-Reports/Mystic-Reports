@@ -7,3 +7,5 @@
   by their target type too). The tags
   are those of the *Generic Tag* addon, which is now required: its *Tag
   Manager* group makes them.
+- [IMP] A widget's form warns when no date field is set: the widget then
+  ignores the dashboard's period and shows the records of all time.
