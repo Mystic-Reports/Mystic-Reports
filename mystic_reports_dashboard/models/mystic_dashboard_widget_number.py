@@ -408,7 +408,8 @@ class MysticDashboardWidgetNumber(models.Model):
 
     def _dashboard_min_size(self):
         if self.widget_type == "number":
-            return (2, 2)
+            # One row high, the title and the figure share a line
+            return (2, 1)
         return super()._dashboard_min_size()
 
     def _dashboard_default_width(self, size):

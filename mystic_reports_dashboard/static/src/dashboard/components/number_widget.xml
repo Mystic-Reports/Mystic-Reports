@@ -10,12 +10,13 @@
                 <t t-esc="figure"/><span t-if="unit" class="o_number_unit" t-esc="unit"/>
             </button>
             <div t-if="status or props.data.comparison !== 'none'" class="o_number_details">
-                <span t-if="status" class="o_number_status">
-                    <i class="fa" t-att-class="status.icon"/> <t t-esc="status.label"/>
+                <span t-if="status" class="o_number_status" t-att-title="status.label">
+                    <i class="fa" t-att-class="status.icon"/> <span class="o_number_status_label" t-esc="status.label"/>
                 </span>
                 <t t-if="props.data.compared">
                     <span t-if="props.data.change" class="o_number_change"
-                          t-att-data-trend="trend">
+                          t-att-data-trend="trend"
+                          t-att-title="compared">
                         <t t-esc="arrow"/> <t t-esc="change"/>
                     </span>
                     <button type="button" class="o_number_compared"
@@ -23,7 +24,7 @@
                             t-on-click="() => this.onFigureClick('compared')"
                             t-esc="compared"/>
                 </t>
-                <span t-elif="props.data.comparison !== 'none'">No period to compare with</span>
+                <span t-elif="props.data.comparison !== 'none'" class="o_number_no_period">No period to compare with</span>
             </div>
         </div>
     </t>

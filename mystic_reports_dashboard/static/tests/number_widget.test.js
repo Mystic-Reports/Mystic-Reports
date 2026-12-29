@@ -1,7 +1,8 @@
 import {Component, xml} from "@odoo/owl";
 import {expect, test} from "@odoo/hoot";
-import {queryOne, queryRect} from "@odoo/hoot-dom";
+import {isVisible, queryOne, queryRect} from "@odoo/hoot-dom";
 import {contains, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
+import {DashboardWidgetFrame} from "@mystic_reports_dashboard/dashboard/dashboard_widget_frame";
 import {NumberWidget} from "@mystic_reports_dashboard/dashboard/components/number_widget";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 
@@ -14,6 +15,31 @@ class Box extends Component {
             <NumberWidget widget="props.widget || {}" data="props.data" widgetContext="{period: null}"/>
         </div>`;
     static props = ["*"];
+}
+
+const LONG_TITLE = "Orders waiting for a confirmation of their delivery date";
+
+/** A big number in its frame, in a box of a dashboard's cells */
+class FramedBox extends Component {
+    static components = {DashboardWidgetFrame, NumberWidget};
+    static template = xml`
+        <div t-attf-style="width: {{props.width}}px; height: {{props.height}}px;">
+            <DashboardWidgetFrame widget="widget" widgetContext="widgetContext" untitled="''">
+                <NumberWidget widget="widget" data="props.data" widgetContext="widgetContext"/>
+            </DashboardWidgetFrame>
+        </div>`;
+    static props = ["*"];
+
+    setup() {
+        this.widget = {
+            id: 7,
+            _model: "mystic.dashboard.widget",
+            name: LONG_TITLE,
+            note: this.props.note,
+            can_edit: true,
+        };
+        this.widgetContext = {period: null, edit: () => null, copy: () => null};
+    }
 }
 
 /**
@@ -152,4 +178,63 @@ test("each figure opens its own records", async () => {
     await contains(".o_number_figure").click();
     await contains(".o_number_compared").click();
     expect.verifySteps(["shown", "compared"]);
+});
+
+const judged = () =>
+    answer({
+        status: "warning",
+        comparison: "change",
+        compared: compared(1142),
+        change: {value: 12.43, trend: "good"},
+    });
+
+test("one row high, a title and its figure share a line", async () => {
+    await mountWithCleanup(FramedBox, {props: {data: judged(), note: "<p>A note</p>", width: 222, height: 44}});
+    const box = queryRect(".o_dashboard_widget");
+    const title = queryRect(".o_dashboard_widget_header h6");
+    const status = queryRect(".o_number_status");
+    const change = queryRect(".o_number_change");
+    const figure = queryRect(".o_number_figure");
+
+    // Side by side in this order, inside the box
+    expect(title.width).toBeGreaterThan(40);
+    expect(title.right).toBeLessThan(status.left);
+    expect(status.right).toBeLessThan(change.left);
+    expect(change.right).toBeLessThan(figure.left);
+    expect(figure.right).toBeLessThan(box.right + 1);
+    for (const part of [title, status, change, figure]) {
+        expect(part.top).toBeGreaterThan(box.top - 1);
+        expect(part.bottom).toBeLessThan(box.bottom + 1);
+    }
+    expect(figure.height).toBeGreaterThan(20);
+
+    // What has no room is said by the tooltips
+    expect(isVisible(".o_number_status_label")).toBe(false);
+    expect(isVisible(".o_number_compared")).toBe(false);
+    expect(isVisible(".o_dashboard_widget_note")).toBe(false);
+    expect(".o_number_status").toHaveAttribute("title", "Warning");
+    expect(".o_number_change").toHaveAttribute("title", "from 1,142, previous period");
+
+    // The buttons shown on hover leave the figure to be clicked
+    const buttons = queryRect(".o_widget_actions_panel");
+    expect(buttons.left).toBeGreaterThan(box.left - 1);
+    expect(buttons.right).toBeLessThan(figure.left + 1);
+});
+
+test("one row high and narrow, the figure is whole and its change is left out", async () => {
+    await mountWithCleanup(FramedBox, {props: {data: judged(), width: 110, height: 38}});
+    const box = queryRect(".o_dashboard_widget");
+    const figure = queryOne(".o_number_figure");
+    expect(isVisible(".o_number_change")).toBe(false);
+    expect(figure.scrollWidth).toBeLessThan(figure.clientWidth + 1);
+    expect(queryRect(figure).right).toBeLessThan(box.right + 1);
+    expect(queryRect(".o_dashboard_widget_header h6").width).toBeGreaterThan(10);
+});
+
+test("two rows high, the title stands over the figure", async () => {
+    await mountWithCleanup(FramedBox, {props: {data: judged(), width: 340, height: 100}});
+    expect(queryRect(".o_number_figure").top).toBeGreaterThan(
+        queryRect(".o_dashboard_widget_header h6").bottom
+    );
+    expect(isVisible(".o_number_compared")).toBe(true);
 });

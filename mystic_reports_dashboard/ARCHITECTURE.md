@@ -191,6 +191,10 @@ One figure, read as a pivot measure reads a cell, without groups.
 - A change printed as zero (0.001 with two decimals) is drawn as no change.
 - An average, an extreme or a share of no records is no figure (`null`), not
   0; nor is a change from 0 a percentage.
+- In a box one row of cells high the title and the figure share a line, and
+  tooltips hold what has no room. The box's own height decides (a container
+  query in `number_widget.scss`), not the cells it takes: a phone, paper and
+  full screen draw the same placement at other heights.
 - The server alone judges the figure: `_number_status` answers `good`,
   `warning`, `critical` or nothing, and `_number_trend` whether it went the
   better way. The browser draws them and knows no rule, so another way to
