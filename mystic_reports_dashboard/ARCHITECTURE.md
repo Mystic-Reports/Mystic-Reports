@@ -1,7 +1,7 @@
 # Mystic Reports Dashboard: architecture
 
-Dashboards of widgets over any model's records: charts, simple and pivot
-tables, charts of several sources, text and page breaks. Widgets sit on a
+Dashboards of widgets over any model's records: charts, big numbers, simple
+and pivot tables, charts of several sources, text and page breaks. Widgets sit on a
 grid, which the user arranges; a dashboard prints to PDF; a graph or pivot
 view's state becomes a widget through *Add to dashboard*.
 
@@ -98,8 +98,8 @@ lines, are in the example addon.
 
 ## The data widget
 
-`mystic.dashboard.widget` is a chart (bar, line, pie), a simple table or a
-pivot table of one model's records: `widget_type`, and for a table
+`mystic.dashboard.widget` is a chart (bar, line, pie), a big number, a simple
+table or a pivot table of one model's records: `widget_type`, and for a table
 `table_mode`. Switching the type or the mode keeps the rest of the
 configuration: the form hides it, the checks look at the active type only,
 and a switch is often made to compare and then undone.
@@ -108,7 +108,7 @@ and a switch is often made to compare and then undone.
 
 The model's file (`mystic_dashboard_widget.py`) holds what every type shares
 and names no type. Each type's code extends the same model in a file of its
-own: `_chart`, `_table` (what both tables share), `_table_simple`,
+own: `_chart`, `_number`, `_table` (what both tables share), `_table_simple`,
 `_table_pivot`, and `_slots` (what the chart and the pivot share of their
 groupings). A type's file holds its fields, onchanges, checks, figures, the
 values it takes from a view, its drill-down and its dataset view.
@@ -122,7 +122,7 @@ values it takes from a view, its drill-down and its dataset view.
 - A table's override checks both fields through `_table_is(mode)`: a chart
   keeps the mode it had as a table, or the default one, so the mode alone does
   not say.
-- A method of one type carries its prefix (`_chart_`, `_table_` for both
+- A method of one type carries its prefix (`_chart_`, `_number_`, `_table_` for both
   tables, `_table_simple_`, `_table_pivot_`); shared ones and the overridden
   ones carry none. Odoo's own prefixes (`_compute_`, `_onchange_`, `_check_`)
   come first.
@@ -137,7 +137,8 @@ A widget's configuration references `ir.model.fields` records and is read
 with `sudo()`; its data is read as the viewing user, so record rules apply to
 what a chart counts. Between the two stand the settings (`tools/settings.py`):
 the widget builds them from its fields (`_chart_settings`,
-`_table_simple_settings`, `_table_pivot_settings`), and the code computing the
+`_table_simple_settings`, `_table_pivot_settings`; a big number needs no more
+than its `_number_measure`), and the code computing the
 figures reads the configuration through them alone. Settings hold names,
 numbers and flags, never a record, and are never changed once built, so the
 same settings serve the figures and the drill-downs.
@@ -178,6 +179,27 @@ renaming a model is a data migration of its own.
 - A date slot can show the intervals no record falls in
   (`tools/date_groups.py`), up to a cap that keeps a mistyped date from
   producing an endless axis.
+
+### A big number
+
+One figure, read as a pivot measure reads a cell, without groups.
+
+- Compared with another period, it is compared up to the same point while the
+  period shown is running (`same_point_bounds`), where a pivot measure takes
+  the whole of the other period. Its drill-down opens the period it was
+  compared with, cut the same.
+- A change printed as zero (0.001 with two decimals) is drawn as no change.
+- An average, an extreme or a share of no records is no figure (`null`), not
+  0; nor is a change from 0 a percentage.
+- In a box one row of cells high the title and the figure share a line, and
+  tooltips hold what has no room. The box's own height decides (a container
+  query in `number_widget.scss`), not the cells it takes: a phone, paper and
+  full screen draw the same placement at other heights.
+- The server alone judges the figure: `_number_status` answers `good`,
+  `warning`, `critical` or nothing, and `_number_trend` whether it went the
+  better way. The browser draws them and knows no rule, so another way to
+  judge a figure is one more value of `number_highlight`, its fields, and its
+  answer in `_number_status`.
 
 ### Drill-down and dataset
 

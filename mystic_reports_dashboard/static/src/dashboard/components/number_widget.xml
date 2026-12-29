@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="mystic_reports_dashboard.NumberWidget">
+        <div class="o_dashboard_widget_number h-100"
+             t-att-data-status="props.data.status"
+             t-att-data-highlight="props.data.status and props.data.highlight_style"
+             t-att-style="style">
+            <button type="button" class="o_number_figure"
+                    t-att-title="status"
+                    t-on-click="() => this.onFigureClick('shown')">
+                <t t-esc="figure"/><span t-if="unit" class="o_number_unit" t-esc="unit"/>
+            </button>
+            <div t-if="props.data.comparison !== 'none'" class="o_number_details">
+                <t t-if="props.data.compared">
+                    <span t-if="props.data.change" class="o_number_change"
+                          t-att-data-trend="trend"
+                          t-att-title="comparedTitle">
+                        <t t-esc="arrow"/> <t t-esc="change"/>
+                    </span>
+                    <button type="button" class="o_number_compared"
+                            t-att-title="comparedTitle"
+                            t-on-click="() => this.onFigureClick('compared')"
+                            t-esc="compared"/>
+                </t>
+                <span t-else="" class="o_number_no_period">No period to compare with</span>
+            </div>
+        </div>
+    </t>
+</templates>

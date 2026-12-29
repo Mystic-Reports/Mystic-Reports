@@ -24,6 +24,11 @@ class TestWidgetKinds(TransactionCase):
         widgets = {
             "bar": ("mystic.dashboard.widget", "1", {**chart, "chart_type": "bar"}),
             "line": ("mystic.dashboard.widget", "2", {**chart, "chart_type": "line"}),
+            "number": (
+                "mystic.dashboard.widget",
+                "2",
+                {"widget_type": "number", "model_id": partner},
+            ),
             "table": (
                 "mystic.dashboard.widget",
                 "2",
@@ -138,6 +143,7 @@ class TestWidgetKinds(TransactionCase):
                 # A quarter of the width is narrower than a chart can be
                 "bar": ((4, 6), (4, 4), "bar"),
                 "line": ((6, 8), (4, 4), "line"),
+                "number": ((3, 3), (2, 1), "number"),
                 "table": ((6, 6), (4, 2), "table"),
                 "pivot": ((9, 6), (4, 2), "table"),
                 "sources": ((12, 11), (4, 4), "line"),

@@ -785,6 +785,11 @@
     .o_dashboard_placement {
       min-height: 18rem;
     }
+
+    // A figure needs no room to draw in, as a chart does
+    .o_dashboard_placement:has(.o_dashboard_widget_number) {
+      min-height: 9rem;
+    }
   }
 }
 

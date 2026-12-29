@@ -71,6 +71,13 @@ function decorate(p) {
         }
         return {header: {x: left, y: top, w: width, h: 0.6}, rows, left, width};
     }
+    if (p.kind === "number") {
+        // The figure, and the line under it
+        return {
+            figure: {x: left, y: top + height * 0.2, w: width * 0.6, h: height * 0.4},
+            lines: [{x: left, y: top + height * 0.75, w: width * 0.8}],
+        };
+    }
     // Text: a line or two
     const lines = [{x: left, y: top + height * 0.3, w: width * 0.7}];
     if (height > 1.5) {

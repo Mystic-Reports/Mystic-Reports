@@ -69,6 +69,13 @@ $chart-23: var(--mystic-chart-23, #7a72e3); // violet step 2
 $chart-24: var(--mystic-chart-24, #9f0117); // red step 2
 $chart-neutral: var(--mystic-chart-neutral, #8c8c87); // Others, Not set
 
+// Status Colors
+// How a figure is judged; as text, readable on the background and on their
+// own tint of it
+$status-good: var(--mystic-status-good, #15803d);
+$status-warning: var(--mystic-status-warning, #a14b00);
+$status-critical: var(--mystic-status-critical, #b91c1c);
+
 // =============================================================================
 // TYPOGRAPHY
 // =============================================================================

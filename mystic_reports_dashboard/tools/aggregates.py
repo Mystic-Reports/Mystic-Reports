@@ -15,6 +15,20 @@ AGGREGATIONS = [
     ("min", "Minimum"),
 ]
 
+# What a pivot measure and a Big Number read, as a selection
+MEASURE_AGGREGATIONS = [
+    ("count", "Count"),
+    ("share", "% Matching"),
+    ("sum", "Sum"),
+    ("avg", "Average"),
+    ("min", "Minimum"),
+    ("max", "Maximum"),
+    ("count_distinct", "Distinct Count"),
+]
+
+# The digits after the decimal point a figure can be printed with
+DECIMALS = [("0", "0"), ("1", "1"), ("2", "2"), ("3", "3")]
+
 
 class Parts:
     __slots__ = ()

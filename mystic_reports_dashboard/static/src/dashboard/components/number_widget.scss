@@ -1,0 +1,257 @@
+// A big number fills its box, whatever the box is: a cell of the dashboard,
+// a millimetre-sized one on paper, the form's preview. Its type is set by the
+// box's own size, so none of them needs a rule of its own.
+.o_dashboard_widget_number {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  color: $text-primary;
+
+  button {
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: start;
+  }
+
+  button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .o_number_figure {
+    // A bold digit is about 0.6 of its size wide
+    font-size: #{"min(55cqh, calc(150cqw / var(--mystic-number-chars)), 10rem)"};
+    font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
+    white-space: nowrap;
+  }
+
+  .o_number_unit {
+    margin-inline-start: 0.25em;
+    font-size: 0.5em;
+    font-weight: $font-weight-semibold;
+  }
+
+  .o_number_details {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $spacing-md;
+    max-width: 100%;
+    font-size: $font-size-md;
+    color: $text-secondary;
+  }
+
+  .o_number_change {
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+  }
+
+  .o_number_change[data-trend="good"] {
+    color: $status-good;
+  }
+
+  .o_number_change[data-trend="bad"] {
+    color: $status-critical;
+  }
+}
+
+@each $status, $colour in ("good": $status-good, "warning": $status-warning, "critical": $status-critical) {
+  .o_dashboard_widget_number[data-status="#{$status}"] {
+    &[data-highlight="figure"] .o_number_figure {
+      color: $colour;
+    }
+  }
+
+  // The whole cell, title and note included; the form's preview has none
+  // around the figure
+  .o_dashboard_widget:has(.o_dashboard_widget_number[data-highlight="background"][data-status="#{$status}"]),
+  .o_dashboard_widget_number[data-highlight="background"][data-status="#{$status}"] {
+    background-color: #{"color-mix(in srgb, #{$colour} 15%, #{$bg-white})"};
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+// Inside the coloured box, not on it: one row high, the box's own height sets
+// the figure's size
+.o_dashboard_widget_content:has(> .o_dashboard_widget_number[data-highlight="background"]) {
+  padding: $spacing-sm $spacing-md;
+}
+
+.o_widget_preview .o_dashboard_widget_number[data-highlight="background"] {
+  padding: 0 $spacing-xl;
+}
+
+// A box as tall as its content has no size for the figure to be set by: the
+// preview's, and those of a dashboard printed by the browser
+.o_widget_preview .o_dashboard_widget_number {
+  flex: none;
+  height: 10rem !important;
+}
+
+@media print {
+  .o_dashboard_canvas:not(.o_mystic_paper) .o_dashboard_widget_number:not(.o_mystic_paper *) {
+    flex: none;
+    height: 8rem !important;
+  }
+
+  // As tall as its content there: contained, it would have no height
+  .o_dashboard_widget:has(.o_dashboard_widget_number):not(.o_mystic_paper *) {
+    container-type: normal;
+  }
+}
+
+// On paper there is nothing to click
+.o_mystic_paper .o_dashboard_widget_number button {
+  pointer-events: none;
+}
+
+// One row of cells high, a title over its figure would leave the figure no
+// room: they share a line, as in a list. By the box's own height, so paper's
+// rows, a phone's cells and full screen each get what fits them.
+.o_dashboard_widget:has(.o_dashboard_widget_number) {
+  container: mystic-number-box / size;
+}
+
+// Beside a note a view scrolls in what is left of the box; a figure is sized
+// to it instead
+.o_dashboard_widget .o_dashboard_widget_content:has(> .o_dashboard_widget_note) > .o_dashboard_widget_number.h-100 {
+  overflow: hidden;
+}
+
+// Two rows high there is one line for the details, and no room for the note:
+// more would push the figure out of the box
+@container mystic-number-box (max-height: 8rem) {
+  .o_dashboard_widget .o_dashboard_widget_note {
+    display: none;
+  }
+
+  .o_dashboard_widget_number .o_number_details {
+    flex-wrap: nowrap;
+
+    .o_number_compared,
+    .o_number_no_period {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+// A change cut short would read as another number: what it is from goes first
+@container mystic-number-box (max-height: 8rem) and (max-width: 10rem) {
+  .o_dashboard_widget_number .o_number_details {
+    .o_number_compared {
+      display: none;
+    }
+  }
+}
+
+@mixin one-line-content {
+  flex-direction: row;
+  align-items: center;
+  gap: $spacing-md;
+  padding-block: 0;
+
+  > .o_dashboard_widget_header {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+  }
+
+  // Full screen has the room for it
+  > .o_dashboard_widget_note {
+    display: none;
+  }
+
+  // Shown on hover from the title's end, or from its start when it is
+  // shorter than they are: never over the figure, which is clicked
+  .o_widget_actions_panel {
+    --mystic-buttons-width: 6rem;
+    position: absolute;
+    right: #{"min(0px, calc(100% - var(--mystic-buttons-width)))"};
+    margin: 0;
+    gap: 0 !important;
+    background-color: $bg-white;
+
+    .o_widget_action_btn {
+      width: 1.5rem;
+    }
+  }
+}
+
+@container mystic-number-box (max-height: 4rem) {
+  .o_dashboard_widget .o_dashboard_widget_content:has(> .o_dashboard_widget_number) {
+    @include one-line-content;
+
+    > .o_dashboard_widget_number.h-100 {
+      // Contained, it would have no width of its own beside the title
+      container-type: normal;
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: center;
+      gap: $spacing-md;
+      padding: 0;
+    }
+
+    .o_number_figure {
+      font-size: #{"min(50cqh, calc(100cqw / var(--mystic-number-chars)))"};
+    }
+
+    // The figure ends at the box's edge, so that those of boxes under each
+    // other line up
+    .o_number_details {
+      order: -1;
+      flex-wrap: nowrap;
+    }
+
+    // Their tooltips and full screen say the rest
+    .o_number_compared,
+    .o_number_no_period {
+      display: none;
+    }
+  }
+}
+
+// An error, or the wait for a figure, takes its place, and under the title
+// would be cut off. Without a figure the box is no container: the cells tell
+// its height.
+.o_dashboard_placement[data-h="1"] .o_dashboard_widget:not(:fullscreen) .o_dashboard_widget_content:has(> .alert, > .o_dashboard_widget_loading) {
+  @include one-line-content;
+
+  > .o_dashboard_widget_loading {
+    flex: 1 1 0;
+    align-self: stretch;
+
+    // Room for the spinner alone
+    .o_skeleton_header,
+    .o_skeleton_content {
+      display: none;
+    }
+  }
+
+  > .alert {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: $spacing-xs $spacing-md;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@container mystic-number-box (max-height: 4rem) and (max-width: 10rem) {
+  .o_dashboard_widget .o_number_change {
+    display: none;
+  }
+}

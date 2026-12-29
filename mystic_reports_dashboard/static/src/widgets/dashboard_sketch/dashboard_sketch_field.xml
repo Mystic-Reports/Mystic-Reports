@@ -30,6 +30,9 @@
                           vector-effect="non-scaling-stroke"/>
                 </t>
                 <t t-else="">
+                    <rect t-if="p.figure" class="o_dashboard_sketch_ink"
+                          t-att-x="p.figure.x" t-att-y="p.figure.y"
+                          t-att-width="p.figure.w" t-att-height="p.figure.h"/>
                     <rect t-foreach="p.lines" t-as="line" t-key="line_index"
                           class="o_dashboard_sketch_rule_fill"
                           t-att-x="line.x" t-att-y="line.y" t-att-width="line.w" height="0.35"/>
