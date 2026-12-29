@@ -257,7 +257,7 @@ class MysticDashboardWidgetMixin(models.AbstractModel):
 
     def _dashboard_sketch_kind(self):
         """What a sketch of the dashboard draws the widget as: "bar", "line",
-        "table" or "text"."""
+        "number", "table" or "text"."""
         return "bar"
 
     def _dashboard_min_size(self):

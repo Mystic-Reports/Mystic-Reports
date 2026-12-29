@@ -3,6 +3,8 @@ from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.mystic_reports_utils.models.domain_mixin import domain_eval_context
 
+from ..tools.aggregates import DECIMALS, MEASURE_AGGREGATIONS
+
 
 class MysticDashboardWidgetPivotMeasure(models.Model):
     """A measure of a pivot table: what is aggregated, of which records (its
@@ -40,15 +42,7 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
     )
 
     aggregation = fields.Selection(
-        [
-            ("count", "Count"),
-            ("share", "% Matching"),
-            ("sum", "Sum"),
-            ("avg", "Average"),
-            ("min", "Minimum"),
-            ("max", "Maximum"),
-            ("count_distinct", "Distinct Count"),
-        ],
+        MEASURE_AGGREGATIONS,
         default="sum",
         required=True,
         help="How to aggregate values",
@@ -73,12 +67,7 @@ class MysticDashboardWidgetPivotMeasure(models.Model):
     )
 
     decimals = fields.Selection(
-        [
-            ("0", "0"),
-            ("1", "1"),
-            ("2", "2"),
-            ("3", "3"),
-        ],
+        DECIMALS,
         help="Digits after the decimal point. Leave empty to print whole "
         "numbers as such and anything else with two.",
     )

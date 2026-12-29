@@ -3,8 +3,6 @@ from collections import defaultdict
 from odoo import Command, api, exceptions, fields, models
 from odoo.osv import expression
 
-from odoo.addons.mystic_reports_utils.models.mystic_period import previous_bounds
-
 from ..tools.aggregates import Change, Distinct, Share, settle
 from ..tools.date_groups import DATE_INTERVALS, time_order
 from ..tools.distinct_counts import distinct_counts
@@ -269,21 +267,7 @@ class MysticDashboardWidgetTablePivot(models.Model):
                 if measure.aggregation != "count_distinct":
                     record._validate_aggregatable(measure.field_id)
                     continue
-                # Counted in SQL as a groupby is read: stored, or related
-                # with compute_sudo
-                record._validate_groupable(
-                    measure.field_id, self.env._("Distinct Count")
-                )
-                # Without a field, the measure's own check refuses it
-                if measure.field_id and measure.field_id.ttype != "many2one":
-                    raise exceptions.ValidationError(
-                        self.env._(
-                            "A distinct count counts the records a Many2one "
-                            "field refers to; %(field)s is a %(type)s field.",
-                            field=measure.field_id.field_description,
-                            type=measure.field_id.ttype,
-                        )
-                    )
+                record._validate_distinct_countable(measure.field_id)
 
     def _table_pivot_check_shares(self):
         """Refuse a share of the column or of the parent group on a table
@@ -414,22 +398,14 @@ class MysticDashboardWidgetTablePivot(models.Model):
             )._chart_data()
         compared_with = None
         if measure.comparison != "none":
-            bounds = self._period_bounds()
-            if not bounds:
+            compared_with = self._compared_bounds(measure.comparison_period_id)
+            if not compared_with:
                 raise exceptions.UserError(
                     self.env._(
                         "A measure compares with another period, and the "
                         "table has no period to count it from."
                     )
                 )
-            period = measure.comparison_period_id
-            # A month is compared with the month before, not with as many
-            # days before it
-            compared_with = (
-                period.get_bounds(bounds)
-                if period
-                else previous_bounds(bounds, calendar_months=True)
-            )
         return Measure(
             aggregation=measure.aggregation,
             field_name="__count" if counted else measure.field_id.name,

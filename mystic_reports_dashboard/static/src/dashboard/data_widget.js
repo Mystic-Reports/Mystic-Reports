@@ -2,6 +2,7 @@
 
 import {Component, useState} from "@odoo/owl";
 import {ChartWidget} from "./components/chart_widget";
+import {NumberWidget} from "./components/number_widget";
 import {TableWidget} from "./components/table_widget";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
@@ -254,10 +255,10 @@ export function buildExcelExportPayload(tableData, title) {
     return null;
 }
 
-/** A data widget's content: a chart or a table, as its type says. */
+/** A data widget's content, as its type says. */
 export class DataWidgetView extends Component {
     static template = "mystic_reports_dashboard.DataWidgetView";
-    static components = {ChartWidget, TableWidget};
+    static components = {ChartWidget, NumberWidget, TableWidget};
     static props = {
         widget: Object,
         data: Object,

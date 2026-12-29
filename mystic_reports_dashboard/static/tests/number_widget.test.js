@@ -1,0 +1,155 @@
+import {Component, xml} from "@odoo/owl";
+import {expect, test} from "@odoo/hoot";
+import {queryOne, queryRect} from "@odoo/hoot-dom";
+import {contains, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
+import {NumberWidget} from "@mystic_reports_dashboard/dashboard/components/number_widget";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
+
+defineMailModels();
+
+class Box extends Component {
+    static components = {NumberWidget};
+    static template = xml`
+        <div t-attf-style="width: {{props.width || 260}}px; height: {{props.height || 110}}px;">
+            <NumberWidget widget="props.widget || {}" data="props.data" widgetContext="{period: null}"/>
+        </div>`;
+    static props = ["*"];
+}
+
+/**
+ * What the server answers for a count, with the test's own values over it.
+ *
+ * @param {Object} values
+ * @returns {Object}
+ */
+function answer(values) {
+    return {
+        value: 1284,
+        unit: "",
+        format: {aggregation: "count", decimals: null, format_as_time: false},
+        comparison: "none",
+        compared: null,
+        change: null,
+        status: null,
+        highlight_style: "figure",
+        ...values,
+    };
+}
+
+const compared = (value) => ({value, name: "", dates: "11/01/2026 – 11/10/2026"});
+
+test("a rise and a fall are told by an arrow, and say what they are from", async () => {
+    await mountWithCleanup(Box, {
+        props: {
+            data: answer({
+                comparison: "change",
+                compared: compared(1142),
+                change: {value: 12.43, trend: "good"},
+            }),
+        },
+    });
+    expect(".o_number_figure").toHaveText("1,284");
+    expect(".o_number_change").toHaveText("▲ 12%");
+    expect(".o_number_compared").toHaveText("from 1,142, previous period");
+    expect(".o_number_compared").toHaveAttribute("title", "11/01/2026 – 11/10/2026");
+});
+
+test("a change too small to print is no change", async () => {
+    await mountWithCleanup(Box, {
+        props: {
+            data: answer({
+                value: 7.331,
+                comparison: "difference",
+                compared: compared(7.33),
+                change: {value: 0.001, trend: "good"},
+            }),
+        },
+    });
+    expect(".o_number_change").toHaveText("= 0.00");
+    expect(".o_number_change").not.toHaveAttribute("data-trend");
+});
+
+test("two percentages differ in points", async () => {
+    await mountWithCleanup(Box, {
+        props: {
+            data: answer({
+                value: 78,
+                format: {aggregation: "share", decimals: null, format_as_time: false},
+                comparison: "difference",
+                compared: compared(81),
+                change: {value: -3, trend: "bad"},
+            }),
+        },
+    });
+    expect(".o_number_figure").toHaveText("78%");
+    expect(".o_number_change").toHaveText("▼ 3.0 pp");
+});
+
+test("without a figure there is a dash, and without a period no comparison", async () => {
+    await mountWithCleanup(Box, {
+        props: {data: answer({value: null, unit: "h", comparison: "change"})},
+    });
+    expect(".o_number_figure").toHaveText("—");
+    expect(".o_number_details").toHaveText("No period to compare with");
+});
+
+test("a period without records is said to have none", async () => {
+    await mountWithCleanup(Box, {
+        props: {data: answer({value: 5, comparison: "change", compared: compared(null)})},
+    });
+    expect(".o_number_compared").toHaveText("no records, previous period");
+    expect(".o_number_change").toHaveCount(0);
+});
+
+test("a status has its word, and colours the figure or the background", async () => {
+    const colours = () => ({
+        figure: getComputedStyle(queryOne(".o_number_figure")).color,
+        box: getComputedStyle(queryOne(".o_dashboard_widget_number")).backgroundColor,
+        status: getComputedStyle(queryOne(".o_number_status")).color,
+    });
+    await mountWithCleanup(Box, {props: {data: answer({status: "critical"})}});
+    expect(".o_number_status").toHaveText("Critical");
+    let drawn = colours();
+    expect(drawn.figure).toBe(drawn.status);
+    expect(drawn.box).toBe("rgba(0, 0, 0, 0)");
+    queryOne(".o_dashboard_widget_number").closest("div[style*=width]").remove();
+
+    await mountWithCleanup(Box, {
+        props: {data: answer({status: "critical", highlight_style: "background"})},
+    });
+    drawn = colours();
+    expect(drawn.figure).not.toBe(drawn.status);
+    expect(drawn.box).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("a long figure fits a narrow box, a short one is larger", async () => {
+    await mountWithCleanup(Box, {
+        props: {data: answer({value: 123456789012, unit: "km"}), width: 160},
+    });
+    const box = queryRect(".o_dashboard_widget_number");
+    const long = queryOne(".o_number_figure");
+    expect(long.scrollWidth).toBeLessThan(box.width + 1);
+    expect(parseFloat(getComputedStyle(long).fontSize)).toBeLessThan(25);
+    queryOne(".o_dashboard_widget_number").closest("div[style*=width]").remove();
+
+    await mountWithCleanup(Box, {props: {data: answer({value: 37}), width: 160}});
+    expect(
+        parseFloat(getComputedStyle(queryOne(".o_number_figure")).fontSize)
+    ).toBeGreaterThan(45);
+});
+
+test("each figure opens its own records", async () => {
+    onRpc("dashboard_drilldown", ({args}) => {
+        expect.step(args[1].figure);
+        return {error: "Not opened in a test"};
+    });
+    await mountWithCleanup(Box, {
+        props: {
+            widget: {id: 7, _model: "mystic.dashboard.widget"},
+            data: answer({comparison: "difference", compared: compared(0)}),
+        },
+    });
+    await contains(".o_number_figure").click();
+    await contains(".o_number_compared").click();
+    expect.verifySteps(["shown", "compared"]);
+});

@@ -28,6 +28,28 @@ def previous_bounds(bounds, calendar_months=False):
     return (start - (end - start), start)
 
 
+def same_point_bounds(bounds, compared, now):
+    """What to compare a period still running with: ``compared``, cut as far
+    from its start as ``now`` is from the start of ``bounds``, so a month ten
+    days old is not measured against a whole one. Whole years apart, it is cut
+    at the same date: as many days on is another date once a 29 February is
+    between. A period over, or not begun, is compared with all of
+    ``compared``. All half-open.
+
+    :param now: the current moment, in the bounds' timezone
+    """
+    start, end = bounds
+    if not start <= now < end:
+        return compared
+    compared_start, compared_end = compared
+    years = relativedelta(years=start.year - compared_start.year)
+    if years and compared_start + years == start:
+        point = now - years
+    else:
+        point = compared_start + (now - start)
+    return (compared_start, min(compared_end, point))
+
+
 class MysticPeriod(models.Model):
     _name = "mystic.period"
     _description = "Mystic Period"

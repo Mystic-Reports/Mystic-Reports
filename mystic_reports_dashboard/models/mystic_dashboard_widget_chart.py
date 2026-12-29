@@ -3,7 +3,7 @@ from dataclasses import replace
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 
-from ..tools.aggregates import AGGREGATIONS, settle
+from ..tools.aggregates import AGGREGATIONS, DECIMALS, settle
 from ..tools.date_groups import DATE_INTERVALS, time_order
 from ..tools.drilldown import drill_value, group_domain
 from ..tools.listed_groups import (
@@ -154,12 +154,7 @@ class MysticDashboardWidgetChart(models.Model):
     )
 
     y_axis_decimals = fields.Selection(
-        [
-            ("0", "0"),
-            ("1", "1"),
-            ("2", "2"),
-            ("3", "3"),
-        ],
+        DECIMALS,
         string="Decimals",
         help="Digits after the decimal point of the values. Leave empty to "
         "print whole numbers as such and anything else with two.",

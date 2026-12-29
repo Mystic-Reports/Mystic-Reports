@@ -7,6 +7,8 @@ from freezegun import freeze_time
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mystic_reports_utils.models.mystic_period import same_point_bounds
+
 # A reporting day: 08:00 24.09 to 08:00 25.09, half-open
 DASHBOARD = (datetime(2026, 9, 24, 8), datetime(2026, 9, 25, 8))
 NOW = datetime(2026, 10, 5, 10, 30)
@@ -95,6 +97,39 @@ class TestMysticPeriod(TransactionCase):
                 self.assertEqual(
                     self._bounds(dashboard, kind="previous", calendar_months=True),
                     previous,
+                )
+
+    def test_the_same_point_of_another_period(self):
+        november = (datetime(2026, 11, 1), datetime(2026, 12, 1))
+        december = (datetime(2026, 12, 1), datetime(2027, 1, 1))
+        for now, compared in [
+            (
+                datetime(2026, 12, 10, 14),
+                (datetime(2026, 11, 1), datetime(2026, 11, 10, 14)),
+            ),
+            # November has no 31st: all of it, and nothing of December
+            (datetime(2026, 12, 31, 14), november),
+            # Over, and not begun
+            (datetime(2027, 1, 1), november),
+            (datetime(2026, 11, 20), november),
+        ]:
+            with self.subTest(now=now):
+                self.assertEqual(same_point_bounds(december, november, now), compared)
+
+    def test_the_same_point_of_another_year_is_the_same_date(self):
+        """29 February in one of the years moves no day after it."""
+
+        def year(number):
+            return (datetime(number, 1, 1), datetime(number + 1, 1, 1))
+
+        for shown, compared, now, end in [
+            (2028, 2027, datetime(2028, 3, 10, 14), datetime(2027, 3, 10, 14)),
+            (2029, 2028, datetime(2029, 3, 10, 14), datetime(2028, 3, 10, 14)),
+        ]:
+            with self.subTest(shown=shown):
+                self.assertEqual(
+                    same_point_bounds(year(shown), year(compared), now),
+                    (datetime(compared, 1, 1), end),
                 )
 
     def test_shifted_period_keeps_the_calendar_shape(self):

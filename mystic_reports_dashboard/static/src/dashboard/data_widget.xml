@@ -6,6 +6,10 @@
                 widget="props.widget"
                 data="props.data"
                 widgetContext="props.widgetContext"/>
+        <NumberWidget t-elif="props.widget.widget_type === 'number'"
+                widget="props.widget"
+                data="props.data"
+                widgetContext="props.widgetContext"/>
         <TableWidget t-elif="props.widget.widget_type === 'table'"
                 widget="props.widget"
                 data="props.data"

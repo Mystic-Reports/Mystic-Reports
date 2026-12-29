@@ -121,6 +121,34 @@
                                         </group>
                                     </group>
 
+                                    <group name="data_number" invisible="widget_type != 'number'">
+                                        <group string="Figure" colspan="2">
+                                            <field name="number_aggregation"/>
+                                            <field name="number_measure_id"
+                                                   options="{'no_create': True, 'no_quick_create': True}"
+                                                   domain="[('id', 'in', groupable_field_ids), ('ttype', '=', 'many2one')] if number_aggregation == 'count_distinct' else [('id', 'in', aggregatable_field_ids)]"
+                                                   invisible="number_aggregation in ('count', 'share')"
+                                                   required="widget_type == 'number' and number_aggregation not in ('count', 'share')"
+                                                   context="{'hide_model': True}"/>
+                                            <field name="number_measure_type" invisible="1"/>
+                                            <field name="number_condition"
+                                                   widget="domain"
+                                                   options="{'model': 'model_name'}"
+                                                   invisible="number_aggregation != 'share'"
+                                                   required="widget_type == 'number' and number_aggregation == 'share'"/>
+                                        </group>
+                                        <group string="Compare with another period" colspan="2">
+                                            <field name="number_comparison" string="Show"/>
+                                            <field name="number_comparison_period_id"
+                                                   invisible="number_comparison == 'none'"
+                                                   placeholder="The period just before"
+                                                   context="{'default_kind': 'previous'}"
+                                                   options="{'no_quick_create': True}"/>
+                                            <field name="number_same_point" widget="boolean_toggle"
+                                                   invisible="number_comparison == 'none'"/>
+                                        </group>
+                                    </group>
+
                                     <group name="data_bar" invisible="widget_type != 'chart' or chart_type != 'bar'">
                                         <group string="X-Axis (Categories/Time)" colspan="2">
                                             <field name="x_axis_field_id"
@@ -569,6 +597,29 @@ e.g. [('state', '=', 'done'), ('user_id', '=', uid)]"/>
                                         <group>
                                             <field name="x_axis_label" invisible="chart_type == 'pie'"/>
                                             <field name="y_axis_label" invisible="chart_type == 'pie'"/>
+                                        </group>
+                                    </group>
+                                    <group name="display_number" invisible="widget_type != 'number'">
+                                        <group string="Figure">
+                                            <field name="number_format_as_time"
+                                                   invisible="number_measure_type != 'float'"/>
+                                            <field name="number_decimals" string="Decimals"
+                                                   invisible="number_format_as_time and number_measure_type == 'float'"/>
+                                            <field name="number_unit" placeholder="e.g., h, km"/>
+                                        </group>
+                                        <group string="Highlighting">
+                                            <field name="number_better"
+                                                   widget="radio"
+                                                   options="{'horizontal': true}"/>
+                                            <field name="number_highlight" string="Highlight"/>
+                                            <field name="number_highlight_on"
+                                                   invisible="number_highlight != 'thresholds'"/>
+                                            <field name="number_warning"
+                                                   invisible="number_highlight != 'thresholds'"/>
+                                            <field name="number_critical"
+                                                   invisible="number_highlight != 'thresholds'"/>
+                                            <field name="number_highlight_style"
+                                                   invisible="number_highlight == 'none'"/>
                                         </group>
                                     </group>
                                     <group name="display_table" invisible="widget_type != 'table'">

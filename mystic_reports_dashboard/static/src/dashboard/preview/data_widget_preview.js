@@ -12,6 +12,12 @@ const REQUIRED_FIELDS = {
         // Measure required when aggregation is NOT count
         (config) => config.y_axis_aggregation && config.y_axis_aggregation !== 'count' ? 'y_axis_measure_id' : null,
     ],
+    // A figure counts the records unless told otherwise
+    number: [
+        'model_id',
+        (config) => ['count', 'share'].includes(config.number_aggregation) ? null : 'number_measure_id',
+        (config) => config.number_aggregation === 'share' ? 'number_condition' : null,
+    ],
     // At least one column
     simple_table: ['table_field_ids'],
     // Without measures it counts, without dimensions it counts every record
@@ -22,10 +28,11 @@ const REQUIRED_FIELDS = {
  * The kind of data a data widget's configuration asks for.
  *
  * @param {Object} config the widget as its form holds it
- * @returns {String|null} "chart", "simple_table" or "pivot_table"
+ * @returns {String|null} "chart", "number", "simple_table" or "pivot_table"
  */
 function getWidgetType(config) {
     if (config.widget_type === 'chart') return 'chart';
+    if (config.widget_type === 'number') return 'number';
     if (config.widget_type === 'table') {
         return config.table_mode === 'pivot' ? 'pivot_table' : 'simple_table';
     }

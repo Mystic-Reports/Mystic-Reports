@@ -1,8 +1,10 @@
-"""The dashboard's chart and table widget."""
+"""The dashboard's chart, figure and table widget."""
 
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
 from odoo.tools import LazyTranslate
+
+from odoo.addons.mystic_reports_utils.models.mystic_period import previous_bounds
 
 from ..tools.drilldown import drilldown_action
 from .mystic_dashboard_widget_mixin import widget_query
@@ -11,8 +13,8 @@ _lt = LazyTranslate(__name__)
 
 
 class MysticDashboardWidget(models.Model):
-    """A chart, a simple table or a pivot table of a model's records, on a
-    dashboard.
+    """A chart, a big number, a simple table or a pivot table of a model's
+    records, on a dashboard.
 
     This file holds what every type shares: the widget's type, the checks
     of a field the types group by or aggregate, and what the dashboard asks
@@ -21,13 +23,14 @@ class MysticDashboardWidget(models.Model):
     own, which holds its configuration (fields, onchanges, checks), its
     figures, and its answers to what the dashboard asks: each answers for
     its own type and leaves any other to ``super()``. The files: the chart
-    (``mystic_dashboard_widget_chart``), what both tables share
+    (``mystic_dashboard_widget_chart``), the big number
+    (``mystic_dashboard_widget_number``), what both tables share
     (``mystic_dashboard_widget_table``), the simple table
     (``mystic_dashboard_widget_table_simple``), the pivot table
     (``mystic_dashboard_widget_table_pivot``), and what the chart and the
     pivot share of their slots (``mystic_dashboard_widget_slots``). A method
-    of one type is prefixed with it: ``_chart_``, ``_table_`` for both
-    tables, ``_table_simple_``, ``_table_pivot_``; a shared one has no
+    of one type is prefixed with it: ``_chart_``, ``_number_``, ``_table_`` for
+    both tables, ``_table_simple_``, ``_table_pivot_``; a shared one has no
     prefix.
     """
 
@@ -70,6 +73,7 @@ class MysticDashboardWidget(models.Model):
     widget_type = fields.Selection(
         [
             ("chart", "Chart"),
+            ("number", "Big Number"),
             ("table", "Data Table"),
         ],
         default="chart",
@@ -124,9 +128,46 @@ class MysticDashboardWidget(models.Model):
                 )
             )
 
+    def _validate_distinct_countable(self, field):
+        """Refuse a field whose different records the widget cannot count.
+
+        :param field: an ``ir.model.fields`` record, or an empty one
+        """
+        # Counted in SQL as a groupby is read: stored, or related with
+        # compute_sudo
+        self._validate_groupable(field, self.env._("Distinct Count"))
+        if field and field.ttype != "many2one":
+            raise exceptions.ValidationError(
+                self.env._(
+                    "A distinct count counts the records a Many2one "
+                    "field refers to; %(field)s is a %(type)s field.",
+                    field=field.field_description,
+                    type=field.ttype,
+                )
+            )
+
     # -------------------------------------------------------------------------
     # DATA
     # -------------------------------------------------------------------------
+
+    def _compared_bounds(self, period):
+        """The period a figure of the widget is compared with, half-open, in
+        the user's timezone; ``None`` when the widget is shown for no period
+        to count it from.
+
+        :param period: the ``mystic.period`` compared with, or an empty one
+            for the period just before
+        """
+        bounds = self._period_bounds()
+        if not bounds:
+            return None
+        # A month is compared with the month before, not with as many days
+        # before it
+        return (
+            period.get_bounds(bounds)
+            if period
+            else previous_bounds(bounds, calendar_months=True)
+        )
 
     @api.private
     def get_widget_data(self):
