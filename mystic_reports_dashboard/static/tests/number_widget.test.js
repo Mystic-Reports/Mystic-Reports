@@ -62,7 +62,12 @@ function answer(values) {
     };
 }
 
-const compared = (value) => ({value, name: "", dates: "11/01/2026 – 11/10/2026"});
+const compared = (value) => ({
+    value,
+    name: "",
+    dates: "11/01/2026 – 11/10/2026",
+    days: "Nov 1 – 10",
+});
 
 test("a rise and a fall are told by an arrow, and say what they are from", async () => {
     await mountWithCleanup(Box, {
@@ -76,8 +81,11 @@ test("a rise and a fall are told by an arrow, and say what they are from", async
     });
     expect(".o_number_figure").toHaveText("1,284");
     expect(".o_number_change").toHaveText("▲ 12%");
-    expect(".o_number_compared").toHaveText("from 1,142, previous period");
-    expect(".o_number_compared").toHaveAttribute("title", "11/01/2026 – 11/10/2026");
+    expect(".o_number_compared").toHaveText("from 1,142, Nov 1 – 10");
+    expect(".o_number_compared").toHaveAttribute(
+        "title",
+        "from 1,142, previous period (11/01/2026 – 11/10/2026)"
+    );
 });
 
 test("a change too small to print is no change", async () => {
@@ -123,20 +131,21 @@ test("a period without records is said to have none", async () => {
     await mountWithCleanup(Box, {
         props: {data: answer({value: 5, comparison: "change", compared: compared(null)})},
     });
-    expect(".o_number_compared").toHaveText("no records, previous period");
+    expect(".o_number_compared").toHaveText("no records, Nov 1 – 10");
     expect(".o_number_change").toHaveCount(0);
 });
 
-test("a status has its word, and colours the figure or the background", async () => {
+test("a status colours the figure or the background, and is the figure's tooltip", async () => {
     const colours = () => ({
         figure: getComputedStyle(queryOne(".o_number_figure")).color,
+        text: getComputedStyle(queryOne(".o_dashboard_widget_number")).color,
         box: getComputedStyle(queryOne(".o_dashboard_widget_number")).backgroundColor,
-        status: getComputedStyle(queryOne(".o_number_status")).color,
     });
     await mountWithCleanup(Box, {props: {data: answer({status: "critical"})}});
-    expect(".o_number_status").toHaveText("Critical");
+    expect(".o_number_figure").toHaveAttribute("title", "Critical");
+    expect(".o_dashboard_widget_number i").toHaveCount(0);
     let drawn = colours();
-    expect(drawn.figure).toBe(drawn.status);
+    expect(drawn.figure).not.toBe(drawn.text);
     expect(drawn.box).toBe("rgba(0, 0, 0, 0)");
     queryOne(".o_dashboard_widget_number").closest("div[style*=width]").remove();
 
@@ -144,7 +153,7 @@ test("a status has its word, and colours the figure or the background", async ()
         props: {data: answer({status: "critical", highlight_style: "background"})},
     });
     drawn = colours();
-    expect(drawn.figure).not.toBe(drawn.status);
+    expect(drawn.figure).toBe(drawn.text);
     expect(drawn.box).not.toBe("rgba(0, 0, 0, 0)");
 });
 
@@ -154,7 +163,8 @@ test("a long figure fits a narrow box, a short one is larger", async () => {
     });
     const box = queryRect(".o_dashboard_widget_number");
     const long = queryOne(".o_number_figure");
-    expect(long.scrollWidth).toBeLessThan(box.width + 1);
+    expect(long.scrollWidth).toBeLessThan(long.clientWidth + 1);
+    expect(queryRect(long).right).toBeLessThan(box.right + 1);
     expect(parseFloat(getComputedStyle(long).fontSize)).toBeLessThan(25);
     queryOne(".o_dashboard_widget_number").closest("div[style*=width]").remove();
 
@@ -192,28 +202,27 @@ test("one row high, a title and its figure share a line", async () => {
     await mountWithCleanup(FramedBox, {props: {data: judged(), note: "<p>A note</p>", width: 222, height: 44}});
     const box = queryRect(".o_dashboard_widget");
     const title = queryRect(".o_dashboard_widget_header h6");
-    const status = queryRect(".o_number_status");
     const change = queryRect(".o_number_change");
     const figure = queryRect(".o_number_figure");
 
     // Side by side in this order, inside the box
     expect(title.width).toBeGreaterThan(40);
-    expect(title.right).toBeLessThan(status.left);
-    expect(status.right).toBeLessThan(change.left);
+    expect(title.right).toBeLessThan(change.left);
     expect(change.right).toBeLessThan(figure.left);
     expect(figure.right).toBeLessThan(box.right + 1);
-    for (const part of [title, status, change, figure]) {
+    for (const part of [title, change, figure]) {
         expect(part.top).toBeGreaterThan(box.top - 1);
         expect(part.bottom).toBeLessThan(box.bottom + 1);
     }
     expect(figure.height).toBeGreaterThan(20);
 
     // What has no room is said by the tooltips
-    expect(isVisible(".o_number_status_label")).toBe(false);
     expect(isVisible(".o_number_compared")).toBe(false);
     expect(isVisible(".o_dashboard_widget_note")).toBe(false);
-    expect(".o_number_status").toHaveAttribute("title", "Warning");
-    expect(".o_number_change").toHaveAttribute("title", "from 1,142, previous period");
+    expect(".o_number_change").toHaveAttribute(
+        "title",
+        "from 1,142, previous period (11/01/2026 – 11/10/2026)"
+    );
 
     // The buttons shown on hover leave the figure to be clicked
     const buttons = queryRect(".o_widget_actions_panel");
@@ -237,4 +246,30 @@ test("two rows high, the title stands over the figure", async () => {
         queryRect(".o_dashboard_widget_header h6").bottom
     );
     expect(isVisible(".o_number_compared")).toBe(true);
+});
+
+test("two rows high and narrow, the details keep to one line inside the box", async () => {
+    await mountWithCleanup(FramedBox, {props: {data: judged(), width: 222, height: 100}});
+    const box = queryRect(".o_dashboard_widget");
+    const details = queryRect(".o_number_details");
+    expect(details.bottom).toBeLessThan(box.bottom + 1);
+    expect(details.right).toBeLessThan(box.right + 1);
+    expect(queryRect(".o_number_compared").top).toBeLessThan(
+        queryRect(".o_number_change").bottom
+    );
+    expect(queryRect(".o_number_compared").width).toBeGreaterThan(30);
+});
+
+test("two rows high, neither a note nor a narrow box cuts a number", async () => {
+    await mountWithCleanup(FramedBox, {
+        props: {data: judged(), note: "<p>A note</p>", width: 110, height: 87},
+    });
+    const box = queryRect(".o_dashboard_widget");
+    const title = queryRect(".o_dashboard_widget_header");
+    expect(queryRect(".o_number_figure").top).toBeGreaterThan(title.bottom - 1);
+    expect(queryRect(".o_number_details").bottom).toBeLessThan(box.bottom + 1);
+    expect(queryRect(".o_number_change").right).toBeLessThan(box.right + 1);
+    expect(getComputedStyle(queryOne(".o_dashboard_widget_number")).overflowY).toBe(
+        "hidden"
+    );
 });

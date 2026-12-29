@@ -114,6 +114,7 @@ class TestNumberWidget(DatavizTestCase):
         rates have a date, no time."""
         data = self._data(number_comparison="change", number_better="higher")
         self.assertEqual((data["value"], data["compared"]["value"]), (3, 2))
+        self.assertEqual(data["compared"]["days"], "Nov 1 – 10")
         self.assertEqual(data["change"], {"value": 50.0, "trend": "good"})
 
         whole = self._data(
@@ -122,6 +123,7 @@ class TestNumberWidget(DatavizTestCase):
             number_same_point=False,
         )
         self.assertEqual(whole["compared"]["value"], 4)
+        self.assertEqual(whole["compared"]["days"], "Nov 1 – 30")
         self.assertEqual(whole["change"], {"value": -25.0, "trend": "bad"})
 
     @freeze_time("2026-12-10 23:30:00")
@@ -153,6 +155,38 @@ class TestNumberWidget(DatavizTestCase):
         )
         self.assertEqual((data["value"], data["compared"]["value"]), (1, 1))
 
+    @freeze_time("2026-12-29 14:52:00")
+    def test_a_short_range_compared_in_part_of_a_day_tells_its_hours(self):
+        def custom(start, end):
+            return {
+                "dashboard_period": "custom",
+                "dashboard_filter_type": "datetime",
+                "dashboard_custom_start": start,
+                "dashboard_custom_end": end,
+                "tz": "UTC",
+            }
+
+        on_a_datetime = {
+            "model_id": self.partner_model.id,
+            "date_field_id": self.field_create_date.id,
+            "domain": "[]",
+        }
+        hours = custom(datetime(2026, 12, 28, 14), datetime(2026, 12, 28, 18))
+        night = custom(datetime(2026, 12, 28, 8), datetime(2026, 12, 28, 20))
+        today = {"dashboard_period": "today", "tz": "UTC"}
+        for context, values, days in [
+            (hours, on_a_datetime, "Dec 28, 10:00–14:00"),
+            (night, on_a_datetime, "Dec 27 20:00 – Dec 28 08:00"),
+            (today, on_a_datetime, "Dec 28, 00:00–14:52"),
+            ({**today, "dashboard_period": "yesterday"}, on_a_datetime, "Dec 27"),
+            # Hours say little of a month, and nothing of a date
+            ({**DECEMBER, "tz": "UTC"}, on_a_datetime, "Nov 1 – 29"),
+            (today, {}, "Dec 28"),
+        ]:
+            with self.subTest(days=days):
+                data = self._data(context, number_comparison="difference", **values)
+                self.assertEqual(data["compared"]["days"], days)
+
     @freeze_time("2027-02-01 10:00:00")
     def test_a_finished_period_is_compared_whole(self):
         data = self._data(number_comparison="difference", number_better="lower")
@@ -167,6 +201,8 @@ class TestNumberWidget(DatavizTestCase):
         )
         self.assertEqual(data["compared"]["value"], 1)
         self.assertEqual(data["compared"]["name"], year.name)
+        # Another year than the one shown is said
+        self.assertEqual(data["compared"]["days"], "Dec 1 – 31, 2025")
         # Neither better nor worse until the widget says which way is
         self.assertEqual(data["change"], {"value": 200.0, "trend": None})
 

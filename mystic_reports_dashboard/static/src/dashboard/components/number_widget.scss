@@ -49,7 +49,6 @@
     color: $text-secondary;
   }
 
-  .o_number_status,
   .o_number_change {
     font-weight: $font-weight-semibold;
     white-space: nowrap;
@@ -66,7 +65,6 @@
 
 @each $status, $colour in ("good": $status-good, "warning": $status-warning, "critical": $status-critical) {
   .o_dashboard_widget_number[data-status="#{$status}"] {
-    .o_number_status,
     &[data-highlight="figure"] .o_number_figure {
       color: $colour;
     }
@@ -123,6 +121,41 @@
   container: mystic-number-box / size;
 }
 
+// Beside a note a view scrolls in what is left of the box; a figure is sized
+// to it instead
+.o_dashboard_widget .o_dashboard_widget_content:has(> .o_dashboard_widget_note) > .o_dashboard_widget_number.h-100 {
+  overflow: hidden;
+}
+
+// Two rows high there is one line for the details, and no room for the note:
+// more would push the figure out of the box
+@container mystic-number-box (max-height: 8rem) {
+  .o_dashboard_widget .o_dashboard_widget_note {
+    display: none;
+  }
+
+  .o_dashboard_widget_number .o_number_details {
+    flex-wrap: nowrap;
+
+    .o_number_compared,
+    .o_number_no_period {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+// A change cut short would read as another number: what it is from goes first
+@container mystic-number-box (max-height: 8rem) and (max-width: 10rem) {
+  .o_dashboard_widget_number .o_number_details {
+    .o_number_compared {
+      display: none;
+    }
+  }
+}
+
 @mixin one-line-content {
   flex-direction: row;
   align-items: center;
@@ -175,13 +208,14 @@
       font-size: #{"min(50cqh, calc(100cqw / var(--mystic-number-chars)))"};
     }
 
+    // The figure ends at the box's edge, so that those of boxes under each
+    // other line up
     .o_number_details {
       order: -1;
       flex-wrap: nowrap;
     }
 
     // Their tooltips and full screen say the rest
-    .o_number_status_label,
     .o_number_compared,
     .o_number_no_period {
       display: none;

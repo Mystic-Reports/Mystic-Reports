@@ -1,8 +1,16 @@
+from datetime import time, timedelta
+
+import babel.dates
+
 from odoo import api, exceptions, fields, models
 from odoo.osv import expression
+from odoo.tools.misc import babel_locale_parse, get_lang, posix_to_ldml
 
 from odoo.addons.mystic_reports_utils.models.domain_mixin import eval_domain
-from odoo.addons.mystic_reports_utils.models.mystic_period import same_point_bounds
+from odoo.addons.mystic_reports_utils.models.mystic_period import (
+    TICK,
+    same_point_bounds,
+)
 
 from ..tools.aggregates import DECIMALS, MEASURE_AGGREGATIONS, Change, Share, settle
 from ..tools.settings import Measure
@@ -325,6 +333,7 @@ class MysticDashboardWidgetNumber(models.Model):
                 "dates": self.env["mystic.dashboard"]._placeholder_values(
                     measure.compared_with, ""
                 )["period"],
+                "days": self._number_compared_days(measure.compared_with),
             }
             if value is not None and other is not None:
                 percent = Change(True, value, other).settle()
@@ -347,6 +356,42 @@ class MysticDashboardWidgetNumber(models.Model):
             "status": self._number_status(value, percent),
             "highlight_style": self.number_highlight_style,
         }
+
+    def _number_compared_days(self, bounds):
+        """The days compared with, as short as they are clear: "Nov 1 – 29",
+        with the year when it is not that of the period shown. Beside a figure
+        they say more than the period's name, which would promise all of a
+        period compared in part.
+
+        A range of two days at most says its hours too, unless its days are
+        whole: "Dec 28" would promise all of the day."""
+        first, end = bounds
+        last = end - TICK
+        shown_last = self._period_bounds()[1] - TICK
+        same_year = first.year == last.year == shown_last.year
+        skeleton = "MMMd" if same_year else "yMMMd"
+        lang = get_lang(self.env)
+        locale = babel_locale_parse(lang.code)
+
+        whole_days = first.time() == end.time() == time.min
+        # Records with a date are compared by whole days, whatever the hours
+        dated = self.sudo().date_field_id.ttype == "date"
+        if whole_days or dated or end - first > timedelta(days=2):
+            return babel.dates.format_interval(
+                first.date(), last.date(), skeleton, locale=locale
+            )
+
+        time_format = posix_to_ldml(lang.short_time_format, locale=locale)
+
+        def as_day(value):
+            return babel.dates.format_skeleton(skeleton, value, locale=locale)
+
+        def as_time(value):
+            return babel.dates.format_time(value.time(), time_format, locale=locale)
+
+        if first.date() == last.date():
+            return f"{as_day(first)}, {as_time(first)}–{as_time(end)}"
+        return f"{as_day(first)} {as_time(first)} – {as_day(end)} {as_time(end)}"
 
     def _number_read(self, domain, measure):
         """One period's figure; ``None`` when no record has a value to take

@@ -6,7 +6,7 @@
 - [ADD] A big number can be compared with the previous period, or with a Mystic
   period such as a year earlier, as a difference or a % change. While the
   period shown is still running, it is compared with the other one up to the
-  same point.
+  same point. The days compared are shown beside the figure.
 - [ADD] A big number can be highlighted: choose which way is better, and the
   *Warning* and *Critical* thresholds, on the figure or on its % change. The
-  status colours the figure or the background, and is always named.
+  status colours the figure or the background.

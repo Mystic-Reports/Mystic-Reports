@@ -7,12 +7,11 @@ import {formatNumber} from "@mystic_reports_dashboard/utils/format_number";
 import {formatShare} from "@mystic_reports_dashboard/utils/format_share";
 import {useDrilldown} from "@mystic_reports_dashboard/composables/use_drilldown";
 
-// Each status has a word and a sign of its own: its colour alone is lost on
-// black-and-white paper and on some eyes
+// Shown by colour alone, and named by the figure's tooltip
 const STATUSES = {
-    good: {label: _t("Good"), icon: "fa-check-circle"},
-    warning: {label: _t("Warning"), icon: "fa-exclamation-triangle"},
-    critical: {label: _t("Critical"), icon: "fa-times-circle"},
+    good: _t("Good"),
+    warning: _t("Warning"),
+    critical: _t("Critical"),
 };
 
 /**
@@ -111,8 +110,21 @@ export class NumberWidget extends Component {
     }
 
     get compared() {
+        return this.formatCompared(this.props.data.compared.days);
+    }
+
+    // In full, for a box without the room, and with the period's name
+    get comparedTitle() {
+        const {name, dates} = this.props.data.compared;
+        return `${this.formatCompared(name || _t("previous period"))} (${dates})`;
+    }
+
+    /**
+     * @param {String} period the period compared with, as it is to be called
+     * @returns {String} its figure, and the period
+     */
+    formatCompared(period) {
         const {compared, unit} = this.props.data;
-        const period = compared.name || _t("previous period");
         if (compared.value === null) {
             return _t("no records, %s", period);
         }
