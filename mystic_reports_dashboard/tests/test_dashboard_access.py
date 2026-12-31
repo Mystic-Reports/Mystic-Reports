@@ -139,8 +139,10 @@ class TestDashboardAccess(TransactionCase):
             other.ensure_layout("screen")
 
     def test_a_named_editor_edits_it_as_the_owner_does(self):
-        """Named as a user, or through a group — if they are a manager. A
-        private dashboard admits named users only, so this one is shared."""""
+        """
+        Named as a user, or through a group — if they are a manager. A
+        private dashboard admits named users only, so this one is shared.
+        """
         dashboard = self._dashboard(
             visibility="shared",
             editor_user_ids=[(6, 0, [self.editor.id])],
