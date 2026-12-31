@@ -20,19 +20,28 @@ msgid "#c9daf8"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+msgid "${figure} ${unit}"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__share
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__share
 msgid "% Matching"
 msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
 msgid "% Matching needs a condition: the records it counts as matching."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_comparison__change
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__change
 msgid "% change"
 msgstr ""
@@ -89,6 +98,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_pivot_measure.py:0
 msgid "%(condition)s is not a domain."
 msgstr ""
@@ -152,6 +162,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_palette.py:0
 msgid "%s is not a colour code such as #c9daf8."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+msgid "%s pp"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -235,6 +251,13 @@ msgid "A chart's series cannot be grouped by a date interval."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_highlight_on
+msgid ""
+"A count or a sum grows with the period shown, so a fixed threshold fits one "
+"length of period only; its % change fits any."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.constraint,message:mystic_reports_dashboard.constraint_mystic_dashboard_layout_dashboard_kind_uniq
 msgid "A dashboard has at most one layout of each kind."
 msgstr ""
@@ -249,10 +272,30 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
 msgid ""
 "A distinct count counts the records a Many2one field refers to; %(field)s is"
 " a %(type)s field."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
+msgid ""
+"A figure compared with another period needs the widget's date field: the "
+"periods are read on it."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_warning
+msgid "A figure worse than this one is a warning"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_critical
+msgid ""
+"A figure worse than this one is critical. The same as the warning, there is "
+"no warning."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -524,6 +567,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_multi_widget_data_source__aggregation
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_aggregation
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__aggregation
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Aggregation"
@@ -603,6 +647,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__avg
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__avg
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__avg
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__avg
 msgid "Average"
@@ -630,6 +675,11 @@ msgid "Before"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__widget_type__number
+msgid "Big Number"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__blank_zero
 msgid "Blank When Zero"
 msgstr ""
@@ -643,6 +693,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget__legend_position__bottom
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__legend_position__bottom
 msgid "Bottom"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight__thresholds
+msgid "By thresholds"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -806,6 +861,11 @@ msgid "Colors"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_highlight_style
+msgid "Colour"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Colour scale"
 msgstr ""
@@ -813,6 +873,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:mystic.dashboard.palette,name:mystic_reports_dashboard.palette_colour_blind_safe
 msgid "Colour-blind safe"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_better
+msgid ""
+"Colours a rise and a fall as good or bad, and says which side of the "
+"thresholds is"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -900,11 +967,13 @@ msgid "Compare with another period"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_comparison_period_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison_period_id
 msgid "Compared with"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_comparison
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison
 msgid "Comparison"
 msgstr ""
@@ -975,6 +1044,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__count
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__count
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__count
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__count
 msgid "Count"
@@ -1042,6 +1112,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Creates separate line per series value"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_critical
+msgid "Critical"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1274,6 +1351,7 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__y_axis_decimals
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__decimals
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Decimals"
 msgstr ""
 
@@ -1351,6 +1429,7 @@ msgid "Descending (largest/newest first)"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_comparison__difference
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__difference
 msgid "Difference"
 msgstr ""
@@ -1363,6 +1442,7 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_decimals
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__decimals
 msgid ""
 "Digits after the decimal point. Leave empty to print whole numbers as such "
@@ -1411,6 +1491,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_format_as_time
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__format_as_time
 msgid "Display decimal hours as HH:mm format (e.g., 1.5 → 01:30)"
 msgstr ""
@@ -1455,7 +1536,8 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #. odoo-python
-#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget.py:0
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__count_distinct
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__count_distinct
 msgid "Distinct Count"
 msgstr ""
@@ -1734,6 +1816,16 @@ msgid "Field to sort records by"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Figure"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_decimals
+msgid "Figure Decimals"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter_history__filter_id
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Filter"
@@ -1799,6 +1891,7 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_format_as_time
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__format_as_time
 msgid "Format as Time (HH:mm)"
 msgstr ""
@@ -1818,6 +1911,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/preview/widget_preview.xml:0
 msgid "Generating preview..."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+msgid "Good"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -1992,6 +2091,22 @@ msgid "Heading 3"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_better__higher
+msgid "Higher"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Highlight"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_highlight
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "Highlighting"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__history_count
 msgid "History"
 msgstr ""
@@ -2029,6 +2144,11 @@ msgid ""
 "How much room row labels get: wrap them within a capped width, let the "
 "column grow to the longest label, or keep one line and cut what does not fit"
 " (the full text stays in the tooltip)."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_aggregation
+msgid "How the figure is made of the records"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2139,6 +2259,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_item__item_model
 msgid "Item Type"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight_on__change
+msgid "Its % change"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2379,6 +2504,11 @@ msgid "Loading data..."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_better__lower
+msgid "Lower"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:res.groups,comment:mystic_reports_dashboard.group_mystic_dashboard_manager
 msgid "Makes dashboards, and edits those they own or are named an editor of."
 msgstr ""
@@ -2407,6 +2537,11 @@ msgid "Managers with Edit Access"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_condition
+msgid "Matching"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 msgid "Max"
@@ -2419,6 +2554,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__max
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__max
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__max
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__max
 msgid "Maximum"
@@ -2427,6 +2563,7 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/components/tables/pivot_layout.js:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_measure_id
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Measure"
 msgstr ""
@@ -2440,6 +2577,11 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measure_headers
 msgid "Measure Headers"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_measure_type
+msgid "Measure Type"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -2477,6 +2619,7 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__min
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__min
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__min
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__min
 msgid "Minimum"
@@ -2636,6 +2779,11 @@ msgid "Named after its settings"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_better__neutral
+msgid "Neither"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__pivot_measure_headers__never
 msgid "Never for a single measure"
 msgstr ""
@@ -2693,6 +2841,12 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.xml:0
+msgid "No period to compare with"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_dataviz_group_set__search_no_tag_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_filter__search_no_tag_id
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_period__search_no_tag_id
@@ -2706,6 +2860,8 @@ msgid "No widget of this kind can be added."
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_comparison__none
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight__none
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__color_scale__none
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__comparison__none
 msgid "None"
@@ -2771,6 +2927,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "Numeric field to aggregate per slice"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_measure_id
+msgid ""
+"Numeric field to aggregate; for a distinct count, the many2one whose "
+"different values are counted"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3181,6 +3344,11 @@ msgstr ""
 msgid ""
 "Print nothing instead of 0: a listed group the data has nothing for and a "
 "real zero look the same. Totals are never blanked."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_unit
+msgid "Printed after the figure"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -3619,6 +3787,13 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_comparison
+msgid ""
+"Show how the figure differs from another period's, and that period's figure "
+"beside it. The periods are read on the widget's date field."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_measures_in
 msgid ""
 "Show several measures side by side under each column value, or one under the"
@@ -3834,6 +4009,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_multi_widget_data_source__aggregation__sum
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_aggregation__sum
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__y_axis_aggregation__sum
 #: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget_pivot_measure__aggregation__sum
 msgid "Sum"
@@ -3986,6 +4162,11 @@ msgid "Text/HTML"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight_style__background
+msgid "The background"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_layout_placement__fit_content
 msgid ""
 "The box grows to show all its table or text rows, pushing the widgets below "
@@ -4073,6 +4254,27 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight_on__figure
+#: model:ir.model.fields.selection,name:mystic_reports_dashboard.selection__mystic_dashboard_widget__number_highlight_style__figure
+msgid "The figure"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
+msgid ""
+"The figure must reach the warning before the critical threshold: when higher"
+" is better the warning is the higher of the two, when lower is better the "
+"lower."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
+msgid "The figure's aggregation needs a field to aggregate."
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__pivot_col_group_set_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__series_group_set_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__x_axis_group_set_id
@@ -4142,6 +4344,7 @@ msgid ""
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_comparison_period_id
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget_pivot_measure__comparison_period_id
 msgid ""
 "The period compared with, counted from the period the widget shows. Leave "
@@ -4158,6 +4361,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,help:mystic_reports_dashboard.field_dataviz_group_set_line__record_id
 msgid "The record listed, for a set of records"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_condition
+msgid ""
+"The records counted as matching, out of all the widget's records. The "
+"current user is uid."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4274,6 +4484,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_mixin.py:0
 msgid "This widget has no records to open"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
+msgid ""
+"Thresholds need a side: choose Higher or Lower in “Which way is better”."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_highlight_on
+msgid "Thresholds on"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-python
+#: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_number.py:0
+msgid ""
+"Thresholds on the figure's % change: compare it with another period first."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4408,6 +4637,11 @@ msgid "Unified list of all widgets (charts, tables, headings)"
 msgstr ""
 
 #. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_unit
+msgid "Unit"
+msgstr ""
+
+#. module: mystic_reports_dashboard
 #. odoo-javascript
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/builtin_widget_kinds.js:0
 msgid "Untitled Multi-Widget"
@@ -4418,6 +4652,11 @@ msgstr ""
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/dashboard_widget.js:0
 #: code:addons/mystic_reports_dashboard/static/src/dashboard/data_widget.js:0
 msgid "Untitled Widget"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_same_point
+msgid "Up to the same point"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4524,6 +4763,13 @@ msgstr ""
 #. module: mystic_reports_dashboard
 #: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_layout_placement__w
 msgid "W"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_warning
+msgid "Warning"
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4634,6 +4880,20 @@ msgid ""
 " the listed groups, then every other value, records with the field unset "
 "included, as one Others group. The listed groups are the lines of the group "
 "set, in their order; an empty set shows the groups as found."
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,field_description:mystic_reports_dashboard.field_mystic_dashboard_widget__number_better
+msgid "Which way is better"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model:ir.model.fields,help:mystic_reports_dashboard.field_mystic_dashboard_widget__number_same_point
+msgid ""
+"While the period shown is still running, compare it with as much of the "
+"other period: on the 10th, with the other month up to its 10th. Turn it off "
+"for records dated ahead, such as plans: they are in the figure already, and "
+"would have nothing to compare with."
 msgstr ""
 
 #. module: mystic_reports_dashboard
@@ -4903,6 +5163,11 @@ msgstr ""
 
 #. module: mystic_reports_dashboard
 #: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
+msgid "e.g., h, km"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#: model_terms:ir.ui.view,arch_db:mystic_reports_dashboard.view_mystic_dashboard_widget_form
 msgid "e.g., sale_amount, create_date"
 msgstr ""
 
@@ -4921,6 +5186,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mystic_reports_dashboard/models/mystic_dashboard_widget_table_pivot.py:0
 msgid "filtered"
+msgstr ""
+
+#. module: mystic_reports_dashboard
+#. odoo-javascript
+#: code:addons/mystic_reports_dashboard/static/src/dashboard/components/number_widget.js:0
+msgid "no records, %s"
 msgstr ""
 
 #. module: mystic_reports_dashboard
